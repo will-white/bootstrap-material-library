@@ -302,18 +302,24 @@ async function run() {
   );
 
   // --- axis 2: the corner family -------------------------------------------
+  // CSS Borders 4 defines the keywords as superellipse() parameters, and newer
+  // Chromium serializes the computed value in that form: round is
+  // superellipse(1), bevel is superellipse(0). Both spellings are the same
+  // corner, so either is accepted.
+  const ROUND = new Set(['round', 'superellipse(1)']);
+  const BEVEL = new Set(['bevel', 'superellipse(0)']);
   if (r.supportsCornerShape) {
     expect(
-      r.family.btn === 'bevel' && r.family.card === 'bevel',
+      BEVEL.has(r.family.btn) && BEVEL.has(r.family.card),
       `the cut family should compute corner-shape: bevel on chrome; got button "${r.family.btn}" card "${r.family.card}"`,
     );
     expect(
-      r.family.round === 'round',
+      ROUND.has(r.family.round),
       `the rounded family (the default) should compute corner-shape: round; got "${r.family.round}"`,
     );
     for (const id of ['radio', 'switch', 'spinner']) {
       expect(
-        r.family[id] === 'round',
+        ROUND.has(r.family[id]),
         `the ${id} is round by identity and must stay round under the cut family; got "${r.family[id]}"`,
       );
     }
