@@ -49,9 +49,9 @@ Each theme's values, with their sources in its `_theme.scss`:
 | `loop` | 1.2s linear | 1s linear |
 
 Apple routes its small and frequent surfaces -- tooltips, menus and
-popovers, the FAB menu, the radio dot, the switch handle and the segmented
-control's thumb -- to a quicker spring: 264ms in (response 0.25) and 211ms
-out (response 0.2).
+popovers, the FAB menu and the radio dot -- to a quicker spring: 264ms in
+(response 0.25) and 211ms out (response 0.2). The switch handle and the
+segmented control's thumb move on the same 264ms spring in both directions.
 
 Apple's spring is the closed form of a damping-1.0 spring, x(t) = 1 - (1 +
 wt) e^-wt, sampled into `linear()` and cut at 99% settled, from
