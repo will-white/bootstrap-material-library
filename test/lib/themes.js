@@ -1,0 +1,36 @@
+// The themes the suites run against, and how to adapt the one-of-everything
+// fixture (written in Material's vocabulary: .m3-*, --m3-*) to each.
+//
+//   name      theme name (src/themes/<name>, dist/<file>.css)
+//   file      built stylesheet in dist/
+//   prefix    class and component-token prefix (.ui-btn, --ui-btn-height)
+//   material  true for the theme that speaks M3's own token vocabulary
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '../..');
+
+const THEMES = [
+  { name: 'material', file: 'm3x.css', prefix: 'm3', material: true },
+  { name: 'neutral', file: 'neutral.css', prefix: 'ui' },
+];
+
+// Only themes whose stylesheet has been built (npm run build).
+function built() {
+  return THEMES.filter((t) => fs.existsSync(path.join(ROOT, 'dist', t.file)));
+}
+
+function css(theme) {
+  return fs.readFileSync(path.join(ROOT, 'dist', theme.file), 'utf8');
+}
+
+// Rewrites Material-vocabulary markup for a theme with another prefix:
+// classes (m3-btn -> ui-btn) and component tokens (--m3-btn-* -> --ui-btn-*).
+function adapt(html, theme) {
+  if (theme.prefix === 'm3') return html;
+  return html
+    .replace(/(["\s.])m3-/g, `$1${theme.prefix}-`)
+    .replace(/--m3-/g, `--${theme.prefix}-`);
+}
+
+module.exports = { THEMES, built, css, adapt, ROOT };

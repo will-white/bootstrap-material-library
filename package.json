@@ -13,7 +13,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node scripts/shapes.js && sass src/index.scss dist/m3x.css --style=expanded --source-map && sass src/index.scss dist/m3x.min.css --style=compressed --source-map && node scripts/tokens.js",
+    "build": "node scripts/build.js",
     "watch": "sass --watch src/index.scss dist/m3x.css --style=expanded --source-map",
     "tokens": "node scripts/tokens.js",
     "test": "node test/run.js",

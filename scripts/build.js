@@ -1,0 +1,64 @@
+// Builds the themes: `npm run build` builds all of them, `npm run build --
+// apple` (or `node scripts/build.js apple fluent`) only the ones named.
+//
+//   material  src/index.scss                -> dist/m3x.css (+ dist/material.css)
+//   <name>    src/themes/<name>/index.scss  -> dist/<name>.css
+//
+// Each theme gets an expanded and a minified file, both with source maps,
+// and a W3C design-token export (dist/<name>.tokens.json; Material's is
+// dist/m3x.tokens.json). The Material build also regenerates the shape
+// library first, since it is the one theme that ships it.
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const sass = require('sass');
+
+const ROOT = path.resolve(__dirname, '..');
+const DIST = path.join(ROOT, 'dist');
+
+const THEMES = {
+  material: { entry: 'src/index.scss', out: ['m3x', 'material'] },
+  neutral: { entry: 'src/themes/neutral/index.scss', out: ['neutral'] },
+};
+
+function compile(entry, style) {
+  return sass.compile(path.join(ROOT, entry), {
+    style,
+    sourceMap: true,
+    sourceMapIncludeSources: false,
+    silenceDeprecations: ['if-function'],
+  });
+}
+
+function write(name, result, min) {
+  const file = `${name}${min ? '.min' : ''}.css`;
+  const map = result.sourceMap;
+  map.sources = map.sources.map((s) => path.relative(DIST, s.startsWith('file://') ? new URL(s).pathname : s));
+  map.file = file;
+  fs.writeFileSync(path.join(DIST, file), `${result.css}\n\n/*# sourceMappingURL=${file}.map */\n`);
+  fs.writeFileSync(path.join(DIST, `${file}.map`), JSON.stringify(map));
+}
+
+function build(name) {
+  const theme = THEMES[name];
+  if (!theme) throw new Error(`unknown theme "${name}"; one of ${Object.keys(THEMES).join(', ')}`);
+  if (name === 'material') execFileSync('node', [path.join(__dirname, 'shapes.js')], { stdio: 'inherit' });
+  const t0 = Date.now();
+  const expanded = compile(theme.entry, 'expanded');
+  const min = compile(theme.entry, 'compressed');
+  for (const out of theme.out) {
+    write(out, expanded, false);
+    write(out, min, true);
+  }
+  execFileSync('node', [path.join(__dirname, 'tokens.js'), name], { stdio: 'inherit' });
+  const kb = (n) => `${Math.round(n / 1024)} KB`;
+  console.log(`${name}: ${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${kb(min.css.length)} min) in ${Date.now() - t0}ms`);
+}
+
+if (require.main === module) {
+  fs.mkdirSync(DIST, { recursive: true });
+  const names = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+  for (const name of names.length ? names : Object.keys(THEMES)) build(name);
+}
+
+module.exports = { THEMES, compile };

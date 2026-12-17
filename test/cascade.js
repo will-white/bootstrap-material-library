@@ -7,23 +7,37 @@
 // declaration it sits in applies, so a :root declaration froze the whole
 // chain at :root: an island re-pointed --md-sys-color-primary and the button
 // token that read it did not move. These are the cases that regressed.
-const fs = require('fs');
-const path = require('path');
+//
+// It runs against every built theme. Each theme names the same roles in its
+// own vocabulary: Material speaks M3 (--md-sys-color-primary), the others
+// the neutral roles (--ui-color-accent).
 const { launch, serve } = require('./lib/browser');
+const { built, css, adapt, ROOT } = require('./lib/themes');
 
-const ROOT = path.resolve(__dirname, '..');
 const ICON = '<span class="m3-icon">home</span>';
 
-const PAGE = `<!doctype html><html><head><style>@import url("/m3x.css");</style>
+// role -> the variable a theme reads it from, and the radius role its
+// default button shape uses.
+function names(theme) {
+  if (theme.material) {
+    return { accent: '--md-sys-color-primary', surfaceLow: '--md-sys-color-surface-container-low', shape: '--md-sys-shape-corner-full', space: '--m3-sys-space-4' };
+  }
+  const p = theme.prefix;
+  return { accent: `--${p}-color-accent`, surfaceLow: `--${p}-color-surface-low`, shape: `--${p}-radius-md`, space: `--${p}-space-4` };
+}
+
+const page = (theme) => {
+  const n = names(theme);
+  return adapt(`<!doctype html><html><head><style>@import url("/theme.css");</style>
 <style>
   /* upstream tiers re-pointed on a plain ancestor, no library class involved */
-  #role { --md-sys-color-primary: rgb(20, 30, 40); }
-  #surface { --md-sys-color-surface-container-low: rgb(21, 31, 41); }
-  #shape { --md-sys-shape-corner-full: 7px; }
-  #space { --m3-sys-space-4: 33px; }
+  #role { ${n.accent}: rgb(20, 30, 40); }
+  #surface { ${n.surfaceLow}: rgb(21, 31, 41); }
+  #shape { ${n.shape}: 7px; }
+  #space { ${n.space}: 33px; }
   /* the component token itself, which must keep beating the tiers above it */
   #token { --m3-btn-container-color: rgb(22, 32, 42); }
-  #both { --md-sys-color-primary: rgb(1, 2, 3); --m3-btn-container-color: rgb(23, 33, 43); }
+  #both { ${n.accent}: rgb(1, 2, 3); --m3-btn-container-color: rgb(23, 33, 43); }
 </style></head><body>
 <button class="m3-btn m3-btn--filled" id="base">A</button>
 <div id="role"><button class="m3-btn m3-btn--filled" id="roleBtn">A</button></div>
@@ -44,19 +58,32 @@ const PAGE = `<!doctype html><html><head><style>@import url("/m3x.css");</style>
 <!-- a forced contrast subtree re-points the same roles -->
 <div data-contrast="high" id="hc"><button class="m3-btn m3-btn--filled" id="hcBtn">A</button></div>
 ${ICON}
-</body></html>`;
+</body></html>`, theme);
+};
 
 async function run() {
+  const failures = [];
+  for (const theme of built()) {
+    const f = await runTheme(theme);
+    failures.push(...f.map((x) => `${theme.name}: ${x}`));
+  }
+  return failures;
+}
+
+async function runTheme(theme) {
+  const n = names(theme);
+  const sheet = css(theme);
+  const has = (cls) => sheet.includes(`.${theme.prefix}-${cls}`);
   const server = await serve(ROOT, {
-    '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'),
-    '/cascade.html': PAGE,
+    '/theme.css': sheet,
+    '/cascade.html': page(theme),
   });
   const browser = await launch();
   let r;
   try {
-    const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, reducedMotion: 'reduce' });
-    await page.goto(`http://127.0.0.1:${server.port}/cascade.html`);
-    r = await page.evaluate(() => {
+    const tab = await browser.newPage({ viewport: { width: 1000, height: 900 }, reducedMotion: 'reduce' });
+    await tab.goto(`http://127.0.0.1:${server.port}/cascade.html`);
+    r = await tab.evaluate((accent) => {
       const cs = (id) => getComputedStyle(document.getElementById(id));
       const px = (v) => Math.round(parseFloat(v) * 100) / 100;
       return {
@@ -71,11 +98,11 @@ async function run() {
         islandCard: cs('islandCard').backgroundColor,
         islandChip: cs('islandChip').color,
         outside: cs('outsideBtn').backgroundColor,
-        islandRole: cs('islandBtn').getPropertyValue('--md-sys-color-primary').trim(),
+        islandRole: cs('islandBtn').getPropertyValue(accent).trim(),
         hc: cs('hcBtn').backgroundColor,
       };
-    });
-    await page.close();
+    }, n.accent);
+    await tab.close();
   } finally {
     await browser.close();
     server.close();
@@ -93,7 +120,7 @@ async function run() {
 
   // An upstream tier re-pointed on a plain ancestor reaches the component.
   expect(rgb(r.role) === 'rgb(20, 30, 40)', `system role re-pointed on an ancestor: button is ${rgb(r.role)}, expected rgb(20, 30, 40)`);
-  expect(rgb(r.surface) === 'rgb(21, 31, 41)', `surface role re-pointed on an ancestor: card is ${rgb(r.surface)}, expected rgb(21, 31, 41)`);
+  if (has('card')) expect(rgb(r.surface) === 'rgb(21, 31, 41)', `surface role re-pointed on an ancestor: card is ${rgb(r.surface)}, expected rgb(21, 31, 41)`);
   // corner-full is resolved against half the height for the morph, so a 7px
   // full corner is what the button takes.
   expect(r.shape === 7, `shape role re-pointed on an ancestor: radius is ${r.shape}, expected 7`);
@@ -104,15 +131,15 @@ async function run() {
   expect(rgb(r.both) === 'rgb(23, 33, 43)', `component token must beat a re-pointed role: button is ${rgb(r.both)}, expected rgb(23, 33, 43)`);
 
   // The island utilities re-tint components, not just inherited text.
-  expect(r.islandRole !== '', 'island should re-point --md-sys-color-primary');
+  expect(r.islandRole !== '', `island should re-point ${n.accent}`);
   expect(r.islandBtn !== r.outside, `island button ${r.islandBtn} should differ from the same button outside (${r.outside})`);
-  expect(r.islandCard !== r.base, `island card ${r.islandCard} should take the island surface`);
+  if (has('card')) expect(r.islandCard !== r.base, `island card ${r.islandCard} should take the island surface`);
 
   // A forced high-contrast subtree moves the same roles.
   expect(r.hc !== r.base, `high-contrast subtree button ${r.hc} should differ from the standard one (${r.base})`);
 
   if (!failures.length) {
-    console.log('[cascade] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; islands and forced contrast re-tint: ok');
+    console.log(`[cascade ${theme.name}] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; islands and forced contrast re-tint: ok`);
   }
   return failures;
 }

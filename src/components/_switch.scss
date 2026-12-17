@@ -26,28 +26,32 @@
 // ============================================================================
 
 @use "../config" as c;
-@use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "switch-width": #{fn.rem(52)},
-  "switch-height": #{fn.rem(32)},
-  "switch-track-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
-  "switch-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "switch-handle-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "switch-handle-size": #{fn.rem(16)},
-  "switch-hover-handle-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "switch-selected-track-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "switch-selected-handle-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "switch-selected-handle-size": #{fn.rem(24)},
-  "switch-selected-hover-handle-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "switch-pressed-handle-size": #{fn.rem(28)},
-  "switch-state-layer-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "switch-selected-state-layer-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  // Track and handle geometry differ in every design system and have no
+  // neutral derivation, so the theme supplies them.
+  "switch-width": null,
+  "switch-height": null,
+  "switch-track-color": t.ref("color-surface-highest"),
+  "switch-outline-color": t.ref("color-border"),
+  "switch-handle-color": t.ref("color-border"),
+  "switch-handle-size": null,
+  // Hover recolouring of the handle and the pressed handle growth are
+  // feedback a theme opts into; without them no rule is emitted.
+  "switch-hover-handle-color": null,
+  "switch-selected-track-color": t.ref("color-accent"),
+  "switch-selected-handle-color": t.ref("color-on-accent"),
+  "switch-selected-handle-size": null,
+  "switch-selected-hover-handle-color": null,
+  "switch-pressed-handle-size": null,
+  "switch-state-layer-color": t.ref("color-text"),
+  "switch-selected-state-layer-color": t.ref("color-accent"),
 );
 
 @function v($name) {
@@ -72,16 +76,16 @@ $tokens: (
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  block-size: max(100%, var(--#{c.$prefix}-sys-target-size));
-  inline-size: max(calc(100% + 2 * var(--_overhang)), var(--#{c.$prefix}-sys-target-size));
+  block-size: max(100%, #{t.role("target-size")});
+  inline-size: max(calc(100% + 2 * var(--_overhang)), #{t.role("target-size")});
   border: none;
   rotate: none;
   visibility: visible;
   background: radial-gradient(
     circle at var(--_handle-x) 50%,
     color-mix(in srgb, var(--_layer-color) var(--_layer-opacity), transparent)
-      calc(var(--#{c.$prefix}-sys-selection-layer-size) / 2),
-    transparent calc(var(--#{c.$prefix}-sys-selection-layer-size) / 2 + var(--#{c.$prefix}-sys-stroke-hairline) / 2)
+      calc(#{t.role("selection-layer-size")} / 2),
+    transparent calc(#{t.role("selection-layer-size")} / 2 + #{t.role("stroke-hairline")} / 2)
   );
 }
 
@@ -94,15 +98,15 @@ $tokens: (
   block-size: #{v("switch-height")};
   flex: none;
   position: relative;
-  margin: var(--#{c.$prefix}-sys-space-none);
-  border: var(--#{c.$prefix}-sys-stroke-thick) solid #{v("switch-outline-color")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  margin: #{t.role("space-none")};
+  border: #{t.role("stroke-thick")} solid #{v("switch-outline-color")};
+  border-radius: #{t.role("radius-pill")};
   background-color: #{v("switch-track-color")};
   @include m.typescale("body-medium");
   color: #{v("switch-handle-color")};
   cursor: pointer;
   @include m.focus-ring;
-  @include m.transition((background-color, border-color));
+  @include m.motion((background-color, border-color) "color");
   @include m.touch-target;
 
   // Handle geometry is driven by privates so the pressed size (28dp) and
@@ -112,10 +116,10 @@ $tokens: (
   // The state layer (r = 20dp) overhangs the 32dp track by 4dp on each side,
   // so the touch pseudo is widened by that much and the handle centers are
   // measured inside it.
-  --_overhang: var(--#{c.$prefix}-sys-space-1);
+  --_overhang: #{t.role("space-1")};
   --_handle-x: calc(#{v("switch-height")} / 2 + var(--_overhang));
   --_layer-color: #{v("switch-state-layer-color")};
-  --_layer-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+  --_layer-opacity: #{t.role("state-none")};
 
   &::before {
     @include m.own-pseudo;
@@ -123,18 +127,14 @@ $tokens: (
     position: absolute;
     inline-size: var(--_handle);
     block-size: var(--_handle);
-    border-radius: var(--#{c.$prefix}-sys-shape-pill);
+    border-radius: #{t.role("radius-pill")};
     background-color: #{v("switch-handle-color")};
     inset-block-start: 50%;
     inset-inline-start: calc(
-      (#{v("switch-height")} - var(--_handle)) / 2 - var(--#{c.$prefix}-sys-stroke-thick)
+      (#{v("switch-height")} - var(--_handle)) / 2 - #{t.role("stroke-thick")}
     );
     translate: 0 -50%;
-    @include m.transition(
-      (background-color),
-      $spring-properties: (inset-inline-start, inline-size, block-size),
-      $spring: "fast-spatial"
-    );
+    @include m.motion((background-color) "color", (inset-inline-start, inline-size, block-size) "move" "switch-handle");
   }
 
   // The touch target also paints the 40dp state layer centered on the handle
@@ -144,19 +144,23 @@ $tokens: (
   }
 
   @include m.hover {
-    --_layer-opacity: var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity);
+    --_layer-opacity: #{t.role("state-hover-opacity")};
   }
   &:focus-visible {
-    --_layer-opacity: var(--#{c.$sys-prefix}-sys-state-focus-state-layer-opacity);
+    --_layer-opacity: #{t.role("state-focus-opacity")};
   }
   &:active {
     @include m.pressed-opacity("--_layer-opacity");
-    --_handle: #{v("switch-pressed-handle-size")};
+    @if m.provided($tokens, "switch-pressed-handle-size") {
+      --_handle: #{v("switch-pressed-handle-size")};
+    }
   }
 
-  @media (hover: hover) {
-    &:hover:not(:disabled)::before {
-      background-color: #{v("switch-hover-handle-color")};
+  @if m.provided($tokens, "switch-hover-handle-color") {
+    @media (hover: hover) {
+      &:hover:not(:disabled)::before {
+        background-color: #{v("switch-hover-handle-color")};
+      }
     }
   }
 
@@ -167,21 +171,25 @@ $tokens: (
     background-color: #{v("switch-selected-track-color")};
     border-color: #{v("switch-selected-track-color")};
 
-    &:active {
-      --_handle: #{v("switch-pressed-handle-size")};
+    @if m.provided($tokens, "switch-pressed-handle-size") {
+      &:active {
+        --_handle: #{v("switch-pressed-handle-size")};
+      }
     }
 
     &::before {
       background-color: #{v("switch-selected-handle-color")};
       inset-inline-start: calc(
         100% - var(--_handle) - (#{v("switch-height")} - var(--_handle)) / 2 +
-          var(--#{c.$prefix}-sys-stroke-thick)
+          #{t.role("stroke-thick")}
       );
     }
 
-    @media (hover: hover) {
-      &:hover:not(:disabled)::before {
-        background-color: #{v("switch-selected-hover-handle-color")};
+    @if m.provided($tokens, "switch-selected-hover-handle-color") {
+      @media (hover: hover) {
+        &:hover:not(:disabled)::before {
+          background-color: #{v("switch-selected-hover-handle-color")};
+        }
       }
     }
   }
@@ -190,25 +198,25 @@ $tokens: (
   // disabled color-mix pattern). Last in source so it wins over :checked.
   &:disabled {
     cursor: not-allowed;
-    --_layer-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+    --_layer-opacity: #{t.role("state-none")};
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-container-opacity")},
       transparent
     );
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-container-opacity")},
       transparent
     );
 
     &::before {
       background-color: color-mix(
         in srgb,
-        var(--#{c.$sys-prefix}-sys-color-on-surface)
-          var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+        #{t.role("color-text")}
+          #{t.role("disabled-content-opacity")},
         transparent
       );
     }

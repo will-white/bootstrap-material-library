@@ -1,0 +1,196 @@
+// ============================================================================
+// Material roles: the neutral role -> M3 token table.
+// See _theme.scss. role("color-accent") answers var(--md-sys-color-primary).
+// ============================================================================
+
+@use "sass:map";
+@use "sass:list";
+@use "sass:string";
+@use "../../config" as c;
+
+// neutral color role -> M3 color role (--md-sys-color-*)
+$-colors: (
+  "accent": "primary",
+  "on-accent": "on-primary",
+  "accent-container": "primary-container",
+  "on-accent-container": "on-primary-container",
+  "secondary": "secondary",
+  "on-secondary": "on-secondary",
+  "secondary-container": "secondary-container",
+  "on-secondary-container": "on-secondary-container",
+  "tertiary": "tertiary",
+  "on-tertiary": "on-tertiary",
+  "tertiary-container": "tertiary-container",
+  "on-tertiary-container": "on-tertiary-container",
+  "danger": "error",
+  "on-danger": "on-error",
+  "danger-container": "error-container",
+  "on-danger-container": "on-error-container",
+  "surface": "surface",
+  "surface-dim": "surface-dim",
+  "surface-bright": "surface-bright",
+  "surface-lowest": "surface-container-lowest",
+  "surface-low": "surface-container-low",
+  "surface-container": "surface-container",
+  "surface-high": "surface-container-high",
+  "surface-highest": "surface-container-highest",
+  "text": "on-surface",
+  "text-muted": "on-surface-variant",
+  "border": "outline",
+  "border-subtle": "outline-variant",
+  "inverse-surface": "inverse-surface",
+  "on-inverse-surface": "inverse-on-surface",
+  "inverse-accent": "inverse-primary",
+  "scrim": "scrim",
+  "shadow": "shadow",
+  "surface-tint": "surface-tint",
+  "background": "background",
+  "on-background": "on-background",
+);
+
+// neutral color roles M3 has no role for: the library's extended palettes
+// (--md-extended-color-*).
+$-extended: (
+  "success", "on-success", "success-container", "on-success-container",
+  "warning", "on-warning", "warning-container", "on-warning-container",
+  "info", "on-info", "info-container", "on-info-container",
+);
+
+// neutral radius -> M3 shape scale rung
+$-radii: (
+  "none": "none",
+  "xs": "extra-small",
+  "sm": "small",
+  "md": "medium",
+  "lg": "large",
+  "lg-increased": "large-increased",
+  "xl": "extra-large",
+  "xl-increased": "extra-large-increased",
+  "2xl": "extra-extra-large",
+  "full": "full",
+);
+
+// neutral state role -> M3 state token (--md-sys-state-*)
+$-states: (
+  "state-none": "none",
+  "state-hover-opacity": "hover-state-layer-opacity",
+  "state-focus-opacity": "focus-state-layer-opacity",
+  "state-pressed-opacity": "pressed-state-layer-opacity",
+  "state-dragged-opacity": "dragged-state-layer-opacity",
+  "disabled-content-opacity": "disabled-content-opacity",
+  "disabled-container-opacity": "disabled-container-opacity",
+  "focus-ring-width": "focus-indicator-thickness",
+  "focus-ring-offset": "focus-indicator-offset",
+);
+
+// The library's own globals (--<prefix>-sys-*): values M3 publishes no token
+// for. The neutral role carries the same name.
+$-globals: (
+  "space-none", "space-1", "space-2", "space-3", "space-4", "space-5", "space-6", "space-7", "space-8",
+  "density", "density-step", "selection-layer-size", "target-size",
+  "icon-size", "icon-size-small", "chevron-size",
+  "opacity-hidden", "opacity-full", "opacity-scrim",
+  "z-raised", "z-sticky", "z-nav", "z-overlay", "z-snackbar", "z-tooltip",
+  "elevation-tint-1", "elevation-tint-2", "elevation-tint-3", "elevation-tint-4", "elevation-tint-5",
+  "corner-shape", "stroke-hairline", "stroke-thick", "stroke-heavy",
+  "container-color", "surface-tint-base", "elevation-level",
+  "emphasis-pressed-state-layer-opacity", "emphasis-selected-state-layer-opacity",
+  "emphasis-selected-container-color",
+);
+
+@function -starts($s, $prefix) {
+  @return string.index($s, $prefix) == 1;
+}
+
+@function -rest($s, $prefix) {
+  @return string.slice($s, string.length($prefix) + 1);
+}
+
+@function -sys($name) {
+  @return "--#{c.$sys-prefix}-sys-#{$name}";
+}
+
+@function resolve($name) {
+  @if -starts($name, "color-") {
+    $role: -rest($name, "color-");
+    @if map.has-key($-colors, $role) {
+      @return -sys("color-#{map.get($-colors, $role)}");
+    }
+    // Everything else is an extended family: success / warning / info and
+    // any $custom-colors (--md-extended-color-<name>).
+    @return "--#{c.$sys-prefix}-extended-color-#{$role}";
+  }
+  @if -starts($name, "radius-") {
+    $rung: -rest($name, "radius-");
+    @if $rung == "pill" {
+      @return "--#{c.$prefix}-sys-shape-pill";
+    }
+    @if map.has-key($-radii, $rung) {
+      @return -sys("shape-corner-#{map.get($-radii, $rung)}");
+    }
+    @return null;
+  }
+  @if -starts($name, "type-") {
+    @return -sys("typescale-#{-rest($name, "type-")}");
+  }
+  @if -starts($name, "motion-") {
+    @return -sys($name);
+  }
+  @if -starts($name, "elevation-") and string.length($name) == 11 {
+    @return -sys($name);
+  }
+  @if map.has-key($-states, $name) {
+    @return -sys("state-#{map.get($-states, $name)}");
+  }
+  @if $name == "focus-ring-color" {
+    @return -sys("color-secondary");
+  }
+  // Press / selection feedback. M3 signals both with a state-layer tint and
+  // a corner morph; the tint opacities read the library's emphasis channel
+  // first (unset by default), so they answer with the full fallback chain.
+  @if $name == "press-tint-opacity" {
+    @return string.unquote(
+      "var(--#{c.$prefix}-sys-emphasis-pressed-state-layer-opacity, var(#{-sys("state-pressed-state-layer-opacity")}))"
+    );
+  }
+  @if $name == "select-tint-opacity" {
+    @return string.unquote(
+      "var(--#{c.$prefix}-sys-emphasis-selected-state-layer-opacity, var(#{-sys("state-none")}))"
+    );
+  }
+  @if $name == "select-tint-color" {
+    @return string.unquote("var(--#{c.$prefix}-sys-emphasis-selected-container-color, var(--_state-color))");
+  }
+  @if list.index($-globals, $name) {
+    @return "--#{c.$prefix}-sys-#{$name}";
+  }
+  @return null;
+}
+
+
+// The CSS a role resolves to in Material (for Material's own maps).
+@function role($name) {
+  $answer: resolve($name);
+  @if $answer == null {
+    @error "Material defines no role #{$name}";
+  }
+  @if string.index($answer, "--") == 1 {
+    @return string.unquote("var(#{$answer})");
+  }
+  @return $answer;
+}
+
+// Utility class names: Material keeps M3's (.m3-bg-primary,
+// .m3-shape-extra-small) for the neutral utilities (bg-accent, radius-xs).
+@function -class-names() {
+  $out: ();
+  @each $neutral, $m3 in $-colors {
+    $out: map.set($out, "bg-#{$neutral}", "bg-#{$m3}");
+    $out: map.set($out, "text-#{$neutral}", "text-#{$m3}");
+  }
+  @each $neutral, $m3 in $-radii {
+    $out: map.set($out, "radius-#{$neutral}", "shape-#{$m3}");
+  }
+  @return $out;
+}
+$class-names: -class-names();

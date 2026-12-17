@@ -1,0 +1,275 @@
+// ============================================================================
+// Neutral theme: an original, design-system-agnostic look and the starting
+// point for a custom brand. Thin borders, little shadow, minimal motion.
+//
+// Sources:
+//   - Original design (no external design system). Colours chosen for WCAG
+//     2.2 AA: text 4.5:1, UI component boundaries 3:1 (test/contrast.js
+//     checks the rendered pairs).
+//   - Motion follows Emil Kowalski's design-engineering skills
+//     (github.com/emilkowalski/skills @ ea0f5d8: emil-design-eng, animate,
+//     review-animations/STANDARDS.md): the strong ease-out
+//     cubic-bezier(0.23, 1, 0.32, 1) for enter/exit/press, the strong
+//     ease-in-out cubic-bezier(0.77, 0, 0.175, 1) for on-screen movement,
+//     `ease` for colour, durations inside the skills' tables, and a 0.97
+//     press scale.
+//   - Touch target: 44px, above WCAG 2.2 SC 2.5.8 (24px) and matching
+//     SC 2.5.5 (44px).
+// Other themes start from this map and override what their system defines
+// (see src/themes/<name>/_theme.scss).
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../../functions" as fn;
+
+// light / dark pairs
+@function -s($light, $dark) {
+  @return (light: $light, dark: $dark);
+}
+
+// light / dark, plus the high-contrast pair served under
+// prefers-contrast: more and [data-contrast="high"]
+@function -hc($light, $dark, $light-high, $dark-high) {
+  @return (light: $light, dark: $dark, light-high: $light-high, dark-high: $dark-high);
+}
+
+$colors: (
+  "color-accent": -hc(#2455c9, #9db8ff, #173a91, #c9d8ff),
+  "color-on-accent": -s(#ffffff, #0b1d47),
+  "color-accent-container": -s(#e5ecfd, #1d2f5c),
+  "color-on-accent-container": -s(#163a8f, #dce6ff),
+  "color-secondary": -hc(#55555e, #a8a8b3, #36363c, #d6d6dc),
+  "color-on-secondary": -s(#ffffff, #18181b),
+  "color-secondary-container": -s(#ececef, #2c2c31),
+  "color-on-secondary-container": -s(#18181b, #f2f2f4),
+  "color-tertiary": -s(#6a43b8, #c9b6fb),
+  "color-on-tertiary": -s(#ffffff, #2b0f63),
+  "color-tertiary-container": -s(#efe8fd, #3a2670),
+  "color-on-tertiary-container": -s(#3d1c84, #ece5ff),
+  "color-danger": -s(#c22a2a, #ff9a90),
+  "color-on-danger": -s(#ffffff, #3d0b0b),
+  "color-danger-container": -s(#fdeceb, #5a1717),
+  "color-on-danger-container": -s(#7c1d1d, #ffd6d2),
+  "color-success": -s(#1d7a3a, #74d993),
+  "color-on-success": -s(#ffffff, #062b13),
+  "color-success-container": -s(#e5f5ea, #143d22),
+  "color-on-success-container": -s(#135028, #c4f2d2),
+  "color-warning": -s(#8a5a00, #f2c35e),
+  "color-on-warning": -s(#ffffff, #2d1f00),
+  "color-warning-container": -s(#fdf3d8, #48350a),
+  "color-on-warning-container": -s(#5b3c00, #fbe3a6),
+  "color-info": -s(#0a6987, #6fc9e6),
+  "color-on-info": -s(#ffffff, #00222d),
+  "color-info-container": -s(#e1f3f9, #0e3a48),
+  "color-on-info-container": -s(#064c63, #c3ebf8),
+  "color-surface": -s(#ffffff, #141416),
+  "color-surface-dim": -s(#ececee, #0e0e10),
+  "color-surface-bright": -s(#ffffff, #2b2b2f),
+  "color-surface-lowest": -s(#ffffff, #0f0f11),
+  "color-surface-low": -s(#fafafa, #19191c),
+  "color-surface-container": -s(#f4f4f5, #1f1f22),
+  "color-surface-high": -s(#eeeef0, #262629),
+  "color-surface-highest": -s(#e7e7ea, #2e2e32),
+  "color-background": -s(#ffffff, #141416),
+  "color-on-background": -s(#18181b, #f2f2f4),
+  "color-text": -s(#18181b, #f2f2f4),
+  "color-text-muted": -hc(#55555e, #a8a8b3, #36363c, #d6d6dc),
+  "color-border": -hc(#8a8a94, #77777f, #4e4e56, #b4b4bc),
+  "color-border-subtle": -hc(#e4e4e7, #313136, #8a8a94, #77777f),
+  "color-inverse-surface": -s(#27272a, #e7e7ea),
+  "color-on-inverse-surface": -s(#f4f4f5, #18181b),
+  "color-inverse-accent": -s(#9db8ff, #2455c9),
+  "color-scrim": #000000,
+  "color-shadow": #000000,
+  "color-surface-tint": -s(#2455c9, #9db8ff),
+  "focus-ring-color": -hc(#2455c9, #9db8ff, #000000, #ffffff),
+);
+
+$radii: (
+  "radius-none": 0px,
+  "radius-xs": 0.125rem,
+  "radius-sm": 0.25rem,
+  "radius-md": 0.375rem,
+  "radius-lg": 0.5rem,
+  "radius-lg-increased": 0.625rem,
+  "radius-xl": 0.75rem,
+  "radius-xl-increased": 0.875rem,
+  "radius-2xl": 1rem,
+  "radius-full": 9999px,
+  "radius-pill": 9999px,
+  "corner-shape": round,
+);
+
+$-stack: (system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+
+// scale -> (size line-height weight tracking), px
+$-type: (
+  "display-large": (56 64 600 -0.02em),
+  "display-medium": (45 52 600 -0.02em),
+  "display-small": (36 44 600 -0.015em),
+  "headline-large": (32 40 600 -0.01em),
+  "headline-medium": (28 36 600 -0.01em),
+  "headline-small": (24 32 600 -0.005em),
+  "title-large": (22 28 600 normal),
+  "title-medium": (16 24 600 normal),
+  "title-small": (14 20 600 normal),
+  "body-large": (16 24 400 normal),
+  "body-medium": (14 20 400 normal),
+  "body-small": (12 16 400 normal),
+  "label-large": (14 20 500 normal),
+  "label-medium": (12 16 500 normal),
+  "label-small": (11 16 500 normal),
+);
+
+@function type-roles($scales, $family) {
+  $out: ();
+  @each $scale, $spec in $scales {
+    $out: map.merge($out, (
+      "type-#{$scale}-font": $family,
+      "type-#{$scale}-size": fn.rem(list.nth($spec, 1)),
+      "type-#{$scale}-line-height": fn.rem(list.nth($spec, 2)),
+      "type-#{$scale}-weight": list.nth($spec, 3),
+      "type-#{$scale}-tracking": list.nth($spec, 4),
+      // Emphasized styles: one weight step up.
+      "type-#{$scale}-emphasized-font": $family,
+      "type-#{$scale}-emphasized-size": fn.rem(list.nth($spec, 1)),
+      "type-#{$scale}-emphasized-line-height": fn.rem(list.nth($spec, 2)),
+      "type-#{$scale}-emphasized-weight": list.nth($spec, 3) + 100,
+      "type-#{$scale}-emphasized-tracking": list.nth($spec, 4),
+    ));
+  }
+  @return $out;
+}
+
+$layout: (
+  "space-none": 0px,
+  "space-1": 0.25rem,
+  "space-2": 0.5rem,
+  "space-3": 0.75rem,
+  "space-4": 1rem,
+  "space-5": 1.5rem,
+  "space-6": 2rem,
+  "space-7": 3rem,
+  "space-8": 4rem,
+  "density": 0,
+  "density-step": 4px,
+  "control-height-sm": 2rem,
+  "control-height": 2.5rem,
+  "control-height-lg": 3rem,
+  "target-size": 44px,
+  "selection-layer-size": 2.25rem,
+  "icon-size": 1.25rem,
+  "icon-size-small": 1rem,
+  "chevron-size": 0.5rem,
+  "stroke-hairline": 1px,
+  "stroke-thick": 2px,
+  "stroke-heavy": 3px,
+  "opacity-hidden": 0,
+  "opacity-full": 1,
+  "opacity-scrim": 40%,
+  "z-raised": 10,
+  "z-sticky": 30,
+  "z-nav": 40,
+  "z-overlay": 50,
+  "z-snackbar": 60,
+  "z-tooltip": 70,
+);
+
+$elevation: (
+  "elevation-0": none,
+  "elevation-1": (0 1px 2px rgb(0 0 0 / 0.06)),
+  "elevation-2": (0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04)),
+  "elevation-3": (0 4px 12px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.04)),
+  "elevation-4": (0 8px 24px rgb(0 0 0 / 0.10), 0 2px 6px rgb(0 0 0 / 0.04)),
+  "elevation-5": (0 16px 40px rgb(0 0 0 / 0.14), 0 4px 10px rgb(0 0 0 / 0.05)),
+  // No tonal elevation: surfaces are raised by shadow and stroke only.
+  "elevation-tint-1": 0%,
+  "elevation-tint-2": 0%,
+  "elevation-tint-3": 0%,
+  "elevation-tint-4": 0%,
+  "elevation-tint-5": 0%,
+);
+
+$feedback: (
+  "state-none": 0%,
+  "state-hover-opacity": 6%,
+  "state-focus-opacity": 0%,
+  "state-pressed-opacity": 10%,
+  "state-dragged-opacity": 12%,
+  "disabled-content-opacity": 40%,
+  "disabled-container-opacity": 8%,
+  "focus-ring-width": 2px,
+  "focus-ring-offset": 2px,
+  // Press: a small tint and a 0.97 scale; no corner change.
+  "press-tint-opacity": 10%,
+  "press-scale": 0.97,
+  // Selection: a tint of the content colour; no corner change.
+  "select-tint-opacity": 10%,
+);
+
+$-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+$motion: (
+  "motion-enter-duration": 200ms,
+  "motion-enter-easing": $-ease-out,
+  "motion-exit-duration": 150ms,
+  "motion-exit-easing": $-ease-out,
+  "motion-move-duration": 200ms,
+  "motion-move-easing": $-ease-in-out,
+  "motion-press-duration": 160ms,
+  "motion-press-easing": $-ease-out,
+  "motion-color-duration": 150ms,
+  "motion-color-easing": ease,
+);
+
+$values: map.merge($colors, $radii);
+$values: map.merge($values, type-roles($-type, $-stack));
+$values: map.merge($values, $layout);
+$values: map.merge($values, $elevation);
+$values: map.merge($values, $feedback);
+$values: map.merge($values, $motion);
+
+// Read with a fallback at the point of use, never declared at :root.
+$slots: (
+  "container-color": null,
+  "surface-tint-base": null,
+  "elevation-level": null,
+  "select-tint-color": var(--_state-color),
+);
+
+$components: (
+  "btn-height-large": 3.5rem,
+  "btn-height-xl": 4rem,
+  "btn-padding-inline-xl": 2rem,
+  "btn-icon-size-large": 1.5rem,
+  "btn-icon-size-xl": 1.75rem,
+
+  "switch-width": 2.75rem,
+  "switch-height": 1.5rem,
+  "switch-handle-size": 1rem,
+  "switch-selected-handle-size": 1rem,
+);
+
+@function -type-scales() {
+  $out: ();
+  @each $scale, $spec in $-type {
+    $out: list.append($out, $scale);
+  }
+  @each $scale, $spec in $-type {
+    $out: list.append($out, "#{$scale}-emphasized");
+  }
+  @return $out;
+}
+
+$theme: (
+  "name": "neutral",
+  "lists": (
+    "type-scales": -type-scales(),
+    "status-colors": ("success", "warning", "info"),
+  ),
+  "values": $values,
+  "slots": $slots,
+  "components": $components,
+);

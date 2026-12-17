@@ -2592,10 +2592,7 @@
     .btn[aria-pressed=true], .btn-check:checked + .btn {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .btn:disabled, .btn.disabled {
       --_container: color-mix(
@@ -3407,10 +3404,7 @@
     .btn-close[aria-pressed=true], .m3-btn-check:checked + .btn-close {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-icon-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .btn-close[aria-pressed=true] {
       --m3-icon-fill: 1;
@@ -4558,10 +4552,7 @@
     .navbar-toggler[aria-pressed=true], .m3-btn-check:checked + .navbar-toggler {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-icon-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .navbar-toggler[aria-pressed=true] {
       --m3-icon-fill: 1;
@@ -8973,10 +8964,7 @@
     .m3-btn[aria-pressed=true], .m3-btn-check:checked + .m3-btn {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .m3-btn:disabled, .m3-btn.disabled {
       --_container: color-mix(
@@ -9139,10 +9127,7 @@
     }
     .m3-btn--square[aria-pressed=true], .m3-btn-check:checked + .m3-btn--square {
       border-radius: min(var(--md-sys-shape-corner-full), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .m3-btn-group {
       display: inline-flex;
@@ -9247,10 +9232,7 @@
     .m3-icon-btn[aria-pressed=true], .m3-btn-check:checked + .m3-icon-btn {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-icon-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .m3-icon-btn[aria-pressed=true] {
       --m3-icon-fill: 1;
@@ -14128,10 +14110,7 @@
     .m3-toolbar__dropdown[aria-pressed=true], .m3-btn-check:checked + .m3-toolbar__dropdown {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .m3-toolbar__dropdown:disabled, .m3-toolbar__dropdown.disabled {
       --_container: color-mix(
@@ -15635,10 +15614,7 @@
     .m3-date-picker__menu[aria-pressed=true], .m3-btn-check:checked + .m3-date-picker__menu {
       --m3-icon-fill: 1;
       border-radius: min(var(--m3-btn-shape-selected, var(--md-sys-shape-corner-medium)), var(--_pill-radius));
-      --_emphasis-opacity: var(
-        --m3-sys-emphasis-selected-state-layer-opacity,
-        var(--md-sys-state-none)
-      );
+      --_emphasis-opacity: var(--m3-sys-emphasis-selected-state-layer-opacity, var(--md-sys-state-none));
     }
     .m3-date-picker__menu:disabled, .m3-date-picker__menu.disabled {
       --_container: color-mix(
@@ -18051,31 +18027,11 @@
         --md-sys-color-primary: var(--md-sys-color-inverse-primary);
         --md-sys-color-on-primary: var(--md-sys-color-inverse-surface);
         --md-sys-color-surface-container-lowest: var(--md-sys-color-inverse-surface);
-        --md-sys-color-surface-container-low: color-mix(
-          in srgb,
-          var(--md-sys-color-inverse-on-surface) 4%,
-          var(--md-sys-color-inverse-surface)
-        );
-        --md-sys-color-surface-container: color-mix(
-          in srgb,
-          var(--md-sys-color-inverse-on-surface) 6%,
-          var(--md-sys-color-inverse-surface)
-        );
-        --md-sys-color-surface-container-high: color-mix(
-          in srgb,
-          var(--md-sys-color-inverse-on-surface) 8%,
-          var(--md-sys-color-inverse-surface)
-        );
-        --md-sys-color-surface-container-highest: color-mix(
-          in srgb,
-          var(--md-sys-color-inverse-on-surface) 11%,
-          var(--md-sys-color-inverse-surface)
-        );
-        --md-sys-color-outline-variant: color-mix(
-          in srgb,
-          var(--md-sys-color-inverse-on-surface) 30%,
-          var(--md-sys-color-inverse-surface)
-        );
+        --md-sys-color-surface-container-low: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 4%, var(--md-sys-color-inverse-surface));
+        --md-sys-color-surface-container: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 6%, var(--md-sys-color-inverse-surface));
+        --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 8%, var(--md-sys-color-inverse-surface));
+        --md-sys-color-surface-container-highest: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 11%, var(--md-sys-color-inverse-surface));
+        --md-sys-color-outline-variant: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 30%, var(--md-sys-color-inverse-surface));
         background-color: var(--md-sys-color-surface);
         color: var(--md-sys-color-on-surface);
       }
@@ -18086,31 +18042,11 @@
         --md-sys-color-on-surface: var(--md-sys-color-on-primary-container);
         --md-sys-color-on-surface-variant: var(--md-sys-color-on-primary-container);
         --md-sys-color-surface-container-lowest: var(--md-sys-color-primary-container);
-        --md-sys-color-surface-container-low: color-mix(
-          in srgb,
-          var(--md-sys-color-on-primary-container) 4%,
-          var(--md-sys-color-primary-container)
-        );
-        --md-sys-color-surface-container: color-mix(
-          in srgb,
-          var(--md-sys-color-on-primary-container) 6%,
-          var(--md-sys-color-primary-container)
-        );
-        --md-sys-color-surface-container-high: color-mix(
-          in srgb,
-          var(--md-sys-color-on-primary-container) 8%,
-          var(--md-sys-color-primary-container)
-        );
-        --md-sys-color-surface-container-highest: color-mix(
-          in srgb,
-          var(--md-sys-color-on-primary-container) 11%,
-          var(--md-sys-color-primary-container)
-        );
-        --md-sys-color-outline-variant: color-mix(
-          in srgb,
-          var(--md-sys-color-on-primary-container) 30%,
-          var(--md-sys-color-primary-container)
-        );
+        --md-sys-color-surface-container-low: color-mix(in srgb, var(--md-sys-color-on-primary-container) 4%, var(--md-sys-color-primary-container));
+        --md-sys-color-surface-container: color-mix(in srgb, var(--md-sys-color-on-primary-container) 6%, var(--md-sys-color-primary-container));
+        --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-primary-container) 8%, var(--md-sys-color-primary-container));
+        --md-sys-color-surface-container-highest: color-mix(in srgb, var(--md-sys-color-on-primary-container) 11%, var(--md-sys-color-primary-container));
+        --md-sys-color-outline-variant: color-mix(in srgb, var(--md-sys-color-on-primary-container) 30%, var(--md-sys-color-primary-container));
         background-color: var(--md-sys-color-surface);
         color: var(--md-sys-color-on-surface);
       }
@@ -18123,31 +18059,11 @@
         --md-sys-color-primary: var(--md-sys-color-tertiary);
         --md-sys-color-on-primary: var(--md-sys-color-on-tertiary);
         --md-sys-color-surface-container-lowest: var(--md-sys-color-tertiary-container);
-        --md-sys-color-surface-container-low: color-mix(
-          in srgb,
-          var(--md-sys-color-on-tertiary-container) 4%,
-          var(--md-sys-color-tertiary-container)
-        );
-        --md-sys-color-surface-container: color-mix(
-          in srgb,
-          var(--md-sys-color-on-tertiary-container) 6%,
-          var(--md-sys-color-tertiary-container)
-        );
-        --md-sys-color-surface-container-high: color-mix(
-          in srgb,
-          var(--md-sys-color-on-tertiary-container) 8%,
-          var(--md-sys-color-tertiary-container)
-        );
-        --md-sys-color-surface-container-highest: color-mix(
-          in srgb,
-          var(--md-sys-color-on-tertiary-container) 11%,
-          var(--md-sys-color-tertiary-container)
-        );
-        --md-sys-color-outline-variant: color-mix(
-          in srgb,
-          var(--md-sys-color-on-tertiary-container) 30%,
-          var(--md-sys-color-tertiary-container)
-        );
+        --md-sys-color-surface-container-low: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 4%, var(--md-sys-color-tertiary-container));
+        --md-sys-color-surface-container: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 6%, var(--md-sys-color-tertiary-container));
+        --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 8%, var(--md-sys-color-tertiary-container));
+        --md-sys-color-surface-container-highest: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 11%, var(--md-sys-color-tertiary-container));
+        --md-sys-color-outline-variant: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 30%, var(--md-sys-color-tertiary-container));
         background-color: var(--md-sys-color-surface);
         color: var(--md-sys-color-on-surface);
       }

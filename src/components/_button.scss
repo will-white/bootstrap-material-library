@@ -71,63 +71,66 @@
 //   .brand-cta { --m3-btn-container-color: var(--md-sys-color-tertiary); }
 // ============================================================================
 
+@use "sass:list";
 @use "../config" as c;
-@use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "btn-height": #{fn.rem(40)},
-  "btn-height-xs": #{fn.rem(32)},
-  "btn-height-medium": #{fn.rem(56)},
-  "btn-height-large": #{fn.rem(96)},
-  "btn-height-xl": #{fn.rem(136)},
-  "btn-height-small": #{fn.rem(40)},
-  "btn-height-bootstrap-small": #{fn.rem(32)},
-  "btn-height-bootstrap-large": #{fn.rem(48)},
-  "btn-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "btn-padding-inline-xs": var(--#{c.$prefix}-sys-space-3),
-  "btn-padding-inline-medium": var(--#{c.$prefix}-sys-space-5),
-  "btn-padding-inline-large": var(--#{c.$prefix}-sys-space-7),
-  "btn-padding-inline-xl": #{fn.rem(64)},
-  "btn-padding-inline-small": var(--#{c.$prefix}-sys-space-4),
-  "btn-padding-inline-bootstrap-small": var(--#{c.$prefix}-sys-space-4),
-  "btn-padding-inline-bootstrap-large": var(--#{c.$prefix}-sys-space-6),
-  "btn-icon-gap": var(--#{c.$prefix}-sys-space-2),
-  "btn-icon-size": #{fn.rem(20)},
-  "btn-icon-size-xs": #{fn.rem(20)},
-  "btn-icon-size-medium": var(--#{c.$prefix}-sys-icon-size),
-  "btn-icon-size-large": #{fn.rem(32)},
-  "btn-icon-size-xl": #{fn.rem(40)},
-  "btn-icon-size-small": #{fn.rem(20)},
-  "btn-icon-size-bootstrap-small": var(--#{c.$prefix}-sys-icon-size-small),
-  "btn-icon-optical-size": 20,
-  "btn-icon-optical-size-medium": 24,
-  "btn-icon-optical-size-large": 32,
-  "btn-icon-optical-size-xl": 40,
-  "btn-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "btn-shape-square": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "btn-shape-square-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "btn-shape-square-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "btn-shape-pressed": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "btn-shape-pressed-medium": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "btn-shape-pressed-large": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "btn-shape-selected": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "btn-shape-selected-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "btn-shape-selected-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "btn-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
-  "btn-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "btn-label-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "btn-tonal-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "btn-tonal-label-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "btn-elevated-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
-  "btn-elevated-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "btn-outlined-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "btn-outlined-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "btn-text-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "btn-height": t.ref("control-height"),
+  "btn-height-xs": t.ref("control-height-sm"),
+  "btn-height-medium": t.ref("control-height-lg"),
+  "btn-height-large": null,
+  "btn-height-xl": null,
+  "btn-height-small": t.ref("control-height"),
+  "btn-height-bootstrap-small": t.ref("control-height-sm"),
+  "btn-height-bootstrap-large": t.ref("control-height-lg"),
+  "btn-padding-inline": t.ref("space-4"),
+  "btn-padding-inline-xs": t.ref("space-3"),
+  "btn-padding-inline-medium": t.ref("space-5"),
+  "btn-padding-inline-large": t.ref("space-7"),
+  "btn-padding-inline-xl": null,
+  "btn-padding-inline-small": t.ref("space-4"),
+  "btn-padding-inline-bootstrap-small": t.ref("space-4"),
+  "btn-padding-inline-bootstrap-large": t.ref("space-6"),
+  "btn-icon-gap": t.ref("space-2"),
+  "btn-icon-size": t.ref("icon-size-small"),
+  "btn-icon-size-xs": t.ref("icon-size-small"),
+  "btn-icon-size-medium": t.ref("icon-size"),
+  "btn-icon-size-large": null,
+  "btn-icon-size-xl": null,
+  "btn-icon-size-small": t.ref("icon-size-small"),
+  "btn-icon-size-bootstrap-small": t.ref("icon-size-small"),
+  "btn-icon-optical-size": null,
+  "btn-icon-optical-size-medium": null,
+  "btn-icon-optical-size-large": null,
+  "btn-icon-optical-size-xl": null,
+  "btn-shape": t.ref("radius-md"),
+  "btn-shape-square": t.ref("radius-md"),
+  "btn-shape-square-medium": t.ref("radius-lg"),
+  "btn-shape-square-large": t.ref("radius-xl"),
+  // Radius change on press and on selection. No base default: a theme that
+  // does not morph corners leaves these out and ships no morph rules.
+  "btn-shape-pressed": null,
+  "btn-shape-pressed-medium": null,
+  "btn-shape-pressed-large": null,
+  "btn-shape-selected": null,
+  "btn-shape-selected-medium": null,
+  "btn-shape-selected-large": null,
+  "btn-outline-width": t.ref("stroke-hairline"),
+  "btn-container-color": t.ref("color-accent"),
+  "btn-label-color": t.ref("color-on-accent"),
+  "btn-tonal-container-color": t.ref("color-secondary-container"),
+  "btn-tonal-label-color": t.ref("color-on-secondary-container"),
+  "btn-elevated-container-color": t.ref("color-surface-low"),
+  "btn-elevated-label-color": t.ref("color-accent"),
+  "btn-outlined-label-color": t.ref("color-accent"),
+  "btn-outlined-outline-color": t.ref("color-border"),
+  "btn-text-label-color": t.ref("color-accent"),
 );
 
 @function v($name) {
@@ -163,11 +166,12 @@ $tokens: (
   @include m.typescale("label-large");
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition(
-    (background-color, color, box-shadow, border-color),
-    $spring-properties: (border-radius),
-    $spring: "fast-spatial"
-  );
+  $groups: (((background-color, color, box-shadow, border-color) "color"),);
+  @if -morphs() {
+    $groups: list.append($groups, ((border-radius) "press" "btn-shape"), comma);
+  }
+  @include m.motion(list.join($groups, m.press-motion(), comma)...);
+  @include m.press-feedback;
   @include m.forced-colors-border;
 
   > svg,
@@ -176,20 +180,26 @@ $tokens: (
     inline-size: #{v("btn-icon-size")};
     font-size: #{v("btn-icon-size")};
     block-size: #{v("btn-icon-size")};
-    --#{c.$prefix}-icon-optical-size: #{v("btn-icon-optical-size")};
+    @if m.provided($tokens, "btn-icon-optical-size") {
+      --#{c.$prefix}-icon-optical-size: #{v("btn-icon-optical-size")};
+    }
   }
 
   // M3 Expressive shape morphs: squarer while pressed, squarer still while
   // selected (toggle buttons). Connected groups override both at (0,3,0).
   // Every animated radius goes through m.pill() so "full" is a finite,
   // interpolable half-height (see the mixins).
-  &:active {
-    border-radius: m.pill(#{v("btn-shape-pressed")});
+  @if m.provided($tokens, "btn-shape-pressed") {
+    &:active {
+      border-radius: m.pill(#{v("btn-shape-pressed")});
+    }
   }
   &[aria-pressed="true"],
   #{$check}:checked + & {
     --#{c.$prefix}-icon-fill: 1;
-    border-radius: m.pill(#{v("btn-shape-selected")});
+    @if m.provided($tokens, "btn-shape-selected") {
+      border-radius: m.pill(#{v("btn-shape-selected")});
+    }
     // The morph above is M3's selection signal. Under a shape family with
     // nothing left to morph it says nothing, so the emphasis layer carries
     // it instead -- unset, and a no-op, under M3's own family.
@@ -202,29 +212,37 @@ $tokens: (
   }
 }
 
+// Does this theme morph the button's corners on press or selection?
+@function -morphs() {
+  @return m.provided($tokens, "btn-shape-pressed") or m.provided($tokens, "btn-shape-selected");
+}
+
+// A theme may lift filled and tonal buttons on hover (M3: to level 1, back to
+// 0 while pressed). A choice, not a token: themes without it ship no rule.
+@mixin -hover-lift {
+  $level: m.choice("btn-hover-elevation");
+  @if $level != null {
+    @include m.hover {
+      @include m.elevation($level);
+    }
+    &:active {
+      @include m.elevation(0);
+    }
+  }
+}
+
 @mixin filled {
   --_container: #{v("btn-container-color")};
   --_content: #{v("btn-label-color")};
 
-  // M3: filled buttons lift to level 1 on hover, back to 0 when pressed.
-  @include m.hover {
-    @include m.elevation(1);
-  }
-  &:active {
-    @include m.elevation(0);
-  }
+  @include -hover-lift;
 }
 
 @mixin tonal {
   --_container: #{v("btn-tonal-container-color")};
   --_content: #{v("btn-tonal-label-color")};
 
-  @include m.hover {
-    @include m.elevation(1);
-  }
-  &:active {
-    @include m.elevation(0);
-  }
+  @include -hover-lift;
 }
 
 @mixin elevated {
@@ -253,8 +271,8 @@ $tokens: (
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-container-opacity")},
       transparent
     );
   }
@@ -263,7 +281,7 @@ $tokens: (
 @mixin text-variant {
   --_container: transparent;
   --_content: #{v("btn-text-label-color")};
-  padding-inline: var(--#{c.$prefix}-sys-space-3);
+  padding-inline: #{t.role("space-3")};
 
   &:disabled,
   &.disabled {
@@ -287,10 +305,16 @@ $tokens: (
   --#{c.$prefix}-btn-height: #{v("btn-height-medium")};
   --#{c.$prefix}-btn-padding-inline: #{v("btn-padding-inline-medium")};
   --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-medium")};
-  --#{c.$prefix}-btn-icon-optical-size: #{v("btn-icon-optical-size-medium")};
+  @if m.provided($tokens, "btn-icon-optical-size-medium") {
+    --#{c.$prefix}-btn-icon-optical-size: #{v("btn-icon-optical-size-medium")};
+  }
   --#{c.$prefix}-btn-shape-square: #{v("btn-shape-square-medium")};
-  --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-medium")};
-  --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
+  @if m.provided($tokens, "btn-shape-pressed-medium") {
+    --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-medium")};
+  }
+  @if m.provided($tokens, "btn-shape-selected-medium") {
+    --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
+  }
   @include m.typescale("title-medium");
 }
 
@@ -298,10 +322,16 @@ $tokens: (
   --#{c.$prefix}-btn-height: #{v("btn-height-large")};
   --#{c.$prefix}-btn-padding-inline: #{v("btn-padding-inline-large")};
   --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-large")};
-  --#{c.$prefix}-btn-icon-optical-size: #{v("btn-icon-optical-size-large")};
+  @if m.provided($tokens, "btn-icon-optical-size-large") {
+    --#{c.$prefix}-btn-icon-optical-size: #{v("btn-icon-optical-size-large")};
+  }
   --#{c.$prefix}-btn-shape-square: #{v("btn-shape-square-large")};
-  --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-large")};
-  --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-large")};
+  @if m.provided($tokens, "btn-shape-pressed-large") {
+    --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-large")};
+  }
+  @if m.provided($tokens, "btn-shape-selected-large") {
+    --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-large")};
+  }
   @include m.typescale("headline-small");
 }
 
@@ -309,10 +339,16 @@ $tokens: (
   --#{c.$prefix}-btn-height: #{v("btn-height-xl")};
   --#{c.$prefix}-btn-padding-inline: #{v("btn-padding-inline-xl")};
   --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-xl")};
-  --#{c.$prefix}-btn-icon-optical-size: #{v("btn-icon-optical-size-xl")};
+  @if m.provided($tokens, "btn-icon-optical-size-xl") {
+    --#{c.$prefix}-btn-icon-optical-size: #{v("btn-icon-optical-size-xl")};
+  }
   --#{c.$prefix}-btn-shape-square: #{v("btn-shape-square-large")};
-  --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-large")};
-  --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-large")};
+  @if m.provided($tokens, "btn-shape-pressed-large") {
+    --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-large")};
+  }
+  @if m.provided($tokens, "btn-shape-selected-large") {
+    --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-large")};
+  }
   @include m.typescale("headline-large");
 }
 
@@ -340,8 +376,12 @@ $tokens: (
 
 @mixin bootstrap-large {
   --#{c.$prefix}-btn-shape-square: #{v("btn-shape-square-medium")};
-  --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-medium")};
-  --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
+  @if m.provided($tokens, "btn-shape-pressed-medium") {
+    --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-medium")};
+  }
+  @if m.provided($tokens, "btn-shape-selected-medium") {
+    --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
+  }
   @include m.control-height(v("btn-height-bootstrap-large"));
   padding-inline: #{v("btn-padding-inline-bootstrap-large")};
 }
@@ -354,7 +394,9 @@ $tokens: (
   // Square toggles morph the other way: round when selected.
   &[aria-pressed="true"],
   #{$check}:checked + & {
-    border-radius: m.pill(var(--#{c.$sys-prefix}-sys-shape-corner-full));
+    @if -morphs() {
+      border-radius: m.pill(#{t.role("radius-full")});
+    }
     @include m.selected-emphasis;
   }
 }
@@ -370,14 +412,14 @@ $tokens: (
     @include m.focus-ring;
 
     &:not(:first-child) {
-      border-start-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
-      border-end-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
-      margin-inline-start: var(--#{c.$prefix}-sys-stroke-hairline);
+      border-start-start-radius: #{t.role("radius-xs")};
+      border-end-start-radius: #{t.role("radius-xs")};
+      margin-inline-start: #{t.role("stroke-hairline")};
     }
 
     &:not(:last-child) {
-      border-start-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
-      border-end-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
+      border-start-end-radius: #{t.role("radius-xs")};
+      border-end-end-radius: #{t.role("radius-xs")};
     }
   }
 }

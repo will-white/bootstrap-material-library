@@ -1,5 +1,7 @@
 // Exports the built design tokens as a W3C Design Tokens (DTCG) file:
-// dist/m3x.tokens.json. Source of truth is dist/m3x.css (the tokens layer),
+// dist/m3x.tokens.json for Material, dist/<theme>.tokens.json for the others
+// (`node scripts/tokens.js [theme]`). Source of truth is the built CSS (the
+// tokens layer),
 // so whatever Sass configuration produced the build is what gets exported.
 // Groups follow the token tiers, and both prefixes are read out of the build
 // rather than assumed, so a $sys-prefix / $prefix build exports under its own
@@ -20,7 +22,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const css = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+const THEME = process.argv[2] || 'material';
+const FILE = THEME === 'material' ? 'm3x' : THEME;
+const css = fs.readFileSync(path.join(ROOT, `dist/${FILE}.css`), 'utf8');
 const pkg = require(path.join(ROOT, 'package.json'));
 
 // --- collect declarations from the tokens layer -----------------------------
@@ -49,7 +53,11 @@ while (i < layer.length) {
 // Both prefixes come from the build: the system tier is whatever carries
 // -ref-palette-, the library tier whatever carries -sys-space-none.
 const SYS = (/--([a-z0-9]+)-ref-palette-/.exec(css) || [, 'md'])[1];
-const LIB = (/--([a-z0-9]+)-sys-space-none/.exec(css) || [, 'm3'])[1];
+// Non-Material themes have no M3 system tier: their roles are declared as
+// --<prefix>-<role> (--ui-color-accent) and export under <lib>.sys.*.
+const NEUTRAL = /--([a-z0-9]+)-sys-space-none/.exec(css) === null;
+const LIB = (/--([a-z0-9]+)-sys-space-none/.exec(css) || /--([a-z0-9]+)-space-none:/.exec(css) || [, 'm3'])[1];
+const ROLES = new Set(NEUTRAL ? decls.keys() : []);
 
 // Component token stems, read from the partials that declare them, so the
 // export never has to guess where `icon-btn-size` splits.
@@ -132,7 +140,7 @@ const STEMS = componentStems();
 // to the current one. They are the same token under an older name, and they
 // collide with component stems (--m3-icon-size, the global, would file itself
 // under the icon component), so the export describes only the current names.
-for (const prop of [...decls.keys()]) {
+for (const prop of NEUTRAL ? [] : [...decls.keys()]) {
   const m = new RegExp(`^--${LIB}-(?!sys-)(.+)$`).exec(prop);
   if (!m) continue;
   const current = `--${LIB}-sys-${m[1]}`;
@@ -154,6 +162,7 @@ function pathOf(prop) {
     return [SYS, rest];
   }
   if (name.startsWith(`${LIB}-sys-`)) return [LIB, 'sys', name.slice(LIB.length + 5)];
+  if (ROLES.has(prop)) return [LIB, 'sys', name.slice(LIB.length + 1)];
   if (name.startsWith(`${LIB}-`)) {
     const rest = name.slice(LIB.length + 1);
     for (const stem of STEMS) {
@@ -201,13 +210,13 @@ function inferType(prop, value) {
 }
 
 // --- assemble ---------------------------------------------------------------
-const root = { $extensions: { m3x: { version: pkg.version, generator: 'scripts/tokens.js', source: 'dist/m3x.css' } } };
+const root = { $extensions: { m3x: { version: pkg.version, generator: 'scripts/tokens.js', source: `dist/${FILE}.css`, theme: THEME } } };
 for (const [prop, value] of decls) {
   const segs = pathOf(prop);
   let node = root;
   for (const s of segs.slice(0, -1)) node = node[s] ??= {};
   node[segs[segs.length - 1]] = typed(prop, value);
 }
-const out = path.join(ROOT, 'dist/m3x.tokens.json');
+const out = path.join(ROOT, `dist/${FILE}.tokens.json`);
 fs.writeFileSync(out, JSON.stringify(root, null, 2) + '\n');
 console.log(`${path.relative(ROOT, out)}: ${decls.size} tokens`);

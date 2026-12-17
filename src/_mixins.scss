@@ -9,6 +9,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "config";
+@use "base/theme" as t;
 
 // --- pointer gating -----------------------------------------------------------
 
@@ -35,12 +36,26 @@
 // through a v() function, so the default has one source however many places
 // read it.
 @function token($map, $name) {
-  @if not map.has-key($map, $name) {
-    @error "Unknown component token #{$name}";
-  }
   @return string.unquote(
-    "var(--#{config.$prefix}-#{$name}, #{map.get($map, $name)})"
+    "var(--#{config.$prefix}-#{$name}, #{t.component-default($map, $name)})"
   );
+}
+
+// Does this token have a default in the active theme (a base default or a
+// theme override)? Feedback a theme can leave out -- a corner morph on
+// press, a hover lift -- is emitted only where it has one, so a theme that
+// does not use it ships none of its CSS.
+@function provided($map, $name) {
+  @return map.get($map, $name) != null or t.overrides($name);
+}
+
+// A theme CHOICE that is not public API: emitted as-is, never wrapped in a
+// token. null when the theme makes no such choice.
+@function choice($name) {
+  @if t.overrides($name) {
+    @return t.component-default((), $name);
+  }
+  @return null;
 }
 
 // --- library globals -------------------------------------------------------
@@ -85,11 +100,11 @@
 
 // Apply one role of the M3 typescale, e.g. @include typescale("label-large");
 @mixin typescale($scale) {
-  font-family: var(--#{config.$sys-prefix}-sys-typescale-#{$scale}-font);
-  font-size: var(--#{config.$sys-prefix}-sys-typescale-#{$scale}-size);
-  line-height: var(--#{config.$sys-prefix}-sys-typescale-#{$scale}-line-height);
-  font-weight: var(--#{config.$sys-prefix}-sys-typescale-#{$scale}-weight);
-  letter-spacing: var(--#{config.$sys-prefix}-sys-typescale-#{$scale}-tracking);
+  font-family: #{t.role("type-#{$scale}-font")};
+  font-size: #{t.role("type-#{$scale}-size")};
+  line-height: #{t.role("type-#{$scale}-line-height")};
+  font-weight: #{t.role("type-#{$scale}-weight")};
+  letter-spacing: #{t.role("type-#{$scale}-tracking")};
 }
 
 // --- state system (section 6: color-mix only) -------------------------------
@@ -101,7 +116,7 @@
 // exactly matching M3's srgb alpha compositing.
 @mixin state-layer {
   --_state-color: var(--_content);
-  --_state-opacity: var(--#{config.$sys-prefix}-sys-state-none);
+  --_state-opacity: #{t.role("state-none")};
   @include emphasis-layer;
   color: var(--_content);
   background-color: color-mix(
@@ -115,10 +130,10 @@
   );
 
   @include hover {
-    --_state-opacity: var(--#{config.$sys-prefix}-sys-state-hover-state-layer-opacity);
+    --_state-opacity: #{t.role("state-hover-opacity")};
   }
   &:focus-visible {
-    --_state-opacity: var(--#{config.$sys-prefix}-sys-state-focus-state-layer-opacity);
+    --_state-opacity: #{t.role("state-focus-opacity")};
   }
   &:active {
     @include pressed-opacity;
@@ -143,27 +158,22 @@
 // any color to tint toward instead -- at 100% that is a full container swap,
 // at 12% a nudge.
 @mixin emphasis-layer {
-  --_emphasis-color: var(--#{config.$prefix}-sys-emphasis-selected-container-color, var(--_state-color));
-  --_emphasis-opacity: var(--#{config.$sys-prefix}-sys-state-none);
+  --_emphasis-color: #{t.role("select-tint-color")};
+  --_emphasis-opacity: #{t.role("state-none")};
 }
 
-// M3's pressed state-layer opacity, or the emphasis channel's where a shape
-// family has opened it (a square button cannot press squarer).
+// The theme's press tint: M3's pressed state-layer opacity, or the emphasis
+// channel's where a shape family has opened it (a square button cannot press
+// squarer). Which one is the theme's answer to "press-tint-opacity".
 @mixin pressed-opacity($var: "--_state-opacity") {
-  #{$var}: var(
-    --#{config.$prefix}-sys-emphasis-pressed-state-layer-opacity,
-    var(--#{config.$sys-prefix}-sys-state-pressed-state-layer-opacity)
-  );
+  #{$var}: #{t.role("press-tint-opacity")};
 }
 
-// Turns the emphasis layer on for a selected control. Unset by default, so
-// under M3's own family the shape morph remains the whole signal and this
-// resolves to 0%.
+// Turns the emphasis layer on for a selected control: the theme's
+// selection tint. Material leaves it at 0% unless the emphasis channel is
+// opened, so the shape morph remains the whole signal there.
 @mixin selected-emphasis {
-  --_emphasis-opacity: var(
-    --#{config.$prefix}-sys-emphasis-selected-state-layer-opacity,
-    var(--#{config.$sys-prefix}-sys-state-none)
-  );
+  --_emphasis-opacity: #{t.role("select-tint-opacity")};
 }
 
 // Same states, but driven from a parent (for hidden-input controls:
@@ -171,7 +181,7 @@
 @mixin state-layer-for($child) {
   #{$child} {
     --_state-color: var(--_content);
-    --_state-opacity: var(--#{config.$sys-prefix}-sys-state-none);
+    --_state-opacity: #{t.role("state-none")};
     @include emphasis-layer;
     color: var(--_content);
     background-color: color-mix(
@@ -186,11 +196,11 @@
   }
   @media (hover: hover) {
     &:hover #{$child} {
-      --_state-opacity: var(--#{config.$sys-prefix}-sys-state-hover-state-layer-opacity);
+      --_state-opacity: #{t.role("state-hover-opacity")};
     }
   }
   &:focus-within #{$child} {
-    --_state-opacity: var(--#{config.$sys-prefix}-sys-state-focus-state-layer-opacity);
+    --_state-opacity: #{t.role("state-focus-opacity")};
   }
   &:active #{$child} {
     @include pressed-opacity;
@@ -201,15 +211,15 @@
 @mixin disabled {
   --_container: color-mix(
     in srgb,
-    var(--#{config.$sys-prefix}-sys-color-on-surface) var(--#{config.$sys-prefix}-sys-state-disabled-container-opacity),
+    #{t.role("color-text")} #{t.role("disabled-container-opacity")},
     transparent
   );
   --_content: color-mix(
     in srgb,
-    var(--#{config.$sys-prefix}-sys-color-on-surface) var(--#{config.$sys-prefix}-sys-state-disabled-content-opacity),
+    #{t.role("color-text")} #{t.role("disabled-content-opacity")},
     transparent
   );
-  --_state-opacity: var(--#{config.$sys-prefix}-sys-state-none);
+  --_state-opacity: #{t.role("state-none")};
   box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
@@ -220,10 +230,10 @@
   --_container: transparent;
   --_content: color-mix(
     in srgb,
-    var(--#{config.$sys-prefix}-sys-color-on-surface) var(--#{config.$sys-prefix}-sys-state-disabled-content-opacity),
+    #{t.role("color-text")} #{t.role("disabled-content-opacity")},
     transparent
   );
-  --_state-opacity: var(--#{config.$sys-prefix}-sys-state-none);
+  --_state-opacity: #{t.role("state-none")};
   box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
@@ -256,9 +266,9 @@
 // M3 focus indicator: tokenized thickness + offset, secondary role color.
 @mixin focus-ring {
   &:focus-visible {
-    outline: var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-      var(--#{config.$sys-prefix}-sys-color-secondary);
-    outline-offset: var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset);
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("focus-ring-color")};
+    outline-offset: #{t.role("focus-ring-offset")};
   }
 }
 
@@ -266,21 +276,21 @@
 // separate rules so browsers without :has() keep the second one.
 @mixin focus-ring-within($input: "input") {
   &:has(#{$input}:focus-visible) {
-    outline: var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-      var(--#{config.$sys-prefix}-sys-color-secondary);
-    outline-offset: var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset);
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("focus-ring-color")};
+    outline-offset: #{t.role("focus-ring-offset")};
   }
   &:focus-within {
-    outline: var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-      var(--#{config.$sys-prefix}-sys-color-secondary);
-    outline-offset: var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset);
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("focus-ring-color")};
+    outline-offset: #{t.role("focus-ring-offset")};
   }
 }
 
 // --- elevation --------------------------------------------------------------
 
 @mixin elevation($level) {
-  box-shadow: var(--#{config.$sys-prefix}-sys-elevation-#{$level});
+  box-shadow: #{t.role("elevation-#{$level}")};
 }
 
 // M3's TONAL elevation, the other elevation channel and the only consumer of
@@ -294,17 +304,17 @@
 // (--m3-sys-surface-tint-base: var(--md-sys-color-surface-container-low))
 // and every tinted surface inside follows.
 @mixin surface-tint($level) {
-  $base: var(--#{config.$prefix}-sys-surface-tint-base, var(--#{config.$sys-prefix}-sys-color-surface));
+  $base: var(#{t.prop("surface-tint-base")}, #{t.role("color-surface")});
   @if $level == 0 {
     background-color: #{$base};
   } @else {
     background-color: color-mix(
       in srgb,
-      var(--#{config.$sys-prefix}-sys-color-surface-tint) var(--#{config.$prefix}-sys-elevation-tint-#{$level}),
+      #{t.role("color-surface-tint")} #{t.role("elevation-tint-#{$level}")},
       #{$base}
     );
   }
-  color: var(--#{config.$sys-prefix}-sys-color-on-surface);
+  color: #{t.role("color-text")};
 }
 
 // --- density ----------------------------------------------------------------
@@ -312,11 +322,11 @@
 // Interactive control heights participate in density (-3..0):
 // height = token + density * 4px.
 @mixin control-height($height) {
-  height: calc(#{$height} + var(--#{config.$prefix}-sys-density) * var(--#{config.$prefix}-sys-density-step));
+  height: calc(#{$height} + #{t.role("density")} * #{t.role("density-step")});
 }
 
 @mixin control-min-height($height) {
-  min-height: calc(#{$height} + var(--#{config.$prefix}-sys-density) * var(--#{config.$prefix}-sys-density-step));
+  min-height: calc(#{$height} + #{t.role("density")} * #{t.role("density-step")});
 }
 
 // --- shape morphs -----------------------------------------------------------
@@ -350,7 +360,7 @@
 
 @mixin pill-radius($height) {
   --_pill-radius: calc(
-    (#{$height} + var(--#{config.$prefix}-sys-density) * var(--#{config.$prefix}-sys-density-step)) / 2
+    (#{$height} + #{t.role("density")} * #{t.role("density-step")}) / 2
   );
 }
 
@@ -472,7 +482,7 @@ $-own-pseudo-selectors: ();
   @if list.length($chrome) > 0 {
     @supports (corner-shape: bevel) {
       #{$chrome} {
-        corner-shape: var(--#{config.$prefix}-sys-corner-shape, round);
+        corner-shape: var(#{t.prop("corner-shape")}, round);
       }
     }
   }
@@ -492,12 +502,12 @@ $-own-pseudo-selectors: ();
   clear: none;
   inline-size: auto;
   block-size: auto;
-  min-inline-size: var(--#{config.$prefix}-sys-space-none);
-  min-block-size: var(--#{config.$prefix}-sys-space-none);
+  min-inline-size: #{t.role("space-none")};
+  min-block-size: #{t.role("space-none")};
   max-inline-size: none;
   max-block-size: none;
-  margin: var(--#{config.$prefix}-sys-space-none);
-  padding: var(--#{config.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
+  padding: #{t.role("space-none")};
   overflow: visible;
   flex: 0 1 auto;
   order: 0;
@@ -507,13 +517,13 @@ $-own-pseudo-selectors: ();
   columns: auto;
   aspect-ratio: auto;
   border: none;
-  border-radius: var(--#{config.$sys-prefix}-sys-shape-corner-none);
+  border-radius: #{t.role("radius-none")};
   border-image: none;
   outline: none;
-  outline-offset: var(--#{config.$prefix}-sys-space-none);
+  outline-offset: #{t.role("space-none")};
   background: transparent;
-  box-shadow: var(--#{config.$sys-prefix}-sys-elevation-0);
-  opacity: var(--#{config.$prefix}-sys-opacity-full);
+  box-shadow: #{t.role("elevation-0")};
+  opacity: #{t.role("opacity-full")};
   transform: none;
   translate: none;
   rotate: none;
@@ -553,7 +563,7 @@ $-own-pseudo-selectors: ();
   font-feature-settings: normal;
   letter-spacing: normal;
   word-spacing: normal;
-  text-indent: var(--#{config.$prefix}-sys-space-none);
+  text-indent: #{t.role("space-none")};
   text-transform: none;
   text-shadow: none;
   text-align: start;
@@ -635,56 +645,56 @@ $-own-pseudo-selectors: ();
 // pseudo with radial gradients, so the target stays one element. Set
 // --_layer-color / --_layer-opacity per state on the control.
 @mixin selection-layer($pseudo: "::before") {
-  --_layer-opacity: var(--#{config.$sys-prefix}-sys-state-none);
+  --_layer-opacity: #{t.role("state-none")};
   --_ring: transparent;
 
   &#{$pseudo} {
     // 40dp layer + 2dp offset + 3dp ring on each side.
     inline-size: calc(
-      var(--#{config.$prefix}-sys-selection-layer-size) + 2 *
-        (var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset) + var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness))
+      #{t.role("selection-layer-size")} + 2 *
+        (#{t.role("focus-ring-offset")} + #{t.role("focus-ring-width")})
     );
     block-size: calc(
-      var(--#{config.$prefix}-sys-selection-layer-size) + 2 *
-        (var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset) + var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness))
+      #{t.role("selection-layer-size")} + 2 *
+        (#{t.role("focus-ring-offset")} + #{t.role("focus-ring-width")})
     );
-    border-radius: var(--#{config.$sys-prefix}-sys-shape-corner-full);
+    border-radius: #{t.role("radius-full")};
     background: radial-gradient(
       circle,
       color-mix(in srgb, var(--_layer-color) var(--_layer-opacity), transparent)
-        calc(var(--#{config.$prefix}-sys-selection-layer-size) / 2),
-      transparent calc(var(--#{config.$prefix}-sys-selection-layer-size) / 2 + var(--#{config.$prefix}-sys-stroke-hairline) / 2),
-      transparent calc(var(--#{config.$prefix}-sys-selection-layer-size) / 2 + var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset)),
-      var(--_ring) calc(var(--#{config.$prefix}-sys-selection-layer-size) / 2 + var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset)),
+        calc(#{t.role("selection-layer-size")} / 2),
+      transparent calc(#{t.role("selection-layer-size")} / 2 + #{t.role("stroke-hairline")} / 2),
+      transparent calc(#{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")}),
+      var(--_ring) calc(#{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")}),
       var(--_ring)
         calc(
-          var(--#{config.$prefix}-sys-selection-layer-size) / 2 + var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset) +
-            var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness)
+          #{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")} +
+            #{t.role("focus-ring-width")}
         ),
       transparent
         calc(
-          var(--#{config.$prefix}-sys-selection-layer-size) / 2 + var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset) +
-            var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness) + var(--#{config.$prefix}-sys-stroke-hairline) / 2
+          #{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")} +
+            #{t.role("focus-ring-width")} + #{t.role("stroke-hairline")} / 2
         )
     );
   }
 
   @include hover {
-    --_layer-opacity: var(--#{config.$sys-prefix}-sys-state-hover-state-layer-opacity);
+    --_layer-opacity: #{t.role("state-hover-opacity")};
   }
   &:focus-visible {
-    --_layer-opacity: var(--#{config.$sys-prefix}-sys-state-focus-state-layer-opacity);
-    --_ring: var(--#{config.$sys-prefix}-sys-color-secondary);
+    --_layer-opacity: #{t.role("state-focus-opacity")};
+    --_ring: #{t.role("focus-ring-color")};
   }
   &:active {
-    --_layer-opacity: var(--#{config.$sys-prefix}-sys-state-pressed-state-layer-opacity);
+    --_layer-opacity: #{t.role("state-pressed-opacity")};
   }
 
   // Gradients are dropped in forced-colors mode: fall back to an outline ring.
   @media (forced-colors: active) {
     &:focus-visible {
-      outline: var(--#{config.$sys-prefix}-sys-state-focus-indicator-thickness) solid Highlight;
-      outline-offset: var(--#{config.$sys-prefix}-sys-state-focus-indicator-offset);
+      outline: #{t.role("focus-ring-width")} solid Highlight;
+      outline-offset: #{t.role("focus-ring-offset")};
     }
   }
 }
@@ -703,8 +713,8 @@ $-own-pseudo-selectors: ();
     top: 50%;
     left: 50%;
     translate: -50% -50%;
-    width: max(100%, var(--#{config.$prefix}-sys-target-size));
-    height: max(100%, var(--#{config.$prefix}-sys-target-size));
+    width: max(100%, #{t.role("target-size")});
+    height: max(100%, #{t.role("target-size")});
   }
 }
 
@@ -718,8 +728,8 @@ $-own-pseudo-selectors: ();
     top: 50%;
     left: 50%;
     translate: -50% -50%;
-    width: max(100%, var(--#{config.$prefix}-sys-target-size));
-    height: max(100%, var(--#{config.$prefix}-sys-target-size));
+    width: max(100%, #{t.role("target-size")});
+    height: max(100%, #{t.role("target-size")});
   }
 }
 
@@ -730,12 +740,12 @@ $-own-pseudo-selectors: ();
   @include own-box;
   display: block;
   position: absolute;
-  inset-block-start: var(--#{config.$prefix}-sys-space-none);
-  inset-inline-start: var(--#{config.$prefix}-sys-space-none);
+  inset-block-start: #{t.role("space-none")};
+  inset-inline-start: #{t.role("space-none")};
   inline-size: 100%;
   block-size: 100%;
   box-sizing: border-box;
-  opacity: var(--#{config.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   cursor: pointer;
   appearance: none;
 
@@ -752,8 +762,8 @@ $-own-pseudo-selectors: ();
 // duration/easing arguments (shape morphs, handle travel, chevron turns).
 @mixin transition(
   $properties,
-  $duration: var(--#{config.$sys-prefix}-sys-motion-duration-short4),
-  $easing: var(--#{config.$sys-prefix}-sys-motion-easing-standard),
+  $duration: list.nth(t.motion("color"), 1),
+  $easing: list.nth(t.motion("color"), 2),
   $spring-properties: (),
   $spring: "default-spatial"
 ) {
@@ -775,10 +785,10 @@ $-own-pseudo-selectors: ();
         $props: list.append($props, $property, comma);
         $durations: list.append(
           $durations,
-          var(--#{config.$sys-prefix}-sys-motion-spring-#{$spring}-duration),
+          t.role("motion-spring-#{$spring}-duration"),
           comma
         );
-        $easings: list.append($easings, var(--#{config.$sys-prefix}-sys-motion-spring-#{$spring}), comma);
+        $easings: list.append($easings, t.role("motion-spring-#{$spring}"), comma);
       }
       transition-property: $props;
       transition-duration: $durations;
@@ -793,8 +803,51 @@ $-own-pseudo-selectors: ();
 @mixin spring-transition($properties, $spring: "default-spatial") {
   @media (prefers-reduced-motion: no-preference) {
     transition-property: $properties;
-    transition-duration: var(--#{config.$sys-prefix}-sys-motion-spring-#{$spring}-duration);
-    transition-timing-function: var(--#{config.$sys-prefix}-sys-motion-spring-#{$spring});
+    transition-duration: t.role("motion-spring-#{$spring}-duration");
+    transition-timing-function: t.role("motion-spring-#{$spring}");
+  }
+}
+
+// Theme-routed transitions. Each argument is one group:
+//   (properties) role [slot]
+// where role is a motion role -- "enter", "exit", "move", "press", "color"
+// -- and slot optionally names this use so a theme can route it to a
+// different curve (Material sends the switch handle and the button's corner
+// morph to its springs). The theme answers each group with a duration and an
+// easing (see base/theme motion()).
+//   @include m.motion((background-color, color) "color", (border-radius) "press" "btn-shape");
+@mixin motion($groups...) {
+  @media (prefers-reduced-motion: no-preference) {
+    @if list.length($groups) == 1 and list.length(list.nth(list.nth($groups, 1), 1)) >= 1 {
+      $g: list.nth($groups, 1);
+      $slot: null;
+      @if list.length($g) > 2 {
+        $slot: list.nth($g, 3);
+      }
+      $spec: t.motion(list.nth($g, 2), $slot);
+      transition-property: list.nth($g, 1);
+      transition-duration: list.nth($spec, 1);
+      transition-timing-function: list.nth($spec, 2);
+    } @else {
+      $props: ();
+      $durations: ();
+      $easings: ();
+      @each $g in $groups {
+        $slot: null;
+      @if list.length($g) > 2 {
+        $slot: list.nth($g, 3);
+      }
+        $spec: t.motion(list.nth($g, 2), $slot);
+        @each $property in list.nth($g, 1) {
+          $props: list.append($props, $property, comma);
+          $durations: list.append($durations, list.nth($spec, 1), comma);
+          $easings: list.append($easings, list.nth($spec, 2), comma);
+        }
+      }
+      transition-property: $props;
+      transition-duration: $durations;
+      transition-timing-function: $easings;
+    }
   }
 }
 
@@ -805,10 +858,47 @@ $-own-pseudo-selectors: ();
   }
 }
 
+// --- press feedback ----------------------------------------------------------
+//
+// The theme's press feedback beyond the state-layer tint, each part opted
+// into by defining its role and switched off by leaving it out (or, at
+// runtime, by setting the variable to its neutral value: 1):
+//   press-scale         the control shrinks while pressed (e.g. 0.97)
+//   press-dim-opacity   the control dims while pressed
+// Material defines neither: M3 presses with a tint and a corner morph.
+@mixin press-feedback {
+  // The shrink is movement, so it only happens when motion is allowed; the
+  // dim is an opacity change and stays under reduced motion.
+  @if t.has-role("press-scale") {
+    @media (prefers-reduced-motion: no-preference) {
+      &:active {
+        scale: t.role("press-scale");
+      }
+    }
+  }
+  @if t.has-role("press-dim-opacity") {
+    &:active {
+      opacity: t.role("press-dim-opacity");
+    }
+  }
+}
+
+// The motion groups press-feedback needs, for m.motion().
+@function press-motion() {
+  $groups: ();
+  @if t.has-role("press-scale") {
+    $groups: list.append($groups, ((scale) "press"), comma);
+  }
+  @if t.has-role("press-dim-opacity") {
+    $groups: list.append($groups, ((opacity) "press"), comma);
+  }
+  @return $groups;
+}
+
 // --- iconography ------------------------------------------------------------
 
 // CSS-drawn cross (close buttons) using currentColor; no images, no fonts.
-@mixin cross-icon($size: var(--#{config.$prefix}-sys-icon-size), $stroke: var(--#{config.$prefix}-sys-stroke-thick)) {
+@mixin cross-icon($size: #{t.role("icon-size")}, $stroke: #{t.role("stroke-thick")}) {
   background-image: linear-gradient(
       45deg,
       transparent calc(50% - #{$stroke} / 2),
@@ -830,7 +920,7 @@ $-own-pseudo-selectors: ();
 
 // CSS-drawn chevron (selects, accordions, dropdowns): a rotated square made
 // of two borders, drawn on the element this is included on (usually ::after).
-@mixin chevron-icon($size: var(--#{config.$prefix}-sys-chevron-size), $stroke: var(--#{config.$prefix}-sys-stroke-thick)) {
+@mixin chevron-icon($size: #{t.role("chevron-size")}, $stroke: #{t.role("stroke-thick")}) {
   width: $size;
   height: $size;
   border-right: $stroke solid currentColor;
@@ -843,7 +933,7 @@ $-own-pseudo-selectors: ();
 // (M4.1,12.7 9,17.6 20.3,6.3): short arm 0.289 x size, long arm 0.667 x
 // size. The rotated L's visual center sits (short / 2*sqrt2) below the box
 // center, so the mark is nudged up by 0.102 x size to sit optically centered.
-@mixin check-glyph($size, $stroke: var(--#{config.$prefix}-sys-stroke-thick)) {
+@mixin check-glyph($size, $stroke: #{t.role("stroke-thick")}) {
   width: calc(#{$size} * 0.289);
   height: calc(#{$size} * 0.667);
   border-right: $stroke solid currentColor;
@@ -853,7 +943,7 @@ $-own-pseudo-selectors: ();
 }
 
 // CSS-drawn checkmark: rotated half-square of borders.
-@mixin check-icon($width, $height, $stroke: var(--#{config.$prefix}-sys-stroke-thick)) {
+@mixin check-icon($width, $height, $stroke: #{t.role("stroke-thick")}) {
   width: $width;
   height: $height;
   border-right: $stroke solid currentColor;
@@ -866,6 +956,6 @@ $-own-pseudo-selectors: ();
 // In forced-colors mode, hand controls back to the system palette.
 @mixin forced-colors-border {
   @media (forced-colors: active) {
-    border: var(--#{config.$prefix}-sys-stroke-hairline) solid ButtonBorder;
+    border: #{t.role("stroke-hairline")} solid ButtonBorder;
   }
 }

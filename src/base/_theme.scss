@@ -1,0 +1,222 @@
+// ============================================================================
+// Theme contract: how the design-neutral base asks a theme for values.
+//
+// The base (components, mixins, compat) never names a design system's
+// tokens. It asks for a ROLE -- a purpose-named variable such as
+// "color-accent", "radius-md", "space-4", "motion-enter-duration" -- and the
+// theme selected at build time answers with the CSS to emit:
+//
+//   Material  t.role("color-accent") -> var(--md-sys-color-primary)
+//   Neutral   t.role("color-accent") -> var(--ui-color-accent)
+//
+// Either way the answer is emitted AT THE POINT OF USE, so the cascade is
+// never frozen at :root (see mixins.scss, "component token defaults").
+//
+// A theme is a Sass map, handed to this module once, before any component
+// loads it (src/themes/<name>/_select.scss does that):
+//
+//   name        "neutral"
+//   resolve     optional first-class function: role name -> a custom
+//               property name ("--md-sys-color-primary"), a literal CSS value,
+//               or null when the theme has no such role. Material uses it to
+//               answer in M3's own vocabulary.
+//   values      role name -> value. Every role listed here is emitted as a
+//               custom property (--<prefix>-<role>) at :root by the theme's
+//               token mixin, and t.role() answers var(--<prefix>-<role>).
+//               A value may be a map (light: x, dark: y) for scheme-aware
+//               roles.
+//   slots       role name -> fallback (or null): variables that are part of
+//               the API but deliberately NOT declared at :root -- a
+//               container's own colour, a selection tint colour -- read
+//               with their fallback at the point of use.
+//   components  component token -> default, overriding the base default of
+//               that token (component-specific geometry and choices).
+//   motion      motion role or component slot -> (duration-role easing-role).
+//               Lets a theme decide which curve each property uses.
+//   emit        map of first-class mixins the build calls:
+//                 tokens     inside @layer tokens
+//                 structure  inside @layer components, after the base
+//                            component rules (optional anatomy overrides)
+//
+// Roles a theme does not define are an error at the read site, so a theme
+// that forgets one fails the build rather than emitting an empty var().
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "../config";
+
+// The active theme. Configured by the theme's entry point.
+$active: null !default;
+
+@function -theme() {
+  @if $active == null {
+    @error "No theme selected. Build from src/index.scss (Material) or src/themes/<name>/index.scss.";
+  }
+  @return $active;
+}
+
+@function name() {
+  @return map.get(-theme(), "name");
+}
+
+// A sentinel for roles referenced from a component's default map that the
+// active theme does not define. Defaults are evaluated when a module loads,
+// before the theme's component overrides are consulted, so a theme that
+// overrides a token need not also define the role its base default names.
+// token() refuses to emit a default that still carries the sentinel.
+$-missing: "__missing-role__";
+
+// The answer the theme gives for a role, or null.
+@function -answer($name) {
+  $theme: -theme();
+  $resolve: map.get($theme, "resolve");
+  @if $resolve != null {
+    $answer: meta.call($resolve, $name);
+    @if $answer != null {
+      @return $answer;
+    }
+  }
+  $values: map.get($theme, "values");
+  @if $values != null and map.has-key($values, $name) {
+    @return "--#{config.$prefix}-#{$name}";
+  }
+  $slots: map.get($theme, "slots");
+  @if $slots != null and map.has-key($slots, $name) {
+    $fallback: map.get($slots, $name);
+    @if $fallback == null {
+      @return "--#{config.$prefix}-#{$name}";
+    }
+    // A slot with a fallback answers with the whole read, so the fallback
+    // resolves where the role is used.
+    @return string.unquote("var(--#{config.$prefix}-#{$name}, #{$fallback})");
+  }
+  @return null;
+}
+
+@function -is-property($answer) {
+  @return meta.type-of($answer) == "string" and string.index($answer, "--") == 1;
+}
+
+// Does the active theme define this role? Optional behaviour (press scale,
+// press dim, surface blur) is emitted only where the theme opts in by
+// defining its role, so a theme without it ships none of its CSS.
+@function has-role($name) {
+  @return -answer($name) != null;
+}
+
+// The CSS expression for a role. Errors when the theme lacks it.
+@function role($name) {
+  $answer: -answer($name);
+  @if $answer == null {
+    @error "Theme \"#{name()}\" defines no role \"#{$name}\"";
+  }
+  @if -is-property($answer) {
+    @return string.unquote("var(#{$answer})");
+  }
+  @return $answer;
+}
+
+// The custom property NAME behind a role, for code that re-points a role on
+// a subtree (islands, containers setting --<prefix>-container-color).
+@function prop($name) {
+  $slots: map.get(-theme(), "slots");
+  @if map.get(-theme(), "resolve") == null and $slots != null and map.has-key($slots, $name) {
+    @return string.unquote("--#{config.$prefix}-#{$name}");
+  }
+  $answer: -answer($name);
+  @if $answer == null or not -is-property($answer) {
+    @error "Theme \"#{name()}\" has no custom property for role \"#{$name}\"";
+  }
+  @return string.unquote($answer);
+}
+
+// Lazy role reference for component default maps (see $-missing).
+@function ref($name) {
+  @if -answer($name) == null {
+    @return string.unquote("#{$-missing}(#{$name})");
+  }
+  @return role($name);
+}
+
+// The default a component token takes in this theme: the theme's override
+// when it has one, otherwise the base default from the component's map.
+@function component-default($map, $name) {
+  $overrides: map.get(-theme(), "components");
+  $value: null;
+  @if $overrides != null and map.has-key($overrides, $name) {
+    $value: map.get($overrides, $name);
+  } @else if map.has-key($map, $name) {
+    $value: map.get($map, $name);
+  } @else {
+    @error "Unknown component token #{$name}";
+  }
+  @if $value == null {
+    @error "Theme \"#{name()}\" must supply component token \"#{$name}\" (it has no base default)";
+  }
+  @if string.index("#{$value}", $-missing) != null {
+    @error "Theme \"#{name()}\" cannot resolve the default of \"#{$name}\": #{$value}";
+  }
+  @return $value;
+}
+
+// Does the theme override this component token? (Used where an override
+// changes which rules are worth emitting.)
+@function overrides($name) {
+  $overrides: map.get(-theme(), "components");
+  @return $overrides != null and map.has-key($overrides, $name);
+}
+
+// Motion: (duration, easing) for a motion role ("enter", "exit", "move",
+// "press", "color") or a component slot that a theme may route elsewhere
+// ("switch-handle", "btn-shape"). Slot first, then role, then the role's own
+// pair of variables.
+@function motion($role, $slot: null) {
+  $table: map.get(-theme(), "motion") or ();
+  $spec: null;
+  @if $slot != null and map.has-key($table, $slot) {
+    $spec: map.get($table, $slot);
+  } @else if map.has-key($table, $role) {
+    $spec: map.get($table, $role);
+  } @else {
+    $spec: ("motion-#{$role}-duration", "motion-#{$role}-easing");
+  }
+  @return (role(list.nth($spec, 1)), role(list.nth($spec, 2)));
+}
+
+// Theme values (non-Material themes): every role the theme declares.
+@function values() {
+  @return map.get(-theme(), "values") or ();
+}
+
+// A theme-provided mixin, or null.
+@function emitter($name) {
+  $emit: map.get(-theme(), "emit") or ();
+  @return map.get($emit, $name);
+}
+
+// Theme feature switches for build-time capabilities that are not a single
+// value (the shape library, tonal palettes). Off unless the theme says so.
+@function feature($name) {
+  $features: map.get(-theme(), "features") or ();
+  @return map.get($features, $name) == true;
+}
+
+// A list the theme provides: "type-scales" (every typescale style it
+// defines, emphasized ones included), "status-colors" (colour families with
+// bg / container / on- roles beyond the core set: success, warning, info,
+// and Material's configured custom colours).
+@function list($name) {
+  $lists: map.get(-theme(), "lists") or ();
+  @return map.get($lists, $name) or ();
+}
+
+// The class name a theme gives a neutral utility (bg-accent, radius-md...).
+// Material keeps M3's names (bg-primary, shape-medium); other themes use the
+// neutral ones.
+@function class-name($neutral) {
+  $names: map.get(-theme(), "class-names") or ();
+  @return map.get($names, $neutral) or $neutral;
+}

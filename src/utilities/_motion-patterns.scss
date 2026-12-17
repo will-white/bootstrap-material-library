@@ -47,6 +47,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 $p: c.$prefix;
 $sys: c.$sys-prefix;

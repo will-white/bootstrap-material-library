@@ -1,0 +1,72 @@
+// ============================================================================
+// Material tokens: everything Material emits into @layer tokens -- the
+// OKLCH tonal palettes from one seed, the scheme and contrast tiers, the
+// M3 typescale, shape scale, elevation, state and motion tokens (springs
+// included) and the library's own globals. The build calls emit() inside
+// @layer tokens.
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../functions" as fn;
+@use "../../tokens/palette";
+@use "../../tokens/color-scheme";
+@use "../../tokens/typography";
+@use "../../tokens/shape";
+@use "../../tokens/spacing";
+@use "../../tokens/elevation";
+@use "../../tokens/motion";
+@use "../../tokens/state";
+@use "../../components/icon";
+
+// $icon: whether the icon component's tokens are in the build.
+@mixin emit($icon: true) {
+  // @property registrations (system tier + animatable numerics only).
+  @include color-scheme.properties;
+  @include shape.properties;
+  @include spacing.properties;
+  @include elevation.properties;
+  @include state.properties;
+  @if $icon {
+    @include icon.properties;
+  }
+
+  // Scheme control: color-scheme on :root, [data-theme] switches.
+  @include color-scheme.scheme-control;
+
+  // Tier 1 + 2 + 3 static tokens and every tier-3 component token.
+  :root {
+    @include palette.tones;
+    @include palette.static-fallback;
+    @include typography.tokens;
+    @include shape.tokens;
+    @include spacing.tokens;
+    @include elevation.tokens;
+    @include motion.tokens;
+    @include state.tokens;
+
+  }
+
+  // System color roles, tiered by capability (section 10):
+  //   tier 1: static var() chain + prefers-color-scheme fallback
+  //   tier 2: light-dark() pairs
+  //   tier 3: ref palettes upgraded to OKLCH literals
+  //   tier 4: ref palettes derived from --md-seed at runtime
+  @include color-scheme.tier1;
+  @include color-scheme.tier2;
+  @include color-scheme.contrast-levels;
+
+  // Spring easings upgraded to linear() curves where supported.
+  @include motion.springs;
+
+  @supports (color: #{fn.raw("oklch(0% 0 0)")}) and (color: light-dark(#000, #fff)) {
+    :root {
+      @include palette.tier3-oklch;
+    }
+  }
+
+  @supports (color: oklch(from red l c h)) {
+    :root {
+      @include palette.tier4-relative;
+    }
+  }
+}

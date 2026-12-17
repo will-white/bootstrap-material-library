@@ -1,0 +1,101 @@
+// Static: the base is design-neutral. Base, component, compat and utility
+// partials (and the shared mixins and build) may not contain:
+//   - M3's names: --md-*, $sys-prefix, the library's --<prefix>-sys-* tier
+//   - raw colours: #hex, rgb()/hsl()/oklch()/lab() literals, named colours
+//   - theme-specific values: lengths and durations (12px, 2.5rem, 200ms,
+//     fn.rem(40)), easing curves, font stacks
+//   - theme branches: comparisons against the theme's name
+// Values belong in src/themes/<name>/; the base reads roles (t.role(),
+// t.ref()) and component tokens. Comments are ignored.
+//
+// Allowed: 0 in any unit, percentages, unitless numbers (anatomy ratios such
+// as a glyph's proportions), structural keywords (transparent, currentColor,
+// none, inherit) and forced-colors system colours (Canvas, ButtonText...).
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+
+const SCOPE = ['src/_mixins.scss', 'src/_build.scss', 'src/base', 'src/components', 'src/compat', 'src/utilities'];
+
+// Partials not yet moved onto theme roles. The full split (phase 2) empties
+// this list; anything here is reported, not failed.
+const PENDING = new Set(
+  fs.existsSync(path.join(__dirname, 'fixtures/static-pending.json'))
+    ? require('./fixtures/static-pending.json')
+    : [],
+);
+
+const RULES = [
+  [/--md-/, 'M3 token name (--md-*)'],
+  [/\$sys-prefix/, "M3 system prefix ($sys-prefix)"],
+  [/-sys-[a-z]/, 'library system tier name (--<prefix>-sys-*)'],
+  [/(^|[\s:(,])#[0-9a-fA-F]{3,8}\b/, 'raw hex colour'],
+  [/\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(\s*[\d.]/, 'raw colour function'],
+  [/:\s*(white|black|red|blue|green|gray|grey)\s*[;,)]/, 'named colour'],
+  [/fn\.rem\(\s*[\d.]+\s*\)/, 'length literal via fn.rem()'],
+  [/(^|[^\w$#.-])(?!0(px|rem|em|ms|s)\b)\d*\.?\d+(px|rem|em|ms|s)\b/, 'length or duration literal'],
+  [/cubic-bezier\(|linear\(\s*0/, 'easing curve literal'],
+  [/\b(Roboto|Helvetica|Arial|"Segoe UI"|-apple-system|SF Pro)\b/, 'font stack'],
+  [/name\(\)\s*==|==\s*"(material|neutral|apple|fluent|bootstrap|carbon)"/, 'theme-name branch'],
+];
+
+function files() {
+  const out = [];
+  for (const entry of SCOPE) {
+    const p = path.join(ROOT, entry);
+    if (fs.statSync(p).isDirectory()) {
+      for (const f of fs.readdirSync(p)) if (f.endsWith('.scss')) out.push(path.join(entry, f));
+    } else out.push(entry);
+  }
+  return out;
+}
+
+// Strip // and /* */ comments, keeping line numbers.
+function code(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .split('\n')
+    .map((l) => {
+      let inStr = null;
+      for (let i = 0; i < l.length; i++) {
+        const c = l[i];
+        if (inStr) { if (c === inStr && l[i - 1] !== '\\') inStr = null; continue; }
+        if (c === '"' || c === "'") inStr = c;
+        else if (c === '/' && l[i + 1] === '/' && l[i - 1] !== ':') return l.slice(0, i);
+      }
+      return l;
+    });
+}
+
+async function run() {
+  const failures = [];
+  const pending = [];
+  let checked = 0;
+  for (const file of files()) {
+    const lines = code(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const hits = [];
+    lines.forEach((line, i) => {
+      // Feature queries test syntax, they do not style anything.
+      if (/^\s*@supports\b/.test(line)) return;
+      for (const [re, what] of RULES) {
+        if (re.test(line)) hits.push(`${file}:${i + 1} ${what}: ${line.trim().slice(0, 100)}`);
+      }
+    });
+    if (PENDING.has(file)) {
+      pending.push(`${file} (${hits.length})`);
+      continue;
+    }
+    checked++;
+    failures.push(...hits);
+  }
+  if (pending.length) console.log(`[static] not yet split from Material (reported only): ${pending.join(', ')}`);
+  if (!failures.length) console.log(`[static] ${checked} base/component partials carry no M3 names, raw colours or theme values: ok`);
+  if (process.env.STATIC_ALL) return failures;
+  return failures.length > 40 ? [...failures.slice(0, 40), `... and ${failures.length - 40} more`] : failures;
+}
+
+module.exports = { run };
+if (require.main === module) {
+  run().then((f) => { f.forEach((x) => console.log('  ' + x)); process.exit(f.length ? 1 : 0); });
+}

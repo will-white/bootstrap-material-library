@@ -1,0 +1,164 @@
+// ============================================================================
+// Emits a theme's role values as --<prefix>-<role> custom properties.
+//
+// Used by every theme except Material (which keeps M3's own token tiers).
+// A value is either a plain CSS value or a map of scheme/contrast variants:
+//
+//   "color-accent": (light: #0d6efd, dark: #6ea8fe,
+//                    light-high: #0a58ca, dark-high: #9ec5fe)
+//
+// Scheme and contrast are SETTINGS, not themes, and work the same way in
+// every theme:
+//   - tier 1 (no light-dark()): the light value on :root, the dark value
+//     under prefers-color-scheme: dark unless [data-theme="light"] is set;
+//   - tier 2: light-dark() pairs, so color-scheme -- and with it
+//     [data-theme="light" | "dark"] on any subtree -- picks the side;
+//   - contrast: the -high variants under prefers-contrast: more, and
+//     [data-contrast="standard" | "medium" | "high"] on any subtree forces a
+//     level. A theme without a -high variant for a role keeps its standard
+//     value; "medium" uses -medium variants where given, else standard.
+//
+// Every value is a literal (or a light-dark() of literals). Nothing here is
+// an alias of another custom property, so nothing is frozen at :root: the
+// components read these roles at the point of use.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "../config" as c;
+@use "theme" as t;
+
+$-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
+
+@function -is-variants($value) {
+  @return meta.type-of($value) == "map";
+}
+
+// The value of a role in a scheme at a contrast level, falling back to the
+// standard level when the theme has no variant for that level.
+@function -pick($value, $scheme, $level: "standard") {
+  @if not -is-variants($value) {
+    @return $value;
+  }
+  @if $level != "standard" and map.has-key($value, "#{$scheme}-#{$level}") {
+    @return map.get($value, "#{$scheme}-#{$level}");
+  }
+  @return map.get($value, $scheme);
+}
+
+@function -varies($value, $level) {
+  @return -is-variants($value) and
+    (map.has-key($value, "light-#{$level}") or map.has-key($value, "dark-#{$level}"));
+}
+
+@mixin -declare($roles, $scheme, $level, $only-varying: false) {
+  @each $name, $value in $roles {
+    @if not $only-varying or -varies($value, $level) {
+      --#{c.$prefix}-#{$name}: #{-pick($value, $scheme, $level)};
+    }
+  }
+}
+
+@mixin -declare-paired($roles, $level, $only-varying: false) {
+  @each $name, $value in $roles {
+    @if -is-variants($value) and (not $only-varying or -varies($value, $level)) {
+      $l: -pick($value, "light", $level);
+      $d: -pick($value, "dark", $level);
+      @if $l != $d {
+        --#{c.$prefix}-#{$name}: light-dark(#{$l}, #{$d});
+      }
+    }
+  }
+}
+
+@function -schemed($roles) {
+  $out: ();
+  @each $name, $value in $roles {
+    @if -is-variants($value) {
+      $out: map.set($out, $name, $value);
+    }
+  }
+  @return $out;
+}
+
+@function -any-varies($roles, $level) {
+  @each $name, $value in $roles {
+    @if -varies($value, $level) {
+      @return true;
+    }
+  }
+  @return false;
+}
+
+// Variants for a forced [data-contrast] level: every role that varies at ANY
+// level is restated, so a forced block beats the prefers-contrast block
+// whatever the OS asks for.
+@function -contrast-roles($roles) {
+  $out: ();
+  @each $name, $value in $roles {
+    @if -varies($value, "high") or -varies($value, "medium") {
+      $out: map.set($out, $name, $value);
+    }
+  }
+  @return $out;
+}
+
+@mixin -level-block($selector, $roles, $level) {
+  #{$selector} {
+    @include -declare($roles, "light", $level);
+  }
+  @media (prefers-color-scheme: dark) {
+    #{$selector}#{$-dark-guard} {
+      @include -declare($roles, "dark", $level);
+    }
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    #{$selector} {
+      @include -declare-paired($roles, $level);
+    }
+  }
+}
+
+// $icon is accepted for parity with Material's emitter (the build passes it).
+@mixin emit($icon: true) {
+  $roles: t.values();
+  $schemed: -schemed($roles);
+
+  :root {
+    color-scheme: light dark;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  // tier 1: every role, light side
+  :root {
+    @include -declare($roles, "light", "standard");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root#{$-dark-guard} {
+      @include -declare($schemed, "dark", "standard");
+    }
+  }
+  // tier 2: light-dark() pairs
+  @supports (color: light-dark(#000, #fff)) {
+    :root {
+      @include -declare-paired($schemed, "standard");
+    }
+  }
+
+  // contrast
+  $contrast: -contrast-roles($schemed);
+  @if list.length(map.keys($contrast)) > 0 {
+    @media (prefers-contrast: more) {
+      @include -level-block(":root", $contrast, "high");
+    }
+    @each $level in ("standard", "medium", "high") {
+      @include -level-block('[data-contrast="#{$level}"]', $contrast, $level);
+    }
+  }
+}

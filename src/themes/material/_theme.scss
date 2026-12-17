@@ -1,0 +1,68 @@
+// ============================================================================
+// Material theme: answers the base's neutral roles in M3's own vocabulary.
+//
+// Sources: Material Design 3 (m3.material.io) -- color roles, typescale,
+// shape scale, elevation, state layers, motion (easing/duration tokens and
+// the M3 Expressive spring tokens). Every value is the one the library
+// already shipped; this file only says which M3 token each neutral role is.
+//
+// Material is the one theme whose roles are NOT emitted as --<prefix>-<role>
+// variables: a role resolves straight to the M3 token
+// (--md-sys-color-primary), so Material Theme Builder exports, Figma token
+// exports and Material Web keep theming it with no adapter, and the compiled
+// CSS is the same text it was before the base/theme split.
+// ============================================================================
+
+@use "sass:map";
+@use "sass:meta";
+@use "../../config" as c;
+@use "sass:list";
+@use "../../tokens/typography";
+@use "../../tokens/contrast";
+@use "roles";
+@use "components" as material-components;
+
+// Which curve each motion role and component slot rides. These are the
+// choices the components used to make inline; moving them here is what lets
+// another theme make different ones.
+$motion: (
+  // Color, opacity and elevation changes: M3 short4 on the standard curve.
+  "color": ("motion-duration-short4", "motion-easing-standard"),
+  // Corner morph on press and selection: the fast spatial spring.
+  "press": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
+  // Container-scale movement: the default spatial spring.
+  "move": ("motion-spring-default-spatial-duration", "motion-spring-default-spatial"),
+  // A switch handle is a small, snappy move: the fast spatial spring.
+  // The opt-in theme transition (.m3-theme-transition): medium2, standard.
+  "theme-transition": ("motion-duration-medium2", "motion-easing-standard"),
+  "switch-handle": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
+);
+
+// Extended colour families: success / warning / info and every configured
+// custom colour (those with an on-<name> partner).
+@function -status-colors() {
+  $out: ();
+  @each $role, $def in contrast.$extended-roles {
+    @if map.has-key(contrast.$extended-roles, "on-" + $role) {
+      $out: list.append($out, $role);
+    }
+  }
+  @return $out;
+}
+
+$theme: (
+  "name": "material",
+  "resolve": meta.get-function("resolve", $module: "roles"),
+  "components": material-components.$tokens,
+  "motion": $motion,
+  "class-names": roles.$class-names,
+  "lists": (
+    "type-scales": typography.roles(),
+    "status-colors": -status-colors(),
+  ),
+  "features": (
+    "motion-patterns": true,
+    "shape-library": true,
+    "tonal-palette": true,
+  ),
+);

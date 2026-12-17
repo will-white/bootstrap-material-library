@@ -1,0 +1,4 @@
+// Selects the Material theme for this build. Forwarded by the entry point
+// before anything else loads the base, so the base sees Material's answers.
+@use "theme" as material;
+@use "../../base/theme" with ($active: material.$theme);
