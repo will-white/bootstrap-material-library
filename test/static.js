@@ -8,6 +8,8 @@
 // Values belong in src/themes/<name>/; the base reads roles (t.role(),
 // t.ref()) and component tokens. Comments are ignored.
 //
+// A line marked `// static-ok: <reason>` is skipped; the reason is required.
+//
 // Allowed: 0 in any unit, percentages, unitless numbers (anatomy ratios such
 // as a glyph's proportions), structural keywords (transparent, currentColor,
 // none, inherit) and forced-colors system colours (Canvas, ButtonText...).
@@ -37,6 +39,7 @@ const RULES = [
   [/(^|[^\w$#.-])(?!0(px|rem|em|ms|s)\b)\d*\.?\d+(px|rem|em|ms|s)\b/, 'length or duration literal'],
   [/cubic-bezier\(|linear\(\s*0/, 'easing curve literal'],
   [/\b(Roboto|Helvetica|Arial|"Segoe UI"|-apple-system|SF Pro)\b/, 'font stack'],
+  [/["(]motion-(duration|easing|spring)-/, "a theme's motion token name (use a motion role and slot)"],
   [/name\(\)\s*==|==\s*"(material|neutral|apple|fluent|bootstrap|carbon)"/, 'theme-name branch'],
 ];
 
@@ -73,11 +76,16 @@ async function run() {
   const pending = [];
   let checked = 0;
   for (const file of files()) {
-    const lines = code(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const raw = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const rawLines = raw.split('\n');
+    const lines = code(raw);
     const hits = [];
     lines.forEach((line, i) => {
       // Feature queries test syntax, they do not style anything.
       if (/^\s*@supports\b/.test(line)) return;
+      // A structural number that only looks like a design value carries its
+      // reason on the line: `// static-ok: <reason>` (a reason is required).
+      if (/\/\/\s*static-ok:\s*\S/.test(rawLines[i] || '')) return;
       for (const [re, what] of RULES) {
         if (re.test(line)) hits.push(`${file}:${i + 1} ${what}: ${line.trim().slice(0, 100)}`);
       }

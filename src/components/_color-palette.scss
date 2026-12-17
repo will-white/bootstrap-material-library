@@ -65,6 +65,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "menu";
 
 // Token defaults. They are emitted as the fallback where each token is
@@ -74,15 +75,15 @@
 $tokens: (
   "color-palette-container-color": #{menu.v("menu-container-color")},
   "color-palette-content-color": #{menu.v("menu-content-color")},
-  "color-palette-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "color-palette-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "color-palette-padding": var(--#{c.$prefix}-sys-space-3),
-  "color-palette-gap": var(--#{c.$prefix}-sys-space-1),
+  "color-palette-label-color": #{t.ref("color-text-muted")},
+  "color-palette-shape": #{t.ref("radius-xs")},
+  "color-palette-padding": #{t.ref("space-3")},
+  "color-palette-gap": #{t.ref("space-1")},
   "color-palette-columns": 10,
-  "color-palette-swatch-size": #{fn.rem(20)},
-  "color-palette-swatch-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "color-palette-edge-color": color-mix( in srgb, var(--#{c.$sys-prefix}-sys-color-on-surface) var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity), transparent ),
-  "color-palette-selected-ring-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
+  "color-palette-swatch-size": null,
+  "color-palette-swatch-shape": #{t.ref("radius-full")},
+  "color-palette-edge-color": color-mix( in srgb, #{t.ref("color-text")} #{t.ref("disabled-container-opacity")}, transparent ),
+  "color-palette-selected-ring-color": #{t.ref("color-text")},
 );
 
 @function v($name) {
@@ -97,7 +98,7 @@ $tokens: (
   inline-size: fit-content;
   padding: #{v("color-palette-padding")};
   background-color: #{v("color-palette-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("color-palette-container-color")};
+  #{t.prop("container-color")}: #{v("color-palette-container-color")};
   color: #{v("color-palette-content-color")};
   border: none;
   border-radius: #{v("color-palette-shape")};
@@ -110,7 +111,7 @@ $tokens: (
   &[popover] {
     display: none;
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
     inline-size: fit-content;
     block-size: fit-content;
     overflow: auto;
@@ -125,12 +126,12 @@ $tokens: (
 @mixin label {
   @include m.own-box;
   display: block;
-  padding-block: var(--#{c.$prefix}-sys-space-2) var(--#{c.$prefix}-sys-space-1);
+  padding-block: #{t.role("space-2")} #{t.role("space-1")};
   color: #{v("color-palette-label-color")};
   @include m.typescale("label-medium");
 
   &:first-child {
-    padding-block-start: var(--#{c.$prefix}-sys-space-none);
+    padding-block-start: #{t.role("space-none")};
   }
 }
 
@@ -162,16 +163,16 @@ $tokens: (
     --#{c.$prefix}-color-palette-swatch-color,
     var(--#{c.$prefix}-swatch, var(--_swatch, currentColor))
   );
-  box-shadow: inset 0 0 0 var(--#{c.$prefix}-sys-stroke-hairline)
+  box-shadow: inset 0 0 0 #{t.role("stroke-hairline")}
     #{v("color-palette-edge-color")};
   cursor: pointer;
-  @include m.transition((outline-color, box-shadow));
+  @include m.motion((outline-color, box-shadow) "color");
 
   > input {
     @include m.own-box;
     display: block;
     position: absolute;
-    opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+    opacity: #{t.role("opacity-hidden")};
     pointer-events: none;
   }
 
@@ -182,25 +183,25 @@ $tokens: (
     content: "";
     display: none;
     position: absolute;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
     margin: auto;
     @include m.check-glyph(
       calc(#{v("color-palette-swatch-size")} * 0.6),
-      var(--#{c.$prefix}-sys-stroke-thick)
+      #{t.role("stroke-thick")}
     );
-    color: var(--#{c.$sys-prefix}-ref-palette-neutral100);
+    color: #{t.constant("color-palette-check-color")};
     mix-blend-mode: difference;
   }
 
   @include m.hover {
-    outline: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline);
-    outline-offset: var(--#{c.$prefix}-sys-stroke-thick);
+    outline: #{t.role("stroke-hairline")} solid #{t.role("color-border")};
+    outline-offset: #{t.role("stroke-thick")};
   }
 
   &:has(> input:checked) {
-    outline: var(--#{c.$prefix}-sys-stroke-thick) solid
+    outline: #{t.role("stroke-thick")} solid
       #{v("color-palette-selected-ring-color")};
-    outline-offset: var(--#{c.$prefix}-sys-stroke-thick);
+    outline-offset: #{t.role("stroke-thick")};
   }
 
   &:has(> input:checked)::after {
@@ -208,13 +209,13 @@ $tokens: (
   }
 
   &:has(> input:focus-visible) {
-    outline: var(--#{c.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-      var(--#{c.$sys-prefix}-sys-color-secondary);
-    outline-offset: var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset);
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("color-secondary")};
+    outline-offset: #{t.role("focus-ring-offset")};
   }
 
   &:has(> input:disabled) {
-    opacity: var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity);
+    opacity: #{t.role("disabled-content-opacity")};
     cursor: not-allowed;
   }
 }
@@ -224,12 +225,12 @@ $tokens: (
   --_swatch: transparent;
   background-image: linear-gradient(
     135deg,
-    transparent calc(50% - var(--#{c.$prefix}-sys-stroke-hairline)),
-    var(--#{c.$sys-prefix}-sys-color-error) calc(50% - var(--#{c.$prefix}-sys-stroke-hairline)),
-    var(--#{c.$sys-prefix}-sys-color-error) calc(50% + var(--#{c.$prefix}-sys-stroke-hairline)),
-    transparent calc(50% + var(--#{c.$prefix}-sys-stroke-hairline))
+    transparent calc(50% - #{t.role("stroke-hairline")}),
+    #{t.role("color-danger")} calc(50% - #{t.role("stroke-hairline")}),
+    #{t.role("color-danger")} calc(50% + #{t.role("stroke-hairline")}),
+    transparent calc(50% + #{t.role("stroke-hairline")})
   );
-  box-shadow: inset 0 0 0 var(--#{c.$prefix}-sys-stroke-hairline) var(--#{c.$sys-prefix}-sys-color-outline);
+  box-shadow: inset 0 0 0 #{t.role("stroke-hairline")} #{t.role("color-border")};
 }
 
 // Custom: a native color input as the visible circle (it shows its own
@@ -249,7 +250,7 @@ $tokens: (
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    padding: var(--#{c.$prefix}-sys-space-none);
+    padding: #{t.role("space-none")};
     border: none;
     border-radius: inherit;
     background-color: transparent;
@@ -262,19 +263,19 @@ $tokens: (
     }
 
     &::-webkit-color-swatch {
-      border: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline);
+      border: #{t.role("stroke-hairline")} solid #{t.role("color-border")};
       border-radius: inherit;
     }
 
     &::-moz-color-swatch {
-      border: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline);
+      border: #{t.role("stroke-hairline")} solid #{t.role("color-border")};
       border-radius: inherit;
     }
 
     &:focus-visible {
-      outline: var(--#{c.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-        var(--#{c.$sys-prefix}-sys-color-secondary);
-      outline-offset: var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset);
+      outline: #{t.role("focus-ring-width")} solid
+        #{t.role("color-secondary")};
+      outline-offset: #{t.role("focus-ring-offset")};
     }
   }
 
@@ -283,19 +284,19 @@ $tokens: (
     content: "";
     display: block;
     position: absolute;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
     margin: auto;
     inline-size: calc(#{v("color-palette-swatch-size")} / 2);
     block-size: calc(#{v("color-palette-swatch-size")} / 2);
     pointer-events: none;
-    color: var(--#{c.$sys-prefix}-ref-palette-neutral100);
+    color: #{t.constant("color-palette-check-color")};
     mix-blend-mode: difference;
     background-image:
       linear-gradient(currentColor, currentColor),
       linear-gradient(currentColor, currentColor);
     background-size:
-      100% var(--#{c.$prefix}-sys-stroke-thick),
-      var(--#{c.$prefix}-sys-stroke-thick) 100%;
+      100% #{t.role("stroke-thick")},
+      #{t.role("stroke-thick")} 100%;
     background-position: center;
     background-repeat: no-repeat;
   }

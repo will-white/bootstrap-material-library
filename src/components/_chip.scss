@@ -36,25 +36,26 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "chip-height": #{fn.rem(32)},
-  "chip-shape": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "chip-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "chip-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "chip-selected-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "chip-selected-label-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "chip-elevated-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
-  "chip-icon-size": var(--#{c.$prefix}-sys-icon-size-small),
-  "chip-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "chip-padding-inline-icon": var(--#{c.$prefix}-sys-space-2),
+  "chip-height": null,
+  "chip-shape": #{t.ref("radius-sm")},
+  "chip-outline-color": #{t.ref("color-border")},
+  "chip-label-color": #{t.ref("color-text")},
+  "chip-selected-container-color": #{t.ref("color-secondary-container")},
+  "chip-selected-label-color": #{t.ref("color-on-secondary-container")},
+  "chip-elevated-container-color": #{t.ref("color-surface-low")},
+  "chip-icon-size": #{t.ref("icon-size-small")},
+  "chip-padding-inline": #{t.ref("space-4")},
+  "chip-padding-inline-icon": #{t.ref("space-2")},
   // M3's input chip can lead with an avatar instead of an icon: 24dp round,
   // which is 4dp inside a 32dp chip on every side.
-  "chip-avatar-size": #{fn.rem(24)},
+  "chip-avatar-size": null,
 );
 
 @function v($name) {
@@ -70,10 +71,10 @@ $tokens: (
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   @include m.control-height(v("chip-height"));
   border-radius: #{v("chip-shape")};
-  border: var(--#{c.$prefix}-sys-stroke-hairline) solid #{v("chip-outline-color")};
+  border: #{t.role("stroke-hairline")} solid #{v("chip-outline-color")};
   padding-inline: #{v("chip-padding-inline")};
   background-color: transparent;
   cursor: pointer;
@@ -89,7 +90,7 @@ $tokens: (
   // An avatar is bigger than an icon -- 24dp inside a 32dp chip -- so it sits
   // 4dp from the leading edge rather than 8dp.
   &:has(> .#{c.$prefix}-chip__avatar:first-child) {
-    padding-inline-start: var(--#{c.$prefix}-sys-space-1);
+    padding-inline-start: #{t.role("space-1")};
   }
 }
 
@@ -104,10 +105,10 @@ $tokens: (
   flex: 0 0 auto;
   inline-size: #{v("chip-avatar-size")};
   block-size: #{v("chip-avatar-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   overflow: clip;
-  background-color: var(--#{c.$sys-prefix}-sys-color-primary-container);
-  color: var(--#{c.$sys-prefix}-sys-color-on-primary-container);
+  background-color: #{t.role("color-accent-container")};
+  color: #{t.role("color-on-accent-container")};
   // Initials, when there is no image.
   @include m.typescale("label-small");
 
@@ -124,15 +125,15 @@ $tokens: (
   --_content: #{v("chip-label-color")};
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   &:disabled,
   &.disabled {
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-container-opacity")},
       transparent
     );
   }
@@ -147,7 +148,7 @@ $tokens: (
 // checkbox drives every state through sibling selectors; the span fills the
 // chip and carries the state background.
 @mixin filter {
-  padding-inline: var(--#{c.$prefix}-sys-space-none);
+  padding-inline: #{t.role("space-none")};
   @include m.focus-ring-within(".#{c.$prefix}-chip__input");
 
   .#{c.$prefix}-chip__input {
@@ -160,13 +161,13 @@ $tokens: (
     --_container: transparent;
     --_content: #{v("chip-label-color")};
     --_state-color: var(--_content);
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+    --_state-opacity: #{t.role("state-none")};
 
     flex: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
     padding-inline: #{v("chip-padding-inline")};
     border-radius: inherit;
     block-size: 100%;
@@ -176,23 +177,23 @@ $tokens: (
       var(--_state-color) var(--_state-opacity),
       var(--_container)
     );
-    @include m.transition((background-color, color));
+    @include m.motion((background-color, color) "color");
 
     // CSS-drawn leading checkmark, revealed when checked.
     &::before {
       @include m.own-pseudo;
       content: "";
       display: none;
-      @include m.check-glyph(#{v("chip-icon-size")}, var(--#{c.$prefix}-sys-stroke-thick));
+      @include m.check-glyph(#{v("chip-icon-size")}, #{t.role("stroke-thick")});
     }
   }
 
   @include m.hover-selector(".#{c.$prefix}-chip__input:hover + .#{c.$prefix}-chip__label") {
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity);
+    --_state-opacity: #{t.role("state-hover-opacity")};
   }
 
   .#{c.$prefix}-chip__input:focus-visible + .#{c.$prefix}-chip__label {
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-focus-state-layer-opacity);
+    --_state-opacity: #{t.role("state-focus-opacity")};
   }
 
   .#{c.$prefix}-chip__input:active + .#{c.$prefix}-chip__label {
@@ -214,11 +215,11 @@ $tokens: (
   .#{c.$prefix}-chip__input:disabled + .#{c.$prefix}-chip__label {
     --_content: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       transparent
     );
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+    --_state-opacity: #{t.role("state-none")};
   }
 
   // Enhancement only: browsers without :has() keep the outline when checked.
@@ -232,10 +233,10 @@ $tokens: (
 @mixin input-chip {
   @include filter;
   color: #{v("chip-label-color")};
-  padding-inline-end: var(--#{c.$prefix}-sys-space-2);
+  padding-inline-end: #{t.role("space-2")};
 
   .#{c.$prefix}-chip__label {
-    padding-inline-end: var(--#{c.$prefix}-sys-space-none);
+    padding-inline-end: #{t.role("space-none")};
   }
 
   // Enhancement only: tint the remove icon with the selected label color.
@@ -255,21 +256,21 @@ $tokens: (
   inline-size: #{v("chip-icon-size")};
   block-size: #{v("chip-icon-size")};
   border: none;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
-  padding: var(--#{c.$prefix}-sys-space-none);
+  border-radius: #{t.role("radius-full")};
+  padding: #{t.role("space-none")};
   background-color: transparent;
   color: inherit;
   cursor: pointer;
   @include m.cross-icon(
-    calc(#{v("chip-icon-size")} - var(--#{c.$prefix}-sys-space-1)),
-    var(--#{c.$prefix}-sys-stroke-thick)
+    calc(#{v("chip-icon-size")} - #{t.role("space-1")}),
+    #{t.role("stroke-thick")}
   );
   @include m.focus-ring;
 
   @include m.hover {
     background-color: color-mix(
       in srgb,
-      currentColor var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity),
+      currentColor #{t.role("state-hover-opacity")},
       transparent
     );
   }

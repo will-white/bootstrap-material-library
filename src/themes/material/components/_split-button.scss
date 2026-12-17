@@ -1,0 +1,48 @@
+// Material values for the split-button component, applied over the base defaults in
+// src/components/_split-button.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "split-button-gap": #{fn.rem(2)},
+  "split-button-min-width": #{fn.rem(48)},
+  "split-button-height": #{fn.rem(40)},
+  "split-button-action-padding-start": #{fn.rem(16)},
+  "split-button-action-padding-end": #{fn.rem(12)},
+  "split-button-toggle-width": #{fn.rem(48)},
+  "split-button-toggle-padding-inline": #{fn.rem(13)},
+  "split-button-height-small": #{fn.rem(40)},
+  "split-button-action-padding-start-small": #{fn.rem(16)},
+  "split-button-action-padding-end-small": #{fn.rem(12)},
+  "split-button-toggle-width-small": #{fn.rem(48)},
+  "split-button-toggle-padding-inline-small": #{fn.rem(13)},
+  "split-button-height-xs": #{fn.rem(32)},
+  "split-button-action-padding-start-xs": #{fn.rem(12)},
+  "split-button-action-padding-end-xs": #{fn.rem(10)},
+  "split-button-toggle-width-xs": #{fn.rem(48)},
+  "split-button-toggle-padding-inline-xs": #{fn.rem(13)},
+  "split-button-height-medium": #{fn.rem(56)},
+  "split-button-action-padding-start-medium": #{fn.rem(24)},
+  "split-button-action-padding-end-medium": #{fn.rem(24)},
+  "split-button-toggle-width-medium": #{fn.rem(56)},
+  "split-button-toggle-padding-inline-medium": #{fn.rem(15)},
+  "split-button-chevron-size-medium": #{fn.rem(12)},
+  "split-button-height-large": #{fn.rem(96)},
+  "split-button-action-padding-start-large": #{fn.rem(48)},
+  "split-button-action-padding-end-large": #{fn.rem(48)},
+  "split-button-toggle-width-large": #{fn.rem(96)},
+  "split-button-toggle-padding-inline-large": #{fn.rem(29)},
+  "split-button-chevron-size-large": #{fn.rem(16)},
+  "split-button-height-xl": #{fn.rem(136)},
+  "split-button-action-padding-start-xl": #{fn.rem(64)},
+  "split-button-action-padding-end-xl": #{fn.rem(64)},
+  "split-button-toggle-width-xl": #{fn.rem(136)},
+  "split-button-toggle-padding-inline-xl": #{fn.rem(43)},
+  "split-button-chevron-size-xl": #{fn.rem(20)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

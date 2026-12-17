@@ -29,20 +29,21 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "drawer-width": #{fn.rem(360)},
-  "drawer-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
-  "drawer-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "drawer-item-height": #{fn.rem(56)},
-  "drawer-item-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "drawer-active-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "drawer-active-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "drawer-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
+  "drawer-width": null,
+  "drawer-container-color": #{t.ref("color-surface-low")},
+  "drawer-content-color": #{t.ref("color-text")},
+  "drawer-item-height": null,
+  "drawer-item-color": #{t.ref("color-text-muted")},
+  "drawer-active-container-color": #{t.ref("color-secondary-container")},
+  "drawer-active-color": #{t.ref("color-on-secondary-container")},
+  "drawer-shape": #{t.ref("radius-lg")},
 );
 
 @function v($name) {
@@ -57,9 +58,9 @@ $tokens: (
   inline-size: #{v("drawer-width")};
   max-inline-size: 80%;
   block-size: 100%;
-  padding: var(--#{c.$prefix}-sys-space-3);
+  padding: #{t.role("space-3")};
   background-color: #{v("drawer-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("drawer-container-color")};
+  #{t.prop("container-color")}: #{v("drawer-container-color")};
   color: #{v("drawer-content-color")};
   overflow-y: auto;
 }
@@ -70,9 +71,9 @@ $tokens: (
   @include container;
   // The UA's <dialog> layout, restated because the box is owned (see dialog).
   position: absolute;
-  inset-inline: var(--#{c.$prefix}-sys-space-none);
+  inset-inline: #{t.role("space-none")};
   overflow: auto;
-  margin: var(--#{c.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
   margin-inline-end: auto;
 
   &:not([open]) {
@@ -81,7 +82,7 @@ $tokens: (
 
   &:modal {
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
   }
   block-size: 100%;
   max-block-size: 100%;
@@ -93,7 +94,7 @@ $tokens: (
   &::backdrop {
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-scrim) var(--#{c.$prefix}-sys-opacity-scrim),
+      #{t.role("color-scrim")} #{t.role("opacity-scrim")},
       transparent
     );
   }
@@ -101,8 +102,8 @@ $tokens: (
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
       transition-property: translate, display, overlay;
-      transition-duration: var(--#{c.$sys-prefix}-sys-motion-duration-medium2);
-      transition-timing-function: var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate);
+      transition-duration: #{m.duration("enter", "modal-drawer")};
+      transition-timing-function: #{m.easing("enter", "modal-drawer")};
       transition-behavior: allow-discrete;
       translate: 0 0;
 
@@ -122,16 +123,16 @@ $tokens: (
 
   display: flex;
   align-items: center;
-  gap: var(--#{c.$prefix}-sys-space-3);
+  gap: #{t.role("space-3")};
   @include m.control-height(v("drawer-item-height"));
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  padding-inline: #{t.role("space-4")};
+  border-radius: #{t.role("radius-full")};
   text-decoration: none;
   cursor: pointer;
   @include m.typescale("label-large");
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   &.active,
   &[aria-current="page"] {
@@ -147,8 +148,8 @@ $tokens: (
   display: block;
   @include m.typescale("title-small");
   color: #{v("drawer-item-color")};
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
-  padding-block: var(--#{c.$prefix}-sys-space-3) var(--#{c.$prefix}-sys-space-2);
+  padding-inline: #{t.role("space-4")};
+  padding-block: #{t.role("space-3")} #{t.role("space-2")};
 }
 
 // Trailing badge (label-large count) inside an item.

@@ -1,0 +1,16 @@
+// Material values for the layout component, applied over the base defaults in
+// src/components/_layout.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "layout-list-width": #{fn.rem(360)},
+  "layout-supporting-width": #{fn.rem(360)},
+  "layout-feed-min": #{fn.rem(280)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

@@ -40,33 +40,34 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "fab-size": #{fn.rem(56)},
-  "fab-size-small": #{fn.rem(40)},
-  "fab-size-medium": #{fn.rem(80)},
-  "fab-size-large": #{fn.rem(96)},
-  "fab-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "fab-shape-small": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "fab-shape-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "fab-shape-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "fab-container-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "fab-content-color": var(--#{c.$sys-prefix}-sys-color-on-primary-container),
-  "fab-secondary-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "fab-secondary-content-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "fab-tertiary-container-color": var(--#{c.$sys-prefix}-sys-color-tertiary-container),
-  "fab-tertiary-content-color": var(--#{c.$sys-prefix}-sys-color-on-tertiary-container),
-  "fab-surface-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-high),
-  "fab-surface-content-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "fab-icon-size": var(--#{c.$prefix}-sys-icon-size),
-  "fab-icon-size-medium": #{fn.rem(28)},
-  "fab-icon-size-large": #{fn.rem(36)},
-  "fab-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "fab-icon-gap": var(--#{c.$prefix}-sys-space-2),
+  "fab-size": null,
+  "fab-size-small": null,
+  "fab-size-medium": null,
+  "fab-size-large": null,
+  "fab-shape": #{t.ref("radius-lg")},
+  "fab-shape-small": #{t.ref("radius-md")},
+  "fab-shape-medium": #{t.ref("radius-lg")},
+  "fab-shape-large": #{t.ref("radius-xl")},
+  "fab-container-color": #{t.ref("color-accent-container")},
+  "fab-content-color": #{t.ref("color-on-accent-container")},
+  "fab-secondary-container-color": #{t.ref("color-secondary-container")},
+  "fab-secondary-content-color": #{t.ref("color-on-secondary-container")},
+  "fab-tertiary-container-color": #{t.ref("color-tertiary-container")},
+  "fab-tertiary-content-color": #{t.ref("color-on-tertiary-container")},
+  "fab-surface-container-color": #{t.ref("color-surface-high")},
+  "fab-surface-content-color": #{t.ref("color-accent")},
+  "fab-icon-size": #{t.ref("icon-size")},
+  "fab-icon-size-medium": null,
+  "fab-icon-size-large": null,
+  "fab-padding-inline": #{t.ref("space-4")},
+  "fab-icon-gap": #{t.ref("space-2")},
 );
 
 @function v($name) {
@@ -89,7 +90,7 @@ $tokens: (
   justify-content: center;
   @include m.control-height(v("fab-size"));
   width: calc(
-    #{v("fab-size")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{v("fab-size")} + #{t.role("density")} * #{t.role("density-step")}
   );
   border: none;
   border-radius: #{v("fab-shape")};
@@ -102,7 +103,7 @@ $tokens: (
   @include m.elevation(3);
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, box-shadow));
+  @include m.motion((background-color, box-shadow) "color");
   @include m.forced-colors-border;
 
   @include m.hover {
@@ -127,7 +128,7 @@ $tokens: (
 @mixin small {
   @include m.control-height(v("fab-size-small"));
   width: calc(
-    #{v("fab-size-small")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{v("fab-size-small")} + #{t.role("density")} * #{t.role("density-step")}
   );
   border-radius: #{v("fab-shape-small")};
   // 40px container: expand the hit area to the accessibility floor.
@@ -137,7 +138,7 @@ $tokens: (
 @mixin medium {
   @include m.control-height(v("fab-size-medium"));
   width: calc(
-    #{v("fab-size-medium")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{v("fab-size-medium")} + #{t.role("density")} * #{t.role("density-step")}
   );
   border-radius: #{v("fab-shape-medium")};
 
@@ -154,7 +155,7 @@ $tokens: (
 @mixin large {
   @include m.control-height(v("fab-size-large"));
   width: calc(
-    #{v("fab-size-large")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{v("fab-size-large")} + #{t.role("density")} * #{t.role("density-step")}
   );
   border-radius: #{v("fab-shape-large")};
 
@@ -206,9 +207,9 @@ $tokens: (
 // Viewport-anchored placement (the classic bottom-end corner FAB).
 @mixin fixed {
   position: fixed;
-  inset-block-end: var(--#{c.$prefix}-sys-space-4);
-  inset-inline-end: var(--#{c.$prefix}-sys-space-4);
-  z-index: var(--#{c.$prefix}-sys-z-raised);
+  inset-block-end: #{t.role("space-4")};
+  inset-inline-end: #{t.role("space-4")};
+  z-index: #{t.role("z-raised")};
 }
 
 @mixin classes {

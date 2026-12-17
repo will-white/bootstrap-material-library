@@ -1,0 +1,17 @@
+// Material values for the navigation-bar component, applied over the base defaults in
+// src/components/_navigation-bar.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "nav-bar-height": #{fn.rem(80)},
+  "nav-bar-item-max-width": #{fn.rem(104)},
+  "nav-bar-pill-width": #{fn.rem(64)},
+  "nav-bar-pill-height": #{fn.rem(32)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

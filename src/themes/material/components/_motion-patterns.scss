@@ -1,0 +1,25 @@
+// Material values for the motion-pattern utilities (src/utilities/
+// _motion-patterns.scss). Source: Material Design 3 transition patterns
+// (m3.material.io/styles/motion/transitions/transition-patterns) and Material
+// Motion's 30dp shared-axis travel; these are the values the utilities used
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+$tokens: (
+  "pattern-axis-distance": 30px,
+  "pattern-z-in": 0.8,
+  "pattern-z-out": 1.1,
+  "pattern-fade-through-scale": 0.92,
+  "pattern-fade-scale": 0.8,
+);
+
+$motion: (
+  "pattern": ("motion-duration-medium2", "motion-easing-emphasized"),
+  "pattern-out": ("motion-duration-medium2", "motion-easing-emphasized-accelerate"),
+  // M3's plain fade: in over 150ms, out on short1 (the ramp's neighbour of
+  // the spec's 75ms) so the exit stays faster than the entrance.
+  "pattern-fade": ("motion-duration-short3", "motion-easing-emphasized-decelerate"),
+  "pattern-fade-out": ("motion-duration-short1", "motion-easing-emphasized-accelerate"),
+  "view-transition": ("motion-duration-medium4", "motion-easing-emphasized"),
+);

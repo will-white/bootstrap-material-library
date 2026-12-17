@@ -33,21 +33,22 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "loading-indicator-size": #{fn.rem(48)},
-  "loading-indicator-size-small": #{fn.rem(32)},
-  "loading-indicator-size-large": #{fn.rem(64)},
-  "loading-indicator-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "loading-indicator-container-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "loading-indicator-contained-color": var(--#{c.$sys-prefix}-sys-color-on-primary-container),
-  "loading-indicator-container-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "loading-indicator-container-padding": #{fn.rem(5)},
-  "loading-indicator-cycle": calc(var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4) * 4),
+  "loading-indicator-size": null,
+  "loading-indicator-size-small": null,
+  "loading-indicator-size-large": null,
+  "loading-indicator-color": #{t.ref("color-accent")},
+  "loading-indicator-container-color": #{t.ref("color-accent-container")},
+  "loading-indicator-contained-color": #{t.ref("color-on-accent-container")},
+  "loading-indicator-container-shape": #{t.ref("radius-full")},
+  "loading-indicator-container-padding": null,
+  "loading-indicator-cycle": null,
 );
 
 @function v($name) {
@@ -104,7 +105,7 @@ $-vertices: 24;
   @include m.typescale("body-medium"); // text-less, but its ::before inherits the font
   --_container: transparent;
   --_content: #{v("loading-indicator-color")};
-  --_padding: var(--#{c.$prefix}-sys-space-none);
+  --_padding: #{t.role("space-none")};
 
   display: inline-block;
   inline-size: #{v("loading-indicator-size")};
@@ -152,10 +153,10 @@ $-vertices: 24;
       animation:
         #{c.$prefix}-loading-indicator-morph
           #{v("loading-indicator-cycle")}
-          var(--#{c.$sys-prefix}-sys-motion-easing-emphasized) infinite,
+          #{m.easing("loop", "loading-morph")} infinite,
         #{c.$prefix}-loading-indicator-turn
           #{v("loading-indicator-cycle")}
-          var(--#{c.$sys-prefix}-sys-motion-easing-linear) infinite;
+          #{m.easing("loop", "loading-turn")} infinite;
     }
   }
 }

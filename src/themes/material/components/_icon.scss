@@ -1,0 +1,16 @@
+// Material values for the icon component, applied over the base defaults in
+// src/components/_icon.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  // Small icon turns (chevrons, toggles): the fast spatial spring.
+  "icon-turn": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
+);

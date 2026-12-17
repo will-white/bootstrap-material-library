@@ -44,6 +44,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "navigation-bar" as nav-bar;
 @use "navigation-rail" as rail;
 @use "navigation-drawer" as drawer;
@@ -53,15 +54,15 @@
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "layout-padding": var(--#{c.$prefix}-sys-space-4),
-  "layout-pane-gap": var(--#{c.$prefix}-sys-space-6),
-  "layout-list-width": #{fn.rem(360)},
-  "layout-supporting-width": #{fn.rem(360)},
-  "layout-feed-min": #{fn.rem(280)},
-  "pane-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
-  "pane-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "pane-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "pane-padding": var(--#{c.$prefix}-sys-space-4),
+  "layout-padding": #{t.ref("space-4")},
+  "layout-pane-gap": #{t.ref("space-6")},
+  "layout-list-width": null,
+  "layout-supporting-width": null,
+  "layout-feed-min": null,
+  "pane-container-color": #{t.ref("color-surface-low")},
+  "pane-content-color": #{t.ref("color-text")},
+  "pane-shape": #{t.ref("radius-lg")},
+  "pane-padding": #{t.ref("space-4")},
 );
 
 @function v($name) {
@@ -98,7 +99,7 @@ $tokens: (
   $min: -min($class);
   $max: null;
   @if $i < list.length($keys) {
-    $max: -min(list.nth($keys, $i + 1)) - 0.02px;
+    $max: -min(list.nth($keys, $i + 1)) - 0.02px; // static-ok: media-range epsilon, not a design value
   }
   @if $min == 0 and $max == null {
     @content;
@@ -131,7 +132,7 @@ $tokens: (
   padding: #{v("layout-padding")};
 
   @include at("medium") {
-    --#{c.$prefix}-layout-padding: var(--#{c.$prefix}-sys-space-6);
+    --#{c.$prefix}-layout-padding: #{t.role("space-6")};
   }
 }
 
@@ -164,7 +165,7 @@ $tokens: (
   padding: #{v("pane-padding")};
   border-radius: #{v("pane-shape")};
   background-color: #{v("pane-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("pane-container-color")};
+  #{t.prop("container-color")}: #{v("pane-container-color")};
   color: #{v("pane-content-color")};
 }
 
@@ -177,11 +178,11 @@ $tokens: (
   min-block-size: 100vh;
   min-block-size: 100dvh;
   padding-block-end: calc(
-    #{nav-bar.v("nav-bar-height")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{nav-bar.v("nav-bar-height")} + #{t.role("density")} * #{t.role("density-step")}
   );
 
   @include at("medium") {
-    padding-block-end: var(--#{c.$prefix}-sys-space-none);
+    padding-block-end: #{t.role("space-none")};
     padding-inline-start: #{rail.v("rail-width")};
   }
 
@@ -218,7 +219,7 @@ $tokens: (
     @include rail.fixed;
     justify-content: flex-start;
     inset-block-end: auto;
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
 
     #{$item} {
       @include rail.item($icon);
@@ -237,9 +238,9 @@ $tokens: (
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--#{c.$prefix}-sys-space-none);
+    gap: #{t.role("space-none")};
     max-inline-size: none;
-    padding: var(--#{c.$prefix}-sys-space-3);
+    padding: #{t.role("space-3")};
 
     #{$item} {
       @include drawer.item;
@@ -250,16 +251,16 @@ $tokens: (
       text-align: start;
 
       @include m.hover {
-        --_state-opacity: var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity);
+        --_state-opacity: #{t.role("state-hover-opacity")};
       }
     }
 
     #{$icon} {
       --_container: transparent;
-      --_state-opacity: var(--#{c.$sys-prefix}-sys-state-none);
-      inline-size: var(--#{c.$prefix}-sys-icon-size);
-      block-size: var(--#{c.$prefix}-sys-icon-size);
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      --_state-opacity: #{t.role("state-none")};
+      inline-size: #{t.role("icon-size")};
+      block-size: #{t.role("icon-size")};
+      border-radius: #{t.role("radius-none")};
       background-color: transparent;
       color: inherit;
     }

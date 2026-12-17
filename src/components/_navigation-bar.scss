@@ -33,21 +33,22 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "nav-bar-height": #{fn.rem(80)},
-  "nav-bar-item-max-width": #{fn.rem(104)},
-  "nav-bar-pill-width": #{fn.rem(64)},
-  "nav-bar-pill-height": #{fn.rem(32)},
-  "nav-bar-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
-  "nav-bar-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "nav-bar-active-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "nav-bar-active-icon-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "nav-bar-active-icon-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
+  "nav-bar-height": null,
+  "nav-bar-item-max-width": null,
+  "nav-bar-pill-width": null,
+  "nav-bar-pill-height": null,
+  "nav-bar-container-color": #{t.ref("color-surface-container")},
+  "nav-bar-label-color": #{t.ref("color-text-muted")},
+  "nav-bar-active-label-color": #{t.ref("color-text")},
+  "nav-bar-active-icon-container-color": #{t.ref("color-secondary-container")},
+  "nav-bar-active-icon-color": #{t.ref("color-on-secondary-container")},
 );
 
 @function v($name) {
@@ -62,17 +63,17 @@ $tokens: (
   align-items: stretch;
   justify-content: space-around;
   @include m.control-height(v("nav-bar-height"));
-  padding-inline: var(--#{c.$prefix}-sys-space-2);
+  padding-inline: #{t.role("space-2")};
   background-color: #{v("nav-bar-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("nav-bar-container-color")};
+  #{t.prop("container-color")}: #{v("nav-bar-container-color")};
 }
 
 // Pinned to the bottom of the viewport.
 @mixin fixed {
   position: fixed;
-  inset-block-end: var(--#{c.$prefix}-sys-space-none);
-  inset-inline: var(--#{c.$prefix}-sys-space-none);
-  z-index: var(--#{c.$prefix}-sys-z-nav);
+  inset-block-end: #{t.role("space-none")};
+  inset-inline: #{t.role("space-none")};
+  z-index: #{t.role("z-nav")};
 }
 
 // One destination (an <a>). The state layer lives on the child pill and is
@@ -85,7 +86,7 @@ $tokens: (
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--#{c.$prefix}-sys-space-1);
+  gap: #{t.role("space-1")};
   max-inline-size: #{v("nav-bar-item-max-width")};
   color: #{v("nav-bar-label-color")};
   text-decoration: none;
@@ -93,11 +94,11 @@ $tokens: (
   -webkit-tap-highlight-color: transparent;
   @include m.typescale("label-medium");
   @include m.focus-ring;
-  @include m.transition((color));
+  @include m.motion((color) "color");
 
   @media (hover: hover) {
     &:hover #{$icon} {
-      --_state-opacity: var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity);
+      --_state-opacity: #{t.role("state-hover-opacity")};
     }
   }
 
@@ -126,28 +127,28 @@ $tokens: (
   --_container: transparent;
   --_content: #{v("nav-bar-label-color")};
   --_state-color: var(--_content);
-  --_state-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+  --_state-opacity: #{t.role("state-none")};
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
   inline-size: #{v("nav-bar-pill-width")};
   block-size: #{v("nav-bar-pill-height")};
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  border-radius: #{t.role("radius-full")};
   color: var(--_content);
   background-color: color-mix(
     in srgb,
     var(--_state-color) var(--_state-opacity),
     var(--_container)
   );
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   > svg,
   > img,
   > .#{c.$prefix}-icon {
-    inline-size: var(--#{c.$prefix}-sys-icon-size);
-    font-size: var(--#{c.$prefix}-sys-icon-size);
-    block-size: var(--#{c.$prefix}-sys-icon-size);
+    inline-size: #{t.role("icon-size")};
+    font-size: #{t.role("icon-size")};
+    block-size: #{t.role("icon-size")};
   }
 }
 

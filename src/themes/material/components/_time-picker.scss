@@ -1,0 +1,21 @@
+// Material values for the time-picker component, applied over the base defaults in
+// src/components/_time-picker.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "time-picker-field-width": #{fn.rem(96)},
+  "time-picker-field-height": #{fn.rem(72)},
+  "time-picker-period-width": #{fn.rem(52)},
+  "time-picker-dial-size": #{fn.rem(256)},
+  "time-picker-dial-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
+  "time-picker-dial-number-size": #{fn.rem(48)},
+  "time-picker-dial-hand-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "time-picker-dial-selected-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

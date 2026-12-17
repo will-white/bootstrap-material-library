@@ -14,7 +14,7 @@
 @use "sass:map";
 @use "sass:math";
 @use "sass:string";
-@use "../config";
+@use "../../../config";
 
 // contrast level -> index into a curve (low, standard, medium, high)
 $levels: ("standard": 2, "medium": 3, "high": 4);

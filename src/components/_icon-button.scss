@@ -57,48 +57,49 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "icon-btn-size": #{fn.rem(40)},
-  "icon-btn-size-small": #{fn.rem(40)},
-  "icon-btn-size-xs": #{fn.rem(32)},
-  "icon-btn-size-medium": #{fn.rem(56)},
-  "icon-btn-size-large": #{fn.rem(96)},
-  "icon-btn-size-xl": #{fn.rem(136)},
-  "icon-btn-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "icon-btn-shape-square": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "icon-btn-shape-square-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "icon-btn-shape-square-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "icon-btn-shape-pressed": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "icon-btn-shape-pressed-medium": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "icon-btn-shape-pressed-large": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "icon-btn-shape-selected": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "icon-btn-shape-selected-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "icon-btn-shape-selected-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "icon-btn-icon-size": var(--#{c.$prefix}-sys-icon-size),
-  "icon-btn-icon-size-xs": #{fn.rem(20)},
-  "icon-btn-icon-size-large": #{fn.rem(32)},
-  "icon-btn-icon-size-xl": #{fn.rem(40)},
+  "icon-btn-size": null,
+  "icon-btn-size-small": null,
+  "icon-btn-size-xs": null,
+  "icon-btn-size-medium": null,
+  "icon-btn-size-large": null,
+  "icon-btn-size-xl": null,
+  "icon-btn-shape": #{t.ref("radius-full")},
+  "icon-btn-shape-square": #{t.ref("radius-md")},
+  "icon-btn-shape-square-medium": #{t.ref("radius-lg")},
+  "icon-btn-shape-square-large": #{t.ref("radius-xl")},
+  "icon-btn-shape-pressed": #{t.ref("radius-sm")},
+  "icon-btn-shape-pressed-medium": #{t.ref("radius-md")},
+  "icon-btn-shape-pressed-large": #{t.ref("radius-lg")},
+  "icon-btn-shape-selected": #{t.ref("radius-md")},
+  "icon-btn-shape-selected-medium": #{t.ref("radius-lg")},
+  "icon-btn-shape-selected-large": #{t.ref("radius-xl")},
+  "icon-btn-icon-size": #{t.ref("icon-size")},
+  "icon-btn-icon-size-xs": null,
+  "icon-btn-icon-size-large": null,
+  "icon-btn-icon-size-xl": null,
   "icon-btn-icon-optical-size": 24,
   "icon-btn-icon-optical-size-xs": 20,
   "icon-btn-icon-optical-size-large": 32,
   "icon-btn-icon-optical-size-xl": 40,
-  "icon-btn-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "icon-btn-selected-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "icon-btn-color": #{t.ref("color-text-muted")},
+  "icon-btn-selected-color": #{t.ref("color-accent")},
   "icon-btn-selected-container-color": transparent,
-  "icon-btn-filled-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "icon-btn-filled-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "icon-btn-tonal-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "icon-btn-tonal-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "icon-btn-outlined-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "icon-btn-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
-  "icon-btn-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "icon-btn-outlined-selected-container-color": var(--#{c.$sys-prefix}-sys-color-inverse-surface),
-  "icon-btn-outlined-selected-color": var(--#{c.$sys-prefix}-sys-color-inverse-on-surface),
+  "icon-btn-filled-container-color": #{t.ref("color-accent")},
+  "icon-btn-filled-color": #{t.ref("color-on-accent")},
+  "icon-btn-tonal-container-color": #{t.ref("color-secondary-container")},
+  "icon-btn-tonal-color": #{t.ref("color-on-secondary-container")},
+  "icon-btn-outlined-color": #{t.ref("color-text-muted")},
+  "icon-btn-outline-width": #{t.ref("stroke-hairline")},
+  "icon-btn-outline-color": #{t.ref("color-border")},
+  "icon-btn-outlined-selected-container-color": #{t.ref("color-inverse-surface")},
+  "icon-btn-outlined-selected-color": #{t.ref("color-on-inverse-surface")},
 );
 
 @function v($name) {
@@ -125,9 +126,9 @@ $tokens: (
   @include m.control-height(v("icon-btn-size"));
   // Width mirrors the density-adjusted height so the control stays square.
   inline-size: calc(
-    #{v("icon-btn-size")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{v("icon-btn-size")} + #{t.role("density")} * #{t.role("density-step")}
   );
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   border: none;
   @include m.pill-radius(v("icon-btn-size"));
   border-radius: m.pill(#{v("icon-btn-shape")});
@@ -139,11 +140,7 @@ $tokens: (
   @include m.state-layer;
   @include m.focus-ring;
   @include m.touch-target;
-  @include m.transition(
-    (background-color, color),
-    $spring-properties: (border-radius),
-    $spring: "fast-spatial"
-  );
+  @include m.motion((background-color, color) "color", (border-radius) "press");
   @include m.forced-colors-border;
 
   > svg,
@@ -248,8 +245,8 @@ $tokens: (
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-container-opacity")},
       transparent
     );
   }
@@ -306,7 +303,7 @@ $tokens: (
   // Square toggles morph the other way: round when selected.
   &[aria-pressed="true"],
   #{$check}:checked + & {
-    border-radius: m.pill(var(--#{c.$sys-prefix}-sys-shape-corner-full));
+    border-radius: m.pill(#{t.role("radius-full")});
   }
 }
 

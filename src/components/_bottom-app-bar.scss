@@ -20,15 +20,16 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "bottom-app-bar-height": #{fn.rem(80)},
-  "bottom-app-bar-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
-  "bottom-app-bar-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
+  "bottom-app-bar-height": null,
+  "bottom-app-bar-container-color": #{t.ref("color-surface-container")},
+  "bottom-app-bar-content-color": #{t.ref("color-text")},
 );
 
 @function v($name) {
@@ -41,11 +42,11 @@ $tokens: (
   @include m.own-box;
   display: flex;
   align-items: center;
-  gap: var(--#{c.$prefix}-sys-space-2);
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
+  gap: #{t.role("space-2")};
+  padding-inline: #{t.role("space-4")};
   @include m.control-height(v("bottom-app-bar-height"));
   background-color: #{v("bottom-app-bar-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("bottom-app-bar-container-color")};
+  #{t.prop("container-color")}: #{v("bottom-app-bar-container-color")};
   color: #{v("bottom-app-bar-content-color")};
 }
 
@@ -59,9 +60,9 @@ $tokens: (
 // Pinned to the bottom of the viewport.
 @mixin fixed {
   position: fixed;
-  inset-block-end: var(--#{c.$prefix}-sys-space-none);
-  inset-inline: var(--#{c.$prefix}-sys-space-none);
-  z-index: var(--#{c.$prefix}-sys-z-nav);
+  inset-block-end: #{t.role("space-none")};
+  inset-inline: #{t.role("space-none")};
+  z-index: #{t.role("z-nav")};
 }
 
 @mixin classes {

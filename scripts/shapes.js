@@ -1,4 +1,4 @@
-// Generates src/_shape-library.scss: M3 Expressive's shape library as CSS
+// Generates src/themes/material/_shape-library.scss: M3 Expressive's shape library as CSS
 // clip-path polygons.
 //
 // M3 defines these 35 shapes as ROUNDED POLYGONS -- a vertex list plus a
@@ -23,7 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const OUT = path.join(__dirname, '..', 'src', '_shape-library.scss');
+const OUT = path.join(__dirname, '..', 'src', 'themes', 'material', '_shape-library.scss');
 const SAMPLES = 56;
 
 // --- geometry ---------------------------------------------------------------

@@ -1,0 +1,27 @@
+// Material values for the date-picker component, applied over the base defaults in
+// src/components/_date-picker.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  // Constants: the docked picker's width and day-cell size.
+  "date-picker-docked-width": #{fn.rem(360)},
+  "date-picker-docked-cell-size": #{fn.rem(48)},
+  "date-picker-width": #{fn.rem(360)},
+  "date-picker-modal-width": #{fn.rem(328)},
+  "date-picker-header-height": #{fn.rem(120)},
+  "date-picker-cell-size": #{fn.rem(48)},
+  "date-picker-day-size": #{fn.rem(40)},
+  "date-picker-year-width": #{fn.rem(72)},
+  "date-picker-year-height": #{fn.rem(36)},
+  "date-picker-years-height": #{fn.rem(280)},
+  "date-picker-supporting-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "date-picker-headline-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
+  "date-picker-divider-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

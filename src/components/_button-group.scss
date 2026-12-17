@@ -49,6 +49,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "button";
 @use "icon-button";
 
@@ -60,13 +61,13 @@ $members: ".#{c.$prefix}-btn, .#{c.$prefix}-icon-btn";
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "button-group-gap": var(--#{c.$prefix}-sys-space-2),
-  "button-group-connected-gap": #{fn.rem(2)},
-  "button-group-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "button-group-inner-shape": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "button-group-selected-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "button-group-selected-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "button-group-selected-label-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
+  "button-group-gap": #{t.ref("space-2")},
+  "button-group-connected-gap": null,
+  "button-group-shape": #{t.ref("radius-full")},
+  "button-group-inner-shape": #{t.ref("radius-sm")},
+  "button-group-selected-shape": #{t.ref("radius-full")},
+  "button-group-selected-container-color": #{t.ref("color-accent")},
+  "button-group-selected-label-color": #{t.ref("color-on-accent")},
 );
 
 @function v($name) {
@@ -136,14 +137,14 @@ $tokens: (
   @include m.own-box;
   display: block;
   position: absolute;
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   pointer-events: none;
 
   // Same indicator as m.focus-ring, drawn on the sibling label.
   &:focus-visible + :is(#{$members}) {
-    outline: var(--#{c.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-      var(--#{c.$sys-prefix}-sys-color-secondary);
-    outline-offset: var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset);
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("color-secondary")};
+    outline-offset: #{t.role("focus-ring-offset")};
   }
 
   &:disabled + :is(#{$members}) {
@@ -165,7 +166,7 @@ $tokens: (
   --#{c.$prefix}-btn-height: #{button.v("btn-height-small")};
   --#{c.$prefix}-btn-padding-inline: #{button.v("btn-padding-inline-small")};
   --#{c.$prefix}-icon-btn-size: #{button.v("btn-height-small")};
-  --#{c.$prefix}-icon-btn-icon-size: var(--#{c.$prefix}-sys-icon-size-small);
+  --#{c.$prefix}-icon-btn-icon-size: #{t.role("icon-size-small")};
 
   > .#{c.$prefix}-btn {
     @include m.typescale("label-medium");

@@ -19,20 +19,21 @@
 
 @use "../config" as c;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "card-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
-  "card-filled-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
-  "card-outlined-container-color": var(--#{c.$sys-prefix}-sys-color-surface),
-  "card-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "card-shape": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "card-padding": var(--#{c.$prefix}-sys-space-4),
-  "card-outline-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
-  "card-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
+  "card-container-color": #{t.ref("color-surface-low")},
+  "card-filled-container-color": #{t.ref("color-surface-highest")},
+  "card-outlined-container-color": #{t.ref("color-surface")},
+  "card-content-color": #{t.ref("color-text")},
+  "card-shape": #{t.ref("radius-md")},
+  "card-padding": #{t.ref("space-4")},
+  "card-outline-color": #{t.ref("color-border-subtle")},
+  "card-outline-width": #{t.ref("stroke-hairline")},
 );
 
 @function v($name) {
@@ -50,7 +51,7 @@ $tokens: (
   flex-direction: column;
   position: relative;
   background-color: var(--_container);
-  --#{c.$prefix}-sys-container-color: var(--_container);
+  #{t.prop("container-color")}: var(--_container);
   color: var(--_content);
   border-radius: #{v("card-shape")};
   overflow: clip;
@@ -81,7 +82,7 @@ $tokens: (
   text-decoration: none;
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, box-shadow));
+  @include m.motion((background-color, box-shadow) "color");
 
   @include m.hover {
     @include m.elevation(2);
@@ -108,10 +109,10 @@ $tokens: (
   #{$root}__actions {
     @include m.own-region;
     display: flex;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
     justify-content: flex-end;
     padding: #{v("card-padding")};
-    padding-block-start: var(--#{c.$prefix}-sys-space-none);
+    padding-block-start: #{t.role("space-none")};
   }
 }
 
@@ -124,13 +125,13 @@ $tokens: (
     h4 {
       @include m.typescale("title-large");
       color: var(--_content);
-      margin-block-end: var(--#{c.$prefix}-sys-space-1);
+      margin-block-end: #{t.role("space-1")};
     }
 
     p {
       @include m.typescale("body-medium");
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
-      margin-block: var(--#{c.$prefix}-sys-space-1);
+      color: #{t.role("color-text-muted")};
+      margin-block: #{t.role("space-1")};
     }
 
     img {

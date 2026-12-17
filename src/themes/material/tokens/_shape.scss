@@ -5,9 +5,9 @@
 
 @use "sass:list";
 @use "sass:map";
-@use "../config";
-@use "../functions" as fn;
-@use "../mixins" as m;
+@use "../../../config";
+@use "../../../functions" as fn;
+@use "../../../mixins" as m;
 
 // name -> px radius
 $corners: (

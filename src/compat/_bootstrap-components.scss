@@ -12,9 +12,11 @@
 // ============================================================================
 
 @use "sass:list";
+@use "sass:map";
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "../components/button";
 @use "../components/button-group";
 @use "../components/icon-button";
@@ -42,52 +44,52 @@
 // Theme-color loops: name -> (color, on-color, container, on-container).
 $-themes: (
   "primary": (
-    --#{c.$sys-prefix}-sys-color-primary,
-    --#{c.$sys-prefix}-sys-color-on-primary,
-    --#{c.$sys-prefix}-sys-color-primary-container,
-    --#{c.$sys-prefix}-sys-color-on-primary-container,
+    #{t.prop("color-accent")},
+    #{t.prop("color-on-accent")},
+    #{t.prop("color-accent-container")},
+    #{t.prop("color-on-accent-container")},
   ),
   "secondary": (
-    --#{c.$sys-prefix}-sys-color-secondary,
-    --#{c.$sys-prefix}-sys-color-on-secondary,
-    --#{c.$sys-prefix}-sys-color-secondary-container,
-    --#{c.$sys-prefix}-sys-color-on-secondary-container,
+    #{t.prop("color-secondary")},
+    #{t.prop("color-on-secondary")},
+    #{t.prop("color-secondary-container")},
+    #{t.prop("color-on-secondary-container")},
   ),
   "success": (
-    --#{c.$sys-prefix}-extended-color-success,
-    --#{c.$sys-prefix}-extended-color-on-success,
-    --#{c.$sys-prefix}-extended-color-success-container,
-    --#{c.$sys-prefix}-extended-color-on-success-container,
+    #{t.prop("color-success")},
+    #{t.prop("color-on-success")},
+    #{t.prop("color-success-container")},
+    #{t.prop("color-on-success-container")},
   ),
   "danger": (
-    --#{c.$sys-prefix}-sys-color-error,
-    --#{c.$sys-prefix}-sys-color-on-error,
-    --#{c.$sys-prefix}-sys-color-error-container,
-    --#{c.$sys-prefix}-sys-color-on-error-container,
+    #{t.prop("color-danger")},
+    #{t.prop("color-on-danger")},
+    #{t.prop("color-danger-container")},
+    #{t.prop("color-on-danger-container")},
   ),
   "warning": (
-    --#{c.$sys-prefix}-extended-color-warning,
-    --#{c.$sys-prefix}-extended-color-on-warning,
-    --#{c.$sys-prefix}-extended-color-warning-container,
-    --#{c.$sys-prefix}-extended-color-on-warning-container,
+    #{t.prop("color-warning")},
+    #{t.prop("color-on-warning")},
+    #{t.prop("color-warning-container")},
+    #{t.prop("color-on-warning-container")},
   ),
   "info": (
-    --#{c.$sys-prefix}-extended-color-info,
-    --#{c.$sys-prefix}-extended-color-on-info,
-    --#{c.$sys-prefix}-extended-color-info-container,
-    --#{c.$sys-prefix}-extended-color-on-info-container,
+    #{t.prop("color-info")},
+    #{t.prop("color-on-info")},
+    #{t.prop("color-info-container")},
+    #{t.prop("color-on-info-container")},
   ),
   "light": (
-    --#{c.$sys-prefix}-sys-color-surface-container-low,
-    --#{c.$sys-prefix}-sys-color-on-surface,
-    --#{c.$sys-prefix}-sys-color-surface-container-low,
-    --#{c.$sys-prefix}-sys-color-on-surface,
+    #{t.prop("color-surface-low")},
+    #{t.prop("color-text")},
+    #{t.prop("color-surface-low")},
+    #{t.prop("color-text")},
   ),
   "dark": (
-    --#{c.$sys-prefix}-sys-color-inverse-surface,
-    --#{c.$sys-prefix}-sys-color-inverse-on-surface,
-    --#{c.$sys-prefix}-sys-color-inverse-surface,
-    --#{c.$sys-prefix}-sys-color-inverse-on-surface,
+    #{t.prop("color-inverse-surface")},
+    #{t.prop("color-on-inverse-surface")},
+    #{t.prop("color-inverse-surface")},
+    #{t.prop("color-on-inverse-surface")},
   ),
 );
 
@@ -145,7 +147,7 @@ $-themes: (
     .offcanvas-body {
       display: flex;
       flex-grow: 0;
-      padding: var(--#{c.$prefix}-sys-space-none);
+      padding: #{t.role("space-none")};
       overflow-y: visible;
     }
   }
@@ -161,7 +163,7 @@ $-themes: (
   // ==========================================================================
   :where(p[class], ul[class], ol[class], dl[class], blockquote[class],
       figure[class], pre[class], address[class]) {
-    margin-block: var(--#{c.$prefix}-sys-space-none) var(--#{c.$prefix}-sys-space-4);
+    margin-block: #{t.role("space-none")} #{t.role("space-4")};
   }
 
   // Bootstrap's reboot is `padding-left: 2rem`. Components that are lists
@@ -170,27 +172,25 @@ $-themes: (
   // would otherwise beat the shared `padding: 0` ownership rule, which is a
   // shorthand in an earlier sub-layer.
   :where(ul[class], ol[class]) {
-    padding-inline-start: var(--#{c.$prefix}-sys-space-6);
+    padding-inline-start: #{t.role("space-6")};
   }
 
   :where(h1[class], h2[class], h3[class], h4[class], h5[class], h6[class]) {
-    margin-block: var(--#{c.$prefix}-sys-space-none) var(--#{c.$prefix}-sys-space-2);
+    margin-block: #{t.role("space-none")} #{t.role("space-2")};
     font-weight: 500;
     line-height: 1.2;
   }
 
-  :where(h1[class]) { font-size: calc(1.375rem + 1.5vw); }
-  :where(h2[class]) { font-size: calc(1.325rem + 0.9vw); }
-  :where(h3[class]) { font-size: calc(1.3rem + 0.6vw); }
-  :where(h4[class]) { font-size: calc(1.275rem + 0.3vw); }
-  :where(h5[class]) { font-size: 1.25rem; }
-  :where(h6[class]) { font-size: 1rem; }
+  @each $n, $sizes in c.$bootstrap-font-sizes {
+    :where(h#{$n}[class]) { font-size: list.nth($sizes, 1); }
+  }
 
-  @media (min-width: 1200px) {
-    :where(h1[class]) { font-size: 2.5rem; }
-    :where(h2[class]) { font-size: 2rem; }
-    :where(h3[class]) { font-size: 1.75rem; }
-    :where(h4[class]) { font-size: 1.5rem; }
+  @media (min-width: #{map.get(c.$grid-breakpoints, "xl")}) {
+    @each $n, $sizes in c.$bootstrap-font-sizes {
+      @if list.nth($sizes, 1) != list.nth($sizes, 2) {
+        :where(h#{$n}[class]) { font-size: list.nth($sizes, 2); }
+      }
+    }
   }
 
   :where(a[class]) {
@@ -207,12 +207,12 @@ $-themes: (
   }
 
   :where(mark[class]) {
-    padding: 0.1875em;
+    padding: c.$bootstrap-mark-padding;
     background-color: var(--bs-highlight-bg);
   }
 
   :where(hr[class]) {
-    margin-block: var(--#{c.$prefix}-sys-space-4);
+    margin-block: #{t.role("space-4")};
     color: inherit;
     border: none;
     border-block-start: var(--bs-border-width) solid;
@@ -220,7 +220,7 @@ $-themes: (
   }
 
   :where(small[class]) {
-    font-size: 0.875em;
+    font-size: c.$bootstrap-small-font-size;
   }
 
   :where(label[class]) {
@@ -241,10 +241,10 @@ $-themes: (
   // ==========================================================================
   .fade {
     @include m.own-box;
-    @include m.transition((opacity), var(--#{c.$sys-prefix}-sys-motion-duration-short3));
+    @include m.motion((opacity) "color" "bs-fade");
 
     &:not(.show) {
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+      opacity: #{t.role("opacity-hidden")};
     }
   }
 
@@ -259,14 +259,14 @@ $-themes: (
 
   .collapsing {
     @include m.own-box;
-    block-size: var(--#{c.$prefix}-sys-space-none);
+    block-size: #{t.role("space-none")};
     overflow: hidden;
-    @include m.transition((height), var(--#{c.$sys-prefix}-sys-motion-duration-medium2));
+    @include m.motion((height) "move" "bs-collapse");
 
     &.collapse-horizontal {
-      inline-size: var(--#{c.$prefix}-sys-space-none);
+      inline-size: #{t.role("space-none")};
       block-size: auto;
-      @include m.transition((width), var(--#{c.$sys-prefix}-sys-motion-duration-medium2));
+      @include m.motion((width) "move" "bs-collapse");
     }
   }
 
@@ -338,8 +338,8 @@ $-themes: (
     align-items: stretch;
 
     > .btn:not(:first-child) {
-      margin-inline-start: var(--#{c.$prefix}-sys-space-none);
-      margin-block-start: var(--#{c.$prefix}-sys-stroke-hairline);
+      margin-inline-start: #{t.role("space-none")};
+      margin-block-start: #{t.role("stroke-hairline")};
     }
   }
 
@@ -355,7 +355,7 @@ $-themes: (
     @include m.own-box;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
   }
 
   // Bootstrap's split dropdown (.btn + .dropdown-toggle-split inside a
@@ -399,7 +399,7 @@ $-themes: (
   .btn-close {
     @include icon-button.base;
     @include icon-button.standard;
-    @include m.cross-icon(var(--#{c.$prefix}-sys-icon-size-small), var(--#{c.$prefix}-sys-stroke-thick));
+    @include m.cross-icon(#{t.role("icon-size-small")}, #{t.role("stroke-thick")});
 
     &:disabled {
       @include m.disabled-bare;
@@ -407,7 +407,7 @@ $-themes: (
   }
 
   .btn-close-white {
-    --_content: var(--#{c.$sys-prefix}-sys-color-inverse-on-surface);
+    --_content: #{t.role("color-on-inverse-surface")};
   }
 
   // ==========================================================================
@@ -433,10 +433,10 @@ $-themes: (
     @include m.own-box;
     display: block;
     position: relative;
-    padding: var(--#{c.$prefix}-sys-space-4);
-    margin-block-end: var(--#{c.$prefix}-sys-space-4);
-    border: var(--#{c.$prefix}-sys-stroke-hairline) solid transparent;
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
+    padding: #{t.role("space-4")};
+    margin-block-end: #{t.role("space-4")};
+    border: #{t.role("stroke-hairline")} solid transparent;
+    border-radius: #{t.role("radius-md")};
     @include m.typescale("body-medium");
   }
 
@@ -462,18 +462,18 @@ $-themes: (
     @include m.own-box;
     display: inline;
     @include m.inherit-text;
-    font-weight: var(--#{c.$sys-prefix}-sys-typescale-label-large-weight);
+    font-weight: #{t.role("type-label-large-weight")};
     cursor: pointer;
   }
 
   .alert-dismissible {
     @include m.own-box;
-    padding-inline-end: var(--#{c.$prefix}-sys-space-8);
+    padding-inline-end: #{t.role("space-8")};
 
     .btn-close {
       position: absolute;
-      inset-block-start: var(--#{c.$prefix}-sys-space-2);
-      inset-inline-end: var(--#{c.$prefix}-sys-space-2);
+      inset-block-start: #{t.role("space-2")};
+      inset-inline-end: #{t.role("space-2")};
     }
   }
 
@@ -484,30 +484,30 @@ $-themes: (
     @include m.own-box;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
     list-style: none;
-    padding: var(--#{c.$prefix}-sys-space-none);
-    margin-block: var(--#{c.$prefix}-sys-space-2);
+    padding: #{t.role("space-none")};
+    margin-block: #{t.role("space-2")};
     @include m.typescale("label-large");
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    color: #{t.role("color-text-muted")};
   }
 
   .breadcrumb-item {
     @include m.own-box;
     @include m.inherit-text;
     display: flex;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
 
     // Single-level var() fallback (not a nested pyramid): Bootstrap's public
     // contract lets consumers change the divider via --bs-breadcrumb-divider.
     + .breadcrumb-item::before {
       @include m.own-pseudo;
       content: var(--bs-breadcrumb-divider, "/");
-      color: var(--#{c.$sys-prefix}-sys-color-outline);
+      color: #{t.role("color-border")};
     }
 
     &.active {
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface);
+      color: #{t.role("color-text")};
     }
   }
 
@@ -530,33 +530,33 @@ $-themes: (
     @include m.own-box;
     display: block;
     @include m.typescale("title-large");
-    margin-block-end: var(--#{c.$prefix}-sys-space-1);
+    margin-block-end: #{t.role("space-1")};
   }
 
   .card-subtitle {
     @include m.own-box;
     display: block;
     @include m.typescale("title-small");
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
-    margin-block-end: var(--#{c.$prefix}-sys-space-2);
+    color: #{t.role("color-text-muted")};
+    margin-block-end: #{t.role("space-2")};
   }
 
   .card-text {
     @include m.own-box;
     display: block;
     @include m.typescale("body-medium");
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    color: #{t.role("color-text-muted")};
 
     &:last-child {
-      margin-block-end: var(--#{c.$prefix}-sys-space-none);
+      margin-block-end: #{t.role("space-none")};
     }
   }
 
   .card-header {
     @include m.own-box;
     display: block;
-    padding: var(--#{c.$prefix}-sys-space-3) #{card.v("card-padding")};
-    background-color: var(--#{c.$sys-prefix}-sys-color-surface-container-low);
+    padding: #{t.role("space-3")} #{card.v("card-padding")};
+    background-color: #{t.role("color-surface-low")};
     border-block-end: #{card.v("card-outline-width")} solid
       #{card.v("card-outline-color")};
     @include m.typescale("title-medium");
@@ -565,8 +565,8 @@ $-themes: (
   .card-footer {
     @include m.own-box;
     display: block;
-    padding: var(--#{c.$prefix}-sys-space-3) #{card.v("card-padding")};
-    background-color: var(--#{c.$sys-prefix}-sys-color-surface-container-low);
+    padding: #{t.role("space-3")} #{card.v("card-padding")};
+    background-color: #{t.role("color-surface-low")};
     border-block-start: #{card.v("card-outline-width")} solid
       #{card.v("card-outline-color")};
   }
@@ -588,7 +588,7 @@ $-themes: (
   }
 
   .card-link + .card-link {
-    margin-inline-start: var(--#{c.$prefix}-sys-space-3);
+    margin-inline-start: #{t.role("space-3")};
   }
 
   @include card.internals(".card", ".card-body");
@@ -599,28 +599,28 @@ $-themes: (
   .accordion {
     @include m.own-box;
     display: block;
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
+    border-radius: #{t.role("radius-md")};
   }
 
   .accordion-item {
     @include m.own-box;
     display: block;
-    background-color: var(--#{c.$sys-prefix}-sys-color-surface);
-    border: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline-variant);
+    background-color: #{t.role("color-surface")};
+    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
 
     &:not(:first-of-type) {
       border-block-start: none;
     }
 
     &:first-of-type {
-      border-start-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
-      border-start-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
+      border-start-start-radius: #{t.role("radius-md")};
+      border-start-end-radius: #{t.role("radius-md")};
       overflow: clip;
     }
 
     &:last-of-type {
-      border-end-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
-      border-end-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
+      border-end-start-radius: #{t.role("radius-md")};
+      border-end-end-radius: #{t.role("radius-md")};
       overflow: clip;
     }
   }
@@ -628,26 +628,26 @@ $-themes: (
   .accordion-header {
     @include m.own-box;
     display: block;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
   }
 
   .accordion-button {
     @include m.own-box;
     --_container: transparent;
-    --_content: var(--#{c.$sys-prefix}-sys-color-on-surface);
+    --_content: #{t.role("color-text")};
 
     display: flex;
     align-items: center;
-    gap: var(--#{c.$prefix}-sys-space-3);
+    gap: #{t.role("space-3")};
     inline-size: 100%;
-    padding: var(--#{c.$prefix}-sys-space-4);
+    padding: #{t.role("space-4")};
     border: none;
     text-align: start;
     cursor: pointer;
     @include m.typescale("title-medium");
     @include m.state-layer;
     @include m.focus-ring;
-    @include m.transition((background-color, color));
+    @include m.motion((background-color, color) "color");
 
     &::after {
       @include m.own-pseudo;
@@ -655,11 +655,11 @@ $-themes: (
       flex: none;
       margin-inline-start: auto;
       @include m.chevron-icon;
-      @include m.spring-transition(rotate, "fast-spatial");
+      @include m.motion((rotate) "move" "icon-turn");
     }
 
     &:not(.collapsed) {
-      --_content: var(--#{c.$sys-prefix}-sys-color-primary);
+      --_content: #{t.role("color-accent")};
 
       &::after {
         rotate: 225deg;
@@ -670,18 +670,18 @@ $-themes: (
   .accordion-body {
     @include m.own-box;
     display: block;
-    padding: var(--#{c.$prefix}-sys-space-4);
-    padding-block-start: var(--#{c.$prefix}-sys-space-none);
+    padding: #{t.role("space-4")};
+    padding-block-start: #{t.role("space-none")};
     @include m.typescale("body-medium");
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    color: #{t.role("color-text-muted")};
   }
 
   .accordion-flush {
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+    border-radius: #{t.role("radius-none")};
 
     .accordion-item {
       border-inline: none;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      border-radius: #{t.role("radius-none")};
     }
   }
 
@@ -693,15 +693,15 @@ $-themes: (
     display: flex;
     flex-direction: column;
     list-style: none;
-    margin-block: var(--#{c.$prefix}-sys-space-none);
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
+    margin-block: #{t.role("space-none")};
+    padding-inline: #{t.role("space-none")};
+    border-radius: #{t.role("radius-md")};
   }
 
   .list-group-item {
     @include list-component.item;
     --_container: #{list-component.v("list-container-color")};
-    border: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline-variant);
+    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
 
     + .list-group-item {
       border-block-start: none;
@@ -731,15 +731,15 @@ $-themes: (
 
   .list-group-item.active {
     @include list-component.item-selected;
-    border-color: var(--#{c.$sys-prefix}-sys-color-outline-variant);
+    border-color: #{t.role("color-border-subtle")};
   }
 
   .list-group-flush {
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+    border-radius: #{t.role("radius-none")};
 
     .list-group-item {
       border-inline: none;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      border-radius: #{t.role("radius-none")};
     }
   }
 
@@ -770,12 +770,12 @@ $-themes: (
     @include menu.surface;
     position: absolute;
     inset-block-start: 100%;
-    inset-inline-start: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-overlay);
+    inset-inline-start: #{t.role("space-none")};
+    z-index: #{t.role("z-overlay")};
     display: none;
     // Stock is `margin: 0` plus the popper spacer; the <ul> reboot above
     // would otherwise leave a bottom margin on an absolutely positioned menu.
-    margin-block: var(--#{c.$prefix}-sys-space-1) var(--#{c.$prefix}-sys-space-none);
+    margin-block: #{t.role("space-1")} #{t.role("space-none")};
     list-style: none;
 
     &.show {
@@ -785,44 +785,44 @@ $-themes: (
 
   .dropdown-menu-start {
     --bs-position: start;
-    inset-inline-start: var(--#{c.$prefix}-sys-space-none);
+    inset-inline-start: #{t.role("space-none")};
     inset-inline-end: auto;
   }
 
   .dropdown-menu-end {
     --bs-position: end;
     inset-inline-start: auto;
-    inset-inline-end: var(--#{c.$prefix}-sys-space-none);
+    inset-inline-end: #{t.role("space-none")};
   }
 
   .dropup .dropdown-menu {
     inset-block-start: auto;
     inset-block-end: 100%;
-    margin-block-start: var(--#{c.$prefix}-sys-space-none);
-    margin-block-end: var(--#{c.$prefix}-sys-space-1);
+    margin-block-start: #{t.role("space-none")};
+    margin-block-end: #{t.role("space-1")};
   }
 
   .dropend .dropdown-menu {
-    inset-block-start: var(--#{c.$prefix}-sys-space-none);
+    inset-block-start: #{t.role("space-none")};
     inset-inline-start: 100%;
-    margin-block-start: var(--#{c.$prefix}-sys-space-none);
-    margin-inline-start: var(--#{c.$prefix}-sys-space-1);
+    margin-block-start: #{t.role("space-none")};
+    margin-inline-start: #{t.role("space-1")};
   }
 
   .dropstart .dropdown-menu {
-    inset-block-start: var(--#{c.$prefix}-sys-space-none);
+    inset-block-start: #{t.role("space-none")};
     inset-inline-start: auto;
     inset-inline-end: 100%;
-    margin-block-start: var(--#{c.$prefix}-sys-space-none);
-    margin-inline-end: var(--#{c.$prefix}-sys-space-1);
+    margin-block-start: #{t.role("space-none")};
+    margin-inline-end: #{t.role("space-1")};
   }
 
   .dropdown-item {
     @include menu.item;
 
     &.active {
-      --_container: var(--#{c.$sys-prefix}-sys-color-secondary-container);
-      --_content: var(--#{c.$sys-prefix}-sys-color-on-secondary-container);
+      --_container: #{t.role("color-secondary-container")};
+      --_content: #{t.role("color-on-secondary-container")};
     }
   }
 
@@ -833,9 +833,9 @@ $-themes: (
   .dropdown-item-text {
     @include m.own-box;
     display: block;
-    padding-inline: var(--#{c.$prefix}-sys-space-3);
-    padding-block: var(--#{c.$prefix}-sys-space-2);
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface);
+    padding-inline: #{t.role("space-3")};
+    padding-block: #{t.role("space-2")};
+    color: #{t.role("color-text")};
     @include m.typescale("body-medium");
   }
 
@@ -843,9 +843,9 @@ $-themes: (
     @include m.own-box;
     display: block;
     border: none;
-    border-block-start: var(--#{c.$prefix}-sys-stroke-hairline) solid
-      var(--#{c.$sys-prefix}-sys-color-outline-variant);
-    margin-block: var(--#{c.$prefix}-sys-space-2);
+    border-block-start: #{t.role("stroke-hairline")} solid
+      #{t.role("color-border-subtle")};
+    margin-block: #{t.role("space-2")};
     overflow: hidden;
   }
 
@@ -854,8 +854,8 @@ $-themes: (
     content: "";
     display: inline-block;
     flex: none;
-    @include m.chevron-icon(calc(var(--#{c.$prefix}-sys-chevron-size) / 2 + var(--#{c.$prefix}-sys-stroke-thick)));
-    margin-inline-start: var(--#{c.$prefix}-sys-space-2);
+    @include m.chevron-icon(calc(#{t.role("chevron-size")} / 2 + #{t.role("stroke-thick")}));
+    margin-inline-start: #{t.role("space-2")};
     translate: 0 -25%;
   }
 
@@ -867,14 +867,14 @@ $-themes: (
     display: flex;
     flex-wrap: wrap;
     list-style: none;
-    margin-block: var(--#{c.$prefix}-sys-space-none);
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    margin-block: #{t.role("space-none")};
+    padding-inline: #{t.role("space-none")};
   }
 
   .nav-link {
     @include m.own-box;
     display: block;
-    padding: var(--#{c.$prefix}-sys-space-2) var(--#{c.$prefix}-sys-space-4);
+    padding: #{t.role("space-2")} #{t.role("space-4")};
     color: #{tabs.v("tabs-label-color")};
     text-decoration: none;
     cursor: pointer;
@@ -882,10 +882,10 @@ $-themes: (
     background-color: transparent;
     @include m.typescale("label-large");
     @include m.focus-ring;
-    @include m.transition((color, background-color));
+    @include m.motion((color, background-color) "color");
 
     @include m.hover {
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface);
+      color: #{t.role("color-text")};
     }
 
     &.disabled,
@@ -913,7 +913,7 @@ $-themes: (
   }
 
   .nav-pills {
-    gap: var(--#{c.$prefix}-sys-space-1);
+    gap: #{t.role("space-1")};
 
     .nav-link {
       @include tabs.pill;
@@ -954,7 +954,7 @@ $-themes: (
     block-size: auto;
     @include m.control-min-height(top-app-bar.v("top-app-bar-height"));
     flex-wrap: wrap;
-    padding-inline: var(--#{c.$prefix}-sys-space-4);
+    padding-inline: #{t.role("space-4")};
   }
 
   // Bootstrap lays the bar out through its container child.
@@ -980,22 +980,22 @@ $-themes: (
     display: flex;
     flex-direction: column;
     list-style: none;
-    margin-block: var(--#{c.$prefix}-sys-space-none);
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
-    gap: var(--#{c.$prefix}-sys-space-1);
+    margin-block: #{t.role("space-none")};
+    padding-inline: #{t.role("space-none")};
+    gap: #{t.role("space-1")};
 
     .nav-link.active,
     .nav-link.show {
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface);
-      font-weight: var(--#{c.$sys-prefix}-sys-typescale-label-large-weight);
+      color: #{t.role("color-text")};
+      font-weight: #{t.role("type-label-large-weight")};
     }
   }
 
   .navbar-text {
     @include m.own-box;
     display: inline-block;
-    padding-block: var(--#{c.$prefix}-sys-space-2);
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    padding-block: #{t.role("space-2")};
+    color: #{t.role("color-text-muted")};
   }
 
   .navbar-collapse {
@@ -1013,18 +1013,18 @@ $-themes: (
     @include m.own-box;
     color: inherit;
     display: block;
-    inline-size: var(--#{c.$prefix}-sys-icon-size);
-    block-size: var(--#{c.$prefix}-sys-icon-size);
+    inline-size: #{t.role("icon-size")};
+    block-size: #{t.role("icon-size")};
     background-image: repeating-linear-gradient(
       to bottom,
       currentColor,
-      currentColor var(--#{c.$prefix}-sys-stroke-thick),
-      transparent var(--#{c.$prefix}-sys-stroke-thick),
-      transparent calc(var(--#{c.$prefix}-sys-icon-size) / 3)
+      currentColor #{t.role("stroke-thick")},
+      transparent #{t.role("stroke-thick")},
+      transparent calc(#{t.role("icon-size")} / 3)
     );
     background-position: center;
-    background-size: calc(var(--#{c.$prefix}-sys-icon-size) - var(--#{c.$prefix}-sys-space-1))
-      calc(var(--#{c.$prefix}-sys-icon-size) - var(--#{c.$prefix}-sys-space-1) - var(--#{c.$prefix}-sys-stroke-thick));
+    background-size: calc(#{t.role("icon-size")} - #{t.role("space-1")})
+      calc(#{t.role("icon-size")} - #{t.role("space-1")} - #{t.role("stroke-thick")});
     background-repeat: no-repeat;
   }
 
@@ -1048,8 +1048,8 @@ $-themes: (
   .modal {
     @include m.own-box;
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-overlay);
+    inset: #{t.role("space-none")};
+    z-index: #{t.role("z-overlay")};
     display: none;
     overflow-x: hidden;
     overflow-y: auto;
@@ -1063,16 +1063,15 @@ $-themes: (
   .modal-dialog {
     @include m.own-box;
     position: relative;
-    margin: var(--#{c.$prefix}-sys-space-4) auto;
+    margin: #{t.role("space-4")} auto;
     max-inline-size: var(--bs-modal-width);
-    inline-size: calc(100% - var(--#{c.$prefix}-sys-space-4) * 2);
+    inline-size: calc(100% - #{t.role("space-4")} * 2);
     pointer-events: none;
   }
 
   .modal.fade .modal-dialog {
-    translate: 0 calc(-1 * var(--#{c.$prefix}-sys-space-4));
-    @include m.transition((translate), var(--#{c.$sys-prefix}-sys-motion-duration-medium2),
-      var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate));
+    translate: 0 calc(-1 * #{t.role("space-4")});
+    @include m.motion((translate) "enter" "bs-modal");
   }
 
   .modal.show .modal-dialog {
@@ -1082,11 +1081,11 @@ $-themes: (
   .modal-dialog-centered {
     display: flex;
     align-items: center;
-    min-block-size: calc(100% - var(--#{c.$prefix}-sys-space-4) * 2);
+    min-block-size: calc(100% - #{t.role("space-4")} * 2);
   }
 
   .modal-dialog-scrollable {
-    block-size: calc(100% - var(--#{c.$prefix}-sys-space-4) * 2);
+    block-size: calc(100% - #{t.role("space-4")} * 2);
 
     .modal-content {
       max-block-size: 100%;
@@ -1104,7 +1103,7 @@ $-themes: (
     display: flex;
     flex-direction: column;
     inline-size: 100%;
-    padding: var(--#{c.$prefix}-sys-space-none);
+    padding: #{t.role("space-none")};
     pointer-events: auto;
     outline: none;
   }
@@ -1114,14 +1113,14 @@ $-themes: (
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
     padding: #{dialog.v("dialog-padding")};
-    padding-block-end: var(--#{c.$prefix}-sys-space-2);
+    padding-block-end: #{t.role("space-2")};
   }
 
   .modal-title {
     @include dialog.title;
-    margin-block-end: var(--#{c.$prefix}-sys-space-none);
+    margin-block-end: #{t.role("space-none")};
   }
 
   .modal-body {
@@ -1129,31 +1128,31 @@ $-themes: (
     display: block;
     @include dialog.content;
     flex: 1 1 auto;
-    padding: var(--#{c.$prefix}-sys-space-2) #{dialog.v("dialog-padding")};
+    padding: #{t.role("space-2")} #{dialog.v("dialog-padding")};
   }
 
   .modal-footer {
     @include m.own-box;
     @include dialog.actions;
-    margin-block-start: var(--#{c.$prefix}-sys-space-none);
+    margin-block-start: #{t.role("space-none")};
     padding: #{dialog.v("dialog-padding")};
-    padding-block-start: var(--#{c.$prefix}-sys-space-2);
+    padding-block-start: #{t.role("space-2")};
     flex-wrap: wrap;
   }
 
   .modal-backdrop {
     @include m.own-box;
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
-    z-index: calc(var(--#{c.$prefix}-sys-z-overlay) - 1);
+    inset: #{t.role("space-none")};
+    z-index: calc(#{t.role("z-overlay")} - 1);
     @include dialog.backdrop-fill;
 
     &.fade {
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+      opacity: #{t.role("opacity-hidden")};
     }
 
     &.show {
-      opacity: var(--#{c.$prefix}-sys-opacity-full);
+      opacity: #{t.role("opacity-full")};
     }
   }
 
@@ -1173,11 +1172,11 @@ $-themes: (
     inline-size: 100%;
     max-inline-size: none;
     block-size: 100%;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
 
     .modal-content {
       block-size: 100%;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      border-radius: #{t.role("radius-none")};
     }
   }
 
@@ -1187,14 +1186,12 @@ $-themes: (
   .offcanvas {
     @include sheet.container;
     position: fixed;
-    z-index: var(--#{c.$prefix}-sys-z-overlay);
+    z-index: #{t.role("z-overlay")};
     display: flex;
     flex-direction: column;
     max-inline-size: 100%;
     visibility: hidden;
-    @include m.transition((translate, visibility),
-      var(--#{c.$sys-prefix}-sys-motion-duration-medium2),
-      var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate));
+    @include m.motion((translate, visibility) "enter" "bs-offcanvas");
 
     &.showing,
     &.show:not(.hiding) {
@@ -1210,26 +1207,26 @@ $-themes: (
   }
 
   .offcanvas-start {
-    inset-block: var(--#{c.$prefix}-sys-space-none);
-    inset-inline-start: var(--#{c.$prefix}-sys-space-none);
+    inset-block: #{t.role("space-none")};
+    inset-inline-start: #{t.role("space-none")};
     inline-size: #{sheet.v("sheet-side-width")};
     translate: -100% 0;
-    border-start-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-large);
-    border-end-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-large);
+    border-start-end-radius: #{t.role("radius-lg")};
+    border-end-end-radius: #{t.role("radius-lg")};
   }
 
   .offcanvas-end {
-    inset-block: var(--#{c.$prefix}-sys-space-none);
-    inset-inline-end: var(--#{c.$prefix}-sys-space-none);
+    inset-block: #{t.role("space-none")};
+    inset-inline-end: #{t.role("space-none")};
     inline-size: #{sheet.v("sheet-side-width")};
     translate: 100% 0;
-    border-start-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-large);
-    border-end-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-large);
+    border-start-start-radius: #{t.role("radius-lg")};
+    border-end-start-radius: #{t.role("radius-lg")};
   }
 
   .offcanvas-top {
-    inset-inline: var(--#{c.$prefix}-sys-space-none);
-    inset-block-start: var(--#{c.$prefix}-sys-space-none);
+    inset-inline: #{t.role("space-none")};
+    inset-block-start: #{t.role("space-none")};
     block-size: var(--bs-offcanvas-height);
     translate: 0 -100%;
     border-end-start-radius: #{sheet.v("sheet-shape")};
@@ -1237,8 +1234,8 @@ $-themes: (
   }
 
   .offcanvas-bottom {
-    inset-inline: var(--#{c.$prefix}-sys-space-none);
-    inset-block-end: var(--#{c.$prefix}-sys-space-none);
+    inset-inline: #{t.role("space-none")};
+    inset-block-end: #{t.role("space-none")};
     block-size: var(--bs-offcanvas-height);
     translate: 0 100%;
     border-start-start-radius: #{sheet.v("sheet-shape")};
@@ -1250,40 +1247,40 @@ $-themes: (
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--#{c.$prefix}-sys-space-2);
-    padding: var(--#{c.$prefix}-sys-space-4);
-    padding-block-end: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
+    padding: #{t.role("space-4")};
+    padding-block-end: #{t.role("space-2")};
   }
 
   .offcanvas-title {
     @include m.own-box;
     display: block;
     @include m.typescale("title-large");
-    margin-block: var(--#{c.$prefix}-sys-space-none);
+    margin-block: #{t.role("space-none")};
   }
 
   .offcanvas-body {
     @include m.own-box;
     display: block;
     flex: 1 1 auto;
-    padding: var(--#{c.$prefix}-sys-space-4);
-    padding-block-start: var(--#{c.$prefix}-sys-space-2);
+    padding: #{t.role("space-4")};
+    padding-block-start: #{t.role("space-2")};
     overflow-y: auto;
   }
 
   .offcanvas-backdrop {
     @include m.own-box;
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
-    z-index: calc(var(--#{c.$prefix}-sys-z-overlay) - 1);
+    inset: #{t.role("space-none")};
+    z-index: calc(#{t.role("z-overlay")} - 1);
     @include dialog.backdrop-fill;
 
     &.fade {
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+      opacity: #{t.role("opacity-hidden")};
     }
 
     &.show {
-      opacity: var(--#{c.$prefix}-sys-opacity-full);
+      opacity: #{t.role("opacity-full")};
     }
   }
 
@@ -1294,31 +1291,31 @@ $-themes: (
     @include m.own-box;
     display: flex;
     list-style: none;
-    gap: var(--#{c.$prefix}-sys-space-1);
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
-    margin-block: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-1")};
+    padding-inline: #{t.role("space-none")};
+    margin-block: #{t.role("space-2")};
   }
 
   .page-link {
     @include m.own-box;
     text-align: center;
     --_container: transparent;
-    --_content: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    --_content: #{t.role("color-text-muted")};
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-inline-size: var(--bs-pagination-size);
     block-size: var(--bs-pagination-size);
-    padding-inline: var(--#{c.$prefix}-sys-space-2);
+    padding-inline: #{t.role("space-2")};
     border: none;
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+    border-radius: #{t.role("radius-full")};
     text-decoration: none;
     cursor: pointer;
     @include m.typescale("label-large");
     @include m.state-layer;
     @include m.focus-ring;
-    @include m.transition((background-color, color));
+    @include m.motion((background-color, color) "color");
   }
 
   .page-item {
@@ -1327,8 +1324,8 @@ $-themes: (
   }
 
   .page-item.active .page-link {
-    --_container: var(--#{c.$sys-prefix}-sys-color-primary);
-    --_content: var(--#{c.$sys-prefix}-sys-color-on-primary);
+    --_container: #{t.role("color-accent")};
+    --_content: #{t.role("color-on-accent")};
   }
 
   .page-item.disabled .page-link {
@@ -1341,12 +1338,12 @@ $-themes: (
   .placeholder {
     @include m.own-box;
     display: inline-block;
-    min-block-size: var(--#{c.$sys-prefix}-sys-typescale-body-medium-size);
+    min-block-size: #{t.role("type-body-medium-size")};
     vertical-align: middle;
     color: inherit;
     background-color: currentColor;
-    opacity: var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity);
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
+    opacity: #{t.role("disabled-content-opacity")};
+    border-radius: #{t.role("radius-xs")};
     cursor: wait;
   }
 
@@ -1359,8 +1356,8 @@ $-themes: (
   @media (prefers-reduced-motion: no-preference) {
     .placeholder-glow .placeholder {
       animation: #{c.$prefix}-bs-placeholder-glow
-        calc(var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4) * 2)
-        var(--#{c.$sys-prefix}-sys-motion-easing-standard) infinite;
+        calc(#{m.duration("loop", "bs-placeholder-glow")} * 2)
+        #{m.easing("loop", "bs-placeholder-glow")} infinite;
     }
 
     .placeholder-wave {
@@ -1372,14 +1369,14 @@ $-themes: (
       );
       mask-size: 200% 100%;
       animation: #{c.$prefix}-bs-placeholder-wave
-        calc(var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4) * 2)
-        var(--#{c.$sys-prefix}-sys-motion-easing-linear) infinite;
+        calc(#{m.duration("loop", "bs-placeholder-wave")} * 2)
+        #{m.easing("loop", "bs-placeholder-wave")} infinite;
     }
   }
 
   @keyframes #{c.$prefix}-bs-placeholder-glow {
     50% {
-      opacity: var(--#{c.$sys-prefix}-sys-state-pressed-state-layer-opacity);
+      opacity: #{t.role("state-pressed-opacity")};
     }
   }
 
@@ -1394,12 +1391,12 @@ $-themes: (
   // ==========================================================================
   .tooltip {
     @include m.own-box;
-    z-index: var(--#{c.$prefix}-sys-z-tooltip);
-    opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+    z-index: #{t.role("z-tooltip")};
+    opacity: #{t.role("opacity-hidden")};
     @include m.typescale("body-small");
 
     &.show {
-      opacity: var(--#{c.$prefix}-sys-opacity-full);
+      opacity: #{t.role("opacity-full")};
     }
 
     .tooltip-arrow {
@@ -1416,7 +1413,7 @@ $-themes: (
   .popover {
     @include m.own-box;
     @include tooltip.rich;
-    z-index: var(--#{c.$prefix}-sys-z-tooltip);
+    z-index: #{t.role("z-tooltip")};
 
     .popover-arrow {
       @include m.own-box;
@@ -1462,7 +1459,7 @@ $-themes: (
     // Segments do not round themselves: the stacked container clips the ends.
     .progress {
       overflow: visible;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      border-radius: #{t.role("radius-none")};
       background-color: transparent;
     }
   }
@@ -1479,33 +1476,33 @@ $-themes: (
     background-color: #{progress.v("progress-color")};
     color: #{progress.v("progress-bootstrap-label-color")};
     @include m.typescale("label-small");
-    @include m.transition((inline-size));
+    @include m.motion((inline-size) "color");
   }
 
   .progress-bar-striped {
     background-image: linear-gradient(
       45deg,
-      color-mix(in srgb, var(--#{c.$sys-prefix}-sys-color-on-primary) 15%, transparent) 25%,
+      color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 25%,
       transparent 25%,
       transparent 50%,
-      color-mix(in srgb, var(--#{c.$sys-prefix}-sys-color-on-primary) 15%, transparent) 50%,
-      color-mix(in srgb, var(--#{c.$sys-prefix}-sys-color-on-primary) 15%, transparent) 75%,
+      color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 50%,
+      color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 75%,
       transparent 75%
     );
-    background-size: var(--#{c.$prefix}-sys-space-4) var(--#{c.$prefix}-sys-space-4);
+    background-size: #{t.role("space-4")} #{t.role("space-4")};
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .progress-bar-animated {
       animation: #{c.$prefix}-bs-progress-stripes
-        var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4)
-        var(--#{c.$sys-prefix}-sys-motion-easing-linear) infinite;
+        #{m.duration("loop", "bs-progress-stripes")}
+        #{m.easing("loop", "bs-progress-stripes")} infinite;
     }
   }
 
   @keyframes #{c.$prefix}-bs-progress-stripes {
     from {
-      background-position-x: var(--#{c.$prefix}-sys-space-4);
+      background-position-x: #{t.role("space-4")};
     }
   }
 
@@ -1515,8 +1512,8 @@ $-themes: (
   }
 
   .spinner-border-sm {
-    --#{c.$prefix}-progress-circle-size: var(--#{c.$prefix}-sys-space-4);
-    --#{c.$prefix}-progress-circle-thickness: var(--#{c.$prefix}-sys-stroke-thick);
+    --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
+    --#{c.$prefix}-progress-circle-thickness: #{t.role("stroke-thick")};
   }
 
   .spinner-grow {
@@ -1525,7 +1522,7 @@ $-themes: (
   }
 
   .spinner-grow-sm {
-    --#{c.$prefix}-progress-circle-size: var(--#{c.$prefix}-sys-space-4);
+    --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
   }
 
   // ==========================================================================
@@ -1536,7 +1533,7 @@ $-themes: (
     display: block;
     inline-size: var(--bs-toast-width);
     max-inline-size: 100%;
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
     pointer-events: auto;
 
     &:not(.show) {
@@ -1548,20 +1545,20 @@ $-themes: (
     @include m.own-box;
     display: flex;
     flex-direction: column;
-    gap: var(--#{c.$prefix}-sys-space-3);
+    gap: #{t.role("space-3")};
     max-inline-size: 100%;
     pointer-events: none;
     position: absolute;
-    z-index: var(--#{c.$prefix}-sys-z-snackbar);
+    z-index: #{t.role("z-snackbar")};
   }
 
   .toast-header {
     @include m.own-box;
     display: flex;
     align-items: center;
-    gap: var(--#{c.$prefix}-sys-space-2);
-    padding: var(--#{c.$prefix}-sys-space-2) var(--#{c.$prefix}-sys-space-4);
-    border-block-end: var(--#{c.$prefix}-sys-stroke-hairline) solid
+    gap: #{t.role("space-2")};
+    padding: #{t.role("space-2")} #{t.role("space-4")};
+    border-block-end: #{t.role("stroke-hairline")} solid
       color-mix(
         in srgb,
         #{snackbar.v("snackbar-content-color")} 20%,
@@ -1578,7 +1575,7 @@ $-themes: (
 
   .toast-body {
     @include snackbar.text;
-    padding-inline: var(--#{c.$prefix}-sys-space-4);
+    padding-inline: #{t.role("space-4")};
   }
 
   // ==========================================================================
@@ -1589,10 +1586,10 @@ $-themes: (
     @include m.own-box;
     display: table;
     inline-size: 100%;
-    margin-block-end: var(--#{c.$prefix}-sys-space-4);
+    margin-block-end: #{t.role("space-4")};
     border-collapse: collapse;
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface);
-    border-color: var(--#{c.$sys-prefix}-sys-color-outline-variant);
+    color: #{t.role("color-text")};
+    border-color: #{t.role("color-border-subtle")};
     caption-side: bottom;
     @include m.typescale("body-medium");
 
@@ -1601,31 +1598,31 @@ $-themes: (
       // M3 data-table rows center their cells (the UA inherits this from
       // <tr>; owning the box means saying so).
       vertical-align: middle;
-      padding: var(--#{c.$prefix}-sys-space-3) var(--#{c.$prefix}-sys-space-3);
-      border-block-end: var(--#{c.$prefix}-sys-stroke-hairline) solid
-        var(--#{c.$sys-prefix}-sys-color-outline-variant);
+      padding: #{t.role("space-3")} #{t.role("space-3")};
+      border-block-end: #{t.role("stroke-hairline")} solid
+        #{t.role("color-border-subtle")};
     }
 
     > thead th {
       @include m.own-box;
       @include m.typescale("label-large");
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+      color: #{t.role("color-text-muted")};
       text-align: start;
     }
 
     caption {
-      padding-block: var(--#{c.$prefix}-sys-space-2);
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+      padding-block: #{t.role("space-2")};
+      color: #{t.role("color-text-muted")};
       text-align: start;
     }
   }
 
   .table-sm > :not(caption) > * > * {
-    padding: var(--#{c.$prefix}-sys-space-1) var(--#{c.$prefix}-sys-space-2);
+    padding: #{t.role("space-1")} #{t.role("space-2")};
   }
 
   .table-bordered > :not(caption) > * > * {
-    border: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline-variant);
+    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
   }
 
   .table-borderless > :not(caption) > * > * {
@@ -1633,15 +1630,15 @@ $-themes: (
   }
 
   .table-group-divider {
-    border-block-start: var(--#{c.$prefix}-sys-stroke-thick) solid
-      var(--#{c.$sys-prefix}-sys-color-outline-variant);
+    border-block-start: #{t.role("stroke-thick")} solid
+      #{t.role("color-border-subtle")};
   }
 
   .table-striped > tbody > tr:nth-of-type(odd) > * {
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity),
+      #{t.role("color-text")}
+        #{t.role("state-hover-opacity")},
       transparent
     );
   }
@@ -1649,8 +1646,8 @@ $-themes: (
   .table-hover > tbody > tr:hover > * {
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-pressed-state-layer-opacity),
+      #{t.role("color-text")}
+        #{t.role("state-pressed-opacity")},
       transparent
     );
   }
@@ -1680,15 +1677,15 @@ $-themes: (
     @include m.own-box;
     display: block;
     cursor: default;
-    margin-block-end: var(--#{c.$prefix}-sys-space-1);
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    margin-block-end: #{t.role("space-1")};
+    color: #{t.role("color-text-muted")};
     @include m.typescale("label-large");
   }
 
   .form-text {
     @include m.own-box;
     @include field.supporting;
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
   }
 
   .form-control {
@@ -1699,7 +1696,7 @@ $-themes: (
   textarea.form-control {
     block-size: auto;
     min-block-size: calc(
-      #{field.v("field-height")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+      #{field.v("field-height")} + #{t.role("density")} * #{t.role("density-step")}
     );
     resize: vertical;
 
@@ -1713,20 +1710,20 @@ $-themes: (
     @include field.input-base;
     background-color: transparent;
     border: none;
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
   }
 
   .form-control-sm {
     min-block-size: calc(
-      #{field.v("field-height")} + var(--#{c.$prefix}-sys-density) *
-        var(--#{c.$prefix}-sys-density-step) - var(--#{c.$prefix}-sys-space-2)
+      #{field.v("field-height")} + #{t.role("density")} *
+        #{t.role("density-step")} - #{t.role("space-2")}
     );
   }
 
   .form-control-lg {
     min-block-size: calc(
-      #{field.v("field-height")} + var(--#{c.$prefix}-sys-density) *
-        var(--#{c.$prefix}-sys-density-step) + var(--#{c.$prefix}-sys-space-2)
+      #{field.v("field-height")} + #{t.role("density")} *
+        #{t.role("density-step")} + #{t.role("space-2")}
     );
   }
 
@@ -1737,31 +1734,31 @@ $-themes: (
     cursor: pointer;
 
     &::file-selector-button {
-      margin-inline-end: var(--#{c.$prefix}-sys-space-3);
-      padding-block: var(--#{c.$prefix}-sys-space-1);
-      padding-inline: var(--#{c.$prefix}-sys-space-3);
+      margin-inline-end: #{t.role("space-3")};
+      padding-block: #{t.role("space-1")};
+      padding-inline: #{t.role("space-3")};
       border: none;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
-      background-color: var(--#{c.$sys-prefix}-sys-color-secondary-container);
-      color: var(--#{c.$sys-prefix}-sys-color-on-secondary-container);
+      border-radius: #{t.role("radius-full")};
+      background-color: #{t.role("color-secondary-container")};
+      color: #{t.role("color-on-secondary-container")};
       @include m.typescale("label-large");
       cursor: pointer;
     }
   }
 
   .form-control-color {
-    inline-size: var(--#{c.$prefix}-sys-space-7);
-    padding: var(--#{c.$prefix}-sys-space-1);
+    inline-size: #{t.role("space-7")};
+    padding: #{t.role("space-1")};
     cursor: pointer;
 
     &::-webkit-color-swatch {
       border: none;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
+      border-radius: #{t.role("radius-xs")};
     }
 
     &::-moz-color-swatch {
       border: none;
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-extra-small);
+      border-radius: #{t.role("radius-xs")};
     }
   }
 
@@ -1771,15 +1768,15 @@ $-themes: (
 
   .form-select-sm {
     min-block-size: calc(
-      #{field.v("field-height")} + var(--#{c.$prefix}-sys-density) *
-        var(--#{c.$prefix}-sys-density-step) - var(--#{c.$prefix}-sys-space-2)
+      #{field.v("field-height")} + #{t.role("density")} *
+        #{t.role("density-step")} - #{t.role("space-2")}
     );
   }
 
   .form-select-lg {
     min-block-size: calc(
-      #{field.v("field-height")} + var(--#{c.$prefix}-sys-density) *
-        var(--#{c.$prefix}-sys-density-step) + var(--#{c.$prefix}-sys-space-2)
+      #{field.v("field-height")} + #{t.role("density")} *
+        #{t.role("density-step")} + #{t.role("space-2")}
     );
   }
 
@@ -1787,14 +1784,14 @@ $-themes: (
     @include m.own-box;
     display: flex;
     align-items: flex-start;
-    gap: var(--#{c.$prefix}-sys-space-2);
-    margin-block: var(--#{c.$prefix}-sys-space-1);
-    min-block-size: var(--#{c.$prefix}-sys-space-5);
+    gap: #{t.role("space-2")};
+    margin-block: #{t.role("space-1")};
+    min-block-size: #{t.role("space-5")};
   }
 
   .form-check-label {
     @include m.own-box;
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface);
+    color: #{t.role("color-text")};
     @include m.typescale("body-medium");
     cursor: pointer;
   }
@@ -1809,7 +1806,7 @@ $-themes: (
 
   .form-check-inline {
     display: inline-flex;
-    margin-inline-end: var(--#{c.$prefix}-sys-space-4);
+    margin-inline-end: #{t.role("space-4")};
   }
 
   .form-check-reverse {
@@ -1845,17 +1842,17 @@ $-themes: (
     > .form-control,
     > .form-select {
       flex: 1 1 auto;
-      min-inline-size: var(--#{c.$prefix}-sys-space-none);
+      min-inline-size: #{t.role("space-none")};
     }
 
     > :not(:first-child) {
-      border-start-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
-      border-end-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      border-start-start-radius: #{t.role("radius-none")};
+      border-end-start-radius: #{t.role("radius-none")};
     }
 
     > :not(:last-child) {
-      border-start-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
-      border-end-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+      border-start-end-radius: #{t.role("radius-none")};
+      border-end-end-radius: #{t.role("radius-none")};
     }
   }
 
@@ -1863,11 +1860,11 @@ $-themes: (
     @include m.own-box;
     display: flex;
     align-items: center;
-    padding-inline: var(--#{c.$prefix}-sys-space-4);
+    padding-inline: #{t.role("space-4")};
     background-color: #{field.v("field-container-color")};
     border-block-end: #{field.v("field-indicator-width")} solid
       #{field.v("field-indicator-color")};
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    color: #{t.role("color-text-muted")};
     @include m.typescale("body-large");
     white-space: nowrap;
   }
@@ -1881,12 +1878,12 @@ $-themes: (
 
     > .form-control,
     > .form-select {
-      padding-block-start: var(--#{c.$prefix}-sys-space-5);
+      padding-block-start: #{t.role("space-5")};
     }
 
     > label {
       @include field.label-resting;
-      z-index: var(--#{c.$prefix}-sys-z-raised);
+      z-index: #{t.role("z-raised")};
     }
 
     > .form-control:focus + label {
@@ -1912,7 +1909,7 @@ $-themes: (
     display: none;
     @include field.supporting;
     @include field.supporting-invalid;
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
   }
 
   .valid-feedback {
@@ -1920,7 +1917,7 @@ $-themes: (
     display: none;
     @include field.supporting;
     @include field.supporting-valid;
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
   }
 
   .is-invalid ~ .invalid-feedback {
@@ -1994,8 +1991,7 @@ $-themes: (
     inline-size: 100%;
     margin-inline-end: -100%;
     backface-visibility: hidden;
-    @include m.transition((transform), var(--#{c.$sys-prefix}-sys-motion-duration-long2),
-      var(--#{c.$sys-prefix}-sys-motion-easing-emphasized));
+    @include m.motion((transform) "move" "bs-carousel");
 
     > img {
       inline-size: 100%;
@@ -2021,15 +2017,15 @@ $-themes: (
 
   .carousel-fade {
     .carousel-item {
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+      opacity: #{t.role("opacity-hidden")};
       transform: none;
-      @include m.transition((opacity), var(--#{c.$sys-prefix}-sys-motion-duration-long2));
+      @include m.motion((opacity) "color" "bs-carousel-fade");
     }
 
     .carousel-item.active,
     .carousel-item-next.carousel-item-start,
     .carousel-item-prev.carousel-item-end {
-      opacity: var(--#{c.$prefix}-sys-opacity-full);
+      opacity: #{t.role("opacity-full")};
     }
   }
 
@@ -2037,25 +2033,25 @@ $-themes: (
   .carousel-control-next {
     @include m.own-box;
     position: absolute;
-    inset-block: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-raised);
+    inset-block: #{t.role("space-none")};
+    z-index: #{t.role("z-raised")};
     display: flex;
     align-items: center;
     justify-content: center;
     inline-size: 15%;
     border: none;
     background-color: transparent;
-    color: var(--#{c.$sys-prefix}-sys-color-inverse-on-surface);
+    color: #{t.role("color-on-inverse-surface")};
     cursor: pointer;
     @include m.focus-ring;
   }
 
   .carousel-control-prev {
-    inset-inline-start: var(--#{c.$prefix}-sys-space-none);
+    inset-inline-start: #{t.role("space-none")};
   }
 
   .carousel-control-next {
-    inset-inline-end: var(--#{c.$prefix}-sys-space-none);
+    inset-inline-end: #{t.role("space-none")};
   }
 
   .carousel-control-prev-icon,
@@ -2063,7 +2059,7 @@ $-themes: (
     @include m.own-box;
     color: inherit;
     display: inline-block;
-    @include m.chevron-icon(var(--#{c.$prefix}-sys-chevron-size), var(--#{c.$prefix}-sys-stroke-heavy));
+    @include m.chevron-icon(#{t.role("chevron-size")}, #{t.role("stroke-heavy")});
   }
 
   .carousel-control-prev-icon {
@@ -2077,15 +2073,15 @@ $-themes: (
   .carousel-indicators {
     @include m.own-box;
     position: absolute;
-    inset-inline: var(--#{c.$prefix}-sys-space-none);
-    inset-block-end: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-raised);
+    inset-inline: #{t.role("space-none")};
+    inset-block-end: #{t.role("space-none")};
+    z-index: #{t.role("z-raised")};
     display: flex;
     justify-content: center;
-    gap: var(--#{c.$prefix}-sys-space-2);
-    margin-block-end: var(--#{c.$prefix}-sys-space-3);
+    gap: #{t.role("space-2")};
+    margin-block-end: #{t.role("space-3")};
     list-style: none;
-    padding: var(--#{c.$prefix}-sys-space-none);
+    padding: #{t.role("space-none")};
 
     [data-bs-target] {
       @include carousel.indicator;
@@ -2102,11 +2098,11 @@ $-themes: (
     display: block;
     position: absolute;
     inset-inline: 15%;
-    inset-block-end: var(--#{c.$prefix}-sys-space-6);
-    padding: var(--#{c.$prefix}-sys-space-3) var(--#{c.$prefix}-sys-space-4);
-    background-color: var(--#{c.$sys-prefix}-sys-color-inverse-surface);
-    color: var(--#{c.$sys-prefix}-sys-color-inverse-on-surface);
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-medium);
+    inset-block-end: #{t.role("space-6")};
+    padding: #{t.role("space-3")} #{t.role("space-4")};
+    background-color: #{t.role("color-inverse-surface")};
+    color: #{t.role("color-on-inverse-surface")};
+    border-radius: #{t.role("radius-md")};
     text-align: center;
   }
 }
@@ -2169,14 +2165,14 @@ $-themes: (
       &:focus {
         color: color-mix(
           in srgb,
-          var(--#{c.$sys-prefix}-sys-color-on-surface)
-            var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity),
+          #{t.role("color-text")}
+            #{t.role("state-hover-opacity")},
           var(--bs-#{$name})
         ) !important;
         text-decoration-color: color-mix(
           in srgb,
-          var(--#{c.$sys-prefix}-sys-color-on-surface)
-            var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity),
+          #{t.role("color-text")}
+            #{t.role("state-hover-opacity")},
           var(--bs-#{$name})
         ) !important;
       }

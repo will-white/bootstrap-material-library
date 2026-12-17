@@ -23,21 +23,22 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "checkbox-size": #{fn.rem(18)},
-  "checkbox-shape": #{fn.rem(2)},
-  "checkbox-outline-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "checkbox-selected-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "checkbox-mark-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "checkbox-icon-size": #{fn.rem(18)},
-  "checkbox-dash-length": #{fn.rem(12)},
-  "checkbox-state-layer-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "checkbox-selected-state-layer-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "checkbox-size": null,
+  "checkbox-shape": null,
+  "checkbox-outline-color": #{t.ref("color-text-muted")},
+  "checkbox-selected-container-color": #{t.ref("color-accent")},
+  "checkbox-mark-color": #{t.ref("color-on-accent")},
+  "checkbox-icon-size": null,
+  "checkbox-dash-length": null,
+  "checkbox-state-layer-color": #{t.ref("color-text")},
+  "checkbox-selected-state-layer-color": #{t.ref("color-accent")},
 );
 
 @function v($name) {
@@ -55,7 +56,7 @@ $tokens: (
   appearance: none;
   inline-size: #{v("checkbox-size")};
   block-size: #{v("checkbox-size")};
-  border: var(--#{c.$prefix}-sys-stroke-thick) solid #{v("checkbox-outline-color")};
+  border: #{t.role("stroke-thick")} solid #{v("checkbox-outline-color")};
   border-radius: #{v("checkbox-shape")};
   background-color: transparent;
   @include m.typescale("body-medium");
@@ -64,7 +65,7 @@ $tokens: (
   place-content: center;
   cursor: pointer;
   flex: none;
-  @include m.transition((background-color, border-color));
+  @include m.motion((background-color, border-color) "color");
 
   // ::before is the 48px+ touch target; it also paints the 40dp state layer
   // and the circular focus indicator (M3 draws the ring around the layer,
@@ -101,7 +102,7 @@ $tokens: (
 
   &:checked::after {
     visibility: visible;
-    @include m.check-glyph(#{v("checkbox-icon-size")}, var(--#{c.$prefix}-sys-stroke-thick));
+    @include m.check-glyph(#{v("checkbox-icon-size")}, #{t.role("stroke-thick")});
     color: #{v("checkbox-mark-color")};
   }
 
@@ -115,8 +116,8 @@ $tokens: (
   &:indeterminate::after {
     visibility: visible;
     inline-size: #{v("checkbox-dash-length")};
-    block-size: var(--#{c.$prefix}-sys-space-none);
-    border-block-end: var(--#{c.$prefix}-sys-stroke-thick) solid currentColor;
+    block-size: #{t.role("space-none")};
+    border-block-end: #{t.role("stroke-thick")} solid currentColor;
     border-inline-end: none;
     rotate: none;
     translate: none;
@@ -126,8 +127,8 @@ $tokens: (
     cursor: not-allowed;
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       transparent
     );
 
@@ -139,8 +140,8 @@ $tokens: (
   &:checked:disabled {
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       transparent
     );
   }
@@ -148,8 +149,8 @@ $tokens: (
   &:indeterminate:disabled {
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       transparent
     );
   }

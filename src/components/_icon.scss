@@ -29,6 +29,7 @@
 
 @use "../config" as c;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 $blank-face: "m3x-icon-blank";
 
@@ -69,8 +70,8 @@ $tokens: (
   @include m.own-box;
   display: inline-block;
   flex: none;
-  inline-size: var(--#{c.$prefix}-sys-icon-size);
-  block-size: var(--#{c.$prefix}-sys-icon-size);
+  inline-size: #{t.role("icon-size")};
+  block-size: #{t.role("icon-size")};
   overflow: hidden;
   vertical-align: middle;
   text-align: center;
@@ -79,7 +80,7 @@ $tokens: (
   } @else {
     font-family: #{v("icon-font")};
   }
-  font-size: var(--#{c.$prefix}-sys-icon-size);
+  font-size: #{t.role("icon-size")};
   font-weight: normal;
   font-style: normal;
   line-height: 1;
@@ -99,7 +100,7 @@ $tokens: (
     "wght" #{v("icon-weight")},
     "GRAD" #{v("icon-grade")},
     "opsz" #{v("icon-optical-size")};
-  @include m.transition((font-variation-settings));
+  @include m.motion((font-variation-settings) "color");
 }
 
 @mixin filled {

@@ -118,6 +118,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "button" as btn;
 
 // Token defaults. They are emitted as the fallback where each token is
@@ -125,33 +126,28 @@
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "date-picker-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-high),
-  "date-picker-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "date-picker-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "date-picker-width": #{fn.rem(360)},
-  "date-picker-modal-width": #{fn.rem(328)},
-  "date-picker-padding": var(--#{c.$prefix}-sys-space-3),
-  "date-picker-header-height": #{fn.rem(120)},
-  "date-picker-cell-size": #{fn.rem(48)},
-  "date-picker-day-size": #{fn.rem(40)},
-  "date-picker-day-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "date-picker-day-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "date-picker-weekday-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "date-picker-outside-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "date-picker-today-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "date-picker-selected-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "date-picker-selected-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "date-picker-range-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "date-picker-range-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "date-picker-menu-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "date-picker-container-color": #{t.ref("color-surface-high")},
+  "date-picker-content-color": #{t.ref("color-text")},
+  "date-picker-shape": #{t.ref("radius-lg")},
+  "date-picker-width": null,
+  "date-picker-modal-width": null,
+  "date-picker-padding": #{t.ref("space-3")},
+  "date-picker-header-height": null,
+  "date-picker-cell-size": null,
+  "date-picker-day-size": null,
+  "date-picker-day-shape": #{t.ref("radius-full")},
+  "date-picker-day-color": #{t.ref("color-text")},
+  "date-picker-weekday-color": #{t.ref("color-text")},
+  "date-picker-outside-color": #{t.ref("color-text-muted")},
+  "date-picker-today-color": #{t.ref("color-accent")},
+  "date-picker-selected-container-color": #{t.ref("color-accent")},
+  "date-picker-selected-color": #{t.ref("color-on-accent")},
+  "date-picker-range-container-color": #{t.ref("color-secondary-container")},
+  "date-picker-range-color": #{t.ref("color-on-secondary-container")},
+  "date-picker-menu-color": #{t.ref("color-text-muted")},
   // M3's year-selection grid: 72x36dp pills, three to a row, scrolling
   // inside the surface the calendar was filling.
-  "date-picker-year-width": #{fn.rem(72)},
-  "date-picker-year-height": #{fn.rem(36)},
-  "date-picker-years-height": #{fn.rem(280)},
-  "date-picker-supporting-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "date-picker-headline-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "date-picker-divider-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
+  "date-picker-year-width": null,
 );
 
 @function v($name) {
@@ -171,7 +167,7 @@ $tokens: (
   inline-size: #{v("date-picker-width")};
   max-inline-size: 100%;
   background-color: #{v("date-picker-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("date-picker-container-color")};
+  #{t.prop("container-color")}: #{v("date-picker-container-color")};
   color: #{v("date-picker-content-color")};
   border-radius: #{v("date-picker-shape")};
   @include m.elevation(3);
@@ -180,11 +176,11 @@ $tokens: (
 // Docked: the default look, restated so the modifier can follow --modal in
 // a consumer's own class list and win by source order.
 @mixin docked {
-  --#{c.$prefix}-date-picker-width: #{fn.rem(360)};
-  --#{c.$prefix}-date-picker-padding: var(--#{c.$prefix}-sys-space-3);
-  --#{c.$prefix}-date-picker-cell-size: #{fn.rem(48)};
+  --#{c.$prefix}-date-picker-width: #{t.constant("date-picker-docked-width")};
+  --#{c.$prefix}-date-picker-padding: #{t.role("space-3")};
+  --#{c.$prefix}-date-picker-cell-size: #{t.constant("date-picker-docked-cell-size")};
   background-color: #{v("date-picker-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("date-picker-container-color")};
+  #{t.prop("container-color")}: #{v("date-picker-container-color")};
   border-radius: #{v("date-picker-shape")};
   @include m.elevation(3);
 }
@@ -194,10 +190,10 @@ $tokens: (
 // padding, 40px cells (the day circle fills its cell).
 @mixin modal {
   --#{c.$prefix}-date-picker-width: #{v("date-picker-modal-width")};
-  --#{c.$prefix}-date-picker-padding: var(--#{c.$prefix}-sys-space-5);
+  --#{c.$prefix}-date-picker-padding: #{t.role("space-5")};
   --#{c.$prefix}-date-picker-cell-size: #{v("date-picker-day-size")};
   background-color: transparent;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  border-radius: #{t.role("radius-none")};
   box-shadow: none;
 }
 
@@ -210,9 +206,9 @@ $tokens: (
   flex-direction: column;
   justify-content: space-between;
   min-block-size: #{v("date-picker-header-height")};
-  padding-block: var(--#{c.$prefix}-sys-space-4) var(--#{c.$prefix}-sys-space-3);
-  padding-inline: var(--#{c.$prefix}-sys-space-5);
-  border-block-end: var(--#{c.$prefix}-sys-stroke-hairline) solid
+  padding-block: #{t.role("space-4")} #{t.role("space-3")};
+  padding-inline: #{t.role("space-5")};
+  border-block-end: #{t.role("stroke-hairline")} solid
     #{v("date-picker-divider-color")};
 }
 
@@ -230,7 +226,7 @@ $tokens: (
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   color: #{v("date-picker-headline-color")};
   @include m.typescale("headline-large");
 }
@@ -242,8 +238,8 @@ $tokens: (
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--#{c.$prefix}-sys-space-2);
-  padding-block: var(--#{c.$prefix}-sys-space-2) var(--#{c.$prefix}-sys-space-1);
+  gap: #{t.role("space-2")};
+  padding-block: #{t.role("space-2")} #{t.role("space-1")};
   padding-inline: #{v("date-picker-padding")};
 }
 
@@ -255,7 +251,7 @@ $tokens: (
   @include btn.base;
   @include btn.text-variant;
   --_content: #{v("date-picker-menu-color")};
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
 
   &::after {
     @include m.own-pseudo;
@@ -263,10 +259,10 @@ $tokens: (
     display: inline-block;
     flex: none;
     @include m.chevron-icon(
-      calc(var(--#{c.$prefix}-sys-chevron-size) / 2 + var(--#{c.$prefix}-sys-stroke-thick))
+      calc(#{t.role("chevron-size")} / 2 + #{t.role("stroke-thick")})
     );
     translate: 0 -25%;
-    @include m.spring-transition(rotate, "fast-spatial");
+    @include m.motion((rotate) "move" "icon-turn");
   }
 
   &[aria-expanded="true"]::after {
@@ -326,7 +322,7 @@ $tokens: (
   justify-content: center;
   inline-size: #{v("date-picker-day-size")};
   block-size: #{v("date-picker-day-size")};
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   border: none;
   border-radius: #{v("date-picker-day-shape")};
   isolation: isolate;
@@ -338,7 +334,7 @@ $tokens: (
   @include m.state-layer;
   @include m.focus-ring;
   @include m.touch-target;
-  @include m.transition((background-color, color, box-shadow));
+  @include m.motion((background-color, color, box-shadow) "color");
   @include m.forced-colors-border;
 
   &::before {
@@ -347,7 +343,7 @@ $tokens: (
     display: none;
     position: absolute;
     z-index: -1;
-    inset-block: var(--#{c.$prefix}-sys-space-none);
+    inset-block: #{t.role("space-none")};
     inset-inline: calc(
       (
           #{v("date-picker-day-size")} -
@@ -362,7 +358,7 @@ $tokens: (
 // a filled selection) and primary label.
 @mixin day-today {
   --_content: #{v("date-picker-today-color")};
-  box-shadow: inset 0 0 0 var(--#{c.$prefix}-sys-stroke-hairline)
+  box-shadow: inset 0 0 0 #{t.role("stroke-hairline")}
     #{v("date-picker-today-color")};
 }
 
@@ -421,16 +417,16 @@ $tokens: (
   @include m.own-region;
   display: block;
   padding-inline: #{v("date-picker-padding")};
-  padding-block: var(--#{c.$prefix}-sys-space-2);
+  padding-block: #{t.role("space-2")};
 }
 
 @mixin actions {
   @include m.own-box;
   display: flex;
   justify-content: flex-end;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   padding-inline: #{v("date-picker-padding")};
-  padding-block: var(--#{c.$prefix}-sys-space-2) #{v("date-picker-padding")};
+  padding-block: #{t.role("space-2")} #{v("date-picker-padding")};
 }
 
 // --- class emission ---------------------------------------------------------
@@ -446,9 +442,9 @@ $tokens: (
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   justify-items: center;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   padding-inline: #{v("date-picker-padding")};
-  padding-block: var(--#{c.$prefix}-sys-space-2);
+  padding-block: #{t.role("space-2")};
   max-block-size: #{v("date-picker-years-height")};
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -464,9 +460,9 @@ $tokens: (
   justify-content: center;
   inline-size: #{v("date-picker-year-width")};
   block-size: #{v("date-picker-year-height")};
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   border: none;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  border-radius: #{t.role("radius-full")};
   cursor: pointer;
   user-select: none;
   text-align: center;
@@ -474,7 +470,7 @@ $tokens: (
   @include m.typescale("body-large");
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 }
 
 // The year the picker is on, marked the way a selected day is.
@@ -487,7 +483,7 @@ $tokens: (
 // gets in the calendar.
 @mixin year-today {
   --_content: #{v("date-picker-today-color")};
-  box-shadow: inset 0 0 0 var(--#{c.$prefix}-sys-stroke-hairline)
+  box-shadow: inset 0 0 0 #{t.role("stroke-hairline")}
     #{v("date-picker-today-color")};
 }
 

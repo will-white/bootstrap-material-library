@@ -1,0 +1,26 @@
+// Material values for the progress component, applied over the base defaults in
+// src/components/_progress.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "progress-thickness": #{fn.rem(4)},
+  "progress-circle-size": #{fn.rem(48)},
+  "progress-circle-thickness": #{fn.rem(4)},
+  "progress-wave-amplitude": #{fn.rem(3)},
+  "progress-wave-wavelength": #{fn.rem(24)},
+  "progress-bootstrap-height": #{fn.rem(16)},
+  "progress-stop-size": #{fn.rem(4)},
+  "progress-gap": #{fn.rem(4)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  "progress-slide": ("motion-duration-extra-long2", "motion-easing-standard"),
+  "progress-rotate": ("motion-duration-extra-long4", "motion-easing-linear"),
+  "progress-pulse": ("motion-duration-extra-long4", "motion-easing-standard"),
+  "progress-wave": ("motion-duration-extra-long4", "motion-easing-linear"),
+);

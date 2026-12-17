@@ -1,0 +1,18 @@
+// Material values for the carousel component, applied over the base defaults in
+// src/components/_carousel.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "carousel-indicator-size": #{fn.rem(8)},
+  "carousel-small-width": clamp(#{fn.rem(40)}, 12%, #{fn.rem(56)}),
+  "carousel-medium-width": 35%,
+  "carousel-large-width": 60%,
+  "carousel-uncontained-width": 40%,
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

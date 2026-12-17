@@ -1,0 +1,16 @@
+// Material values for the color-palette component, applied over the base defaults in
+// src/components/_color-palette.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  // Constant: the check mark paints white and inverts with mix-blend-mode.
+  "color-palette-check-color": var(--#{c.$sys-prefix}-ref-palette-neutral100),
+  "color-palette-swatch-size": #{fn.rem(20)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

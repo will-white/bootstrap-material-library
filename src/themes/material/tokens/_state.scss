@@ -15,7 +15,7 @@ $opacities: (
   "disabled-container-opacity": 12%,
 );
 
-@use "../config";
+@use "../../../config";
 
 @mixin properties {
   @each $name, $value in $opacities {

@@ -1,0 +1,19 @@
+// Material values for the fab component, applied over the base defaults in
+// src/components/_fab.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "fab-size": #{fn.rem(56)},
+  "fab-size-small": #{fn.rem(40)},
+  "fab-size-medium": #{fn.rem(80)},
+  "fab-size-large": #{fn.rem(96)},
+  "fab-icon-size-medium": #{fn.rem(28)},
+  "fab-icon-size-large": #{fn.rem(36)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

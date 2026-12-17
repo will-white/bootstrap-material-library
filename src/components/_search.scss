@@ -46,19 +46,20 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "search-height": #{fn.rem(56)},
-  "search-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-high),
-  "search-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "search-placeholder-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "search-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "search-panel-shape": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "search-icon-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "search-height": null,
+  "search-container-color": #{t.ref("color-surface-high")},
+  "search-content-color": #{t.ref("color-text")},
+  "search-placeholder-color": #{t.ref("color-text-muted")},
+  "search-shape": #{t.ref("radius-full")},
+  "search-panel-shape": #{t.ref("radius-md")},
+  "search-icon-color": #{t.ref("color-text-muted")},
 );
 
 @function v($name) {
@@ -74,20 +75,20 @@ $tokens: (
   display: flex;
   align-items: center;
   // No gap: each slot's own box supplies the inset to the input (see above).
-  gap: var(--#{c.$prefix}-sys-space-none);
+  gap: #{t.role("space-none")};
   @include m.control-height(v("search-height"));
   border-radius: #{v("search-shape")};
   background-color: #{v("search-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("search-container-color")};
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
+  #{t.prop("container-color")}: #{v("search-container-color")};
+  padding-inline: #{t.role("space-4")};
   @include m.focus-ring-within;
-  @include m.transition((background-color));
+  @include m.motion((background-color) "color");
 
   @include m.hover {
     background-color: color-mix(
       in srgb,
       #{v("search-content-color")}
-        var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity),
+        #{t.role("state-hover-opacity")},
       #{v("search-container-color")}
     );
   }
@@ -102,7 +103,7 @@ $tokens: (
   border: none;
   color: #{v("search-content-color")};
   @include m.typescale("body-large");
-  min-inline-size: var(--#{c.$prefix}-sys-space-none);
+  min-inline-size: #{t.role("space-none")};
   cursor: text;
 
   &:focus,
@@ -112,14 +113,14 @@ $tokens: (
 
   &::placeholder {
     color: #{v("search-placeholder-color")};
-    opacity: var(--#{c.$prefix}-sys-opacity-full);
+    opacity: #{t.role("opacity-full")};
   }
 
   &::-webkit-search-cancel-button {
     -webkit-appearance: none;
-    @include m.cross-icon(var(--#{c.$prefix}-sys-icon-size-small), var(--#{c.$prefix}-sys-stroke-thick));
-    inline-size: var(--#{c.$prefix}-sys-icon-size-small);
-    block-size: var(--#{c.$prefix}-sys-icon-size-small);
+    @include m.cross-icon(#{t.role("icon-size-small")}, #{t.role("stroke-thick")});
+    inline-size: #{t.role("icon-size-small")};
+    block-size: #{t.role("icon-size-small")};
     cursor: pointer;
   }
 }
@@ -131,15 +132,15 @@ $tokens: (
   color: #{v("search-content-color")};
   position: absolute;
   inset-block-start: 100%;
-  inset-inline: var(--#{c.$prefix}-sys-space-none);
-  margin-block-start: var(--#{c.$prefix}-sys-space-1);
+  inset-inline: #{t.role("space-none")};
+  margin-block-start: #{t.role("space-1")};
   background-color: #{v("search-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("search-container-color")};
+  #{t.prop("container-color")}: #{v("search-container-color")};
   border-radius: #{v("search-panel-shape")};
   @include m.elevation(2);
-  padding-block: var(--#{c.$prefix}-sys-space-2);
+  padding-block: #{t.role("space-2")};
   display: none;
-  z-index: var(--#{c.$prefix}-sys-z-overlay);
+  z-index: #{t.role("z-overlay")};
 }
 
 // M3's leading and trailing icon slots. The bar's own 16dp padding puts the
@@ -152,10 +153,10 @@ $tokens: (
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  inline-size: var(--#{c.$prefix}-sys-target-size);
-  block-size: var(--#{c.$prefix}-sys-target-size);
+  inline-size: #{t.role("target-size")};
+  block-size: #{t.role("target-size")};
   border: none;
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   background-color: transparent;
   color: #{v("search-icon-color")};
 }
@@ -164,7 +165,7 @@ $tokens: (
 // reads at M3's 16dp inset: half the difference between the box and the icon.
 @function -icon-overhang() {
   @return calc(
-    -1 * (var(--#{c.$prefix}-sys-target-size) - var(--#{c.$prefix}-sys-icon-size)) / 2
+    -1 * (#{t.role("target-size")} - #{t.role("icon-size")}) / 2
   );
 }
 

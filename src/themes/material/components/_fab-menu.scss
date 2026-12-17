@@ -1,0 +1,16 @@
+// Material values for the fab-menu component, applied over the base defaults in
+// src/components/_fab-menu.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "fab-menu-item-height": #{fn.rem(56)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  "fab-menu": ("motion-duration-short4", "motion-easing-emphasized-decelerate"),
+);

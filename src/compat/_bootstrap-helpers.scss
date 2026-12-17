@@ -11,6 +11,7 @@
 @use "sass:map";
 @use "../config" as c;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 @mixin -media-up($bp) {
   $w: map.get(c.$grid-breakpoints, $bp);
@@ -45,7 +46,7 @@
 
     > * {
       position: absolute;
-      inset: var(--#{c.$prefix}-sys-space-none);
+      inset: #{t.role("space-none")};
       inline-size: 100%;
       block-size: 100%;
     }
@@ -66,16 +67,16 @@
 
   .fixed-top {
     position: fixed;
-    inset-block-start: var(--#{c.$prefix}-sys-space-none);
-    inset-inline: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-nav);
+    inset-block-start: #{t.role("space-none")};
+    inset-inline: #{t.role("space-none")};
+    z-index: #{t.role("z-nav")};
   }
 
   .fixed-bottom {
     position: fixed;
-    inset-block-end: var(--#{c.$prefix}-sys-space-none);
-    inset-inline: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-nav);
+    inset-block-end: #{t.role("space-none")};
+    inset-inline: #{t.role("space-none")};
+    z-index: #{t.role("z-nav")};
   }
 
   @each $bp, $w in c.$grid-breakpoints {
@@ -86,14 +87,14 @@
     @include -media-up($bp) {
       .sticky#{$infix}-top {
         position: sticky;
-        inset-block-start: var(--#{c.$prefix}-sys-space-none);
-        z-index: var(--#{c.$prefix}-sys-z-sticky);
+        inset-block-start: #{t.role("space-none")};
+        z-index: #{t.role("z-sticky")};
       }
 
       .sticky#{$infix}-bottom {
         position: sticky;
-        inset-block-end: var(--#{c.$prefix}-sys-space-none);
-        z-index: var(--#{c.$prefix}-sys-z-sticky);
+        inset-block-end: #{t.role("space-none")};
+        z-index: #{t.role("z-sticky")};
       }
     }
   }
@@ -115,10 +116,10 @@
   .visually-hidden,
   .visually-hidden-focusable:not(:focus):not(:focus-within) {
     position: absolute;
-    inline-size: var(--#{c.$prefix}-sys-stroke-hairline);
-    block-size: var(--#{c.$prefix}-sys-stroke-hairline);
-    padding: var(--#{c.$prefix}-sys-space-none);
-    margin: calc(-1 * var(--#{c.$prefix}-sys-stroke-hairline));
+    inline-size: #{t.role("stroke-hairline")};
+    block-size: #{t.role("stroke-hairline")};
+    padding: #{t.role("space-none")};
+    margin: calc(-1 * #{t.role("stroke-hairline")});
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -128,44 +129,44 @@
   .stretched-link::after {
     @include m.own-pseudo;
     position: absolute;
-    inset: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-raised);
+    inset: #{t.role("space-none")};
+    z-index: #{t.role("z-raised")};
     content: "";
   }
 
   .vr {
     display: inline-block;
     align-self: stretch;
-    inline-size: var(--#{c.$prefix}-sys-stroke-hairline);
-    min-block-size: var(--#{c.$sys-prefix}-sys-typescale-body-medium-line-height);
-    background-color: var(--#{c.$sys-prefix}-sys-color-outline-variant);
-    opacity: var(--#{c.$prefix}-sys-opacity-full);
+    inline-size: #{t.role("stroke-hairline")};
+    min-block-size: #{t.role("type-body-medium-line-height")};
+    background-color: #{t.role("color-border-subtle")};
+    opacity: #{t.role("opacity-full")};
   }
 
   .icon-link {
     display: inline-flex;
-    gap: var(--#{c.$prefix}-sys-space-1);
+    gap: #{t.role("space-1")};
     align-items: center;
     text-decoration-color: color-mix(
       in srgb,
       currentColor 50%,
       transparent
     );
-    text-underline-offset: var(--#{c.$prefix}-sys-stroke-thick);
+    text-underline-offset: #{t.role("stroke-thick")};
 
     > svg,
     > .bi {
       flex-shrink: 0;
-      inline-size: var(--#{c.$prefix}-sys-icon-size-small);
-      block-size: var(--#{c.$prefix}-sys-icon-size-small);
+      inline-size: #{t.role("icon-size-small")};
+      block-size: #{t.role("icon-size-small")};
       fill: currentColor;
-      @include m.transition((translate), var(--#{c.$sys-prefix}-sys-motion-duration-short4));
+      @include m.motion((translate) "move" "bs-icon-link");
     }
   }
 
   .icon-link-hover:hover > svg,
   .icon-link-hover:hover > .bi {
-    translate: var(--#{c.$prefix}-sys-space-1) 0;
+    translate: #{t.role("space-1")} 0;
   }
 
   // --- content / typography classes -----------------------------------------
@@ -193,18 +194,18 @@
   }
 
   .blockquote {
-    margin-block-end: var(--#{c.$prefix}-sys-space-4);
+    margin-block-end: #{t.role("space-4")};
     @include m.typescale("body-large");
 
     > :last-child {
-      margin-block-end: var(--#{c.$prefix}-sys-space-none);
+      margin-block-end: #{t.role("space-none")};
     }
   }
 
   .blockquote-footer {
-    margin-block-start: calc(-1 * var(--#{c.$prefix}-sys-space-4));
-    margin-block-end: var(--#{c.$prefix}-sys-space-4);
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    margin-block-start: calc(-1 * #{t.role("space-4")});
+    margin-block-end: #{t.role("space-4")};
+    color: #{t.role("color-text-muted")};
     @include m.typescale("body-small");
 
     // CSS-drawn dash keeps the output ASCII-only.
@@ -212,31 +213,31 @@
       @include m.own-pseudo;
       content: "";
       display: inline-block;
-      inline-size: var(--#{c.$prefix}-sys-space-3);
-      border-block-start: var(--#{c.$prefix}-sys-stroke-hairline) solid currentColor;
+      inline-size: #{t.role("space-3")};
+      border-block-start: #{t.role("stroke-hairline")} solid currentColor;
       vertical-align: middle;
-      margin-inline-end: var(--#{c.$prefix}-sys-space-1);
+      margin-inline-end: #{t.role("space-1")};
     }
   }
 
   .mark {
-    padding-inline: var(--#{c.$prefix}-sys-space-1);
-    background-color: var(--#{c.$sys-prefix}-extended-color-warning-container);
-    color: var(--#{c.$sys-prefix}-extended-color-on-warning-container);
+    padding-inline: #{t.role("space-1")};
+    background-color: #{t.role("color-warning-container")};
+    color: #{t.role("color-on-warning-container")};
   }
 
   .small {
-    font-size: var(--#{c.$sys-prefix}-sys-typescale-body-small-size);
+    font-size: #{t.role("type-body-small-size")};
   }
 
   .initialism {
-    font-size: var(--#{c.$sys-prefix}-sys-typescale-label-medium-size);
+    font-size: #{t.role("type-label-medium-size")};
     text-transform: uppercase;
   }
 
   .list-unstyled,
   .list-inline {
-    padding-inline-start: var(--#{c.$prefix}-sys-space-none);
+    padding-inline-start: #{t.role("space-none")};
     list-style: none;
   }
 
@@ -244,7 +245,7 @@
     display: inline-block;
 
     &:not(:last-child) {
-      margin-inline-end: var(--#{c.$prefix}-sys-space-2);
+      margin-inline-end: #{t.role("space-2")};
     }
   }
 
@@ -254,10 +255,10 @@
   }
 
   .img-thumbnail {
-    padding: var(--#{c.$prefix}-sys-space-1);
-    background-color: var(--#{c.$sys-prefix}-sys-color-surface);
-    border: var(--#{c.$prefix}-sys-stroke-hairline) solid var(--#{c.$sys-prefix}-sys-color-outline-variant);
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-small);
+    padding: #{t.role("space-1")};
+    background-color: #{t.role("color-surface")};
+    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+    border-radius: #{t.role("radius-sm")};
     max-inline-size: 100%;
     block-size: auto;
   }
@@ -267,12 +268,12 @@
   }
 
   .figure-img {
-    margin-block-end: var(--#{c.$prefix}-sys-space-2);
+    margin-block-end: #{t.role("space-2")};
     line-height: 1;
   }
 
   .figure-caption {
-    color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+    color: #{t.role("color-text-muted")};
     @include m.typescale("body-small");
   }
 }

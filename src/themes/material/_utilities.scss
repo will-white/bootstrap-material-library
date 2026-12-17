@@ -1,0 +1,16 @@
+// Material-only utilities, emitted by the build through the theme's "emit"
+// hook so other themes never ship them.
+@use "../../config" as c;
+@use "shape-library";
+
+// M3 Expressive's shape library. One class per shape; the clip-path is a
+// percentage polygon, so it follows whatever box it is put on.
+@mixin classes {
+  @if c.$enable-shape-library {
+    @each $name, $shape in shape-library.$shapes {
+      .#{c.$prefix}-shape-#{$name} {
+        clip-path: #{$shape};
+      }
+    }
+  }
+}

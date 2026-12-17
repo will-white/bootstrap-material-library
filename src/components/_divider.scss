@@ -16,14 +16,15 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "divider-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
-  "divider-thickness": var(--#{c.$prefix}-sys-stroke-hairline),
+  "divider-color": #{t.ref("color-border-subtle")},
+  "divider-thickness": #{t.ref("stroke-hairline")},
 );
 
 @function v($name) {
@@ -38,17 +39,17 @@ $tokens: (
   border: none;
   border-block-start: #{v("divider-thickness")} solid
     #{v("divider-color")};
-  margin-block: var(--#{c.$prefix}-sys-space-2);
+  margin-block: #{t.role("space-2")};
 }
 
 // Inset from the leading edge (list content alignment).
 @mixin inset {
-  margin-inline-start: var(--#{c.$prefix}-sys-space-4);
+  margin-inline-start: #{t.role("space-4")};
 }
 
 // Inset from both inline edges.
 @mixin middle {
-  margin-inline: var(--#{c.$prefix}-sys-space-4);
+  margin-inline: #{t.role("space-4")};
 }
 
 // Vertical separator: stretches to its flex row's height.
@@ -59,8 +60,8 @@ $tokens: (
     #{v("divider-color")};
   block-size: auto;
   align-self: stretch;
-  margin-inline: var(--#{c.$prefix}-sys-space-2);
-  margin-block: var(--#{c.$prefix}-sys-space-none);
+  margin-inline: #{t.role("space-2")};
+  margin-block: #{t.role("space-none")};
 }
 
 @mixin classes {

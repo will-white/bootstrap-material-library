@@ -758,8 +758,10 @@ $-own-pseudo-selectors: ();
 
 // Transition helper, always behind prefers-reduced-motion.
 // $properties is a comma-separated list: transition((background-color, color)).
-// $spring-properties ride the named spring token pair instead of the
-// duration/easing arguments (shape morphs, handle travel, chevron turns).
+// $spring-properties ride the named spring instead of the duration/easing
+// arguments (shape morphs, handle travel, chevron turns). A spring is the
+// theme's "spring-<name>" motion slot on the move role: Material maps each to
+// its M3 Expressive spring; a theme without springs moves on its move role.
 @mixin transition(
   $properties,
   $duration: list.nth(t.motion("color"), 1),
@@ -783,12 +785,9 @@ $-own-pseudo-selectors: ();
       }
       @each $property in $spring-properties {
         $props: list.append($props, $property, comma);
-        $durations: list.append(
-          $durations,
-          t.role("motion-spring-#{$spring}-duration"),
-          comma
-        );
-        $easings: list.append($easings, t.role("motion-spring-#{$spring}"), comma);
+        $spec: t.motion(-spring-role($spring), "spring-#{$spring}");
+        $durations: list.append($durations, list.nth($spec, 1), comma);
+        $easings: list.append($easings, list.nth($spec, 2), comma);
       }
       transition-property: $props;
       transition-duration: $durations;
@@ -797,15 +796,34 @@ $-own-pseudo-selectors: ();
   }
 }
 
+// The role a named spring falls back to in a theme without springs: effects
+// springs drive colour and opacity, spatial springs drive movement.
+@function -spring-role($spring) {
+  @if string.index($spring, "effects") != null {
+    @return "color";
+  }
+  @return "move";
+}
+
 // Every listed property on one spring (fast-spatial for small, snappy
 // morphs; default-spatial for container-scale movement; *-effects for
 // color and opacity).
 @mixin spring-transition($properties, $spring: "default-spatial") {
   @media (prefers-reduced-motion: no-preference) {
     transition-property: $properties;
-    transition-duration: t.role("motion-spring-#{$spring}-duration");
-    transition-timing-function: t.role("motion-spring-#{$spring}");
+    $spec: t.motion(-spring-role($spring), "spring-#{$spring}");
+    transition-duration: list.nth($spec, 1);
+    transition-timing-function: list.nth($spec, 2);
   }
+}
+
+// The duration and easing the theme gives a motion role (and optional slot),
+// for hand-written transition and animation declarations.
+@function duration($role, $slot: null) {
+  @return list.nth(t.motion($role, $slot), 1);
+}
+@function easing($role, $slot: null) {
+  @return list.nth(t.motion($role, $slot), 2);
 }
 
 // Theme-routed transitions. Each argument is one group:

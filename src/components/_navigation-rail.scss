@@ -60,39 +60,38 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "rail-width": #{fn.rem(96)},
-  "rail-pill-width": #{fn.rem(56)},
-  "rail-pill-height": #{fn.rem(32)},
-  "rail-container-color": var(--#{c.$sys-prefix}-sys-color-surface),
-  "rail-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "rail-width": null,
+  "rail-pill-width": null,
+  "rail-pill-height": null,
+  "rail-container-color": #{t.ref("color-surface")},
+  "rail-label-color": #{t.ref("color-text-muted")},
   // M3's NavigationRailColorTokens.ItemActiveLabelText, which Compose passes
   // straight through as the selected item's text colour.
-  "rail-active-label-color": var(--#{c.$sys-prefix}-sys-color-secondary),
-  "rail-active-icon-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "rail-active-icon-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
+  "rail-active-label-color": #{t.ref("color-secondary")},
+  "rail-active-icon-container-color": #{t.ref("color-secondary-container")},
+  "rail-active-icon-color": #{t.ref("color-on-secondary-container")},
   // The collapsed rail's own vertical rhythm, from the Expressive rail's
   // layout: 44dp above the first destination and nothing below it, 4dp
   // between destinations, and a 64dp minimum for a destination itself.
-  "rail-top-space": #{fn.rem(44)},
-  "rail-item-gap": #{fn.rem(4)},
-  "rail-item-height": #{fn.rem(64)},
+  "rail-top-space": null,
+  "rail-item-gap": null,
+  "rail-item-height": null,
   // Expanded: M3 gives the wide rail a 220dp minimum and a 360dp maximum, and
   // the token is clamped to both, so re-pointing it stays inside the spec.
-  "rail-expanded-width": #{fn.rem(220)},
+  "rail-expanded-width": null,
   // M3's NavigationRailHorizontalItem: a 56dp indicator, 16dp of leading and
   // trailing space, 8dp between icon and label, and label-large rather than
   // the vertical item's label-medium.
-  "rail-expanded-item-height": #{fn.rem(56)},
+  "rail-expanded-item-height": null,
   // M3's HeaderSpaceMinimum.
-  "rail-header-gap": #{fn.rem(40)},
-  "rail-modal-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
-  "rail-modal-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
+  "rail-header-gap": null,
 );
 
 @function v($name) {
@@ -112,17 +111,17 @@ $tokens: (
   // M3 puts its whole vertical allowance above the first destination and
   // none below it, so the rail reads as a column hanging from the top.
   padding-block-start: #{v("rail-top-space")};
-  padding-block-end: var(--#{c.$prefix}-sys-space-none);
+  padding-block-end: #{t.role("space-none")};
   background-color: #{v("rail-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("rail-container-color")};
+  #{t.prop("container-color")}: #{v("rail-container-color")};
 }
 
 // Pinned to the inline-start edge of the viewport.
 @mixin fixed {
   position: fixed;
-  inset-block: var(--#{c.$prefix}-sys-space-none);
-  inset-inline-start: var(--#{c.$prefix}-sys-space-none);
-  z-index: var(--#{c.$prefix}-sys-z-nav);
+  inset-block: #{t.role("space-none")};
+  inset-inline-start: #{t.role("space-none")};
+  z-index: #{t.role("z-nav")};
 }
 
 // One destination (an <a>). The state layer lives on the child pill and is
@@ -134,7 +133,7 @@ $tokens: (
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--#{c.$prefix}-sys-space-1);
+  gap: #{t.role("space-1")};
   inline-size: 100%;
   min-block-size: #{v("rail-item-height")};
   color: #{v("rail-label-color")};
@@ -143,16 +142,16 @@ $tokens: (
   -webkit-tap-highlight-color: transparent;
   @include m.typescale("label-medium");
   @include m.focus-ring;
-  @include m.transition((color));
+  @include m.motion((color) "color");
 
   // The state-layer opacity lives on the ITEM, and whichever box is the
   // active indicator reads it by inheritance: the icon's pill when the rail
   // is collapsed, the item's own row when it is expanded.
-  --_state-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+  --_state-opacity: #{t.role("state-none")};
 
   @media (hover: hover) {
     &:hover {
-      --_state-opacity: var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity);
+      --_state-opacity: #{t.role("state-hover-opacity")};
     }
   }
 
@@ -187,21 +186,21 @@ $tokens: (
   justify-content: center;
   inline-size: #{v("rail-pill-width")};
   block-size: #{v("rail-pill-height")};
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  border-radius: #{t.role("radius-full")};
   color: var(--_content);
   background-color: color-mix(
     in srgb,
-    var(--_state-color) var(--_state-opacity, var(--#{c.$sys-prefix}-sys-state-none)),
+    var(--_state-color) var(--_state-opacity, #{t.role("state-none")}),
     var(--_container)
   );
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   > svg,
   > img,
   > .#{c.$prefix}-icon {
-    inline-size: var(--#{c.$prefix}-sys-icon-size);
-    font-size: var(--#{c.$prefix}-sys-icon-size);
-    block-size: var(--#{c.$prefix}-sys-icon-size);
+    inline-size: #{t.role("icon-size")};
+    font-size: #{t.role("icon-size")};
+    block-size: #{t.role("icon-size")};
   }
 }
 
@@ -215,7 +214,7 @@ $tokens: (
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--#{c.$prefix}-sys-space-3);
+  gap: #{t.role("space-3")};
   inline-size: 100%;
   // HeaderSpaceMinimum measures from the header to the first destination, and
   // the container's own gap already contributes part of it.
@@ -224,7 +223,7 @@ $tokens: (
 
 @mixin header-expanded {
   align-items: flex-start;
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
+  padding-inline: #{t.role("space-4")};
 }
 
 // --- expanded ----------------------------------------------------------------
@@ -236,11 +235,11 @@ $tokens: (
   align-items: stretch;
   // The expanded rail's rows sit flush: each is its own 56dp indicator, so a
   // gap between them would read as a break in a list rather than spacing.
-  gap: var(--#{c.$prefix}-sys-space-none);
+  gap: #{t.role("space-none")};
   // M3's minimum and maximum for the expanded rail; re-pointing the token
   // moves the width inside them rather than past them.
-  inline-size: clamp(#{fn.rem(220)}, #{v("rail-expanded-width")}, #{fn.rem(360)});
-  padding-inline: var(--#{c.$prefix}-sys-space-3);
+  inline-size: clamp(#{t.constant("rail-expanded-min-width")}, #{v("rail-expanded-width")}, #{t.constant("rail-expanded-max-width")});
+  padding-inline: #{t.role("space-3")};
 }
 
 // In the expanded rail the ITEM is the active indicator -- M3's horizontal
@@ -256,9 +255,9 @@ $tokens: (
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: var(--#{c.$prefix}-sys-space-2);
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  gap: #{t.role("space-2")};
+  padding-inline: #{t.role("space-4")};
+  border-radius: #{t.role("radius-full")};
   text-align: start;
   background-color: color-mix(
     in srgb,
@@ -266,15 +265,15 @@ $tokens: (
     var(--_container)
   );
   @include m.typescale("label-large");
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 }
 
 // The icon goes back to being a glyph box: the indicator is the row now.
 @mixin expanded-icon {
   --_container: transparent;
-  inline-size: var(--#{c.$prefix}-sys-icon-size);
-  block-size: var(--#{c.$prefix}-sys-icon-size);
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  inline-size: #{t.role("icon-size")};
+  block-size: #{t.role("icon-size")};
+  border-radius: #{t.role("radius-none")};
   background-color: transparent;
 }
 
@@ -296,9 +295,9 @@ $tokens: (
   @include expanded;
   // The UA's <dialog> layout, restated because the box is owned.
   position: absolute;
-  inset-inline: var(--#{c.$prefix}-sys-space-none);
+  inset-inline: #{t.role("space-none")};
   overflow: auto;
-  margin: var(--#{c.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
   margin-inline-end: auto;
 
   &:not([open]) {
@@ -307,13 +306,13 @@ $tokens: (
 
   &:modal {
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
   }
   block-size: 100%;
   max-block-size: 100%;
   border: none;
   background-color: #{v("rail-modal-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("rail-modal-container-color")};
+  #{t.prop("container-color")}: #{v("rail-modal-container-color")};
   border-start-end-radius: #{v("rail-modal-shape")};
   border-end-end-radius: #{v("rail-modal-shape")};
   @include m.elevation(2);
@@ -321,7 +320,7 @@ $tokens: (
   &::backdrop {
     background-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-scrim) var(--#{c.$prefix}-sys-opacity-scrim),
+      #{t.role("color-scrim")} #{t.role("opacity-scrim")},
       transparent
     );
   }
@@ -329,8 +328,8 @@ $tokens: (
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
       transition-property: translate, display, overlay;
-      transition-duration: var(--#{c.$sys-prefix}-sys-motion-duration-medium2);
-      transition-timing-function: var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate);
+      transition-duration: #{m.duration("enter", "modal-drawer")};
+      transition-timing-function: #{m.easing("enter", "modal-drawer")};
       transition-behavior: allow-discrete;
       translate: 0 0;
 

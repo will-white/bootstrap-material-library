@@ -1,0 +1,22 @@
+// Material values for the icon-button component, applied over the base defaults in
+// src/components/_icon-button.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "icon-btn-size": #{fn.rem(40)},
+  "icon-btn-size-small": #{fn.rem(40)},
+  "icon-btn-size-xs": #{fn.rem(32)},
+  "icon-btn-size-medium": #{fn.rem(56)},
+  "icon-btn-size-large": #{fn.rem(96)},
+  "icon-btn-size-xl": #{fn.rem(136)},
+  "icon-btn-icon-size-xs": #{fn.rem(20)},
+  "icon-btn-icon-size-large": #{fn.rem(32)},
+  "icon-btn-icon-size-xl": #{fn.rem(40)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

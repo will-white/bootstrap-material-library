@@ -1,75 +1,136 @@
-// Material values for the pilot components (button, switch), applied over the
-// base defaults in src/components/. Source: Material Design 3 component specs,
-// m3.material.io/components/buttons/specs and .../switch/specs (M3 Expressive
-// size ramp). These are the values the components carried before the split.
-@use "../../config" as c;
-@use "../../functions" as fn;
+// Material component values, one file per component (components/_<name>.scss),
+// merged into the theme map's "components" and "motion" keys.
 
-$tokens: (
-  // --- button ----------------------------------------------------------------
-  "btn-height": #{fn.rem(40)},
-  "btn-height-xs": #{fn.rem(32)},
-  "btn-height-medium": #{fn.rem(56)},
-  "btn-height-large": #{fn.rem(96)},
-  "btn-height-xl": #{fn.rem(136)},
-  "btn-height-small": #{fn.rem(40)},
-  "btn-height-bootstrap-small": #{fn.rem(32)},
-  "btn-height-bootstrap-large": #{fn.rem(48)},
-  "btn-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "btn-padding-inline-xs": var(--#{c.$prefix}-sys-space-3),
-  "btn-padding-inline-medium": var(--#{c.$prefix}-sys-space-5),
-  "btn-padding-inline-large": var(--#{c.$prefix}-sys-space-7),
-  "btn-padding-inline-xl": #{fn.rem(64)},
-  "btn-padding-inline-small": var(--#{c.$prefix}-sys-space-4),
-  "btn-padding-inline-bootstrap-small": var(--#{c.$prefix}-sys-space-4),
-  "btn-padding-inline-bootstrap-large": var(--#{c.$prefix}-sys-space-6),
-  "btn-icon-gap": var(--#{c.$prefix}-sys-space-2),
-  "btn-icon-size": #{fn.rem(20)},
-  "btn-icon-size-xs": #{fn.rem(20)},
-  "btn-icon-size-medium": var(--#{c.$prefix}-sys-icon-size),
-  "btn-icon-size-large": #{fn.rem(32)},
-  "btn-icon-size-xl": #{fn.rem(40)},
-  "btn-icon-size-small": #{fn.rem(20)},
-  "btn-icon-size-bootstrap-small": var(--#{c.$prefix}-sys-icon-size-small),
-  "btn-icon-optical-size": 20,
-  "btn-icon-optical-size-medium": 24,
-  "btn-icon-optical-size-large": 32,
-  "btn-icon-optical-size-xl": 40,
-  "btn-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "btn-shape-square": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "btn-shape-square-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "btn-shape-square-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "btn-shape-pressed": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "btn-shape-pressed-medium": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "btn-shape-pressed-large": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "btn-shape-selected": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "btn-shape-selected-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "btn-shape-selected-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "btn-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
-  "btn-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "btn-label-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "btn-tonal-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "btn-tonal-label-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "btn-elevated-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
-  "btn-elevated-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "btn-outlined-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "btn-outlined-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "btn-text-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  // choice: filled and tonal buttons lift one elevation level on hover.
-  "btn-hover-elevation": 1,
-  // --- switch ----------------------------------------------------------------
-  "switch-width": #{fn.rem(52)},
-  "switch-height": #{fn.rem(32)},
-  "switch-track-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
-  "switch-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "switch-handle-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "switch-handle-size": #{fn.rem(16)},
-  "switch-hover-handle-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "switch-selected-track-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "switch-selected-handle-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "switch-selected-handle-size": #{fn.rem(24)},
-  "switch-selected-hover-handle-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "switch-pressed-handle-size": #{fn.rem(28)},
-  "switch-state-layer-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "switch-selected-state-layer-color": var(--#{c.$sys-prefix}-sys-color-primary),
-);
+@use "sass:map";
+@use "components/motion-patterns" as motion-patterns;
+@use "components/bootstrap" as bootstrap;
+@use "components/badge" as badge;
+@use "components/bottom-app-bar" as bottom_app_bar;
+@use "components/button" as button;
+@use "components/button-group" as button_group;
+@use "components/card" as card;
+@use "components/carousel" as carousel;
+@use "components/checkbox" as checkbox;
+@use "components/chip" as chip;
+@use "components/color-palette" as color_palette;
+@use "components/date-picker" as date_picker;
+@use "components/datetime" as datetime;
+@use "components/dialog" as dialog;
+@use "components/disclosure" as disclosure;
+@use "components/divider" as divider;
+@use "components/fab" as fab;
+@use "components/fab-menu" as fab_menu;
+@use "components/icon" as icon;
+@use "components/icon-button" as icon_button;
+@use "components/layout" as layout;
+@use "components/list" as list;
+@use "components/loading-indicator" as loading_indicator;
+@use "components/menu" as menu;
+@use "components/navigation-bar" as navigation_bar;
+@use "components/navigation-drawer" as navigation_drawer;
+@use "components/navigation-rail" as navigation_rail;
+@use "components/progress" as progress;
+@use "components/radio" as radio;
+@use "components/search" as search;
+@use "components/segmented-button" as segmented_button;
+@use "components/select" as select;
+@use "components/sheet" as sheet;
+@use "components/slider" as slider;
+@use "components/snackbar" as snackbar;
+@use "components/split-button" as split_button;
+@use "components/switch" as switch;
+@use "components/tabs" as tabs;
+@use "components/text-field" as text_field;
+@use "components/time-picker" as time_picker;
+@use "components/toolbar" as toolbar;
+@use "components/tooltip" as tooltip;
+@use "components/top-app-bar" as top_app_bar;
+
+$tokens: ();
+$motion: ();
+$tokens: map.merge($tokens, badge.$tokens);
+$motion: map.merge($motion, badge.$motion);
+$tokens: map.merge($tokens, bottom_app_bar.$tokens);
+$motion: map.merge($motion, bottom_app_bar.$motion);
+$tokens: map.merge($tokens, button.$tokens);
+$motion: map.merge($motion, button.$motion);
+$tokens: map.merge($tokens, button_group.$tokens);
+$motion: map.merge($motion, button_group.$motion);
+$tokens: map.merge($tokens, card.$tokens);
+$motion: map.merge($motion, card.$motion);
+$tokens: map.merge($tokens, carousel.$tokens);
+$motion: map.merge($motion, carousel.$motion);
+$tokens: map.merge($tokens, checkbox.$tokens);
+$motion: map.merge($motion, checkbox.$motion);
+$tokens: map.merge($tokens, chip.$tokens);
+$motion: map.merge($motion, chip.$motion);
+$tokens: map.merge($tokens, color_palette.$tokens);
+$motion: map.merge($motion, color_palette.$motion);
+$tokens: map.merge($tokens, date_picker.$tokens);
+$motion: map.merge($motion, date_picker.$motion);
+$tokens: map.merge($tokens, datetime.$tokens);
+$motion: map.merge($motion, datetime.$motion);
+$tokens: map.merge($tokens, dialog.$tokens);
+$motion: map.merge($motion, dialog.$motion);
+$tokens: map.merge($tokens, disclosure.$tokens);
+$motion: map.merge($motion, disclosure.$motion);
+$tokens: map.merge($tokens, divider.$tokens);
+$motion: map.merge($motion, divider.$motion);
+$tokens: map.merge($tokens, fab.$tokens);
+$motion: map.merge($motion, fab.$motion);
+$tokens: map.merge($tokens, fab_menu.$tokens);
+$motion: map.merge($motion, fab_menu.$motion);
+$tokens: map.merge($tokens, icon.$tokens);
+$motion: map.merge($motion, icon.$motion);
+$tokens: map.merge($tokens, icon_button.$tokens);
+$motion: map.merge($motion, icon_button.$motion);
+$tokens: map.merge($tokens, layout.$tokens);
+$motion: map.merge($motion, layout.$motion);
+$tokens: map.merge($tokens, list.$tokens);
+$motion: map.merge($motion, list.$motion);
+$tokens: map.merge($tokens, loading_indicator.$tokens);
+$motion: map.merge($motion, loading_indicator.$motion);
+$tokens: map.merge($tokens, menu.$tokens);
+$motion: map.merge($motion, menu.$motion);
+$tokens: map.merge($tokens, navigation_bar.$tokens);
+$motion: map.merge($motion, navigation_bar.$motion);
+$tokens: map.merge($tokens, navigation_drawer.$tokens);
+$motion: map.merge($motion, navigation_drawer.$motion);
+$tokens: map.merge($tokens, navigation_rail.$tokens);
+$motion: map.merge($motion, navigation_rail.$motion);
+$tokens: map.merge($tokens, progress.$tokens);
+$motion: map.merge($motion, progress.$motion);
+$tokens: map.merge($tokens, radio.$tokens);
+$motion: map.merge($motion, radio.$motion);
+$tokens: map.merge($tokens, search.$tokens);
+$motion: map.merge($motion, search.$motion);
+$tokens: map.merge($tokens, segmented_button.$tokens);
+$motion: map.merge($motion, segmented_button.$motion);
+$tokens: map.merge($tokens, select.$tokens);
+$motion: map.merge($motion, select.$motion);
+$tokens: map.merge($tokens, sheet.$tokens);
+$motion: map.merge($motion, sheet.$motion);
+$tokens: map.merge($tokens, slider.$tokens);
+$motion: map.merge($motion, slider.$motion);
+$tokens: map.merge($tokens, snackbar.$tokens);
+$motion: map.merge($motion, snackbar.$motion);
+$tokens: map.merge($tokens, split_button.$tokens);
+$motion: map.merge($motion, split_button.$motion);
+$tokens: map.merge($tokens, switch.$tokens);
+$motion: map.merge($motion, switch.$motion);
+$tokens: map.merge($tokens, tabs.$tokens);
+$motion: map.merge($motion, tabs.$motion);
+$tokens: map.merge($tokens, text_field.$tokens);
+$motion: map.merge($motion, text_field.$motion);
+$tokens: map.merge($tokens, time_picker.$tokens);
+$motion: map.merge($motion, time_picker.$motion);
+$tokens: map.merge($tokens, toolbar.$tokens);
+$motion: map.merge($motion, toolbar.$motion);
+$tokens: map.merge($tokens, tooltip.$tokens);
+$motion: map.merge($motion, tooltip.$motion);
+$tokens: map.merge($tokens, top_app_bar.$tokens);
+$motion: map.merge($motion, top_app_bar.$motion);
+$tokens: map.merge($tokens, bootstrap.$tokens);
+$motion: map.merge($motion, bootstrap.$motion);
+$tokens: map.merge($tokens, motion-patterns.$tokens);
+$motion: map.merge($motion, motion-patterns.$motion);

@@ -19,7 +19,7 @@
 @use "sass:map";
 @use "sass:math";
 @use "sass:string";
-@use "../config";
+@use "../../../config";
 
 // spring -> (damping ratio, stiffness); mass is 1 (M3 motion physics).
 $-schemes: (

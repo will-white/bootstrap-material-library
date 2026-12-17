@@ -1,0 +1,22 @@
+// Material values for the loading-indicator component, applied over the base defaults in
+// src/components/_loading-indicator.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  // Four M3 extra-long4 beats per morph cycle.
+  "loading-indicator-cycle": calc(var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4) * 4),
+  "loading-indicator-size": #{fn.rem(48)},
+  "loading-indicator-size-small": #{fn.rem(32)},
+  "loading-indicator-size-large": #{fn.rem(64)},
+  "loading-indicator-container-padding": #{fn.rem(5)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  "loading-morph": ("motion-duration-extra-long4", "motion-easing-emphasized"),
+  "loading-turn": ("motion-duration-extra-long4", "motion-easing-linear"),
+);

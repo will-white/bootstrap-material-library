@@ -1,0 +1,17 @@
+// Material values for the snackbar component, applied over the base defaults in
+// src/components/_snackbar.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "snackbar-min-height": #{fn.rem(48)},
+  "snackbar-max-width": #{fn.rem(560)},
+  "snackbar-action-height": #{fn.rem(36)},
+  "snackbar-close-size": #{fn.rem(32)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

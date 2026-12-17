@@ -1,0 +1,20 @@
+// Material values for the text-field component, applied over the base defaults in
+// src/components/_text-field.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "field-height": #{fn.rem(56)},
+  "field-icon-slot": #{fn.rem(52)},
+  "field-affix-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "field-affix-size": var(--#{c.$prefix}-sys-space-5),
+  "field-counter-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  "field-label": ("motion-duration-short3", "motion-easing-standard"),
+);

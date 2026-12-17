@@ -17,10 +17,12 @@
 @use "sass:meta";
 @use "../../config" as c;
 @use "sass:list";
-@use "../../tokens/typography";
-@use "../../tokens/contrast";
+@use "tokens/typography";
+@use "tokens/contrast";
+@use "tokens/motion" as motion-tokens;
 @use "roles";
 @use "components" as material-components;
+@use "utilities" as material-utilities;
 
 // Which curve each motion role and component slot rides. These are the
 // choices the components used to make inline; moving them here is what lets
@@ -32,11 +34,15 @@ $motion: (
   "press": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
   // Container-scale movement: the default spatial spring.
   "move": ("motion-spring-default-spatial-duration", "motion-spring-default-spatial"),
-  // A switch handle is a small, snappy move: the fast spatial spring.
   // The opt-in theme transition (.m3-theme-transition): medium2, standard.
   "theme-transition": ("motion-duration-medium2", "motion-easing-standard"),
-  "switch-handle": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
 );
+
+// Every M3 Expressive spring as a "spring-<name>" slot, for the public
+// m.transition($spring-properties) and m.spring-transition() mixins.
+@each $name, $def in motion-tokens.$springs {
+  $motion: map.set($motion, "spring-#{$name}", ("motion-spring-#{$name}-duration", "motion-spring-#{$name}"));
+}
 
 // Extended colour families: success / warning / info and every configured
 // custom colour (those with an on-<name> partner).
@@ -53,16 +59,18 @@ $motion: (
 $theme: (
   "name": "material",
   "resolve": meta.get-function("resolve", $module: "roles"),
+  "color-value": meta.get-function("color-value", $module: "roles"),
   "components": material-components.$tokens,
-  "motion": $motion,
+  "motion": map.merge($motion, material-components.$motion),
   "class-names": roles.$class-names,
   "lists": (
     "type-scales": typography.roles(),
     "status-colors": -status-colors(),
   ),
+  "emit": (
+    "utilities": meta.get-mixin("classes", "material-utilities"),
+  ),
   "features": (
     "motion-patterns": true,
-    "shape-library": true,
-    "tonal-palette": true,
   ),
 );

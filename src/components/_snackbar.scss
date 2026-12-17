@@ -30,20 +30,21 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "snackbar-container-color": var(--#{c.$sys-prefix}-sys-color-inverse-surface),
-  "snackbar-content-color": var(--#{c.$sys-prefix}-sys-color-inverse-on-surface),
-  "snackbar-action-color": var(--#{c.$sys-prefix}-sys-color-inverse-primary),
-  "snackbar-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "snackbar-min-height": #{fn.rem(48)},
-  "snackbar-max-width": #{fn.rem(560)},
-  "snackbar-action-height": #{fn.rem(36)},
-  "snackbar-close-size": #{fn.rem(32)},
+  "snackbar-container-color": #{t.ref("color-inverse-surface")},
+  "snackbar-content-color": #{t.ref("color-on-inverse-surface")},
+  "snackbar-action-color": #{t.ref("color-inverse-accent")},
+  "snackbar-shape": #{t.ref("radius-xs")},
+  "snackbar-min-height": null,
+  "snackbar-max-width": null,
+  "snackbar-action-height": null,
+  "snackbar-close-size": null,
 );
 
 @function v($name) {
@@ -56,12 +57,12 @@ $tokens: (
   @include m.own-box;
   display: flex;
   align-items: center;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   @include m.control-min-height(v("snackbar-min-height"));
   max-inline-size: #{v("snackbar-max-width")};
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
+  padding-inline: #{t.role("space-4")};
   background-color: #{v("snackbar-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("snackbar-container-color")};
+  #{t.prop("container-color")}: #{v("snackbar-container-color")};
   color: #{v("snackbar-content-color")};
   border-radius: #{v("snackbar-shape")};
   @include m.elevation(3);
@@ -75,7 +76,7 @@ $tokens: (
   @include m.typescale("body-medium");
   color: #{v("snackbar-content-color")};
   flex: 1;
-  padding-block: var(--#{c.$prefix}-sys-space-3);
+  padding-block: #{t.role("space-3")};
 }
 
 // Inline text button on the inverse surface (transparent container).
@@ -91,15 +92,15 @@ $tokens: (
   flex-shrink: 0;
   border: none;
   @include m.control-height(v("snackbar-action-height"));
-  padding-inline: var(--#{c.$prefix}-sys-space-2);
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  padding-inline: #{t.role("space-2")};
+  border-radius: #{t.role("radius-full")};
   cursor: pointer;
   white-space: nowrap;
   @include m.typescale("label-large");
   @include m.state-layer;
   @include m.focus-ring;
   @include m.touch-target;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   &:disabled {
     @include m.disabled-bare;
@@ -121,14 +122,14 @@ $tokens: (
   border: none;
   @include m.control-height(v("snackbar-close-size"));
   aspect-ratio: 1;
-  padding: var(--#{c.$prefix}-sys-space-none);
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  padding: #{t.role("space-none")};
+  border-radius: #{t.role("radius-full")};
   cursor: pointer;
   @include m.state-layer;
-  @include m.cross-icon(var(--#{c.$prefix}-sys-icon-size-small), var(--#{c.$prefix}-sys-stroke-thick));
+  @include m.cross-icon(#{t.role("icon-size-small")}, #{t.role("stroke-thick")});
   @include m.focus-ring;
   @include m.touch-target;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   &:disabled {
     @include m.disabled-bare;
@@ -138,14 +139,14 @@ $tokens: (
 // Viewport-pinned presentation, centered on the inline axis.
 @mixin fixed {
   position: fixed;
-  inset-block-end: var(--#{c.$prefix}-sys-space-4);
+  inset-block-end: #{t.role("space-4")};
   inset-inline-start: 50%;
   translate: -50% 0;
-  z-index: var(--#{c.$prefix}-sys-z-snackbar);
+  z-index: #{t.role("z-snackbar")};
   inline-size: max-content;
   max-inline-size: min(
     #{v("snackbar-max-width")},
-    calc(100% - var(--#{c.$prefix}-sys-space-6))
+    calc(100% - #{t.role("space-6")})
   );
 }
 

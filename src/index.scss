@@ -18,7 +18,7 @@
 @forward "functions";
 @forward "mixins";
 // m3.material-shape("cookie-9") and m3.$material-shapes, the shape library.
-@forward "shape-library" as material-*;
+@forward "themes/material/shape-library" as material-*;
 @forward "components/button" as btn-*;
 @forward "components/icon-button" as icon-btn-*;
 @forward "components/fab" as fab-*;

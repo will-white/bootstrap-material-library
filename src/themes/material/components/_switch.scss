@@ -1,0 +1,30 @@
+// Material values for the switch component, applied over the base defaults in
+// src/components/_switch.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "switch-width": #{fn.rem(52)},
+  "switch-height": #{fn.rem(32)},
+  "switch-track-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
+  "switch-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
+  "switch-handle-color": var(--#{c.$sys-prefix}-sys-color-outline),
+  "switch-handle-size": #{fn.rem(16)},
+  "switch-hover-handle-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "switch-selected-track-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "switch-selected-handle-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
+  "switch-selected-handle-size": #{fn.rem(24)},
+  "switch-selected-hover-handle-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
+  "switch-pressed-handle-size": #{fn.rem(28)},
+  "switch-state-layer-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
+  "switch-selected-state-layer-color": var(--#{c.$sys-prefix}-sys-color-primary),
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  // A switch handle is a small, snappy move: the fast spatial spring.
+  "switch-handle": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
+);

@@ -10,9 +10,9 @@
 // ============================================================================
 
 @use "sass:list";
-@use "../config";
-@use "../functions" as fn;
-@use "../mixins" as m;
+@use "../../../config";
+@use "../../../functions" as fn;
+@use "../../../mixins" as m;
 
 // --m3-sys-space-1 .. -8: 4, 8, 12, 16, 24, 32, 48, 64px (as rem).
 $steps: (4, 8, 12, 16, 24, 32, 48, 64);

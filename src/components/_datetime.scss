@@ -22,6 +22,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "text-field" as field;
 
 // Token defaults. They are emitted as the fallback where each token is
@@ -29,7 +30,7 @@
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "datetime-min-width": #{fn.rem(160)},
+  "datetime-min-width": null,
 );
 
 @function v($name) {

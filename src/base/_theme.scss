@@ -162,6 +162,38 @@ $-missing: "__missing-role__";
   @return $value;
 }
 
+// A build-time constant: a component value the base uses directly in a rule
+// (an offset, a ratio's length) rather than through a --<prefix>-<name>
+// variable. Themes supply it in the same "components" map as component
+// tokens; there is no base default.
+@function constant($name) {
+  $overrides: map.get(-theme(), "components") or ();
+  $value: map.get($overrides, $name);
+  @if $value == null {
+    @error "Theme \"#{name()}\" must supply constant \"#{$name}\"";
+  }
+  @return $value;
+}
+
+// A colour role's build-time value in one scheme (light | dark), for the few
+// places CSS cannot take a custom property (Bootstrap's --bs-*-rgb channel
+// triplets). A theme with a "color-value" function answers it; otherwise the
+// role's literal comes from the theme's values (a light/dark map or a colour).
+@function color-value($role, $scheme) {
+  $fn: map.get(-theme(), "color-value");
+  @if $fn != null {
+    @return meta.call($fn, $role, $scheme);
+  }
+  $value: map.get(values(), $role);
+  @if meta.type-of($value) == "map" {
+    $value: map.get($value, $scheme);
+  }
+  @if meta.type-of($value) != "color" {
+    @error "Theme \"#{name()}\" has no build-time colour for \"#{$role}\" (#{$scheme})";
+  }
+  @return $value;
+}
+
 // Does the theme override this component token? (Used where an override
 // changes which rules are worth emitting.)
 @function overrides($name) {

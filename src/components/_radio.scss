@@ -19,18 +19,19 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "radio-size": #{fn.rem(20)},
-  "radio-outline-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "radio-selected-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "radio-dot-size": #{fn.rem(10)},
-  "radio-state-layer-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "radio-selected-state-layer-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "radio-size": null,
+  "radio-outline-color": #{t.ref("color-text-muted")},
+  "radio-selected-color": #{t.ref("color-accent")},
+  "radio-dot-size": null,
+  "radio-state-layer-color": #{t.ref("color-text")},
+  "radio-selected-state-layer-color": #{t.ref("color-accent")},
 );
 
 @function v($name) {
@@ -52,15 +53,15 @@ $tokens: (
   appearance: none;
   inline-size: #{v("radio-size")};
   block-size: #{v("radio-size")};
-  border: var(--#{c.$prefix}-sys-stroke-thick) solid #{v("radio-outline-color")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border: #{t.role("stroke-thick")} solid #{v("radio-outline-color")};
+  border-radius: #{t.role("radius-pill")};
   @include m.typescale("body-medium");
   color: #{v("radio-outline-color")};
   display: inline-grid;
   place-content: center;
   cursor: pointer;
   flex: none;
-  @include m.transition(border-color);
+  @include m.motion((border-color) "color");
   @include m.touch-target-before;
   @include m.selection-layer;
 
@@ -75,14 +76,10 @@ $tokens: (
     grid-area: 1 / 1;
     inline-size: #{v("radio-dot-size")};
     block-size: #{v("radio-dot-size")};
-    border-radius: var(--#{c.$prefix}-sys-shape-pill);
+    border-radius: #{t.role("radius-pill")};
     background-color: #{v("radio-selected-color")};
     scale: 0;
-    @include m.transition(
-      scale,
-      var(--#{c.$sys-prefix}-sys-motion-duration-short3),
-      var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate)
-    );
+    @include m.motion((scale) "enter" "radio-dot");
   }
 
   &:checked {
@@ -102,8 +99,8 @@ $tokens: (
     cursor: not-allowed;
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       transparent
     );
 
@@ -114,8 +111,8 @@ $tokens: (
     &::after {
       background-color: color-mix(
         in srgb,
-        var(--#{c.$sys-prefix}-sys-color-on-surface)
-          var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+        #{t.role("color-text")}
+          #{t.role("disabled-content-opacity")},
         transparent
       );
     }

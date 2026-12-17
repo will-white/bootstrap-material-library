@@ -1,0 +1,24 @@
+// Material values for the toolbar component, applied over the base defaults in
+// src/components/_toolbar.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "toolbar-height": #{fn.rem(64)},
+  "toolbar-dense-height": #{fn.rem(40)},
+  "toolbar-dense-control-size": #{fn.rem(28)},
+  "toolbar-dense-icon-size": #{fn.rem(20)},
+  "toolbar-dense-gap": #{fn.rem(2)},
+  "toolbar-dense-separator-height": #{fn.rem(20)},
+  "toolbar-dense-chevron-size": #{fn.rem(5)},
+  "toolbar-dense-field-width": #{fn.rem(40)},
+  "toolbar-dense-swatch-height": #{fn.rem(3)},
+  "toolbar-dense-split-toggle-width": #{fn.rem(14)},
+  "toolbar-dense-split-chevron-size": #{fn.rem(5)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

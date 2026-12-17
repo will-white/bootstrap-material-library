@@ -1,0 +1,24 @@
+// Material motion for the Bootstrap compat layer (Bootstrap's own components,
+// restyled). Values are those the compat layer used before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+$tokens: (
+  // Constants: Bootstrap's absolute black and white, M3's neutral end tones.
+  "bs-black": var(--#{c.$sys-prefix}-ref-palette-neutral0),
+  "bs-white": var(--#{c.$sys-prefix}-ref-palette-neutral100),
+);
+
+$motion: (
+  "bs-fade": ("motion-duration-short3", "motion-easing-standard"),
+  "bs-collapse": ("motion-duration-medium2", "motion-easing-standard"),
+  "bs-modal": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+  "bs-offcanvas": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+  // Loops; the placeholder doubles its slot's duration.
+  "bs-placeholder-glow": ("motion-duration-extra-long4", "motion-easing-standard"),
+  "bs-placeholder-wave": ("motion-duration-extra-long4", "motion-easing-linear"),
+  "bs-progress-stripes": ("motion-duration-extra-long4", "motion-easing-linear"),
+  "bs-carousel": ("motion-duration-long2", "motion-easing-emphasized"),
+  "bs-carousel-fade": ("motion-duration-long2", "motion-easing-standard"),
+  "bs-icon-link": ("motion-duration-short4", "motion-easing-standard"),
+);

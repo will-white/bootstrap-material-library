@@ -34,19 +34,20 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "dialog-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-high),
-  "dialog-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "dialog-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "dialog-padding": var(--#{c.$prefix}-sys-space-5),
-  "dialog-min-width": #{fn.rem(280)},
-  "dialog-max-width": #{fn.rem(560)},
-  "dialog-icon-color": var(--#{c.$sys-prefix}-sys-color-secondary),
+  "dialog-container-color": #{t.ref("color-surface-high")},
+  "dialog-content-color": #{t.ref("color-text")},
+  "dialog-shape": #{t.ref("radius-xl")},
+  "dialog-padding": #{t.ref("space-5")},
+  "dialog-min-width": null,
+  "dialog-max-width": null,
+  "dialog-icon-color": #{t.ref("color-secondary")},
 );
 
 @function v($name) {
@@ -58,7 +59,7 @@ $tokens: (
 @mixin container {
   @include m.own-box;
   background-color: #{v("dialog-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("dialog-container-color")};
+  #{t.prop("container-color")}: #{v("dialog-container-color")};
   color: #{v("dialog-content-color")};
   border: none;
   border-radius: #{v("dialog-shape")};
@@ -72,9 +73,9 @@ $tokens: (
   min-inline-size: #{v("dialog-min-width")};
   max-inline-size: min(
     #{v("dialog-max-width")},
-    calc(100% - var(--#{c.$prefix}-sys-space-6))
+    calc(100% - #{t.role("space-6")})
   );
-  max-block-size: calc(100% - var(--#{c.$prefix}-sys-space-6));
+  max-block-size: calc(100% - #{t.role("space-6")});
   margin: auto;
 
   // The UA's <dialog> layout, restated because the box is owned: closed
@@ -82,7 +83,7 @@ $tokens: (
   // viewport.
   display: block;
   position: absolute;
-  inset-inline: var(--#{c.$prefix}-sys-space-none);
+  inset-inline: #{t.role("space-none")};
   inline-size: fit-content;
   block-size: fit-content;
   overflow: auto;
@@ -93,7 +94,7 @@ $tokens: (
 
   &:modal {
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
   }
 
   &::backdrop {
@@ -102,17 +103,17 @@ $tokens: (
 
   @media (prefers-reduced-motion: no-preference) {
     transition-property: opacity, translate, display, overlay;
-    transition-duration: var(--#{c.$sys-prefix}-sys-motion-duration-medium2);
-    transition-timing-function: var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate);
+    transition-duration: #{m.duration("enter", "dialog")};
+    transition-timing-function: #{m.easing("enter", "dialog")};
     transition-behavior: allow-discrete;
 
     &[open] {
-      opacity: var(--#{c.$prefix}-sys-opacity-full);
+      opacity: #{t.role("opacity-full")};
       translate: 0 0;
 
       @starting-style {
-        opacity: var(--#{c.$prefix}-sys-opacity-hidden);
-        translate: 0 var(--#{c.$prefix}-sys-space-3);
+        opacity: #{t.role("opacity-hidden")};
+        translate: 0 #{t.role("space-3")};
       }
     }
   }
@@ -122,7 +123,7 @@ $tokens: (
 @mixin backdrop-fill {
   background-color: color-mix(
     in srgb,
-    var(--#{c.$sys-prefix}-sys-color-scrim) var(--#{c.$prefix}-sys-opacity-scrim),
+    #{t.role("color-scrim")} #{t.role("opacity-scrim")},
     transparent
   );
 }
@@ -132,7 +133,7 @@ $tokens: (
   display: block;
   @include m.typescale("headline-small");
   color: #{v("dialog-content-color")};
-  margin-block-end: var(--#{c.$prefix}-sys-space-4);
+  margin-block-end: #{t.role("space-4")};
 }
 
 // M3's hero icon: a 24dp icon centred above the headline, in `secondary`.
@@ -142,8 +143,8 @@ $tokens: (
   align-items: center;
   justify-content: center;
   inline-size: 100%;
-  block-size: var(--#{c.$prefix}-sys-icon-size);
-  margin-block-end: var(--#{c.$prefix}-sys-space-4);
+  block-size: #{t.role("icon-size")};
+  margin-block-end: #{t.role("space-4")};
   color: #{v("dialog-icon-color")};
 }
 
@@ -156,15 +157,15 @@ $tokens: (
   @include m.own-box;
   display: block;
   @include m.typescale("body-medium");
-  color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+  color: #{t.role("color-text-muted")};
 }
 
 @mixin actions {
   @include m.own-box;
   display: flex;
   justify-content: flex-end;
-  gap: var(--#{c.$prefix}-sys-space-2);
-  margin-block-start: var(--#{c.$prefix}-sys-space-5);
+  gap: #{t.role("space-2")};
+  margin-block-start: #{t.role("space-5")};
 }
 
 @mixin fullscreen {
@@ -172,7 +173,7 @@ $tokens: (
   block-size: 100%;
   max-inline-size: 100%;
   max-block-size: 100%;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  border-radius: #{t.role("radius-none")};
 }
 
 // Chrome donut: bare-element defaults between root and the content slot,
@@ -191,7 +192,7 @@ $tokens: (
 
     p {
       @include m.typescale("body-medium");
-      color: var(--#{c.$sys-prefix}-sys-color-on-surface-variant);
+      color: #{t.role("color-text-muted")};
     }
   }
 }
@@ -202,7 +203,7 @@ $tokens: (
   position: static;
   inline-size: auto;
   block-size: auto;
-  margin: var(--#{c.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
 }
 
 @mixin classes {

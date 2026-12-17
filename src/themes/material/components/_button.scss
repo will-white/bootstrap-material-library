@@ -1,0 +1,64 @@
+// Material values for the button component, applied over the base defaults in
+// src/components/_button.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+
+  "btn-height": #{fn.rem(40)},
+  "btn-height-xs": #{fn.rem(32)},
+  "btn-height-medium": #{fn.rem(56)},
+  "btn-height-large": #{fn.rem(96)},
+  "btn-height-xl": #{fn.rem(136)},
+  "btn-height-small": #{fn.rem(40)},
+  "btn-height-bootstrap-small": #{fn.rem(32)},
+  "btn-height-bootstrap-large": #{fn.rem(48)},
+  "btn-padding-inline": var(--#{c.$prefix}-sys-space-4),
+  "btn-padding-inline-xs": var(--#{c.$prefix}-sys-space-3),
+  "btn-padding-inline-medium": var(--#{c.$prefix}-sys-space-5),
+  "btn-padding-inline-large": var(--#{c.$prefix}-sys-space-7),
+  "btn-padding-inline-xl": #{fn.rem(64)},
+  "btn-padding-inline-small": var(--#{c.$prefix}-sys-space-4),
+  "btn-padding-inline-bootstrap-small": var(--#{c.$prefix}-sys-space-4),
+  "btn-padding-inline-bootstrap-large": var(--#{c.$prefix}-sys-space-6),
+  "btn-icon-gap": var(--#{c.$prefix}-sys-space-2),
+  "btn-icon-size": #{fn.rem(20)},
+  "btn-icon-size-xs": #{fn.rem(20)},
+  "btn-icon-size-medium": var(--#{c.$prefix}-sys-icon-size),
+  "btn-icon-size-large": #{fn.rem(32)},
+  "btn-icon-size-xl": #{fn.rem(40)},
+  "btn-icon-size-small": #{fn.rem(20)},
+  "btn-icon-size-bootstrap-small": var(--#{c.$prefix}-sys-icon-size-small),
+  "btn-icon-optical-size": 20,
+  "btn-icon-optical-size-medium": 24,
+  "btn-icon-optical-size-large": 32,
+  "btn-icon-optical-size-xl": 40,
+  "btn-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
+  "btn-shape-square": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
+  "btn-shape-square-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
+  "btn-shape-square-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
+  "btn-shape-pressed": var(--#{c.$sys-prefix}-sys-shape-corner-small),
+  "btn-shape-pressed-medium": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
+  "btn-shape-pressed-large": var(--#{c.$sys-prefix}-sys-shape-corner-large),
+  "btn-shape-selected": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
+  "btn-shape-selected-medium": var(--#{c.$sys-prefix}-sys-shape-corner-large),
+  "btn-shape-selected-large": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
+  "btn-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
+  "btn-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "btn-label-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
+  "btn-tonal-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
+  "btn-tonal-label-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
+  "btn-elevated-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-low),
+  "btn-elevated-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "btn-outlined-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "btn-outlined-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
+  "btn-text-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  // choice: filled and tonal buttons lift one elevation level on hover.
+  "btn-hover-elevation": 1,
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

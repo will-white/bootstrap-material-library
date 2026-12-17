@@ -1,0 +1,18 @@
+// Material values for the navigation-drawer component, applied over the base defaults in
+// src/components/_navigation-drawer.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "drawer-width": #{fn.rem(360)},
+  "drawer-item-height": #{fn.rem(56)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  // The modal drawer (and the modal rail) slides in: medium2, emphasized decelerate.
+  "modal-drawer": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+);

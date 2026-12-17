@@ -54,3 +54,5 @@ and resizes on `inline-size`/`block-size` in every theme), not new motion.
 - Scales set through a custom property (`--_z-from: 0.8` on `.m3-motion-shared-z`) are invisible to R4; check the resolved value in phase 3.
 - `m.motion()` and the legacy `m.transition()` drop colour and opacity transitions under reduced motion; rule 10 keeps them short. Emit the `color` role (and press dim) outside the gate.
 - Neutral's switch handle never changes size: drop its `inline-size`/`block-size` transitions.
+- Phase 2 review: closed/base states of two-way transitions are routed to `enter` (dialog, sheet, modal drawer and rail, FAB menu, Bootstrap `.modal` / `.offcanvas`); phase 3 splits them into enter (open state) and exit (base state) slots. The radio dot's toggle and the floating label's movement should leave the `enter` / `color` roles (`move`).
+- Neutral needs a `loop` role (linear) before it builds progress or loading indicators.

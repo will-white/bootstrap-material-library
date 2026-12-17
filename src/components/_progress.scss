@@ -62,28 +62,29 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "progress-track-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "progress-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "progress-thickness": #{fn.rem(4)},
+  "progress-track-color": #{t.ref("color-secondary-container")},
+  "progress-color": #{t.ref("color-accent")},
+  "progress-thickness": null,
   "progress-value": 0,
-  "progress-circle-size": #{fn.rem(48)},
-  "progress-circle-thickness": #{fn.rem(4)},
-  "progress-wave-amplitude": #{fn.rem(3)},
-  "progress-wave-wavelength": #{fn.rem(24)},
+  "progress-circle-size": null,
+  "progress-circle-thickness": null,
+  "progress-wave-amplitude": null,
+  "progress-wave-wavelength": null,
   // The Bootstrap-shaped box: .progress is a 1rem bar that can carry a
   // centred label, not M3's 4px indicator. Named like the button's
   // --m3-btn-height-bootstrap-large: a Bootstrap metric, kept as one.
-  "progress-bootstrap-height": #{fn.rem(16)},
-  "progress-bootstrap-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "progress-bootstrap-label-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
-  "progress-stop-size": #{fn.rem(4)},
-  "progress-gap": #{fn.rem(4)},
+  "progress-bootstrap-height": null,
+  "progress-bootstrap-shape": #{t.ref("radius-full")},
+  "progress-bootstrap-label-color": #{t.ref("color-on-accent")},
+  "progress-stop-size": null,
+  "progress-gap": null,
   "progress-circle-gap": 6deg,
 );
 
@@ -107,7 +108,7 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   position: relative;
   display: block;
   block-size: #{v("progress-thickness")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   background: transparent;
   overflow: clip;
 
@@ -146,7 +147,7 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
     inline-size: #{v("progress-stop-size")};
     block-size: #{v("progress-stop-size")};
     translate: 0 -50%;
-    border-radius: var(--#{c.$prefix}-sys-shape-pill);
+    border-radius: #{t.role("radius-pill")};
     color: #{v("progress-stop-color")};
     background: currentColor;
     // The dot never renders text, but the box is owned: pinning a typescale
@@ -203,8 +204,8 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
 
   @media (prefers-reduced-motion: no-preference) {
     animation: #{c.$prefix}-progress-slide
-      var(--#{c.$sys-prefix}-sys-motion-duration-extra-long2)
-      var(--#{c.$sys-prefix}-sys-motion-easing-standard) infinite;
+      #{m.duration("loop", "progress-slide")}
+      #{m.easing("loop", "progress-slide")} infinite;
   }
 }
 
@@ -228,7 +229,7 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   display: inline-block;
   inline-size: #{v("progress-circle-size")};
   block-size: #{v("progress-circle-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   background: conic-gradient(
     var(--_active) 0deg var(--_sweep),
     transparent var(--_sweep) calc(var(--_sweep) + var(--_gap)),
@@ -259,7 +260,7 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   border: #{v("progress-circle-thickness")} solid
     #{v("progress-track-color")};
   border-block-start-color: #{v("progress-color")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
 
   @keyframes #{c.$prefix}-progress-rotate {
     to {
@@ -269,8 +270,8 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
 
   @media (prefers-reduced-motion: no-preference) {
     animation: #{c.$prefix}-progress-rotate
-      var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4)
-      var(--#{c.$sys-prefix}-sys-motion-easing-linear) infinite;
+      #{m.duration("loop", "progress-rotate")}
+      #{m.easing("loop", "progress-rotate")} infinite;
   }
 }
 
@@ -282,25 +283,25 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   display: inline-block;
   inline-size: #{v("progress-circle-size")};
   block-size: #{v("progress-circle-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   color: #{v("progress-color")};
   background: currentColor;
 
   @keyframes #{c.$prefix}-progress-pulse {
     0% {
       scale: 0;
-      opacity: var(--#{c.$prefix}-sys-opacity-full);
+      opacity: #{t.role("opacity-full")};
     }
     100% {
       scale: 1;
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+      opacity: #{t.role("opacity-hidden")};
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     animation: #{c.$prefix}-progress-pulse
-      var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4)
-      var(--#{c.$sys-prefix}-sys-motion-easing-standard) infinite;
+      #{m.duration("loop", "progress-pulse")}
+      #{m.easing("loop", "progress-pulse")} infinite;
   }
 }
 
@@ -324,7 +325,7 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
     background-size: 100% #{v("progress-thickness")};
     background-position: center;
     background-repeat: no-repeat;
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+    border-radius: #{t.role("radius-full")};
   }
 }
 
@@ -340,10 +341,10 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   $amp: #{v("progress-wave-amplitude")};
   $wl: #{v("progress-wave-wavelength")};
   $ring: (
-    transparent calc(var(--_wave-inner) - var(--#{c.$prefix}-sys-stroke-hairline)),
+    transparent calc(var(--_wave-inner) - #{t.role("stroke-hairline")}),
     currentColor var(--_wave-inner),
     currentColor var(--_wave-outer),
-    transparent calc(var(--_wave-outer) + var(--#{c.$prefix}-sys-stroke-hairline))
+    transparent calc(var(--_wave-outer) + #{t.role("stroke-hairline")})
   );
   $crest: radial-gradient(
     circle var(--_wave-radius) at 25% calc(100% + var(--_wave-center)),
@@ -363,7 +364,7 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   --_wave-outer: calc(
     var(--_wave-radius) + #{v("progress-thickness")} / 2
   );
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  border-radius: #{t.role("radius-none")};
   -webkit-mask-image: $crest, $trough;
   mask-image: $crest, $trough;
   -webkit-mask-size: #{$wl} var(--_wave-half);
@@ -382,8 +383,8 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
     }
 
     animation: #{c.$prefix}-progress-wave
-      var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4)
-      var(--#{c.$sys-prefix}-sys-motion-easing-linear) infinite;
+      #{m.duration("loop", "progress-wave")}
+      #{m.easing("loop", "progress-wave")} infinite;
   }
 }
 
@@ -393,11 +394,11 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   @media (prefers-reduced-motion: no-preference) {
     animation:
       #{c.$prefix}-progress-slide
-        var(--#{c.$sys-prefix}-sys-motion-duration-extra-long2)
-        var(--#{c.$sys-prefix}-sys-motion-easing-standard) infinite,
+        #{m.duration("loop", "progress-slide")}
+        #{m.easing("loop", "progress-slide")} infinite,
       #{c.$prefix}-progress-wave
-        var(--#{c.$sys-prefix}-sys-motion-duration-extra-long4)
-        var(--#{c.$sys-prefix}-sys-motion-easing-linear) infinite;
+        #{m.duration("loop", "progress-wave")}
+        #{m.easing("loop", "progress-wave")} infinite;
   }
 }
 
@@ -417,10 +418,10 @@ $-scallops: 12;
   $layers: (
     radial-gradient(
       farthest-side,
-      transparent calc(100% - #{$amp} - #{$thick} - var(--#{c.$prefix}-sys-stroke-hairline)),
+      transparent calc(100% - #{$amp} - #{$thick} - #{t.role("stroke-hairline")}),
       currentColor calc(100% - #{$amp} - #{$thick}),
       currentColor calc(100% - #{$amp}),
-      transparent calc(100% - #{$amp} + var(--#{c.$prefix}-sys-stroke-hairline))
+      transparent calc(100% - #{$amp} + #{t.role("stroke-hairline")})
     ),
   );
   @for $i from 0 to $-scallops {
@@ -432,7 +433,7 @@ $-scallops: 12;
       radial-gradient(
         circle #{$amp} at calc(50% + #{$cx} * (50% - #{$amp}))
           calc(50% + #{$cy} * (50% - #{$amp})),
-        currentColor calc(100% - var(--#{c.$prefix}-sys-stroke-hairline)),
+        currentColor calc(100% - #{t.role("stroke-hairline")}),
         transparent 100%
       ),
       comma

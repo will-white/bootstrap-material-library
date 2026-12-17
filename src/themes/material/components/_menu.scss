@@ -1,0 +1,21 @@
+// Material values for the menu component, applied over the base defaults in
+// src/components/_menu.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "menu-item-height": #{fn.rem(48)},
+  "menu-min-width": #{fn.rem(112)},
+  "menu-max-width": #{fn.rem(280)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  // Menus (and the select listbox) fade on the fast effects spring and move
+  // on the default spatial spring.
+  "popover-fade": ("motion-spring-fast-effects-duration", "motion-spring-fast-effects"),
+  "popover-move": ("motion-spring-default-spatial-duration", "motion-spring-default-spatial"),
+);

@@ -53,6 +53,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
@@ -60,18 +61,15 @@
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
   "carousel-item-width": 75%,
-  "carousel-gap": var(--#{c.$prefix}-sys-space-2),
-  "carousel-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "carousel-scrollbar-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
-  "carousel-indicator-size": #{fn.rem(8)},
-  "carousel-indicator-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "carousel-indicator-active-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "carousel-gap": #{t.ref("space-2")},
+  "carousel-shape": #{t.ref("radius-xl")},
+  "carousel-scrollbar-color": #{t.ref("color-border-subtle")},
+  "carousel-indicator-size": null,
+  "carousel-indicator-color": #{t.ref("color-text-muted")},
+  "carousel-indicator-active-color": #{t.ref("color-accent")},
   // M3's MinSmallItemSize and MaxSmallItemSize are 40 and 56dp, with the
   // real width chosen between them; clamp() is that choice.
-  "carousel-small-width": clamp(#{fn.rem(40)}, 12%, #{fn.rem(56)}),
-  "carousel-medium-width": 35%,
-  "carousel-large-width": 60%,
-  "carousel-uncontained-width": 40%,
+  "carousel-small-width": null,
 );
 
 @function v($name) {
@@ -88,7 +86,7 @@ $tokens: (
   gap: #{v("carousel-gap")};
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--#{c.$prefix}-sys-space-4);
+  scroll-padding-inline: #{t.role("space-4")};
   overscroll-behavior-x: contain;
 
   // A horizontal scroller with no scrollbar is inert to a mouse: a vertical
@@ -121,7 +119,7 @@ $tokens: (
     #{v("carousel-large-width")}
     #{v("carousel-medium-width")}
     #{v("carousel-small-width")};
-  scroll-padding-inline: var(--#{c.$prefix}-sys-space-none);
+  scroll-padding-inline: #{t.role("space-none")};
 }
 
 // M3's centred hero: one large item in the middle with a small one showing on
@@ -137,7 +135,7 @@ $tokens: (
 // rather than being masked into it, so the track reads as a plain list.
 @mixin uncontained {
   grid-auto-columns: #{v("carousel-uncontained-width")};
-  scroll-padding-inline: var(--#{c.$prefix}-sys-space-none);
+  scroll-padding-inline: #{t.role("space-none")};
 }
 
 // Uncontained and multi-browse snap to the start of an item, not its centre:
@@ -166,8 +164,8 @@ $tokens: (
   @include m.own-box;
   display: flex;
   justify-content: center;
-  gap: var(--#{c.$prefix}-sys-space-2);
-  padding-block: var(--#{c.$prefix}-sys-space-3);
+  gap: #{t.role("space-2")};
+  padding-block: #{t.role("space-3")};
 }
 
 // One dot (a real <button>); resting tint is the indicator color at the M3
@@ -181,19 +179,19 @@ $tokens: (
   color: #{v("carousel-indicator-color")};
   inline-size: #{v("carousel-indicator-size")};
   block-size: #{v("carousel-indicator-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   border: none;
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   background-color: color-mix(
     in srgb,
     #{v("carousel-indicator-color")}
-      var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("disabled-content-opacity")},
     transparent
   );
   cursor: pointer;
   @include m.touch-target-before;
   @include m.focus-ring;
-  @include m.transition((background-color));
+  @include m.motion((background-color) "color");
 
   &.active,
   &[aria-current="true"] {

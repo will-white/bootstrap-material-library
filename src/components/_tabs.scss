@@ -43,22 +43,23 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "tabs-height": #{fn.rem(48)},
-  "tabs-height-icon-label": #{fn.rem(64)},
-  "tabs-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "tabs-active-label-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "tabs-indicator-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "tabs-indicator-thickness": var(--#{c.$prefix}-sys-stroke-heavy),
-  "tabs-divider-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
-  "tabs-pill-height": #{fn.rem(40)},
-  "tabs-pill-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "tabs-pill-label-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
+  "tabs-height": null,
+  "tabs-height-icon-label": null,
+  "tabs-label-color": #{t.ref("color-text-muted")},
+  "tabs-active-label-color": #{t.ref("color-accent")},
+  "tabs-indicator-color": #{t.ref("color-accent")},
+  "tabs-indicator-thickness": #{t.ref("stroke-heavy")},
+  "tabs-divider-color": #{t.ref("color-border-subtle")},
+  "tabs-pill-height": null,
+  "tabs-pill-container-color": #{t.ref("color-secondary-container")},
+  "tabs-pill-label-color": #{t.ref("color-on-secondary-container")},
 );
 
 @function v($name) {
@@ -71,7 +72,7 @@ $tokens: (
   @include m.own-box;
   display: flex;
   overflow-x: auto;
-  border-block-end: var(--#{c.$prefix}-sys-stroke-hairline) solid
+  border-block-end: #{t.role("stroke-hairline")} solid
     #{v("tabs-divider-color")};
   scrollbar-width: none;
 
@@ -83,9 +84,9 @@ $tokens: (
 // Inset focus ring: same state tokens as m.focus-ring, offset pulled inside
 // so the ring is not clipped by the bar's scroll container.
 @mixin focus-ring-inset {
-  outline: var(--#{c.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-    var(--#{c.$sys-prefix}-sys-color-secondary);
-  outline-offset: calc(-1 * var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset));
+  outline: #{t.role("focus-ring-width")} solid
+    #{t.role("color-secondary")};
+  outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
 }
 
 // A primary tab bar carrying icons alongside labels is 64dp tall with the
@@ -98,7 +99,7 @@ $tokens: (
   @include m.control-height(v("tabs-height-icon-label"));
   flex-direction: column;
   justify-content: center;
-  gap: var(--#{c.$prefix}-sys-space-1);
+  gap: #{t.role("space-1")};
 }
 
 // One tab (button, a, or label for the real-input variant).
@@ -110,21 +111,21 @@ $tokens: (
 
   position: relative;
   @include m.control-height(v("tabs-height"));
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
+  padding-inline: #{t.role("space-4")};
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   border: none;
   text-decoration: none;
   cursor: pointer;
   @include m.typescale("label-large");
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((color, background-color));
+  @include m.motion((color, background-color) "color");
 
   &:focus-visible {
-    outline-offset: calc(-1 * var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset));
+    outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
   }
 }
 
@@ -137,25 +138,25 @@ $tokens: (
     @include m.own-pseudo;
     content: "";
     position: absolute;
-    inset-block-end: var(--#{c.$prefix}-sys-space-none);
-    inset-inline: var(--#{c.$prefix}-sys-space-4);
+    inset-block-end: #{t.role("space-none")};
+    inset-inline: #{t.role("space-4")};
     block-size: #{v("tabs-indicator-thickness")};
     background-color: #{v("tabs-indicator-color")};
-    border-start-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
-    border-start-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+    border-start-start-radius: #{t.role("radius-full")};
+    border-start-end-radius: #{t.role("radius-full")};
   }
 }
 
 // Secondary bar root: variants re-point tier-3 tokens (sanctioned pattern).
 @mixin secondary {
-  --#{c.$prefix}-tabs-active-label-color: var(--#{c.$sys-prefix}-sys-color-on-surface);
+  --#{c.$prefix}-tabs-active-label-color: #{t.role("color-text")};
 }
 
 // Secondary active indicator: full-width, thinner.
 @mixin tab-active-secondary {
   &::after {
-    inset-inline: var(--#{c.$prefix}-sys-space-none);
-    block-size: var(--#{c.$prefix}-sys-stroke-thick);
+    inset-inline: #{t.role("space-none")};
+    block-size: #{t.role("stroke-thick")};
   }
 }
 
@@ -164,7 +165,7 @@ $tokens: (
   @include m.own-box;
   display: block;
   position: absolute;
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   pointer-events: none;
 }
 
@@ -175,9 +176,9 @@ $tokens: (
   --_container: transparent;
   --_content: #{v("tabs-label-color")};
 
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  border-radius: #{t.role("radius-full")};
   @include m.control-height(v("tabs-pill-height"));
-  padding-inline: var(--#{c.$prefix}-sys-space-4);
+  padding-inline: #{t.role("space-4")};
   @include m.typescale("label-large");
   @include m.state-layer;
 }

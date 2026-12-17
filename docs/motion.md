@@ -28,6 +28,7 @@ which **motion role** it plays, and optionally a **slot** name for that use:
 | `move` | something travelling on screen (a switch handle, an indicator) |
 | `press` | press feedback (scale, corner change) |
 | `color` | colour, opacity and elevation changes |
+| `loop` | indeterminate indicators (progress, loading, placeholders); its easing is `linear` by default, and slots that need a curve (a pulse, a morph) route their own |
 
 The theme answers each with a duration and an easing (`base/_theme.scss`,
 `motion()`): first the slot, if the theme routes it, then the role. Material

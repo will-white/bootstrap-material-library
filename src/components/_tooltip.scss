@@ -42,22 +42,23 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "tooltip-container-color": var(--#{c.$sys-prefix}-sys-color-inverse-surface),
-  "tooltip-content-color": var(--#{c.$sys-prefix}-sys-color-inverse-on-surface),
-  "tooltip-rich-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
-  "tooltip-rich-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "tooltip-rich-title-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "tooltip-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "tooltip-rich-shape": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "tooltip-max-width": #{fn.rem(200)},
-  "tooltip-rich-max-width": #{fn.rem(320)},
-  "tooltip-rich-padding": var(--#{c.$prefix}-sys-space-4),
+  "tooltip-container-color": #{t.ref("color-inverse-surface")},
+  "tooltip-content-color": #{t.ref("color-on-inverse-surface")},
+  "tooltip-rich-container-color": #{t.ref("color-surface-container")},
+  "tooltip-rich-content-color": #{t.ref("color-text-muted")},
+  "tooltip-rich-title-color": #{t.ref("color-text")},
+  "tooltip-shape": #{t.ref("radius-xs")},
+  "tooltip-rich-shape": #{t.ref("radius-md")},
+  "tooltip-max-width": null,
+  "tooltip-rich-max-width": null,
+  "tooltip-rich-padding": #{t.ref("space-4")},
 );
 
 @function v($name) {
@@ -71,8 +72,8 @@ $tokens: (
   display: inline-block;
   width: max-content;
   max-inline-size: #{v("tooltip-max-width")};
-  padding-block: var(--#{c.$prefix}-sys-space-1);
-  padding-inline: var(--#{c.$prefix}-sys-space-2);
+  padding-block: #{t.role("space-1")};
+  padding-inline: #{t.role("space-2")};
   background-color: #{v("tooltip-container-color")};
   color: #{v("tooltip-content-color")};
   border-radius: #{v("tooltip-shape")};
@@ -96,7 +97,7 @@ $tokens: (
   display: block;
   @include m.typescale("title-small");
   color: #{v("tooltip-rich-title-color")};
-  margin-block-end: var(--#{c.$prefix}-sys-space-1);
+  margin-block-end: #{t.role("space-1")};
 }
 
 // Positioning context wrapping the trigger and its tooltip.
@@ -109,18 +110,18 @@ $tokens: (
 // hidden and inert until the anchor is hovered or holds focus.
 @mixin anchored {
   position: absolute;
-  inset-block-end: calc(100% + var(--#{c.$prefix}-sys-space-1));
+  inset-block-end: calc(100% + #{t.role("space-1")});
   inset-inline-start: 50%;
   translate: -50%;
-  z-index: var(--#{c.$prefix}-sys-z-tooltip);
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  z-index: #{t.role("z-tooltip")};
+  opacity: #{t.role("opacity-hidden")};
   visibility: hidden;
   pointer-events: none;
-  @include m.transition(opacity);
+  @include m.motion((opacity) "color");
 }
 
 @mixin revealed {
-  opacity: var(--#{c.$prefix}-sys-opacity-full);
+  opacity: #{t.role("opacity-full")};
   visibility: visible;
 }
 
@@ -133,7 +134,7 @@ $tokens: (
     position: fixed;
     position-anchor: --#{c.$prefix}-tooltip-anchor;
     position-area: block-start;
-    margin-block-end: var(--#{c.$prefix}-sys-space-1);
+    margin-block-end: #{t.role("space-1")};
   }
 }
 

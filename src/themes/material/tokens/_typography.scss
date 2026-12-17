@@ -6,8 +6,8 @@
 // ============================================================================
 
 @use "sass:list";
-@use "../config";
-@use "../functions" as fn;
+@use "../../../config";
+@use "../../../functions" as fn;
 
 // role -> (size px, line-height px, weight, tracking px)
 $scale: (

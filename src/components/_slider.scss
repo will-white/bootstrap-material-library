@@ -91,44 +91,37 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "slider-track-height": #{fn.rem(16)},
-  "slider-track-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "slider-active-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "slider-thumb-width": #{fn.rem(4)},
-  "slider-thumb-width-pressed": #{fn.rem(2)},
-  "slider-thumb-size": #{fn.rem(44)},
-  "slider-gap": #{fn.rem(6)},
+  "slider-track-height": null,
+  "slider-track-color": #{t.ref("color-secondary-container")},
+  "slider-active-color": #{t.ref("color-accent")},
+  "slider-thumb-width": null,
+  "slider-thumb-width-pressed": null,
+  "slider-thumb-size": null,
+  "slider-gap": null,
   "slider-gap-color":
     var(
-      --#{c.$prefix}-sys-container-color,
-      var(--#{c.$sys-prefix}-sys-color-surface)
+      #{t.prop("container-color")},
+      #{t.ref("color-surface")}
     ),
-  "slider-stop-size": #{fn.rem(4)},
-  "slider-stop-color": var(--#{c.$sys-prefix}-sys-color-primary),
+  "slider-stop-size": null,
+  "slider-stop-color": #{t.ref("color-accent")},
   "slider-ticks": 10,
   // Value label (M3's value indicator).
-  "slider-label-container-color": var(--#{c.$sys-prefix}-sys-color-inverse-surface),
-  "slider-label-color": var(--#{c.$sys-prefix}-sys-color-inverse-on-surface),
-  // M3's ValueIndicatorActiveBottomSpace: 12dp from the track to the label.
-  "slider-label-gap": #{fn.rem(12)},
-  // M3 publishes no size token for the indicator container, so this is m3x's:
-  // label-large in a pill with 8dp of block and 16dp of inline padding.
-  "slider-label-padding-block": var(--#{c.$prefix}-sys-space-2),
-  "slider-label-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "slider-label-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  // Track length of the vertical variant, which has no inline axis to fill.
-  "slider-length": #{fn.rem(240)},
+  "slider-label-container-color": null,
 );
 
 // Defaults that build on another token in this map: resolved through
 // token() so the sibling's own default travels with them.
-$tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thumb-size")});
+@if m.provided($tokens, "slider-thumb-size") {
+  $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thumb-size")});
+}
 
 
 @function v($name) {
@@ -144,7 +137,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
 @function -dot($at) {
   @return radial-gradient(
     circle calc(#{v("slider-stop-size")} / 2) at #{$at},
-    var(--_stop) calc(100% - var(--#{c.$prefix}-sys-stroke-hairline) / 2),
+    var(--_stop) calc(100% - #{t.role("stroke-hairline")} / 2),
     transparent
   );
 }
@@ -166,7 +159,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
 @function -cap() {
   @return radial-gradient(
     circle closest-side,
-    currentColor calc(100% - var(--#{c.$prefix}-sys-stroke-hairline) / 2),
+    currentColor calc(100% - #{t.role("stroke-hairline")} / 2),
     transparent
   );
 }
@@ -228,7 +221,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   // a plain 16px outlined track the handle overhangs.
   @media (forced-colors: active) {
     block-size: #{v("slider-track-height")};
-    border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+    border-radius: #{t.role("radius-full")};
     mask: none;
   }
 }
@@ -241,7 +234,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   box-sizing: border-box;
   block-size: #{v("slider-track-height")};
   border: none;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  border-radius: #{t.role("radius-full")};
   background-color: var(--_track);
   background-image: var(--_band), var(--_ticks), #{-dot(center)};
   background-size:
@@ -266,9 +259,9 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   box-sizing: border-box;
   inline-size: var(--_thumb-width);
   block-size: #{v("slider-thumb-height")};
-  margin: var(--#{c.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
   border: none;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+  border-radius: #{t.role("radius-full")};
   background-color: var(--_active);
   clip-path: polygon(
     0 0,
@@ -284,7 +277,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
     calc(-1 * var(--_reach)) var(--_band-start),
     0 var(--_band-start)
   );
-  @include m.transition((inline-size, background-color));
+  @include m.motion((inline-size, background-color) "color");
   @include m.forced-colors-border;
 }
 
@@ -324,10 +317,10 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   -webkit-appearance: none;
   appearance: none;
   inline-size: 100%;
-  block-size: max(var(--#{c.$prefix}-sys-target-size), #{v("slider-thumb-height")});
+  block-size: max(#{t.role("target-size")}, #{v("slider-thumb-height")});
   background-color: transparent;
   cursor: pointer;
-  margin: var(--#{c.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
   @include m.focus-ring;
 
   &:dir(rtl) {
@@ -374,7 +367,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
     display: block;
     block-size: #{v("slider-track-height")};
     border: none;
-    border-radius: var(--#{c.$prefix}-sys-shape-pill);
+    border-radius: #{t.role("radius-pill")};
     background-color: var(--_progress-color);
   }
 
@@ -389,20 +382,20 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   &:disabled {
     --_track: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-container-opacity")},
       transparent
     );
     --_active: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       #{v("slider-gap-color")}
     );
     --_stop: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface)
-        var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")}
+        #{t.role("disabled-content-opacity")},
       transparent
     );
     cursor: not-allowed;
@@ -488,7 +481,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   @include m.own-box;
   position: relative;
   display: block;
-  inline-size: max(var(--#{c.$prefix}-sys-target-size), #{v("slider-thumb-height")});
+  inline-size: max(#{t.role("target-size")}, #{v("slider-thumb-height")});
   block-size: #{v("slider-length")};
 }
 
@@ -562,7 +555,7 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   margin-block-end: calc(
     #{v("slider-label-gap")} -
       (
-        max(var(--#{c.$prefix}-sys-target-size), #{v("slider-thumb-height")}) -
+        max(#{t.role("target-size")}, #{v("slider-thumb-height")}) -
           #{v("slider-track-height")}
       ) / 2
   );
@@ -574,17 +567,17 @@ $tokens: map.set($tokens, "slider-thumb-height", #{m.token($tokens, "slider-thum
   white-space: nowrap;
   pointer-events: none;
   // M3 raises the value indicator while the handle is being moved.
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   @include m.typescale("label-large");
-  @include m.transition((opacity));
+  @include m.motion((opacity) "color");
 }
 
 @mixin label-shown {
-  opacity: var(--#{c.$prefix}-sys-opacity-full);
+  opacity: #{t.role("opacity-full")};
 }
 
 @mixin label-persistent {
-  opacity: var(--#{c.$prefix}-sys-opacity-full);
+  opacity: #{t.role("opacity-full")};
 }
 
 @mixin label-rtl {

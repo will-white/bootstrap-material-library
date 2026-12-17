@@ -8,14 +8,14 @@
 
 @use "../../config" as c;
 @use "../../functions" as fn;
-@use "../../tokens/palette";
-@use "../../tokens/color-scheme";
-@use "../../tokens/typography";
-@use "../../tokens/shape";
-@use "../../tokens/spacing";
-@use "../../tokens/elevation";
-@use "../../tokens/motion";
-@use "../../tokens/state";
+@use "tokens/palette";
+@use "tokens/color-scheme";
+@use "tokens/typography";
+@use "tokens/shape";
+@use "tokens/spacing";
+@use "tokens/elevation";
+@use "tokens/motion";
+@use "tokens/state";
 @use "../../components/icon";
 
 // $icon: whether the icon component's tokens are in the build.

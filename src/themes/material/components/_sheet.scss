@@ -1,0 +1,18 @@
+// Material values for the sheet component, applied over the base defaults in
+// src/components/_sheet.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "sheet-max-width": #{fn.rem(640)},
+  "sheet-side-width": #{fn.rem(320)},
+  "sheet-handle-width": #{fn.rem(32)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  "sheet": ("motion-duration-medium4", "motion-easing-emphasized-decelerate"),
+);

@@ -17,8 +17,8 @@
 // ============================================================================
 
 @use "sass:list";
-@use "../config";
-@use "../mixins" as m;
+@use "../../../config";
+@use "../../../mixins" as m;
 
 // level -> tonal-elevation tint opacity, from Compose's
 // surfaceColorAtElevation() at M3's dp per level: 1, 3, 6, 8, 12dp.

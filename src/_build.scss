@@ -22,7 +22,6 @@
 @use "base/base";
 @use "utilities/utilities";
 @use "utilities/motion-patterns";
-@use "shape-library";
 @use "compat/bootstrap-vars";
 @use "compat/bootstrap-components";
 @use "compat/bootstrap-grid";
@@ -287,21 +286,16 @@
 
     @layer rules {
       @include utilities.styles;
-      // Phase 1: the motion-pattern utilities still read M3 motion tokens, so
-      // only themes that declare them build them. Phase 2 routes them through
-      // the theme's enter/exit roles.
+      // M3's transition patterns, on the theme's motion slots; a theme opts in
+      // with the "motion-patterns" feature once it supplies their values.
       @if t.feature("motion-patterns") {
         @include motion-patterns.classes;
       }
 
-      // M3 Expressive's shape library. One class per shape; the clip-path is a
-      // percentage polygon, so it follows whatever box it is put on.
-      @if c.$enable-shape-library and t.feature("shape-library") {
-        @each $name, $shape in shape-library.$shapes {
-          .#{c.$prefix}-shape-#{$name} {
-            clip-path: #{$shape};
-          }
-        }
+      // Theme-only utilities (Material: M3 Expressive's shape library).
+      $theme-utilities: t.emitter("utilities");
+      @if $theme-utilities != null {
+        @include meta.apply($theme-utilities);
       }
 
       // Bootstrap's utility API and helpers must beat every component layer

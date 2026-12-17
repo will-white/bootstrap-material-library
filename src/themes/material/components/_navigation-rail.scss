@@ -1,0 +1,27 @@
+// Material values for the navigation-rail component, applied over the base defaults in
+// src/components/_navigation-rail.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  // Constants: M3's minimum and maximum widths for the expanded rail.
+  "rail-expanded-min-width": #{fn.rem(220)},
+  "rail-expanded-max-width": #{fn.rem(360)},
+  "rail-width": #{fn.rem(96)},
+  "rail-pill-width": #{fn.rem(56)},
+  "rail-pill-height": #{fn.rem(32)},
+  "rail-top-space": #{fn.rem(44)},
+  "rail-item-gap": #{fn.rem(4)},
+  "rail-item-height": #{fn.rem(64)},
+  "rail-expanded-width": #{fn.rem(220)},
+  "rail-expanded-item-height": #{fn.rem(56)},
+  "rail-header-gap": #{fn.rem(40)},
+  "rail-modal-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
+  "rail-modal-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

@@ -105,40 +105,37 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "time-picker-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-high),
-  "time-picker-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "time-picker-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-large),
-  "time-picker-padding": var(--#{c.$prefix}-sys-space-6),
-  "time-picker-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "time-picker-field-width": #{fn.rem(96)},
-  "time-picker-field-height": #{fn.rem(72)},
-  "time-picker-field-shape": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "time-picker-field-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
-  "time-picker-field-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "time-picker-field-selected-container-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "time-picker-field-selected-color": var(--#{c.$sys-prefix}-sys-color-on-primary-container),
-  "time-picker-hint-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "time-picker-separator-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "time-picker-period-width": #{fn.rem(52)},
-  "time-picker-period-shape": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "time-picker-period-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "time-picker-period-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
-  "time-picker-period-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "time-picker-period-selected-container-color": var(--#{c.$sys-prefix}-sys-color-tertiary-container),
-  "time-picker-period-selected-label-color": var(--#{c.$sys-prefix}-sys-color-on-tertiary-container),
+  "time-picker-container-color": #{t.ref("color-surface-high")},
+  "time-picker-content-color": #{t.ref("color-text")},
+  "time-picker-shape": #{t.ref("radius-xl")},
+  "time-picker-padding": #{t.ref("space-6")},
+  "time-picker-label-color": #{t.ref("color-text-muted")},
+  "time-picker-field-width": null,
+  "time-picker-field-height": null,
+  "time-picker-field-shape": #{t.ref("radius-sm")},
+  "time-picker-field-container-color": #{t.ref("color-surface-highest")},
+  "time-picker-field-color": #{t.ref("color-text")},
+  "time-picker-field-selected-container-color": #{t.ref("color-accent-container")},
+  "time-picker-field-selected-color": #{t.ref("color-on-accent-container")},
+  "time-picker-hint-color": #{t.ref("color-text-muted")},
+  "time-picker-separator-color": #{t.ref("color-text")},
+  "time-picker-period-width": null,
+  "time-picker-period-shape": #{t.ref("radius-sm")},
+  "time-picker-period-outline-color": #{t.ref("color-border")},
+  "time-picker-period-outline-width": #{t.ref("stroke-hairline")},
+  "time-picker-period-label-color": #{t.ref("color-text-muted")},
+  "time-picker-period-selected-container-color": #{t.ref("color-tertiary-container")},
+  "time-picker-period-selected-label-color": #{t.ref("color-on-tertiary-container")},
   // Dial mode. M3's clock face is 256dp with 48dp number targets, which puts
   // their centres on a (256 - 48) / 2 = 104dp radius.
-  "time-picker-dial-size": #{fn.rem(256)},
-  "time-picker-dial-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container-highest),
-  "time-picker-dial-number-size": #{fn.rem(48)},
-  "time-picker-dial-hand-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "time-picker-dial-selected-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
+  "time-picker-dial-size": null,
 );
 
 @function v($name) {
@@ -156,7 +153,7 @@ $tokens: (
   max-inline-size: 100%;
   padding: #{v("time-picker-padding")};
   background-color: #{v("time-picker-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("time-picker-container-color")};
+  #{t.prop("container-color")}: #{v("time-picker-container-color")};
   color: #{v("time-picker-content-color")};
   border-radius: #{v("time-picker-shape")};
   @include m.elevation(3);
@@ -164,16 +161,16 @@ $tokens: (
 
 // Nested in .m3-dialog: the dialog owns the chrome.
 @mixin modal {
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   background-color: transparent;
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  border-radius: #{t.role("radius-none")};
   box-shadow: none;
 }
 
 @mixin label {
   @include m.own-box;
   display: block;
-  margin-block-end: var(--#{c.$prefix}-sys-space-5);
+  margin-block-end: #{t.role("space-5")};
   color: #{v("time-picker-label-color")};
   @include m.typescale("label-medium");
 }
@@ -194,7 +191,7 @@ $tokens: (
   display: flex;
   flex-direction: column;
   flex: none;
-  gap: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-2")};
   inline-size: #{v("time-picker-field-width")};
   cursor: text;
 }
@@ -214,7 +211,7 @@ $tokens: (
   display: block;
   inline-size: 100%;
   block-size: #{v("time-picker-field-height")};
-  padding: var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-none")};
   border: none;
   border-radius: #{v("time-picker-field-shape")};
   text-align: center;
@@ -224,7 +221,7 @@ $tokens: (
   @include m.typescale("display-large");
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   // The UA's text-control internals, restated because the box is owned.
   &:where(input) {
@@ -233,19 +230,19 @@ $tokens: (
 
   &::placeholder {
     color: #{v("time-picker-hint-color")};
-    opacity: var(--#{c.$prefix}-sys-opacity-full);
+    opacity: #{t.role("opacity-full")};
   }
 
   // Number inputs: no spinners. Vendor pseudo-elements each in their own
   // rule (an engine drops the whole rule it cannot parse).
   &::-webkit-inner-spin-button {
     appearance: none;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
   }
 
   &::-webkit-outer-spin-button {
     appearance: none;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
   }
 
   &:where([type="number"]) {
@@ -259,8 +256,8 @@ $tokens: (
   }
 
   &:user-invalid {
-    --_content: var(--#{c.$sys-prefix}-sys-color-error);
-    caret-color: var(--#{c.$sys-prefix}-sys-color-error);
+    --_content: #{t.role("color-danger")};
+    caret-color: #{t.role("color-danger")};
   }
 
   &:disabled {
@@ -277,7 +274,7 @@ $tokens: (
 }
 
 @mixin hint-invalid {
-  color: var(--#{c.$sys-prefix}-sys-color-error);
+  color: #{t.role("color-danger")};
 }
 
 // The colon between hour and minute: centered in a 24px column as tall as
@@ -288,7 +285,7 @@ $tokens: (
   align-items: center;
   justify-content: center;
   flex: none;
-  inline-size: var(--#{c.$prefix}-sys-space-5);
+  inline-size: #{t.role("space-5")};
   block-size: #{v("time-picker-field-height")};
   color: #{v("time-picker-separator-color")};
   user-select: none;
@@ -307,7 +304,7 @@ $tokens: (
   flex: none;
   inline-size: #{v("time-picker-period-width")};
   block-size: #{v("time-picker-field-height")};
-  margin-inline-start: var(--#{c.$prefix}-sys-space-3);
+  margin-inline-start: #{t.role("space-3")};
   border: #{v("time-picker-period-outline-width")} solid
     #{v("time-picker-period-outline-color")};
   border-radius: #{v("time-picker-period-shape")};
@@ -329,7 +326,7 @@ $tokens: (
   flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--#{c.$prefix}-sys-space-none);
+  min-block-size: #{t.role("space-none")};
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -373,7 +370,7 @@ $tokens: (
     white-space: nowrap;
     pointer-events: none;
     @include m.typescale("title-medium");
-    @include m.transition((background-color, color));
+    @include m.motion((background-color, color) "color");
   }
 
   // After the span's own-box rule so the state-layer paint wins in inline
@@ -397,8 +394,8 @@ $tokens: (
   @include m.own-box;
   display: flex;
   justify-content: flex-end;
-  gap: var(--#{c.$prefix}-sys-space-2);
-  margin-block-start: var(--#{c.$prefix}-sys-space-5);
+  gap: #{t.role("space-2")};
+  margin-block-start: #{t.role("space-5")};
 }
 
 // --- class emission ---------------------------------------------------------
@@ -423,9 +420,9 @@ $tokens: (
   display: block;
   inline-size: #{v("time-picker-dial-size")};
   block-size: #{v("time-picker-dial-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   background-color: #{v("time-picker-dial-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("time-picker-dial-container-color")};
+  #{t.prop("container-color")}: #{v("time-picker-dial-container-color")};
 }
 
 @mixin dial-number {
@@ -434,14 +431,14 @@ $tokens: (
   --_angle: calc(var(--_k) * 30deg);
 
   position: absolute;
-  inset: var(--#{c.$prefix}-sys-space-none);
+  inset: #{t.role("space-none")};
   margin: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   inline-size: #{v("time-picker-dial-number-size")};
   block-size: #{v("time-picker-dial-number-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   // Twelve o'clock is straight up, so x is sin and y is minus cos.
   translate: calc(sin(var(--_angle)) * var(--_radius))
     calc(-1 * cos(var(--_angle)) * var(--_radius));
@@ -457,7 +454,7 @@ $tokens: (
     @include m.own-box;
     display: block;
     position: absolute;
-    opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+    opacity: #{t.role("opacity-hidden")};
     pointer-events: none;
   }
 }
@@ -479,9 +476,9 @@ $tokens: (
   @include m.typescale("body-large");
   display: block;
   position: absolute;
-  inset: var(--#{c.$prefix}-sys-space-none);
+  inset: #{t.role("space-none")};
   margin: auto;
-  inline-size: var(--#{c.$prefix}-sys-stroke-thick);
+  inline-size: #{t.role("stroke-thick")};
   block-size: var(--_radius);
   background-color: #{v("time-picker-dial-hand-color")};
   transform-origin: 50% 100%;
@@ -491,9 +488,9 @@ $tokens: (
   rotate: var(--_hand);
   // Nothing is picked until a radio is checked, and a hand pointing at
   // twelve would be a lie; :has() below reveals it.
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   pointer-events: none;
-  @include m.transition((rotate, opacity));
+  @include m.motion((rotate, opacity) "color");
 
   // M3's pin: a small dot on the dial's centre, at the hand's foot.
   &::before {
@@ -503,10 +500,10 @@ $tokens: (
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: 50%;
-    inline-size: var(--#{c.$prefix}-sys-space-2);
-    block-size: var(--#{c.$prefix}-sys-space-2);
+    inline-size: #{t.role("space-2")};
+    block-size: #{t.role("space-2")};
     translate: -50% 50%;
-    border-radius: var(--#{c.$prefix}-sys-shape-pill);
+    border-radius: #{t.role("radius-pill")};
     background-color: #{v("time-picker-dial-hand-color")};
   }
 
@@ -521,13 +518,13 @@ $tokens: (
     inline-size: #{v("time-picker-dial-number-size")};
     block-size: #{v("time-picker-dial-number-size")};
     translate: -50% 0;
-    border-radius: var(--#{c.$prefix}-sys-shape-pill);
+    border-radius: #{t.role("radius-pill")};
     background-color: #{v("time-picker-dial-hand-color")};
   }
 }
 
 @mixin dial-hand-shown {
-  opacity: var(--#{c.$prefix}-sys-opacity-full);
+  opacity: #{t.role("opacity-full")};
 }
 
 @mixin classes {
@@ -581,7 +578,7 @@ $tokens: (
 
     // The number must read above the hand's selector circle.
     .#{$p}-time-picker__dial-number {
-      z-index: var(--#{c.$prefix}-sys-z-raised);
+      z-index: #{t.role("z-raised")};
     }
   }
 

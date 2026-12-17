@@ -1,0 +1,30 @@
+// Material values for the slider component, applied over the base defaults in
+// src/components/_slider.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "slider-track-height": #{fn.rem(16)},
+  "slider-thumb-width": #{fn.rem(4)},
+  "slider-thumb-width-pressed": #{fn.rem(2)},
+  "slider-thumb-size": #{fn.rem(44)},
+  "slider-gap": #{fn.rem(6)},
+  "slider-stop-size": #{fn.rem(4)},
+  "slider-label-container-color": var(--#{c.$sys-prefix}-sys-color-inverse-surface),
+  "slider-label-color": var(--#{c.$sys-prefix}-sys-color-inverse-on-surface),
+  
+  "slider-label-gap": #{fn.rem(12)},
+  
+  
+  "slider-label-padding-block": var(--#{c.$prefix}-sys-space-2),
+  "slider-label-padding-inline": var(--#{c.$prefix}-sys-space-4),
+  "slider-label-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
+  
+  "slider-length": #{fn.rem(240)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

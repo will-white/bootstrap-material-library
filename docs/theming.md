@@ -15,7 +15,7 @@ split.
 | Layer | Lives in | Contains |
 |---|---|---|
 | **Base** | `src/base/`, `src/components/`, `src/compat/`, `src/utilities/`, `src/_mixins.scss`, `src/_build.scss` | Layout, anatomy, states, accessibility, and the neutral roles it reads |
-| **Theme** | `src/themes/<name>/_theme.scss` | Values for the roles, component values, and the theme's feedback and motion choices |
+| **Theme** | `src/themes/<name>/_theme.scss` (+ `components/_<component>.scss` per component in Material) | Values for the roles, component values, and the theme's feedback and motion choices |
 | **Theme structure** | `src/themes/<name>/_structure.scss` (optional) | Anatomy that variables cannot express |
 
 `test/static.js` keeps the base honest: no `--md-*` names, raw colours,
@@ -58,11 +58,13 @@ ancestor reaches every component inside it, in every theme
 | `resolve` | Material only: a function from a neutral role to M3's token for it |
 | `values` | role -> value. Emitted as `--<prefix>-<role>` at `:root` by `base/_values.scss`; a value may be `(light: a, dark: b, light-high: c, dark-high: d)` |
 | `slots` | API variables read with a fallback but never declared at `:root` (`container-color`, `select-tint-color`) |
-| `components` | component token -> default, overriding the base default |
+| `components` | component token -> default, overriding the base default; also the build-time constants read with `t.constant()` |
 | `motion` | motion role or component slot -> `(duration-role easing-role)` |
+| `color-value` | optional function `(role, scheme) -> colour` for build-time colours (Bootstrap's `--bs-*-rgb` triplets); without it the value comes from `values` |
+| `emit` | optional mixins the build includes: `utilities` (Material: the shape library) |
 | `lists` | `type-scales`, `status-colors`: what the utilities generate |
 | `class-names` | Material only: M3's names for the neutral utilities (`bg-primary` for `bg-accent`) |
-| `features` | build-time capabilities that are not one value (`shape-library`) |
+| `features` | build-time capabilities that are not one value (`motion-patterns`) |
 
 ### Component defaults
 
@@ -77,8 +79,48 @@ Each component keeps a `$tokens` map of its defaults. A default is one of:
   are not emitted at all, so a theme without that feedback ships none of its
   CSS. `m.provided($tokens, name)` asks whether a theme turned it on.
 
+A **constant** is a value the base uses directly in a rule rather than
+through a variable (the docked date picker's width, the expanded rail's
+minimum and maximum, the motion patterns' travel and scales):
+`t.constant("rail-expanded-min-width")`. Themes give constants in the same
+`components` map; there is no base default.
+
 Theme choices that are not public API -- the elevation a filled button lifts
 to on hover -- are read with `m.choice(name)` and emitted as-is.
+
+### Motion roles and slots
+
+The base never names a duration or curve. It asks for a **role** -- `enter`,
+`exit`, `move`, `press`, `color`, or `loop` for indeterminate indicators --
+and optionally a **slot** naming the use:
+
+```scss
+@include m.motion((background-color, color) "color", (border-radius) "press");
+transition-duration: #{m.duration("enter", "dialog")};
+```
+
+A theme answers a slot if it wants that use to differ from its role, and
+otherwise the role answers. Material maps every slot to the M3 token the
+component used before the split:
+
+| Slot | Role | Material |
+|---|---|---|
+| `dialog`, `modal-drawer` | enter | medium2, emphasized decelerate |
+| `sheet` | enter | medium4, emphasized decelerate |
+| `fab-menu` | enter | short4, emphasized decelerate |
+| `popover-fade` / `popover-move` | enter | fast effects / default spatial spring (menu, select) |
+| `radio-dot` | enter | short3, emphasized decelerate |
+| `field-label` | color | short3, standard |
+| `icon-turn` | move | fast spatial spring (chevrons) |
+| `switch-handle` | move | fast spatial spring |
+| `progress-*`, `loading-*`, `bs-placeholder-*`, `bs-progress-stripes` | loop | extra-long2/4 on standard or linear |
+| `pattern`, `pattern-out`, `pattern-fade`, `pattern-fade-out`, `view-transition` | enter / exit / move | M3 transition patterns |
+| `bs-fade`, `bs-collapse`, `bs-modal`, `bs-offcanvas`, `bs-carousel`, `bs-carousel-fade`, `bs-icon-link` | color / move / enter | Bootstrap compat timings |
+| `spring-<name>` | move | each M3 Expressive spring (the public `m.transition($spring-properties)` and `m.spring-transition()` mixins) |
+
+Without a slot or role answer, a theme's role reads
+`motion-<role>-duration` / `motion-<role>-easing`. `docs/motion.md` has the
+rules every theme's values follow.
 
 ## Settings, not themes
 
@@ -126,6 +168,18 @@ export (`dist/<name>.tokens.json`; Material's is `dist/m3x.tokens.json`).
 - **Non-Material themes use one prefix (`ui`) for classes, component tokens
   and roles.** `$prefix` remains configurable. The demo rewrites the class
   prefix when it switches between Material and the others.
+- **Bootstrap's own values are config, not theme.** The `.fs-*`/heading
+  sizes, reboot's `<mark>` padding and `<small>` size, component dimensions
+  (`--bs-modal-width` ...) and the monospace stack are Bootstrap's API, the
+  same in every theme. They live in `src/_config.scss`
+  (`$bootstrap-font-sizes`, `$bootstrap-dimensions`, ...) next to the grid
+  breakpoints that were already there.
+- **M3's token modules and shape library live in `src/themes/material/`**
+  (`tokens/`, `_shape-library.scss`). The public Sass API is unchanged:
+  `m3x/src` still forwards the shape library as `material-*`.
+- **The Sass `m.transition()` and `m.spring-transition()` mixins stay** (public
+  API). Their springs are `spring-<name>` motion slots: Material maps each to
+  its M3 spring; a theme without springs moves on its `move` role.
 - **Role names are by purpose, not by design system**, but keep an M3-shaped
   granularity where components need it (`color-secondary-container`,
   `radius-lg-increased`) so Material can map one role to exactly one M3 token.

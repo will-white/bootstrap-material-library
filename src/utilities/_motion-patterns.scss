@@ -50,15 +50,18 @@
 @use "../base/theme" as t;
 
 $p: c.$prefix;
-$sys: c.$sys-prefix;
 
-// Material Motion's translation distance for the x and y shared axes.
-$axis-distance: 30px;
-
-// The z axis is a scale rather than a translation: forward grows into the
-// screen, back grows out of it.
-$z-in: 0.8;
-$z-out: 1.1;
+// The theme supplies the geometry (constants) and timing (motion slots):
+//   pattern-axis-distance   x / y shared-axis travel
+//   pattern-z-in, -z-out    z axis: forward grows in from z-in, and what it
+//                           replaces grows past the viewer to z-out
+//   pattern-fade-through-scale, pattern-fade-scale   entering scales
+// Slots: "pattern" (enter) and "pattern-out" (exit) for the replacing
+// patterns, "pattern-fade" / "pattern-fade-out" for the plain fade, and
+// "view-transition" for the root view-transition group.
+@function -axis() {
+  @return var(#{t.prop("pattern-axis-distance")}, #{t.constant("pattern-axis-distance")});
+}
 
 // The 90ms of a 300ms pattern that the outgoing half owns.
 $split: 30%;
@@ -69,7 +72,7 @@ $split: 30%;
     0%,
     #{$split} {
       opacity: 0;
-      scale: 0.92;
+      scale: t.constant("pattern-fade-through-scale");
     }
     100% {
       opacity: 1;
@@ -172,7 +175,7 @@ $split: 30%;
   @keyframes #{$p}-fade-in {
     0% {
       opacity: 0;
-      scale: 0.8;
+      scale: t.constant("pattern-fade-scale");
     }
     100% {
       opacity: 1;
@@ -190,12 +193,13 @@ $split: 30%;
   }
 }
 
-// One pattern. $name is the keyframe suffix; the duration and easing are
-// M3 tokens so a project that re-points its motion scheme moves these too.
-@mixin -pattern($name, $duration: "medium2", $easing: "emphasized") {
+// One pattern. $name is the keyframe suffix; the duration and easing come
+// from the theme's motion role and slot, so re-pointing the theme's motion
+// moves these too.
+@mixin -pattern($name, $role: "enter", $slot: "pattern") {
   animation-name: #{$p}-#{$name};
-  animation-duration: var(--#{$sys}-sys-motion-duration-#{$duration});
-  animation-timing-function: var(--#{$sys}-sys-motion-easing-#{$easing});
+  animation-duration: m.duration($role, $slot);
+  animation-timing-function: m.easing($role, $slot);
   animation-fill-mode: both;
 }
 
@@ -211,7 +215,7 @@ $split: 30%;
     }
 
     .#{$p}-motion-fade-through-out {
-      @include -pattern("fade-through-out", $easing: "emphasized-accelerate");
+      @include -pattern("fade-through-out", $role: "exit", $slot: "pattern-out");
     }
 
     // The shared axes. --reverse flips the travel so a back navigation runs
@@ -220,14 +224,14 @@ $split: 30%;
     .#{$p}-motion-shared-x-out,
     .#{$p}-motion-shared-y,
     .#{$p}-motion-shared-y-out {
-      --_axis: var(--#{$p}-sys-motion-axis-distance, #{$axis-distance});
+      --_axis: #{-axis()};
     }
 
     .#{$p}-motion-shared-x.#{$p}-motion--reverse,
     .#{$p}-motion-shared-x-out.#{$p}-motion--reverse,
     .#{$p}-motion-shared-y.#{$p}-motion--reverse,
     .#{$p}-motion-shared-y-out.#{$p}-motion--reverse {
-      --_axis: calc(-1 * var(--#{$p}-sys-motion-axis-distance, #{$axis-distance}));
+      --_axis: calc(-1 * #{-axis()});
     }
 
     .#{$p}-motion-shared-x {
@@ -235,7 +239,7 @@ $split: 30%;
     }
 
     .#{$p}-motion-shared-x-out {
-      @include -pattern("shared-axis-x-out", $easing: "emphasized-accelerate");
+      @include -pattern("shared-axis-x-out", $role: "exit", $slot: "pattern-out");
     }
 
     .#{$p}-motion-shared-y {
@@ -243,21 +247,21 @@ $split: 30%;
     }
 
     .#{$p}-motion-shared-y-out {
-      @include -pattern("shared-axis-y-out", $easing: "emphasized-accelerate");
+      @include -pattern("shared-axis-y-out", $role: "exit", $slot: "pattern-out");
     }
 
     // Z travels by scale: forward grows in from 80%, and what it replaces
     // grows past the viewer to 110%. --reverse swaps the two.
     .#{$p}-motion-shared-z,
     .#{$p}-motion-shared-z-out {
-      --_z-from: #{$z-in};
-      --_z-to: #{$z-out};
+      --_z-from: #{t.constant("pattern-z-in")};
+      --_z-to: #{t.constant("pattern-z-out")};
     }
 
     .#{$p}-motion-shared-z.#{$p}-motion--reverse,
     .#{$p}-motion-shared-z-out.#{$p}-motion--reverse {
-      --_z-from: #{$z-out};
-      --_z-to: #{$z-in};
+      --_z-from: #{t.constant("pattern-z-out")};
+      --_z-to: #{t.constant("pattern-z-in")};
     }
 
     .#{$p}-motion-shared-z {
@@ -265,19 +269,15 @@ $split: 30%;
     }
 
     .#{$p}-motion-shared-z-out {
-      @include -pattern("shared-axis-z-out", $easing: "emphasized-accelerate");
+      @include -pattern("shared-axis-z-out", $role: "exit", $slot: "pattern-out");
     }
 
     .#{$p}-motion-fade {
-      @include -pattern("fade-in", $duration: "short3", $easing: "emphasized-decelerate");
+      @include -pattern("fade-in", $slot: "pattern-fade");
     }
 
     .#{$p}-motion-fade-out {
-      @include -pattern(
-        "fade-out",
-        $duration: "short1",
-        $easing: "emphasized-accelerate"
-      );
+@include -pattern("fade-out", $role: "exit", $slot: "pattern-fade-out");
     }
   }
 
@@ -306,41 +306,41 @@ $split: 30%;
   // A named element must not fragment across lines or columns.
   @supports (view-transition-name: none) {
     .#{$p}-container-transform {
-      view-transition-name: var(--#{$p}-sys-view-transition-name, auto);
+      view-transition-name: var(#{t.prop("view-transition-name")}, auto);
     }
 
     // Opt-in: put the class on <html> to dress the default root transition in
     // M3's motion. Without it the browser's own cross-fade stands.
     @media (prefers-reduced-motion: no-preference) {
       :root.#{$p}-view-transition::view-transition-group(*) {
-        animation-duration: var(--#{$sys}-sys-motion-duration-medium4);
-        animation-timing-function: var(--#{$sys}-sys-motion-easing-emphasized);
+        animation-duration: m.duration("move", "view-transition");
+        animation-timing-function: m.easing("move", "view-transition");
       }
 
       :root.#{$p}-view-transition-fade-through::view-transition-old(root) {
         animation-name: #{$p}-fade-through-out;
-        animation-duration: var(--#{$sys}-sys-motion-duration-medium2);
-        animation-timing-function: var(--#{$sys}-sys-motion-easing-emphasized-accelerate);
+        animation-duration: m.duration("exit", "pattern-out");
+        animation-timing-function: m.easing("exit", "pattern-out");
       }
 
       :root.#{$p}-view-transition-fade-through::view-transition-new(root) {
         animation-name: #{$p}-fade-through-in;
-        animation-duration: var(--#{$sys}-sys-motion-duration-medium2);
-        animation-timing-function: var(--#{$sys}-sys-motion-easing-emphasized);
+        animation-duration: m.duration("enter", "pattern");
+        animation-timing-function: m.easing("enter", "pattern");
       }
 
       :root.#{$p}-view-transition-shared-x::view-transition-old(root) {
-        --_axis: var(--#{$p}-sys-motion-axis-distance, #{$axis-distance});
+        --_axis: #{-axis()};
         animation-name: #{$p}-shared-axis-x-out;
-        animation-duration: var(--#{$sys}-sys-motion-duration-medium2);
-        animation-timing-function: var(--#{$sys}-sys-motion-easing-emphasized-accelerate);
+        animation-duration: m.duration("exit", "pattern-out");
+        animation-timing-function: m.easing("exit", "pattern-out");
       }
 
       :root.#{$p}-view-transition-shared-x::view-transition-new(root) {
-        --_axis: var(--#{$p}-sys-motion-axis-distance, #{$axis-distance});
+        --_axis: #{-axis()};
         animation-name: #{$p}-shared-axis-x-in;
-        animation-duration: var(--#{$sys}-sys-motion-duration-medium2);
-        animation-timing-function: var(--#{$sys}-sys-motion-easing-emphasized);
+        animation-duration: m.duration("enter", "pattern");
+        animation-timing-function: m.easing("enter", "pattern");
       }
     }
   }

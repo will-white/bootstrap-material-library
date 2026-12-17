@@ -46,20 +46,21 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "menu-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
-  "menu-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "menu-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "menu-item-height": #{fn.rem(48)},
-  "menu-min-width": #{fn.rem(112)},
-  "menu-max-width": #{fn.rem(280)},
-  "menu-header-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "menu-shortcut-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  "menu-container-color": #{t.ref("color-surface-container")},
+  "menu-content-color": #{t.ref("color-text")},
+  "menu-shape": #{t.ref("radius-xs")},
+  "menu-item-height": null,
+  "menu-min-width": null,
+  "menu-max-width": null,
+  "menu-header-color": #{t.ref("color-text-muted")},
+  "menu-shortcut-color": #{t.ref("color-text-muted")},
 );
 
 @function v($name) {
@@ -71,14 +72,14 @@ $tokens: (
 @mixin surface {
   @include m.own-box;
   background-color: #{v("menu-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("menu-container-color")};
+  #{t.prop("container-color")}: #{v("menu-container-color")};
   color: #{v("menu-content-color")};
   border: none;
   border-radius: #{v("menu-shape")};
   // Stock Bootstrap's `.dropdown-menu { padding: .5rem 0 }`. The inline half
   // matters: a <ul> menu would otherwise keep the list reboot's indent, which
   // is a longhand and outranks the shared `padding: 0` ownership shorthand.
-  padding: var(--#{c.$prefix}-sys-space-2) var(--#{c.$prefix}-sys-space-none);
+  padding: #{t.role("space-2")} #{t.role("space-none")};
   min-inline-size: #{v("menu-min-width")};
   max-inline-size: #{v("menu-max-width")};
   @include m.elevation(2);
@@ -86,7 +87,7 @@ $tokens: (
   // Dividers between items: spacing only; the divider component owns the
   // border color treatment.
   hr {
-    margin-block: var(--#{c.$prefix}-sys-space-2);
+    margin-block: #{t.role("space-2")};
   }
 }
 
@@ -105,10 +106,10 @@ $tokens: (
 
   display: flex;
   align-items: center;
-  gap: var(--#{c.$prefix}-sys-space-3);
+  gap: #{t.role("space-3")};
   inline-size: 100%;
   @include m.control-min-height(v("menu-item-height"));
-  padding-inline: var(--#{c.$prefix}-sys-space-3);
+  padding-inline: #{t.role("space-3")};
   border: none;
   text-align: start;
   text-decoration: none;
@@ -116,11 +117,11 @@ $tokens: (
   @include m.typescale("label-large");
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   // Pull the focus ring inside the item so the surface does not clip it.
   &:focus-visible {
-    outline-offset: calc(-1 * var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset));
+    outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
   }
 
   // A chosen item (a selected option, a checked radio inside a label item):
@@ -128,20 +129,20 @@ $tokens: (
   &.active,
   &[aria-checked="true"],
   &[aria-selected="true"] {
-    --_container: var(--#{c.$sys-prefix}-sys-color-secondary-container);
-    --_content: var(--#{c.$sys-prefix}-sys-color-on-secondary-container);
+    --_container: #{t.role("color-secondary-container")};
+    --_content: #{t.role("color-on-secondary-container")};
   }
 
   &:has(> input:checked) {
-    --_container: var(--#{c.$sys-prefix}-sys-color-secondary-container);
-    --_content: var(--#{c.$sys-prefix}-sys-color-on-secondary-container);
+    --_container: #{t.role("color-secondary-container")};
+    --_content: #{t.role("color-on-secondary-container")};
   }
 
   // Keyboard focus on a hidden input inside a label item shows on the item.
   &:has(> input:focus-visible) {
-    outline: var(--#{c.$sys-prefix}-sys-state-focus-indicator-thickness) solid
-      var(--#{c.$sys-prefix}-sys-color-secondary);
-    outline-offset: calc(-1 * var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset));
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("color-secondary")};
+    outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
   }
 
   &:disabled,
@@ -154,8 +155,8 @@ $tokens: (
 @mixin header {
   @include m.own-box;
   display: block;
-  padding-inline: var(--#{c.$prefix}-sys-space-3);
-  padding-block: var(--#{c.$prefix}-sys-space-2) var(--#{c.$prefix}-sys-space-1);
+  padding-inline: #{t.role("space-3")};
+  padding-block: #{t.role("space-2")} #{t.role("space-1")};
   color: #{v("menu-header-color")};
   @include m.typescale("label-small");
 }
@@ -164,18 +165,18 @@ $tokens: (
 // alone: :popover-open must never share a selector list (contract rule 10).
 @mixin popover-entry {
   @media (prefers-reduced-motion: no-preference) {
-    opacity: var(--#{c.$prefix}-sys-opacity-full);
+    opacity: #{t.role("opacity-full")};
     translate: 0 0;
     transition-property: opacity, translate;
-    transition-duration: var(--#{c.$sys-prefix}-sys-motion-spring-fast-effects-duration),
-      var(--#{c.$sys-prefix}-sys-motion-spring-default-spatial-duration);
-    transition-timing-function: var(--#{c.$sys-prefix}-sys-motion-spring-fast-effects),
-      var(--#{c.$sys-prefix}-sys-motion-spring-default-spatial);
+    transition-duration: #{m.duration("enter", "popover-fade")},
+      #{m.duration("enter", "popover-move")};
+    transition-timing-function: #{m.easing("enter", "popover-fade")},
+      #{m.easing("enter", "popover-move")};
     transition-behavior: allow-discrete;
 
     @starting-style {
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
-      translate: 0 calc(-1 * var(--#{c.$prefix}-sys-space-1));
+      opacity: #{t.role("opacity-hidden")};
+      translate: 0 calc(-1 * #{t.role("space-1")});
     }
   }
 }
@@ -186,7 +187,7 @@ $tokens: (
   @include m.own-box;
   display: block;
   margin-inline-start: auto;
-  padding-inline-start: var(--#{c.$prefix}-sys-space-4);
+  padding-inline-start: #{t.role("space-4")};
   color: #{v("menu-shortcut-color")};
   white-space: nowrap;
   @include m.typescale("label-large");
@@ -238,7 +239,7 @@ $tokens: (
     // The UA's [popover] layout, restated because the box is owned.
     display: none;
     position: fixed;
-    inset: var(--#{c.$prefix}-sys-space-none);
+    inset: #{t.role("space-none")};
     inline-size: fit-content;
     block-size: fit-content;
     overflow: auto;

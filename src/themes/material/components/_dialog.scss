@@ -1,0 +1,18 @@
+// Material values for the dialog component, applied over the base defaults in
+// src/components/_dialog.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "dialog-min-width": #{fn.rem(280)},
+  "dialog-max-width": #{fn.rem(560)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: (
+  // Enter: medium2 on the emphasized decelerate curve.
+  "dialog": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+);

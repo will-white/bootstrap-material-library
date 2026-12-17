@@ -22,17 +22,18 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "badge-container-color": var(--#{c.$sys-prefix}-sys-color-error),
-  "badge-label-color": var(--#{c.$sys-prefix}-sys-color-on-error),
-  "badge-size": #{fn.rem(16)},
-  "badge-dot-size": #{fn.rem(6)},
-  "badge-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
+  "badge-container-color": #{t.ref("color-danger")},
+  "badge-label-color": #{t.ref("color-on-danger")},
+  "badge-size": null,
+  "badge-dot-size": null,
+  "badge-shape": #{t.ref("radius-full")},
 );
 
 @function v($name) {
@@ -49,7 +50,7 @@ $tokens: (
   justify-content: center;
   min-inline-size: #{v("badge-size")};
   block-size: #{v("badge-size")};
-  padding-inline: var(--#{c.$prefix}-sys-space-1);
+  padding-inline: #{t.role("space-1")};
   border-radius: #{v("badge-shape")};
   background-color: #{v("badge-container-color")};
   color: #{v("badge-label-color")};
@@ -70,7 +71,7 @@ $tokens: (
   min-inline-size: #{v("badge-dot-size")};
   inline-size: #{v("badge-dot-size")};
   block-size: #{v("badge-dot-size")};
-  padding-inline: var(--#{c.$prefix}-sys-space-none);
+  padding-inline: #{t.role("space-none")};
 }
 
 // Wrapper that pins a direct-child badge to the top trailing corner of the
@@ -81,8 +82,8 @@ $tokens: (
 
   > .#{c.$prefix}-badge {
     position: absolute;
-    inset-block-start: var(--#{c.$prefix}-sys-space-none);
-    inset-inline-end: var(--#{c.$prefix}-sys-space-none);
+    inset-block-start: #{t.role("space-none")};
+    inset-inline-end: #{t.role("space-none")};
     translate: 50% -50%;
   }
 }

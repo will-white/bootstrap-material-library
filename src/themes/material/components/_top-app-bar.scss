@@ -1,0 +1,17 @@
+// Material values for the top-app-bar component, applied over the base defaults in
+// src/components/_top-app-bar.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "top-app-bar-height": #{fn.rem(64)},
+  "top-app-bar-height-medium": #{fn.rem(112)},
+  "top-app-bar-height-large": #{fn.rem(152)},
+  "top-app-bar-scroll-range": #{fn.rem(64)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

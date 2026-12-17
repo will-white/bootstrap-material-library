@@ -7,6 +7,7 @@
 @use "sass:list";
 @use "sass:string";
 @use "../../config" as c;
+@use "tokens/color-scheme";
 
 // neutral color role -> M3 color role (--md-sys-color-*)
 $-colors: (
@@ -133,6 +134,17 @@ $-globals: (
   @if -starts($name, "type-") {
     @return -sys("typescale-#{-rest($name, "type-")}");
   }
+  // Typefaces: M3's plain and brand reference faces.
+  @if $name == "font-plain" or $name == "font-brand" {
+    @return "--#{c.$sys-prefix}-ref-typeface-#{-rest($name, "font-")}";
+  }
+  // Consumer hooks of the motion patterns, under their public M3 names.
+  @if $name == "pattern-axis-distance" {
+    @return "--#{c.$prefix}-sys-motion-axis-distance";
+  }
+  @if $name == "view-transition-name" {
+    @return "--#{c.$prefix}-sys-view-transition-name";
+  }
   @if -starts($name, "motion-") {
     @return -sys($name);
   }
@@ -167,6 +179,16 @@ $-globals: (
   @return null;
 }
 
+
+// A colour role's build-time value in one scheme, from the M3 scheme
+// generator (for the theme contract's color-value()).
+@function color-value($name, $scheme) {
+  $role: -rest($name, "color-");
+  @if map.has-key($-colors, $role) {
+    $role: map.get($-colors, $role);
+  }
+  @return color-scheme.role-color($role, $scheme);
+}
 
 // The CSS a role resolves to in Material (for Material's own maps).
 @function role($name) {

@@ -188,6 +188,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "select";
 @use "menu";
 @use "button";
@@ -197,35 +198,35 @@
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "toolbar-container-color": var(--#{c.$sys-prefix}-sys-color-surface-container),
-  "toolbar-content-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "toolbar-vibrant-container-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "toolbar-vibrant-content-color": var(--#{c.$sys-prefix}-sys-color-on-primary-container),
-  "toolbar-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "toolbar-docked-shape": var(--#{c.$sys-prefix}-sys-shape-corner-large),
-  "toolbar-height": #{fn.rem(64)},
-  "toolbar-gap": var(--#{c.$prefix}-sys-space-1),
-  "toolbar-padding": var(--#{c.$prefix}-sys-space-2),
-  "toolbar-docked-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "toolbar-fixed-offset": var(--#{c.$prefix}-sys-space-4),
-  "toolbar-dense-height": #{fn.rem(40)},
-  "toolbar-dense-control-size": #{fn.rem(28)},
-  "toolbar-dense-icon-size": #{fn.rem(20)},
-  "toolbar-dense-gap": #{fn.rem(2)},
-  "toolbar-dense-padding-inline": var(--#{c.$prefix}-sys-space-2),
-  "toolbar-dense-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "toolbar-dense-control-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "toolbar-dense-selected-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "toolbar-dense-selected-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
-  "toolbar-dense-separator-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
-  "toolbar-dense-separator-height": #{fn.rem(20)},
-  "toolbar-dense-chevron-size": #{fn.rem(5)},
-  "toolbar-dense-field-width": #{fn.rem(40)},
-  "toolbar-dense-field-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "toolbar-dense-swatch-height": #{fn.rem(3)},
-  "toolbar-dense-menu-offset": var(--#{c.$prefix}-sys-space-1),
-  "toolbar-dense-split-toggle-width": #{fn.rem(14)},
-  "toolbar-dense-split-chevron-size": #{fn.rem(5)},
+  "toolbar-container-color": #{t.ref("color-surface-container")},
+  "toolbar-content-color": #{t.ref("color-text")},
+  "toolbar-vibrant-container-color": #{t.ref("color-accent-container")},
+  "toolbar-vibrant-content-color": #{t.ref("color-on-accent-container")},
+  "toolbar-shape": #{t.ref("radius-full")},
+  "toolbar-docked-shape": #{t.ref("radius-lg")},
+  "toolbar-height": null,
+  "toolbar-gap": #{t.ref("space-1")},
+  "toolbar-padding": #{t.ref("space-2")},
+  "toolbar-docked-padding-inline": #{t.ref("space-4")},
+  "toolbar-fixed-offset": #{t.ref("space-4")},
+  "toolbar-dense-height": null,
+  "toolbar-dense-control-size": null,
+  "toolbar-dense-icon-size": null,
+  "toolbar-dense-gap": null,
+  "toolbar-dense-padding-inline": #{t.ref("space-2")},
+  "toolbar-dense-shape": #{t.ref("radius-full")},
+  "toolbar-dense-control-shape": #{t.ref("radius-xs")},
+  "toolbar-dense-selected-container-color": #{t.ref("color-secondary-container")},
+  "toolbar-dense-selected-color": #{t.ref("color-on-secondary-container")},
+  "toolbar-dense-separator-color": #{t.ref("color-border-subtle")},
+  "toolbar-dense-separator-height": null,
+  "toolbar-dense-chevron-size": null,
+  "toolbar-dense-field-width": null,
+  "toolbar-dense-field-outline-color": #{t.ref("color-border")},
+  "toolbar-dense-swatch-height": null,
+  "toolbar-dense-menu-offset": #{t.ref("space-1")},
+  "toolbar-dense-split-toggle-width": null,
+  "toolbar-dense-split-chevron-size": null,
 );
 
 @function v($name) {
@@ -255,10 +256,10 @@ $tokens: (
   border-radius: #{v("toolbar-shape")};
   color: var(--_content);
   background-color: var(--_container);
-  --#{c.$prefix}-sys-container-color: var(--_container);
+  #{t.prop("container-color")}: var(--_container);
   vertical-align: middle;
   @include m.elevation(3);
-  @include m.transition((background-color, color, box-shadow));
+  @include m.motion((background-color, color, box-shadow) "color");
 }
 
 // Floating: the default look, re-asserted (pill + elevation 3).
@@ -270,7 +271,7 @@ $tokens: (
 // Docked: a full-width bar with rounded top corners, no shadow, that grows
 // with its content (min-height from the height token, block padding).
 @mixin docked {
-  --_offset: var(--#{c.$prefix}-sys-space-none);
+  --_offset: #{t.role("space-none")};
   display: flex;
   inline-size: 100%;
   height: auto;
@@ -279,8 +280,8 @@ $tokens: (
   padding-block: #{v("toolbar-padding")};
   border-start-start-radius: #{v("toolbar-docked-shape")};
   border-start-end-radius: #{v("toolbar-docked-shape")};
-  border-end-start-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
-  border-end-end-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  border-end-start-radius: #{t.role("radius-none")};
+  border-end-end-radius: #{t.role("radius-none")};
   @include m.elevation(0);
 }
 
@@ -300,9 +301,9 @@ $tokens: (
   flex-direction: column;
   height: auto;
   width: calc(
-    #{v("toolbar-height")} + var(--#{c.$prefix}-sys-density) * var(--#{c.$prefix}-sys-density-step)
+    #{v("toolbar-height")} + #{t.role("density")} * #{t.role("density-step")}
   );
-  padding-inline: var(--#{c.$prefix}-sys-space-none);
+  padding-inline: #{t.role("space-none")};
   padding-block: #{v("toolbar-padding")};
 }
 
@@ -314,7 +315,7 @@ $tokens: (
   inset-block-end: var(--_offset);
   inset-inline-start: 50%;
   translate: -50% 0;
-  z-index: var(--#{c.$prefix}-sys-z-raised);
+  z-index: #{t.role("z-raised")};
 }
 
 // --- dense (editor bar) -----------------------------------------------------
@@ -326,8 +327,8 @@ $tokens: (
   // Already at maximum density: fixed control heights, and no 48dp target
   // overhang (controls sit 2px apart; a 48dp hit area would sit over the
   // neighbors and steal their clicks).
-  --#{c.$prefix}-sys-density: 0;
-  --#{c.$prefix}-sys-target-size: 100%;
+  #{t.prop("density")}: 0;
+  #{t.prop("target-size")}: 100%;
   // Every button vocabulary compacts through the tokens it reads.
   --#{c.$prefix}-icon-btn-size: #{v("toolbar-dense-control-size")};
   --#{c.$prefix}-icon-btn-icon-size: #{v("toolbar-dense-icon-size")};
@@ -338,8 +339,8 @@ $tokens: (
   --#{c.$prefix}-icon-btn-selected-container-color: #{v("toolbar-dense-selected-container-color")};
   --#{c.$prefix}-icon-btn-selected-color: #{v("toolbar-dense-selected-color")};
   --#{c.$prefix}-btn-height: #{v("toolbar-dense-control-size")};
-  --#{c.$prefix}-btn-padding-inline: var(--#{c.$prefix}-sys-space-2);
-  --#{c.$prefix}-btn-icon-gap: var(--#{c.$prefix}-sys-space-1);
+  --#{c.$prefix}-btn-padding-inline: #{t.role("space-2")};
+  --#{c.$prefix}-btn-icon-gap: #{t.role("space-1")};
   --#{c.$prefix}-btn-icon-size: #{v("toolbar-dense-icon-size")};
   --#{c.$prefix}-btn-icon-optical-size: 20;
   --#{c.$prefix}-btn-shape: #{v("toolbar-dense-control-shape")};
@@ -349,13 +350,13 @@ $tokens: (
   // control shape (no hover morph at this size), and the trailing sliver
   // narrows to a small chevron.
   --#{c.$prefix}-split-button-height: #{v("toolbar-dense-control-size")};
-  --#{c.$prefix}-split-button-min-width: var(--#{c.$prefix}-sys-space-none);
+  --#{c.$prefix}-split-button-min-width: #{t.role("space-none")};
   --#{c.$prefix}-split-button-inner-shape: #{v("toolbar-dense-control-shape")};
   --#{c.$prefix}-split-button-inner-shape-active: #{v("toolbar-dense-control-shape")};
-  --#{c.$prefix}-split-button-action-padding-start: var(--#{c.$prefix}-sys-space-2);
-  --#{c.$prefix}-split-button-action-padding-end: var(--#{c.$prefix}-sys-space-2);
+  --#{c.$prefix}-split-button-action-padding-start: #{t.role("space-2")};
+  --#{c.$prefix}-split-button-action-padding-end: #{t.role("space-2")};
   --#{c.$prefix}-split-button-toggle-width: #{v("toolbar-dense-split-toggle-width")};
-  --#{c.$prefix}-split-button-toggle-padding-inline: var(--#{c.$prefix}-sys-space-none);
+  --#{c.$prefix}-split-button-toggle-padding-inline: #{t.role("space-none")};
   --#{c.$prefix}-split-button-chevron-size: #{v("toolbar-dense-split-chevron-size")};
 
   container-type: inline-size;
@@ -390,7 +391,7 @@ $tokens: (
 
   // An icon button as a split control's leading half keeps its square box.
   .#{c.$prefix}-icon-btn.#{c.$prefix}-split-button__action {
-    padding-inline: var(--#{c.$prefix}-sys-space-none);
+    padding-inline: #{t.role("space-none")};
   }
 
   // A checked hidden input toggles its label like aria-pressed="true" does.
@@ -408,7 +409,7 @@ $tokens: (
     :is(.#{c.$prefix}-menu, .#{c.$prefix}-color-palette)[popover]:not(.#{c.$prefix}-menu--static) {
     @supports (position-area: block-end) {
       inset: auto;
-      margin: var(--#{c.$prefix}-sys-space-none);
+      margin: #{t.role("space-none")};
       margin-block-start: #{v("toolbar-dense-menu-offset")};
       position-area: block-end span-inline-end;
       position-try-fallbacks: flip-block, flip-inline;
@@ -430,7 +431,7 @@ $tokens: (
     .#{c.$prefix}-toolbar__choice
     > .#{c.$prefix}-menu:not([popover]) {
     inset-inline-start: auto;
-    inset-inline-end: var(--#{c.$prefix}-sys-space-none);
+    inset-inline-end: #{t.role("space-none")};
   }
 
   // A split control's menu hangs under the whole control, not its sliver.
@@ -454,9 +455,9 @@ $tokens: (
     content: "";
     display: block;
     flex: none;
-    inline-size: var(--#{c.$prefix}-sys-stroke-hairline);
+    inline-size: #{t.role("stroke-hairline")};
     block-size: #{v("toolbar-dense-separator-height")};
-    margin-inline: var(--#{c.$prefix}-sys-space-1);
+    margin-inline: #{t.role("space-1")};
     background-color: #{v("toolbar-dense-separator-color")};
   }
 }
@@ -467,8 +468,8 @@ $tokens: (
 @mixin dense-dropdown {
   @include button.base;
   @include button.text-variant;
-  gap: var(--#{c.$prefix}-sys-space-1);
-  padding-inline: var(--#{c.$prefix}-sys-space-2);
+  gap: #{t.role("space-1")};
+  padding-inline: #{t.role("space-2")};
 
   &::after {
     @include m.own-pseudo;
@@ -476,12 +477,12 @@ $tokens: (
     display: block;
     flex: none;
     @include m.chevron-icon(
-      calc(var(--#{c.$prefix}-sys-chevron-size) / 2 + var(--#{c.$prefix}-sys-stroke-thick)),
-      var(--#{c.$prefix}-sys-stroke-thick)
+      calc(#{t.role("chevron-size")} / 2 + #{t.role("stroke-thick")}),
+      #{t.role("stroke-thick")}
     );
-    margin-inline-start: var(--#{c.$prefix}-sys-space-1);
+    margin-inline-start: #{t.role("space-1")};
     translate: 0 -25%;
-    @include m.spring-transition((rotate, translate), "fast-spatial");
+    @include m.motion((rotate, translate) "move" "icon-turn");
   }
 
   &[aria-expanded="true"]::after {
@@ -508,12 +509,12 @@ $tokens: (
   inline-size: auto;
   max-inline-size: 100%;
   block-size: #{v("toolbar-dense-control-size")};
-  min-block-size: var(--#{c.$prefix}-sys-space-none);
-  padding-block: var(--#{c.$prefix}-sys-space-none);
-  padding-inline: var(--#{c.$prefix}-sys-space-2)
+  min-block-size: #{t.role("space-none")};
+  padding-block: #{t.role("space-none")};
+  padding-inline: #{t.role("space-2")}
     calc(
-      var(--#{c.$prefix}-sys-space-2) + 2 * #{v("toolbar-dense-chevron-size")} +
-        var(--#{c.$prefix}-sys-space-1)
+      #{t.role("space-2")} + 2 * #{v("toolbar-dense-chevron-size")} +
+        #{t.role("space-1")}
     );
   border: none;
   border-radius: #{v("toolbar-dense-control-shape")};
@@ -523,13 +524,13 @@ $tokens: (
   vertical-align: middle;
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position:
-    calc(100% - var(--#{c.$prefix}-sys-space-2) - #{v("toolbar-dense-chevron-size")})
+    calc(100% - #{t.role("space-2")} - #{v("toolbar-dense-chevron-size")})
       50%,
-    calc(100% - var(--#{c.$prefix}-sys-space-2)) 50%;
+    calc(100% - #{t.role("space-2")}) 50%;
   background-size: #{v("toolbar-dense-chevron-size")}
     #{v("toolbar-dense-chevron-size")};
   background-repeat: no-repeat;
@@ -568,43 +569,43 @@ $tokens: (
   display: inline-block;
   inline-size: #{v("toolbar-dense-field-width")};
   block-size: #{v("toolbar-dense-control-size")};
-  padding-inline: var(--#{c.$prefix}-sys-space-1);
-  border: var(--#{c.$prefix}-sys-stroke-hairline) solid
+  padding-inline: #{t.role("space-1")};
+  border: #{t.role("stroke-hairline")} solid
     #{v("toolbar-dense-field-outline-color")};
   border-radius: #{v("toolbar-dense-control-shape")};
   background-color: transparent;
   color: inherit;
-  caret-color: var(--#{c.$sys-prefix}-sys-color-primary);
+  caret-color: #{t.role("color-accent")};
   text-align: center;
   cursor: text;
   appearance: textfield;
-  @include m.transition((border-color, box-shadow));
+  @include m.motion((border-color, box-shadow) "color");
 
   &::-webkit-inner-spin-button,
   &::-webkit-outer-spin-button {
     appearance: none;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
   }
 
   @include m.hover {
-    border-color: var(--#{c.$sys-prefix}-sys-color-on-surface);
+    border-color: #{t.role("color-text")};
   }
 
   &:focus-visible {
     outline: none;
-    border-color: var(--#{c.$sys-prefix}-sys-color-primary);
-    box-shadow: inset 0 0 0 var(--#{c.$prefix}-sys-stroke-hairline) var(--#{c.$sys-prefix}-sys-color-primary);
+    border-color: #{t.role("color-accent")};
+    box-shadow: inset 0 0 0 #{t.role("stroke-hairline")} #{t.role("color-accent")};
   }
 
   &:disabled {
     color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface) var(--#{c.$sys-prefix}-sys-state-disabled-content-opacity),
+      #{t.role("color-text")} #{t.role("disabled-content-opacity")},
       transparent
     );
     border-color: color-mix(
       in srgb,
-      var(--#{c.$sys-prefix}-sys-color-on-surface) var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+      #{t.role("color-text")} #{t.role("disabled-container-opacity")},
       transparent
     );
     cursor: not-allowed;
@@ -628,9 +629,9 @@ $tokens: (
     );
     inset-inline-start: 50%;
     translate: -50% 0;
-    inline-size: calc(#{v("toolbar-dense-icon-size")} - var(--#{c.$prefix}-sys-space-1));
+    inline-size: calc(#{v("toolbar-dense-icon-size")} - #{t.role("space-1")});
     block-size: #{v("toolbar-dense-swatch-height")};
-    border-radius: var(--#{c.$prefix}-sys-stroke-hairline);
+    border-radius: #{t.role("stroke-hairline")};
     background-color: var(--#{c.$prefix}-toolbar-swatch-color, currentColor);
   }
 }
@@ -669,8 +670,8 @@ $tokens: (
     display: block;
     position: absolute;
     inset-block-start: calc(100% + #{v("toolbar-dense-menu-offset")});
-    inset-inline-start: var(--#{c.$prefix}-sys-space-none);
-    z-index: var(--#{c.$prefix}-sys-z-overlay);
+    inset-inline-start: #{t.role("space-none")};
+    z-index: #{t.role("z-overlay")};
   }
 
   // Same entry motion as a popover menu when the details opens.
@@ -684,7 +685,7 @@ $tokens: (
   @include m.own-box;
   display: block;
   position: absolute;
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   pointer-events: none;
 }
 

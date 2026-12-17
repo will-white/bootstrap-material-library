@@ -50,35 +50,36 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "list-container-color": var(--#{c.$sys-prefix}-sys-color-surface),
-  "list-subheader-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "list-subheader-height": #{fn.rem(48)},
-  "list-divider-color": var(--#{c.$sys-prefix}-sys-color-outline-variant),
-  "list-item-height": #{fn.rem(56)},
-  "list-item-height-two-line": #{fn.rem(72)},
-  "list-item-height-three-line": #{fn.rem(88)},
-  "list-item-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "list-item-gap": var(--#{c.$prefix}-sys-space-4),
-  "list-item-headline-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "list-item-supporting-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "list-item-overline-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "list-item-avatar-size": #{fn.rem(40)},
-  "list-item-avatar-container-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "list-item-avatar-label-color": var(--#{c.$sys-prefix}-sys-color-on-primary-container),
-  "list-item-image-size": #{fn.rem(56)},
-  "list-item-video-width": #{fn.rem(114)},
-  "list-item-video-height": #{fn.rem(64)},
+  "list-container-color": #{t.ref("color-surface")},
+  "list-subheader-color": #{t.ref("color-text-muted")},
+  "list-subheader-height": null,
+  "list-divider-color": #{t.ref("color-border-subtle")},
+  "list-item-height": null,
+  "list-item-height-two-line": null,
+  "list-item-height-three-line": null,
+  "list-item-padding-inline": #{t.ref("space-4")},
+  "list-item-gap": #{t.ref("space-4")},
+  "list-item-headline-color": #{t.ref("color-text")},
+  "list-item-supporting-color": #{t.ref("color-text-muted")},
+  "list-item-overline-color": #{t.ref("color-text-muted")},
+  "list-item-avatar-size": null,
+  "list-item-avatar-container-color": #{t.ref("color-accent-container")},
+  "list-item-avatar-label-color": #{t.ref("color-on-accent-container")},
+  "list-item-image-size": null,
+  "list-item-video-width": null,
+  "list-item-video-height": null,
 );
 
 // Defaults that build on another token in this map: resolved through
 // token() so the sibling's own default travels with them.
-$tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-item-padding-inline")} + var(--#{c.$prefix}-sys-icon-size) + #{m.token($tokens, "list-item-gap")} ));
+$tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-item-padding-inline")} + #{t.role("icon-size")} + #{m.token($tokens, "list-item-gap")} ));
 
 
 @function v($name) {
@@ -89,14 +90,14 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
 @mixin list {
   @include m.own-box;
   // Divider start, read by .m3-list--dividers items; --inset re-points it.
-  --_divider-inset: var(--#{c.$prefix}-sys-space-none);
+  --_divider-inset: #{t.role("space-none")};
 
   display: block;
   list-style: none;
-  padding-inline: var(--#{c.$prefix}-sys-space-none);
-  padding-block: var(--#{c.$prefix}-sys-space-2);
+  padding-inline: #{t.role("space-none")};
+  padding-block: #{t.role("space-2")};
   background-color: #{v("list-container-color")};
-  --#{c.$prefix}-sys-container-color: #{v("list-container-color")};
+  #{t.prop("container-color")}: #{v("list-container-color")};
 }
 
 // Dividers start at the headline text instead of the list edge.
@@ -115,10 +116,10 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
       content: "";
       display: block;
       position: absolute;
-      inset-block-end: var(--#{c.$prefix}-sys-space-none);
+      inset-block-end: #{t.role("space-none")};
       inset-inline-start: var(--_divider-inset);
-      inset-inline-end: var(--#{c.$prefix}-sys-space-none);
-      block-size: var(--#{c.$prefix}-sys-stroke-hairline);
+      inset-inline-end: #{t.role("space-none")};
+      block-size: #{t.role("stroke-hairline")};
       background-color: #{v("list-divider-color")};
     }
   }
@@ -131,7 +132,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   align-items: center;
   @include m.control-min-height(v("list-subheader-height"));
   padding-inline: #{v("list-item-padding-inline")};
-  padding-block: var(--#{c.$prefix}-sys-space-2);
+  padding-block: #{t.role("space-2")};
   @include m.typescale("title-small");
   color: #{v("list-subheader-color")};
 }
@@ -151,7 +152,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   gap: #{v("list-item-gap")};
   @include m.control-min-height(v("list-item-height"));
   padding-inline: #{v("list-item-padding-inline")};
-  padding-block: var(--#{c.$prefix}-sys-space-2);
+  padding-block: #{t.role("space-2")};
   color: var(--_content);
   background-color: var(--_container);
 }
@@ -163,7 +164,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
 @mixin item-three-line {
   --_align: flex-start;
   @include m.control-min-height(v("list-item-height-three-line"));
-  padding-block: var(--#{c.$prefix}-sys-space-3);
+  padding-block: #{t.role("space-3")};
 }
 
 // Item carrying a __trailing--meta: the row becomes a single wrapped flex
@@ -175,7 +176,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   align-content: var(--_align);
 
   > .#{c.$prefix}-list-item__body {
-    flex-basis: var(--#{c.$prefix}-sys-space-none);
+    flex-basis: #{t.role("space-none")};
     align-self: baseline;
   }
 }
@@ -190,7 +191,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   -webkit-tap-highlight-color: transparent;
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color));
+  @include m.motion((background-color, color) "color");
 
   &:disabled,
   &.disabled {
@@ -200,8 +201,8 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
 
 // Selected/active item (aria-selected, .active): secondary container.
 @mixin item-selected {
-  --_container: var(--#{c.$sys-prefix}-sys-color-secondary-container);
-  --_content: var(--#{c.$sys-prefix}-sys-color-on-secondary-container);
+  --_container: #{t.role("color-secondary-container")};
+  --_content: #{t.role("color-on-secondary-container")};
 }
 
 @mixin body {
@@ -209,7 +210,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  min-inline-size: var(--#{c.$prefix}-sys-space-none);
+  min-inline-size: #{t.role("space-none")};
 }
 
 @mixin overline {
@@ -262,7 +263,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   @include m.always-round;
   inline-size: #{v("list-item-avatar-size")};
   block-size: #{v("list-item-avatar-size")};
-  border-radius: var(--#{c.$prefix}-sys-shape-pill);
+  border-radius: #{t.role("radius-pill")};
   background-color: #{v("list-item-avatar-container-color")};
   @include m.typescale("title-medium");
   color: #{v("list-item-avatar-label-color")};
@@ -273,7 +274,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
 @mixin leading-image {
   inline-size: #{v("list-item-image-size")};
   block-size: #{v("list-item-image-size")};
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-small);
+  border-radius: #{t.role("radius-sm")};
   @include -leading-media;
 }
 
@@ -284,7 +285,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
 @mixin leading-video {
   inline-size: #{v("list-item-video-width")};
   block-size: #{v("list-item-video-height")};
-  border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-none);
+  border-radius: #{t.role("radius-none")};
   @include -leading-media;
 }
 
@@ -320,9 +321,9 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
 ) {
   @scope (#{$root}) to (#{$slot}) {
     img {
-      inline-size: var(--#{c.$prefix}-sys-space-6);
-      block-size: var(--#{c.$prefix}-sys-space-6);
-      border-radius: var(--#{c.$sys-prefix}-sys-shape-corner-full);
+      inline-size: #{t.role("space-6")};
+      block-size: #{t.role("space-6")};
+      border-radius: #{t.role("radius-full")};
       object-fit: cover;
     }
 

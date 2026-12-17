@@ -1,0 +1,21 @@
+// Material values for the list component, applied over the base defaults in
+// src/components/_list.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "list-subheader-height": #{fn.rem(48)},
+  "list-item-height": #{fn.rem(56)},
+  "list-item-height-two-line": #{fn.rem(72)},
+  "list-item-height-three-line": #{fn.rem(88)},
+  "list-item-avatar-size": #{fn.rem(40)},
+  "list-item-image-size": #{fn.rem(56)},
+  "list-item-video-width": #{fn.rem(114)},
+  "list-item-video-height": #{fn.rem(64)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

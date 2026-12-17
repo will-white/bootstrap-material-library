@@ -84,6 +84,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 @use "button";
 
 // Token defaults. They are emitted as the fallback where each token is
@@ -91,62 +92,62 @@
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "split-button-gap": #{fn.rem(2)},
-  "split-button-min-width": #{fn.rem(48)},
-  "split-button-menu-offset": var(--#{c.$prefix}-sys-space-1),
-  "split-button-height": #{fn.rem(40)},
-  "split-button-inner-shape": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "split-button-inner-shape-active": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "split-button-action-padding-start": #{fn.rem(16)},
-  "split-button-action-padding-end": #{fn.rem(12)},
-  "split-button-toggle-width": #{fn.rem(48)},
-  "split-button-toggle-padding-inline": #{fn.rem(13)},
-  "split-button-chevron-size": var(--#{c.$prefix}-sys-chevron-size),
-  "split-button-chevron-stroke": var(--#{c.$prefix}-sys-stroke-thick),
+  "split-button-gap": null,
+  "split-button-min-width": null,
+  "split-button-menu-offset": #{t.ref("space-1")},
+  "split-button-height": null,
+  "split-button-inner-shape": #{t.ref("radius-xs")},
+  "split-button-inner-shape-active": #{t.ref("radius-md")},
+  "split-button-action-padding-start": null,
+  "split-button-action-padding-end": null,
+  "split-button-toggle-width": null,
+  "split-button-toggle-padding-inline": null,
+  "split-button-chevron-size": #{t.ref("chevron-size")},
+  "split-button-chevron-stroke": #{t.ref("stroke-thick")},
   // M3's small rung. Its values are the defaults above -- M3's default split
   // button IS the small one -- but the ramp needs a name for that rung, or
   // --small on a split button is silence while it sizes its neighbours.
-  "split-button-height-small": #{fn.rem(40)},
-  "split-button-inner-shape-small": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "split-button-inner-shape-active-small": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "split-button-action-padding-start-small": #{fn.rem(16)},
-  "split-button-action-padding-end-small": #{fn.rem(12)},
-  "split-button-toggle-width-small": #{fn.rem(48)},
-  "split-button-toggle-padding-inline-small": #{fn.rem(13)},
-  "split-button-chevron-size-small": var(--#{c.$prefix}-sys-chevron-size),
+  "split-button-height-small": null,
+  "split-button-inner-shape-small": #{t.ref("radius-xs")},
+  "split-button-inner-shape-active-small": #{t.ref("radius-md")},
+  "split-button-action-padding-start-small": null,
+  "split-button-action-padding-end-small": null,
+  "split-button-toggle-width-small": null,
+  "split-button-toggle-padding-inline-small": null,
+  "split-button-chevron-size-small": #{t.ref("chevron-size")},
 
-  "split-button-height-xs": #{fn.rem(32)},
-  "split-button-inner-shape-xs": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "split-button-inner-shape-active-xs": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "split-button-action-padding-start-xs": #{fn.rem(12)},
-  "split-button-action-padding-end-xs": #{fn.rem(10)},
-  "split-button-toggle-width-xs": #{fn.rem(48)},
-  "split-button-toggle-padding-inline-xs": #{fn.rem(13)},
-  "split-button-chevron-size-xs": var(--#{c.$prefix}-sys-chevron-size),
-  "split-button-height-medium": #{fn.rem(56)},
-  "split-button-inner-shape-medium": var(--#{c.$sys-prefix}-sys-shape-corner-extra-small),
-  "split-button-inner-shape-active-medium": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "split-button-action-padding-start-medium": #{fn.rem(24)},
-  "split-button-action-padding-end-medium": #{fn.rem(24)},
-  "split-button-toggle-width-medium": #{fn.rem(56)},
-  "split-button-toggle-padding-inline-medium": #{fn.rem(15)},
-  "split-button-chevron-size-medium": #{fn.rem(12)},
-  "split-button-height-large": #{fn.rem(96)},
-  "split-button-inner-shape-large": var(--#{c.$sys-prefix}-sys-shape-corner-small),
-  "split-button-inner-shape-active-large": var(--#{c.$sys-prefix}-sys-shape-corner-large-increased),
-  "split-button-action-padding-start-large": #{fn.rem(48)},
-  "split-button-action-padding-end-large": #{fn.rem(48)},
-  "split-button-toggle-width-large": #{fn.rem(96)},
-  "split-button-toggle-padding-inline-large": #{fn.rem(29)},
-  "split-button-chevron-size-large": #{fn.rem(16)},
-  "split-button-height-xl": #{fn.rem(136)},
-  "split-button-inner-shape-xl": var(--#{c.$sys-prefix}-sys-shape-corner-medium),
-  "split-button-inner-shape-active-xl": var(--#{c.$sys-prefix}-sys-shape-corner-large-increased),
-  "split-button-action-padding-start-xl": #{fn.rem(64)},
-  "split-button-action-padding-end-xl": #{fn.rem(64)},
-  "split-button-toggle-width-xl": #{fn.rem(136)},
-  "split-button-toggle-padding-inline-xl": #{fn.rem(43)},
-  "split-button-chevron-size-xl": #{fn.rem(20)},
+  "split-button-height-xs": null,
+  "split-button-inner-shape-xs": #{t.ref("radius-xs")},
+  "split-button-inner-shape-active-xs": #{t.ref("radius-sm")},
+  "split-button-action-padding-start-xs": null,
+  "split-button-action-padding-end-xs": null,
+  "split-button-toggle-width-xs": null,
+  "split-button-toggle-padding-inline-xs": null,
+  "split-button-chevron-size-xs": #{t.ref("chevron-size")},
+  "split-button-height-medium": null,
+  "split-button-inner-shape-medium": #{t.ref("radius-xs")},
+  "split-button-inner-shape-active-medium": #{t.ref("radius-md")},
+  "split-button-action-padding-start-medium": null,
+  "split-button-action-padding-end-medium": null,
+  "split-button-toggle-width-medium": null,
+  "split-button-toggle-padding-inline-medium": null,
+  "split-button-chevron-size-medium": null,
+  "split-button-height-large": null,
+  "split-button-inner-shape-large": #{t.ref("radius-sm")},
+  "split-button-inner-shape-active-large": #{t.ref("radius-lg-increased")},
+  "split-button-action-padding-start-large": null,
+  "split-button-action-padding-end-large": null,
+  "split-button-toggle-width-large": null,
+  "split-button-toggle-padding-inline-large": null,
+  "split-button-chevron-size-large": null,
+  "split-button-height-xl": null,
+  "split-button-inner-shape-xl": #{t.ref("radius-md")},
+  "split-button-inner-shape-active-xl": #{t.ref("radius-lg-increased")},
+  "split-button-action-padding-start-xl": null,
+  "split-button-action-padding-end-xl": null,
+  "split-button-toggle-width-xl": null,
+  "split-button-toggle-padding-inline-xl": null,
+  "split-button-chevron-size-xl": null,
 );
 
 @function v($name) {
@@ -178,11 +179,7 @@ $tokens: (
     #{v("split-button-action-padding-end")};
   border-start-end-radius: #{v("split-button-inner-shape")};
   border-end-end-radius: #{v("split-button-inner-shape")};
-  @include m.transition(
-    (background-color, color, box-shadow, border-color),
-    $spring-properties: (border-radius),
-    $spring: "fast-spatial"
-  );
+  @include m.motion((background-color, color, box-shadow, border-color) "color", (border-radius) "press");
 
   @include m.hover {
     border-start-end-radius: #{v("split-button-inner-shape-active")};
@@ -205,11 +202,7 @@ $tokens: (
   padding-inline: #{v("split-button-toggle-padding-inline")};
   border-start-start-radius: #{v("split-button-inner-shape")};
   border-end-start-radius: #{v("split-button-inner-shape")};
-  @include m.transition(
-    (background-color, color, box-shadow, border-color),
-    $spring-properties: (border-radius),
-    $spring: "fast-spatial"
-  );
+  @include m.motion((background-color, color, box-shadow, border-color) "color", (border-radius) "press");
 
   @include m.hover {
     border-start-start-radius: #{v("split-button-inner-shape-active")};
@@ -229,11 +222,11 @@ $tokens: (
       #{v("split-button-chevron-size")},
       #{v("split-button-chevron-stroke")}
     );
-    margin-inline-start: var(--#{c.$prefix}-sys-space-none);
+    margin-inline-start: #{t.role("space-none")};
     // Optical centering: the rotated L's visual center sits below the box
     // center.
     translate: 0 -25%;
-    @include m.spring-transition((rotate, translate), "fast-spatial");
+    @include m.motion((rotate, translate) "move" "icon-turn");
   }
 
   &[aria-expanded="true"] {
@@ -248,7 +241,7 @@ $tokens: (
 
 @mixin -toggle-open {
   @include m.pressed-opacity;
-  border-radius: m.pill(var(--#{c.$sys-prefix}-sys-shape-corner-full));
+  border-radius: m.pill(#{t.role("radius-full")});
 
   &::after {
     rotate: 225deg;
@@ -263,7 +256,7 @@ $tokens: (
   @include m.own-box;
   display: block;
   position: absolute;
-  opacity: var(--#{c.$prefix}-sys-opacity-hidden);
+  opacity: #{t.role("opacity-hidden")};
   pointer-events: none;
 }
 
@@ -305,8 +298,8 @@ $tokens: (
       @include m.disabled-bare;
       border-color: color-mix(
         in srgb,
-        var(--#{c.$sys-prefix}-sys-color-on-surface)
-          var(--#{c.$sys-prefix}-sys-state-disabled-container-opacity),
+        #{t.role("color-text")}
+          #{t.role("disabled-container-opacity")},
         transparent
       );
     }
@@ -366,7 +359,7 @@ $tokens: (
 @mixin large {
   @include -size("large");
   --#{c.$prefix}-btn-icon-size: #{button.v("btn-icon-size-large")};
-  --#{c.$prefix}-split-button-chevron-stroke: var(--#{c.$prefix}-sys-stroke-heavy);
+  --#{c.$prefix}-split-button-chevron-stroke: #{t.role("stroke-heavy")};
 
   > .#{c.$prefix}-split-button__action {
     @include m.typescale("headline-small");
@@ -376,7 +369,7 @@ $tokens: (
 @mixin xl {
   @include -size("xl");
   --#{c.$prefix}-btn-icon-size: #{button.v("btn-icon-size-xl")};
-  --#{c.$prefix}-split-button-chevron-stroke: var(--#{c.$prefix}-sys-stroke-heavy);
+  --#{c.$prefix}-split-button-chevron-stroke: #{t.role("stroke-heavy")};
 
   > .#{c.$prefix}-split-button__action {
     @include m.typescale("headline-large");
@@ -389,7 +382,7 @@ $tokens: (
 @mixin menu-placement {
   @supports (position-area: block-end) {
     inset: auto;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
     margin-block-start: #{v("split-button-menu-offset")};
     position-area: block-end span-inline-start;
     position-try-fallbacks: flip-block;

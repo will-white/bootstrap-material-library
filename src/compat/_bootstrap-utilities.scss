@@ -16,15 +16,16 @@
 @use "sass:list";
 @use "sass:map";
 @use "../config" as c;
+@use "../base/theme" as t;
 
 // bootstrap step -> spacing token (0/.25/.5/1/1.5/3rem)
 $-space: (
-  0: var(--#{c.$prefix}-sys-space-none),
-  1: var(--#{c.$prefix}-sys-space-1),
-  2: var(--#{c.$prefix}-sys-space-2),
-  3: var(--#{c.$prefix}-sys-space-4),
-  4: var(--#{c.$prefix}-sys-space-5),
-  5: var(--#{c.$prefix}-sys-space-7),
+  0: #{t.role("space-none")},
+  1: #{t.role("space-1")},
+  2: #{t.role("space-2")},
+  3: #{t.role("space-4")},
+  4: #{t.role("space-5")},
+  5: #{t.role("space-7")},
 );
 
 $-margin-dirs: (
@@ -69,7 +70,7 @@ $-color-opacities: (10: 0.1, 25: 0.25, 50: 0.5, 75: 0.75, 100: 1);
 $-sizes: (25: 25%, 50: 50%, 75: 75%, 100: 100%, auto: auto);
 $-positions: (0: 0%, 50: 50%, 100: 100%);
 $-radii: (
-  0: var(--#{c.$sys-prefix}-sys-shape-corner-none),
+  0: #{t.role("radius-none")},
   1: var(--bs-border-radius-sm),
   2: var(--bs-border-radius),
   3: var(--bs-border-radius-lg),
@@ -80,14 +81,7 @@ $-radii: (
 );
 // Bootstrap's .fs-* contract (RFS: fluid below 1200px, fixed above), so a
 // page renders identically with or without stock bootstrap.css present.
-$-font-sizes: (
-  1: (calc(1.375rem + 1.5vw), 2.5rem),
-  2: (calc(1.325rem + 0.9vw), 2rem),
-  3: (calc(1.3rem + 0.6vw), 1.75rem),
-  4: (calc(1.275rem + 0.3vw), 1.5rem),
-  5: (1.25rem, 1.25rem),
-  6: (1rem, 1rem),
-);
+$-font-sizes: c.$bootstrap-font-sizes;
 $-font-weights: (
   lighter: lighter,
   light: 300,
@@ -318,7 +312,7 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
   // focus ring
   .focus-ring:focus-visible {
     outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
-    outline-offset: var(--#{c.$sys-prefix}-sys-state-focus-indicator-offset);
+    outline-offset: #{t.role("focus-ring-offset")};
   }
   @each $name in $-theme-colors {
     .focus-ring-#{$name} {
@@ -450,7 +444,7 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
       font-size: list.nth($v, 1);
     }
   }
-  @media (min-width: 1200px) {
+  @media (min-width: #{map.get(c.$grid-breakpoints, "xl")}) {
     @each $k, $v in $-font-sizes {
       .fs-#{$k} {
         font-size: list.nth($v, 2);
@@ -583,8 +577,8 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
       &:focus {
         color: color-mix(
           in srgb,
-          var(--#{c.$sys-prefix}-sys-color-on-surface)
-            var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity),
+          #{t.role("color-text")}
+            #{t.role("state-hover-opacity")},
           var(--bs-#{$name})
         );
       }
@@ -629,13 +623,13 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
     );
   }
   .link-offset-1 {
-    text-underline-offset: var(--#{c.$prefix}-sys-stroke-thick);
+    text-underline-offset: #{t.role("stroke-thick")};
   }
   .link-offset-2 {
-    text-underline-offset: var(--#{c.$prefix}-sys-space-1);
+    text-underline-offset: #{t.role("space-1")};
   }
   .link-offset-3 {
-    text-underline-offset: calc(var(--#{c.$prefix}-sys-space-1) + var(--#{c.$prefix}-sys-stroke-thick));
+    text-underline-offset: calc(#{t.role("space-1")} + #{t.role("stroke-thick")});
   }
 
   // backgrounds (opacity contract via color-mix)

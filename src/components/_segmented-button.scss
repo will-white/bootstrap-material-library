@@ -32,20 +32,21 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "segmented-height": #{fn.rem(40)},
-  "segmented-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "segmented-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "segmented-outline-color": var(--#{c.$sys-prefix}-sys-color-outline),
-  "segmented-outline-width": var(--#{c.$prefix}-sys-stroke-hairline),
-  "segmented-label-color": var(--#{c.$sys-prefix}-sys-color-on-surface),
-  "segmented-selected-container-color": var(--#{c.$sys-prefix}-sys-color-secondary-container),
-  "segmented-selected-label-color": var(--#{c.$sys-prefix}-sys-color-on-secondary-container),
+  "segmented-height": null,
+  "segmented-padding-inline": #{t.ref("space-4")},
+  "segmented-shape": #{t.ref("radius-full")},
+  "segmented-outline-color": #{t.ref("color-border")},
+  "segmented-outline-width": #{t.ref("stroke-hairline")},
+  "segmented-label-color": #{t.ref("color-text")},
+  "segmented-selected-container-color": #{t.ref("color-secondary-container")},
+  "segmented-selected-label-color": #{t.ref("color-on-secondary-container")},
 );
 
 @function v($name) {
@@ -59,8 +60,8 @@ $tokens: (
   @include m.own-box;
   display: inline-flex;
   vertical-align: middle;
-  margin: var(--#{c.$prefix}-sys-space-none);
-  padding: var(--#{c.$prefix}-sys-space-none);
+  margin: #{t.role("space-none")};
+  padding: #{t.role("space-none")};
   border: #{v("segmented-outline-width")} solid
     #{v("segmented-outline-color")};
   border-radius: #{v("segmented-shape")};
@@ -132,12 +133,12 @@ $tokens: (
     text-align: center;
     white-space: nowrap;
     --_state-color: var(--_content);
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-none);
+    --_state-opacity: #{t.role("state-none")};
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--#{c.$prefix}-sys-space-2);
+    gap: #{t.role("space-2")};
     flex: 1 1 auto;
     align-self: stretch;
     padding-inline: #{v("segmented-padding-inline")};
@@ -148,7 +149,7 @@ $tokens: (
       var(--_state-color) var(--_state-opacity),
       var(--_container)
     );
-    @include m.transition((background-color, color));
+    @include m.motion((background-color, color) "color");
 
     // M3: a selected segment shows a leading check icon (18dp).
     &::before {
@@ -156,7 +157,7 @@ $tokens: (
       content: "";
       display: none;
       flex: none;
-      @include m.check-glyph(var(--#{c.$prefix}-sys-icon-size-small), var(--#{c.$prefix}-sys-stroke-thick));
+      @include m.check-glyph(#{t.role("icon-size-small")}, #{t.role("stroke-thick")});
     }
   }
 
@@ -169,11 +170,11 @@ $tokens: (
   }
 
   @include m.hover-selector("#{$input}:hover + #{$label}") {
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-hover-state-layer-opacity);
+    --_state-opacity: #{t.role("state-hover-opacity")};
   }
 
   #{$input}:focus-visible + #{$label} {
-    --_state-opacity: var(--#{c.$sys-prefix}-sys-state-focus-state-layer-opacity);
+    --_state-opacity: #{t.role("state-focus-opacity")};
   }
 
   #{$input}:active + #{$label} {

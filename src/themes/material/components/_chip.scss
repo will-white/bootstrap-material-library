@@ -1,0 +1,15 @@
+// Material values for the chip component, applied over the base defaults in
+// src/components/_chip.scss. Source: Material Design 3 component specs
+// (m3.material.io/components); these are the values the component carried
+// before the theming split.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "chip-height": #{fn.rem(32)},
+  "chip-avatar-size": #{fn.rem(24)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

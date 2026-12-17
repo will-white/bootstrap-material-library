@@ -45,23 +45,24 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
+@use "../base/theme" as t;
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
 // ancestor reaches this component while an override of the token on an
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
-  "fab-menu-item-height": #{fn.rem(56)},
-  "fab-menu-item-shape": var(--#{c.$sys-prefix}-sys-shape-corner-full),
-  "fab-menu-item-container-color": var(--#{c.$sys-prefix}-sys-color-primary-container),
-  "fab-menu-item-content-color": var(--#{c.$sys-prefix}-sys-color-on-primary-container),
-  "fab-menu-item-padding-inline": var(--#{c.$prefix}-sys-space-4),
-  "fab-menu-item-icon-gap": var(--#{c.$prefix}-sys-space-2),
-  "fab-menu-item-icon-size": var(--#{c.$prefix}-sys-icon-size),
-  "fab-menu-gap": var(--#{c.$prefix}-sys-space-1),
-  "fab-menu-offset": var(--#{c.$prefix}-sys-space-2),
-  "fab-menu-open-container-color": var(--#{c.$sys-prefix}-sys-color-primary),
-  "fab-menu-open-content-color": var(--#{c.$sys-prefix}-sys-color-on-primary),
+  "fab-menu-item-height": null,
+  "fab-menu-item-shape": #{t.ref("radius-full")},
+  "fab-menu-item-container-color": #{t.ref("color-accent-container")},
+  "fab-menu-item-content-color": #{t.ref("color-on-accent-container")},
+  "fab-menu-item-padding-inline": #{t.ref("space-4")},
+  "fab-menu-item-icon-gap": #{t.ref("space-2")},
+  "fab-menu-item-icon-size": #{t.ref("icon-size")},
+  "fab-menu-gap": #{t.ref("space-1")},
+  "fab-menu-offset": #{t.ref("space-2")},
+  "fab-menu-open-container-color": #{t.ref("color-accent")},
+  "fab-menu-open-content-color": #{t.ref("color-on-accent")},
 );
 
 @function v($name) {
@@ -86,7 +87,7 @@ $tokens: (
 @mixin fab {
   > svg,
   > img {
-    @include m.spring-transition(rotate, "fast-spatial");
+    @include m.motion((rotate) "move" "icon-turn");
   }
 }
 
@@ -118,7 +119,7 @@ $tokens: (
 @mixin items-popover {
   display: none;
   position: fixed;
-  inset: var(--#{c.$prefix}-sys-space-none);
+  inset: #{t.role("space-none")};
   inline-size: fit-content;
   block-size: fit-content;
   overflow: visible;
@@ -138,7 +139,7 @@ $tokens: (
     position-area: block-start span-inline-start;
     position-try-fallbacks: flip-block;
     inset: auto;
-    margin: var(--#{c.$prefix}-sys-space-none);
+    margin: #{t.role("space-none")};
     margin-block: #{v("fab-menu-offset")};
   }
 }
@@ -147,16 +148,16 @@ $tokens: (
 // on a selector that stands alone: :popover-open never shares a list.
 @mixin popover-entry {
   @media (prefers-reduced-motion: no-preference) {
-    opacity: var(--#{c.$prefix}-sys-opacity-full);
+    opacity: #{t.role("opacity-full")};
     translate: 0 0;
     transition-property: opacity, translate;
-    transition-duration: var(--#{c.$sys-prefix}-sys-motion-duration-short4);
-    transition-timing-function: var(--#{c.$sys-prefix}-sys-motion-easing-emphasized-decelerate);
+    transition-duration: #{m.duration("enter", "fab-menu")};
+    transition-timing-function: #{m.easing("enter", "fab-menu")};
     transition-behavior: allow-discrete;
 
     @starting-style {
-      opacity: var(--#{c.$prefix}-sys-opacity-hidden);
-      translate: 0 var(--#{c.$prefix}-sys-space-1);
+      opacity: #{t.role("opacity-hidden")};
+      translate: 0 #{t.role("space-1")};
     }
   }
 }
@@ -186,7 +187,7 @@ $tokens: (
   @include m.elevation(1);
   @include m.state-layer;
   @include m.focus-ring;
-  @include m.transition((background-color, color, box-shadow));
+  @include m.motion((background-color, color, box-shadow) "color");
   @include m.forced-colors-border;
 
   @include m.hover {
