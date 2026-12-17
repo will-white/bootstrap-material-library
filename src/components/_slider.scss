@@ -277,7 +277,8 @@ $tokens: (
     calc(-1 * var(--_reach)) var(--_band-start),
     0 var(--_band-start)
   );
-  @include m.motion((inline-size, background-color) "color");
+  // The handle narrows while pressed (a box change; see docs/motion.md).
+  @include m.motion((inline-size) "press" "slider-thumb", (background-color) "color");
   @include m.forced-colors-border;
 }
 

@@ -89,6 +89,13 @@ $tokens: (
   );
 }
 
+// Does the handle change size between states? Only then does it animate
+// its box (a theme whose handle is one size never ships that transition).
+@function -handle-morphs() {
+  @return m.provided($tokens, "switch-pressed-handle-size")
+    or t.component-default($tokens, "switch-handle-size") != t.component-default($tokens, "switch-selected-handle-size");
+}
+
 @mixin control {
   @include m.own-box;
   @include m.always-round;
@@ -118,6 +125,8 @@ $tokens: (
   // measured inside it.
   --_overhang: #{t.role("space-1")};
   --_handle-x: calc(#{v("switch-height")} / 2 + var(--_overhang));
+  --_travel: 0px;
+  @include m.inline-sign;
   --_layer-color: #{v("switch-state-layer-color")};
   --_layer-opacity: #{t.role("state-none")};
 
@@ -129,12 +138,24 @@ $tokens: (
     block-size: var(--_handle);
     border-radius: #{t.role("radius-pill")};
     background-color: #{v("switch-handle-color")};
+    // The handle is placed by its centre and travels on translate (a
+    // compositor property), not on its inset: the centre sits half a track
+    // height in from the inline start, and checking it moves it by
+    // --_travel. The -50% centres it whatever its size; both flip in
+    // right-to-left text.
     inset-block-start: 50%;
-    inset-inline-start: calc(
-      (#{v("switch-height")} - var(--_handle)) / 2 - #{t.role("stroke-thick")}
-    );
-    translate: 0 -50%;
-    @include m.motion((background-color) "color", (inset-inline-start, inline-size, block-size) "move" "switch-handle");
+    inset-inline-start: calc(#{v("switch-height")} / 2 - #{t.role("stroke-thick")});
+    translate: calc((var(--_travel) - 50%) * #{m.$inline-sign}) -50%;
+    @if -handle-morphs() {
+      // A handle that changes size (Material: 16 -> 24 -> 28dp) animates its
+      // box; see docs/motion.md exceptions.
+      @include m.motion(
+        (background-color) "color",
+        (translate, inline-size, block-size) "move" "switch-handle"
+      );
+    } @else {
+      @include m.motion((background-color) "color", (translate) "move" "switch-handle");
+    }
   }
 
   // The touch target also paints the 40dp state layer centered on the handle
@@ -177,12 +198,11 @@ $tokens: (
       }
     }
 
+    // Track width less track height: from one end's centre to the other's.
+    --_travel: calc(#{v("switch-width")} - #{v("switch-height")});
+
     &::before {
       background-color: #{v("switch-selected-handle-color")};
-      inset-inline-start: calc(
-        100% - var(--_handle) - (#{v("switch-height")} - var(--_handle)) / 2 +
-          #{t.role("stroke-thick")}
-      );
     }
 
     @if m.provided($tokens, "switch-selected-hover-handle-color") {

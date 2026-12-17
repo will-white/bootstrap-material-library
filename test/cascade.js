@@ -12,6 +12,7 @@
 // own vocabulary: Material speaks M3 (--md-sys-color-primary), the others
 // the neutral roles (--ui-color-accent).
 const { launch, serve } = require('./lib/browser');
+const { settle } = require('./lib/settle');
 const { built, css, adapt, ROOT } = require('./lib/themes');
 
 const ICON = '<span class="m3-icon">home</span>';
@@ -83,6 +84,7 @@ async function runTheme(theme) {
   try {
     const tab = await browser.newPage({ viewport: { width: 1000, height: 900 }, reducedMotion: 'reduce' });
     await tab.goto(`http://127.0.0.1:${server.port}/cascade.html`);
+    await settle(tab);
     r = await tab.evaluate((accent) => {
       const cs = (id) => getComputedStyle(document.getElementById(id));
       const px = (v) => Math.round(parseFloat(v) * 100) / 100;

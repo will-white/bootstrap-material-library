@@ -18,4 +18,7 @@ $motion: (
   // on the default spatial spring.
   "popover-fade": ("motion-spring-fast-effects-duration", "motion-spring-fast-effects"),
   "popover-move": ("motion-spring-default-spatial-duration", "motion-spring-default-spatial"),
+  // Exit: M3 menus leave faster than they arrive, on the fast effects spring
+  // (opacity and the short travel back together).
+  "popover-exit": ("motion-spring-fast-effects-duration", "motion-spring-fast-effects"),
 );

@@ -18,4 +18,6 @@ $tokens: (
 );
 
 // Motion slots: slot -> (duration role, easing role).
-$motion: ();
+$motion: (
+  "dial-hand": ("motion-duration-short4", "motion-easing-standard"),
+);

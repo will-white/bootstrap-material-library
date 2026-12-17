@@ -148,8 +148,12 @@ $tokens: (
 
 // Medium/large bars collapse to the small height over their extra height,
 // the headline fading out over the first half of that distance.
+// The collapse changes the bar's height, so it only runs when motion is
+// allowed; with reduced motion the bar keeps its full height and only its
+// colour follows the scroll.
 @mixin collapse($height, $title: ".#{c.$prefix}-top-app-bar__title") {
   @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
     overflow: clip;
     animation-name: #{c.$prefix}-top-app-bar-scroll, #{c.$prefix}-top-app-bar-collapse;
     animation-timing-function: linear;
@@ -165,6 +169,7 @@ $tokens: (
       animation-timeline: scroll(nearest block);
       animation-range: 0
         calc((#{$height} - #{v("top-app-bar-height")}) / 2);
+    }
     }
   }
 }

@@ -134,9 +134,13 @@ $-themes: (
     inline-size: auto;
     block-size: auto;
     visibility: visible;
+    // The panel's closed state (slid out; faded under reduced motion) does
+    // not apply to the inline form.
+    opacity: #{t.role("opacity-full")};
     background-color: transparent;
     border: none;
     transform: none;
+    translate: none;
     box-shadow: none;
     transition: none;
 
@@ -1069,13 +1073,16 @@ $-themes: (
     pointer-events: none;
   }
 
+  // Bootstrap JS toggles .show: the dialog drops in on the enter timing and,
+  // when .show goes, rises back out on the (faster) exit timing.
   .modal.fade .modal-dialog {
     translate: 0 calc(-1 * #{t.role("space-4")});
-    @include m.motion((translate) "enter" "bs-modal");
+    @include m.motion((translate) "exit" "bs-modal-exit");
   }
 
   .modal.show .modal-dialog {
     translate: 0 0;
+    @include m.motion((translate) "enter" "bs-modal");
   }
 
   .modal-dialog-centered {
@@ -1191,12 +1198,15 @@ $-themes: (
     flex-direction: column;
     max-inline-size: 100%;
     visibility: hidden;
-    @include m.motion((translate, visibility) "enter" "bs-offcanvas");
+    @include m.inline-sign;
+    // Closed and closing (.hiding): back out to the edge on the exit timing.
+    @include m.motion((translate, visibility) "exit" "bs-offcanvas-exit");
 
     &.showing,
     &.show:not(.hiding) {
       translate: 0 0;
       visibility: visible;
+      @include m.motion((translate, visibility) "enter" "bs-offcanvas");
     }
 
     &.showing,
@@ -1204,13 +1214,34 @@ $-themes: (
     &.show {
       visibility: visible;
     }
+
+    // Reduced motion: the panel appears in place, so it fades like the
+    // surface-motion overlays instead of snapping (the travel is dropped by
+    // m.motion's calm set).
+    @media (prefers-reduced-motion: reduce) {
+      opacity: #{t.role("opacity-hidden")};
+
+      &,
+      &.showing,
+      &.show:not(.hiding) {
+        transition-property: opacity, visibility;
+        transition-duration: #{m.duration("color")};
+        transition-timing-function: #{m.easing("color")};
+      }
+
+      &.showing,
+      &.show:not(.hiding) {
+        opacity: #{t.role("opacity-full")};
+      }
+    }
   }
 
   .offcanvas-start {
     inset-block: #{t.role("space-none")};
     inset-inline-start: #{t.role("space-none")};
     inline-size: #{sheet.v("sheet-side-width")};
-    translate: -100% 0;
+    // Logical insets put the start edge on the right in RTL; the slide follows.
+    translate: calc(-100% * #{m.$inline-sign}) 0;
     border-start-end-radius: #{t.role("radius-lg")};
     border-end-end-radius: #{t.role("radius-lg")};
   }
@@ -1219,7 +1250,7 @@ $-themes: (
     inset-block: #{t.role("space-none")};
     inset-inline-end: #{t.role("space-none")};
     inline-size: #{sheet.v("sheet-side-width")};
-    translate: 100% 0;
+    translate: calc(100% * #{m.$inline-sign}) 0;
     border-start-start-radius: #{t.role("radius-lg")};
     border-end-start-radius: #{t.role("radius-lg")};
   }
@@ -1476,7 +1507,8 @@ $-themes: (
     background-color: #{progress.v("progress-color")};
     color: #{progress.v("progress-bootstrap-label-color")};
     @include m.typescale("label-small");
-    @include m.motion((inline-size) "color");
+    // Bootstrap animates the bar's width (see docs/motion.md).
+    @include m.motion((inline-size) "move" "bs-progress");
   }
 
   .progress-bar-striped {
@@ -1539,6 +1571,13 @@ $-themes: (
     &:not(.show) {
       display: none;
     }
+  }
+
+  // Bootstrap's JS holds .showing while a toast fades in and again while it
+  // fades out; transparent then, so the .fade transition has something to
+  // run (stock Bootstrap's own rule).
+  .toast.showing {
+    opacity: #{t.role("opacity-hidden")};
   }
 
   .toast-container {

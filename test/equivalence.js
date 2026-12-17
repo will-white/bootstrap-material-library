@@ -20,6 +20,7 @@
 // rendered bare and every comparison passed vacuously; the guard below is
 // what makes a green result mean something.
 const fs = require('fs');
+const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 
@@ -60,6 +61,7 @@ async function capture() {
     // Nothing external: a font request that hangs would change metrics.
     await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
     await page.goto(`http://127.0.0.1:${server.port}/page.html`, { waitUntil: 'load' });
+    await settle(page);
     const shot = await page.evaluate((PROPS) => {
       const rows = [];
       let i = 0;
@@ -139,6 +141,7 @@ async function run() {
   }
   if (diffs.length) {
     failures.push(`${diffs.length} computed declaration(s) differ from the baseline across ${new Set(diffs.map((d) => d.split(' ')[0])).size} element(s); review, then re-record with \`npm run baseline\``);
+    if (process.env.EQUIV_ALL) require('fs').writeFileSync(process.env.EQUIV_ALL, diffs.join('\n'));
     for (const d of diffs.slice(0, 12)) failures.push(`    ${d}`);
     if (diffs.length > 12) failures.push(`    ... and ${diffs.length - 12} more`);
   }

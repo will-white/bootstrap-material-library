@@ -333,7 +333,7 @@ $tokens: (
     }
   }
 
-  .#{$p}-color-palette[popover]:popover-open {
+  .#{$p}-color-palette[popover] {
     @include menu.popover-entry;
   }
 

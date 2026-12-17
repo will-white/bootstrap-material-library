@@ -13,6 +13,7 @@
 //    a near-white label on a light purple container -- 1.6:1, and every role
 //    pair involved was individually fine.
 const fs = require('fs');
+const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 
@@ -135,6 +136,7 @@ async function renderedPass() {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme, reducedMotion: 'reduce' });
       await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
       await page.goto(`http://127.0.0.1:${server.port}/page.html`, { waitUntil: 'load' });
+      await settle(page);
       const bad = await page.evaluate(rendered, RENDERED_SKIP);
       checked += await page.evaluate(() => document.querySelectorAll('#sink *').length);
       for (const b of bad) failures.push(`${colorScheme}: ${b}`);

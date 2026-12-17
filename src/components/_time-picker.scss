@@ -490,7 +490,7 @@ $tokens: (
   // twelve would be a lie; :has() below reveals it.
   opacity: #{t.role("opacity-hidden")};
   pointer-events: none;
-  @include m.motion((rotate, opacity) "color");
+  @include m.motion((rotate) "move" "dial-hand", (opacity) "color");
 
   // M3's pin: a small dot on the dial's centre, at the hand's foot.
   &::before {
@@ -574,6 +574,11 @@ $tokens: (
 
     .#{$p}-time-picker__dial-number:has(> input:checked) {
       @include dial-number-selected;
+    }
+
+    // Arrow keys step the hand: keyboard-driven, so it jumps (motion rule 2).
+    .#{$p}-time-picker__dial:has(input:focus-visible) .#{$p}-time-picker__dial-hand {
+      @include m.keyboard-instant;
     }
 
     // The number must read above the hand's selector circle.

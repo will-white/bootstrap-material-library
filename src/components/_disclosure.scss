@@ -89,12 +89,14 @@ $tokens: (
     &::details-content {
       block-size: 0;
       overflow: clip;
-      @include m.motion((content-visibility) "color", (block-size) "move");
+      opacity: #{t.role("opacity-hidden")};
+      @include m.motion((content-visibility, opacity) "color", (block-size) "move");
       transition-behavior: allow-discrete;
     }
 
     &[open]::details-content {
       block-size: auto;
+      opacity: #{t.role("opacity-full")};
     }
   }
 }

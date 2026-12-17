@@ -3,6 +3,7 @@
 // Sass declares). Every row cites the M3 value it is checking, so a spec
 // revision shows up here as an edit, not as a silent drift.
 const fs = require('fs');
+const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 
@@ -202,6 +203,7 @@ async function run() {
     // Reduced motion so transitions never hand back a mid-interpolation value.
     const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, reducedMotion: 'reduce' });
     await page.goto(`http://127.0.0.1:${server.port}/spec.html`);
+    await settle(page);
     r = await page.evaluate(
       ({ BUTTON_RAMP, ICON_BUTTON_RAMP, TOKENS, EMPHASIZED }) => {
         const num = (v) => Math.round(parseFloat(v) * 100) / 100;
@@ -238,10 +240,15 @@ async function run() {
           const m = /(-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/.exec(shadow);
           return m ? Math.max(Math.abs(parseFloat(m[2])), parseFloat(m[4])) : 0;
         };
+        // Colour/shadow transitions still play under reduced motion; read
+        // each state at its end, not mid-transition.
+        const finish = () => document.getAnimations().forEach((a) => { if (a.timeline && a.timeline !== document.timeline) return; try { a.finish(); } catch (e) { /* infinite */ } });
         const field = (id, edge) => {
           el(id).blur();
+          finish();
           const rest = num(cs(id)[edge]) + grow(id);
           el(id).focus();
+          finish();
           const focused = num(cs(id)[edge]) + grow(id);
           el(id).blur();
           return [rest, focused];
@@ -333,12 +340,30 @@ async function run() {
           avatarStart: num(box('chip-avatar').left - box('chip-av').left),
         };
 
-        // M3's transition patterns are all behind
-        // prefers-reduced-motion: no-preference, and this page runs with
-        // reduced motion, so every one of them must be inert here. The frames
-        // themselves are sampled in test/morph.js, which runs without it.
+        // M3's transition patterns move only behind
+        // prefers-reduced-motion: no-preference. This page runs with reduced
+        // motion, so each must be a plain cross-fade here: the calm keyframes,
+        // which animate opacity and nothing else. The full frames are sampled
+        // in test/morph.js, which runs without reduced motion.
+        const calmProps = (name) => {
+          for (const sheet of document.styleSheets) {
+            const walk = (rules) => {
+              for (const r of rules) {
+                if (r.type === CSSRule.KEYFRAMES_RULE && r.name === name) {
+                  return [...r.cssRules].flatMap((k) => [...k.style]);
+                }
+                const inner = r.styleSheet ? r.styleSheet.cssRules : r.cssRules; // @import, @layer, @media
+                if (inner) { const f = walk(inner); if (f) return f; }
+              }
+              return null;
+            };
+            const found = walk(sheet.cssRules);
+            if (found) return [...new Set(found)].join();
+          }
+          return '';
+        };
         out.misc.motionReduced = ['mo-ft-in', 'mo-ft-out', 'mo-x-in', 'mo-x-rev', 'mo-z-out', 'mo-fade']
-          .map((id) => [cs(id).animationName, el(id).getAnimations().length]);
+          .map((id) => [id, cs(id).animationName, calmProps(cs(id).animationName)]);
 
         // M3's carousel layouts, measured on a 672px track.
         const carWidths = (id) => [...el(id).children].map((e) => num(e.getBoundingClientRect().width));
@@ -557,11 +582,14 @@ async function run() {
     expect(a.avatarStart === 5, `chip avatar inset ${a.avatarStart}, expected 5 (4dp inside the 1dp outline)`);
   }
 
-  // Under reduced motion every transition pattern is inert: no animation
-  // name, no running animation, the element simply there.
+  // Under reduced motion every transition pattern is a short cross-fade:
+  // incoming elements on the calm fade-in, outgoing ones on the calm
+  // fade-out, and those keyframes touch opacity only (no travel, no scale).
+  // (Before phase 3 they were inert, which meant animationend never fired.)
   expect(
-    r.misc.motionReduced.every(([name, count]) => name === 'none' && count === 0),
-    `motion patterns under reduced motion ${JSON.stringify(r.misc.motionReduced)}, expected none/0 for all`
+    r.misc.motionReduced.every(([id, name, props]) =>
+      name === (id.endsWith('-out') ? 'm3-motion-calm-out' : 'm3-motion-calm-in') && props === 'opacity'),
+    `motion patterns under reduced motion ${JSON.stringify(r.misc.motionReduced)}, expected calm opacity-only fades`
   );
 
   // M3's carousel layouts. The default is one large item; multi-browse cycles
@@ -733,7 +761,7 @@ async function run() {
   expect(r.misc.navBar === 80, `navigation bar height ${r.misc.navBar}, expected 80`);
 
   if (!failures.length) {
-    console.log(`[spec] ${Object.keys(TOKENS).length} tokens, ${Object.keys(BUTTON_RAMP).filter(Boolean).length}-rung button/icon-button/split ramps, ${Object.keys(EMPHASIZED).length} emphasized typescale styles, 6 tonal-elevation surfaces, field anatomy, slider anatomy (track layers positioned), fields, chips, selection, progress (stop indicator + gap), tabs, tooltip, list, 4 carousel layouts, motion patterns inert under reduced motion, dial/year/shortcut/search-slot/hero-icon/avatar anatomy, rail (collapsed rhythm + expanded + header): ok`);
+    console.log(`[spec] ${Object.keys(TOKENS).length} tokens, ${Object.keys(BUTTON_RAMP).filter(Boolean).length}-rung button/icon-button/split ramps, ${Object.keys(EMPHASIZED).length} emphasized typescale styles, 6 tonal-elevation surfaces, field anatomy, slider anatomy (track layers positioned), fields, chips, selection, progress (stop indicator + gap), tabs, tooltip, list, 4 carousel layouts, motion patterns cross-fade under reduced motion, dial/year/shortcut/search-slot/hero-icon/avatar anatomy, rail (collapsed rhythm + expanded + header): ok`);
   }
   return failures;
 }

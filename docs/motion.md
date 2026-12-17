@@ -37,7 +37,48 @@ handle to the fast spatial spring, container movement to the default spatial
 spring -- and every other theme answers with its `--<prefix>-motion-<role>-*`
 variables.
 
-Everything animated sits behind `prefers-reduced-motion`.
+Under `prefers-reduced-motion: no-preference` every group transitions as
+declared. Under `reduce`, `m.motion()` keeps only the calm properties
+(colour, background, border and outline colour, fill, stroke, opacity,
+box-shadow, visibility, `display`/`overlay`) on the `color` role's timing and
+drops everything that moves. Motion-pattern utilities cross-fade instead of
+travelling.
+
+### Surfaces that open and close
+
+Overlays (dialog, sheets, modal drawer and rail, menus, the FAB menu, the
+colour palette, the select picker) use one mixin:
+
+```scss
+@include m.surface-motion("dialog", (opacity: hidden, translate: 0 space-3), $scrim: true);
+```
+
+It writes the hidden values on the closed state with the `<slot>-exit` timing
+(the `exit` role), the rest values on the open state (`&[open]`, or
+`&:popover-open`) with the enter timing and an `@starting-style` copy of the
+hidden values, and `display`/`overlay` with `allow-discrete` so the exit
+plays before the element leaves the top layer. The `::backdrop` scrim fades
+with the surface. Under reduced motion the surface only fades.
+
+Side-anchored surfaces slide from their inline-start or -end edge: the
+`m.inline-sign` mixin sets `--_inline-sign` to -1 under `:dir(rtl)` so the
+slide mirrors with the logical insets.
+
+### Other behaviours
+
+- **Tooltips** wait for `--<prefix>-tooltip-show-delay` (theme token
+  `tooltip-show-delay`; Material 500ms) on pointer hover, and only on devices
+  that hover. Keyboard focus (`:has(:focus-visible)`) shows them at once.
+- **Keyboard-driven changes** are instant: state-layer focus rings and the
+  time picker's dial hand under keyboard control use `m.keyboard-instant`.
+- **The floating label** moves with `translate` and `scale` only; its font
+  size and position stay put (theme constant `field-label-float-scale`).
+- **Hover motion** uses `m.hover-motion`, gated on `(hover: hover) and
+  (pointer: fine)`.
+- **Translucency.** No component in the base blurs. A theme that adds a
+  `backdrop-filter` (Apple, Fluent 2) must give the same selector a solid
+  surface under `prefers-reduced-transparency: reduce` and
+  `prefers-contrast: more`; the `motion` suite's `RT` check enforces it.
 
 ## Rules every theme follows
 
@@ -66,15 +107,20 @@ otherwise; Material, Fluent 2, Bootstrap and Carbon follow their own specs.
 
 - `npm test` runs the `motion` suite (`test/motion.js`) on every theme's
   built CSS. It fails on rules 3, 4 and 9, on an animated layout property
-  that is not in the table below, and on movement with no reduced-motion
-  handling. In Chromium it opens and closes every overlay surface the theme
-  ships and checks that the surface animates out before `display` flips, and
-  that the exit is faster than the entrance.
+  that is not in the table below, on movement with no reduced-motion
+  handling, and on a backdrop blur with no solid fallback. In Chromium it
+  opens and closes every overlay surface the theme ships (including
+  Bootstrap's `.modal` and `.offcanvas`, the latter in RTL as well) and
+  checks that the surface animates out before `display` flips, that the exit
+  is faster than the entrance, and that a closed side surface rests beyond
+  its own edge. It also checks the tooltip delay and keyboard reveal, the
+  floating label's transforms, and that a dialog only fades under reduced
+  motion.
 - Each phase that touches motion ends with a `review-animations` pass on its
   diff, recorded in `docs/motion-reviews/phase-N.md`.
-- Before phase 3, problems that predate the refactor are listed in
-  `docs/motion-reviews/known-issues.md`; the suite reports them without
-  failing. Phase 3 clears that file.
+- The suite is strict: every finding is either fixed or an exception below.
+  (`docs/motion-reviews/known-issues.md`, the migration backlog, was cleared
+  and removed in phase 3; the suite still honours the file if it reappears.)
 
 ## Exceptions
 
@@ -85,3 +131,24 @@ official source. "It looked better" is not a source.
 
 | Rule | Theme | Component | Key | Source |
 |---|---|---|---|---|
+| 4 | material | Progress, circular indeterminate pulse | `R4:@keyframes m3-progress-pulse` | M3 progress indicators, indeterminate (m3.material.io/components/progress-indicators/specs). A looping activity indicator, not an element entering. |
+| 4 | material | Progress, linear indeterminate | `R4:@keyframes m3-progress-slide` | M3 progress indicators, linear indeterminate: the active bar grows and shrinks along the track (m3.material.io/components/progress-indicators/specs; material-components-web mdc-linear-progress scales its bars on X). |
+| 4 | material | Motion patterns, fade and shared axis Z | `R4:@keyframes m3-fade-in` | M3 transition patterns: the fade pattern enters at 80% scale, shared axis Z from 80% (m3.material.io/styles/motion/transitions/transition-patterns). The Z pattern's 0.8 is set through `--_z-from` and is not seen by the suite; same source. |
+| 4 | material | Radio (M3 and Bootstrap `.form-check-input`) | `R4:scale@input[type="radio"].{p}-radio::after` | M3 radio button: the selected dot grows from the centre (material-components-web mdc-radio `__inner-circle`: `transform: scale(0)` unchecked). Themes set the hidden scale and opacity (`radio-dot-hidden-scale` / `-opacity`). |
+| 4 | material | Radio (Bootstrap compat) | `R4:scale@.form-check-input[type="radio"]::after` | As above. |
+| 4 | material | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Not an entrance: the label shrinks from body-large to body-small. material-components-web mdc-floating-label floats with `scale(0.75)`. |
+| 4 | material | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
+| 4 | material | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
+| 4 | material | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
+| 4 | material | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
+| 7 | material | Switch handle size | `R7:inline-size@input[type="checkbox"].{p}-switch::before` | M3 switch: the handle is 16dp unselected, 24dp selected and 28dp pressed (m3.material.io/components/switch/specs). Its travel is on `translate`; only the size morph animates the box, and only in a theme whose handle changes size. |
+| 7 | material | Switch handle size | `R7:block-size@input[type="checkbox"].{p}-switch::before` | As above. |
+| 7 | material | Switch handle size (Bootstrap `.form-switch`) | `R7:inline-size@.form-switch .form-check-input::before` | As above. |
+| 7 | material | Switch handle size (Bootstrap `.form-switch`) | `R7:block-size@.form-switch .form-check-input::before` | As above. |
+| 7 | material | Slider handle | `R7:inline-size@input[type="range"].{p}-slider::-webkit-slider-thumb` | M3 slider: the 4dp handle narrows to 2dp while pressed (m3.material.io/components/sliders/specs). A UA thumb pseudo cannot be scaled on one axis without distorting it. |
+| 7 | material | Slider handle (Bootstrap `.form-range`) | `R7:inline-size@.form-range::-webkit-slider-thumb` | As above. |
+| 7 | material | Top app bar, medium and large | `R7:@keyframes m3-top-app-bar-collapse` | M3 top app bar: medium and large bars collapse to the small bar's height as the page scrolls (m3.material.io/components/top-app-bar/specs). Scroll-linked, not time-based, and off under reduced motion. |
+| 7 | * | Disclosure (`<details>`) | `R7:block-size@details.{p}-disclosure::details-content` | Reason: revealing content into the space it needs has no transform equivalent (a scaled box would distort its text and leave the following content in place); `interpolate-size: allow-keywords` animates to the content's auto height (CSS Values 5). The content also fades, which reduced motion keeps. |
+| 7 | * | Bootstrap `.collapse` | `R7:height@.collapsing` | Bootstrap 5.3 animates the collapsing element's height between measured values set by its JavaScript (bootstrap/scss/_transitions.scss `.collapsing`, js/src/collapse.js). The compat layer keeps Bootstrap's API. |
+| 7 | * | Bootstrap `.collapse-horizontal` | `R7:width@.collapsing.collapse-horizontal` | As above (`.collapsing.collapse-horizontal` animates width). |
+| 7 | * | Bootstrap `.progress-bar` | `R7:inline-size@.progress-bar` | Bootstrap 5.3 transitions the bar's width as its value changes (bootstrap/scss/_progress.scss, `$progress-bar-transition`). |

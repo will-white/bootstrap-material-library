@@ -7,6 +7,10 @@
 
 // Component tokens and build-time constants (see docs/theming.md).
 $tokens: (
+  // Constant: the floated label is body-small (12sp) drawn as body-large
+  // (16sp) scaled by 0.75, as MDC's text field floats its label
+  // (material-components-web, mdc-floating-label: scale(0.75)).
+  "field-label-float-scale": 0.75,
   "field-height": #{fn.rem(56)},
   "field-icon-slot": #{fn.rem(52)},
   "field-affix-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),

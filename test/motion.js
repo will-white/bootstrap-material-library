@@ -13,18 +13,22 @@
 //   R10  movement (transforms, layout travel, moving keyframes) is handled
 //        for prefers-reduced-motion: either only transitions under
 //        no-preference, or a reduce rule for the same selector
+//   RT   a backdrop-filter has a solid surface under
+//        prefers-reduced-transparency: reduce and prefers-contrast: more
 //
-// Browser checks (reduced motion off), per surface the theme ships:
+// Browser checks, per surface the theme ships (reduced motion off):
 //   exit   after close, the surface's opacity/translate/transform change
 //          before display becomes none (it animates OUT, not just in)
 //   speed  the exit is faster than the entrance
+//   edge   a closed sliding surface rests beyond its edge, in RTL too
+// and per behaviour (see behaviourFindings): tooltip delay and keyboard
+// reveal, the floating label's transforms, reduced-motion surfaces.
 //
 // Findings are keyed "<theme>:<rule>:<detail>", with the theme's class prefix
 // written as {p} so one key covers every theme. A finding listed in
-// docs/motion.md's exceptions table (with its official source) passes. Before
-// phase 3, problems that already existed are listed in
-// docs/motion-reviews/known-issues.md and reported without failing; that
-// file's absence makes the suite strict.
+// docs/motion.md's exceptions table (with its official source) passes. The
+// optional docs/motion-reviews/known-issues.md lists findings reported without
+// failing (used during the migration; absent, the suite is strict).
 const fs = require('fs');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
@@ -116,9 +120,28 @@ function staticFindings(theme, { rules, keyframes }) {
   const reduceSelectors = new Set(
     rules.filter((r) => r.ctx.some((c) => /prefers-reduced-motion:\s*reduce/.test(c))).map((r) => r.sel),
   );
-  const moving = (name) => keyframes[name] && /transform|translate|scale|rotate|inset|top|left|offset/.test(keyframes[name].replace(/@keyframes\s+\S+/, ''));
+  // The properties a @keyframes block sets (names only: a custom property or
+  // a value that merely contains "top" is not movement).
+  const kfProps = (name) => [...(keyframes[name] || '').replace(/@keyframes\s+\S+/, '').matchAll(/(?:^|[;{\s])([a-z-]+)\s*:/g)].map((m) => m[1]);
+  const moving = (name) => kfProps(name).some((p) => /^(transform|translate|scale|rotate|inset.*|top|left|right|bottom|offset.*)$/.test(p));
+
+  // RT: translucency (backdrop blur) gives way to a solid surface under
+  // prefers-reduced-transparency: reduce and prefers-contrast: more.
+  const solidUnder = (q) => new Set(rules.filter((r) => r.ctx.some((c) => q.test(c)) && /^(none|)$/.test(r.decl['backdrop-filter'] || '')
+    && 'backdrop-filter' in r.decl).map((r) => r.sel));
+  const solidRT = solidUnder(/prefers-reduced-transparency:\s*reduce/);
+  const solidPC = solidUnder(/prefers-contrast:\s*more/);
+  for (const r of rules) {
+    const bf = r.decl['backdrop-filter'] || r.decl['-webkit-backdrop-filter'];
+    if (!bf || bf === 'none' || r.ctx.some((c) => /prefers-(reduced-transparency|contrast)/.test(c))) continue;
+    const s = short(r.sel, theme.prefix);
+    if (!solidRT.has(r.sel)) add('RT', `transparency@${s}`, `backdrop-filter with no solid surface under prefers-reduced-transparency: reduce`);
+    if (!solidPC.has(r.sel)) add('RT', `contrast@${s}`, `backdrop-filter with no solid surface under prefers-contrast: more`);
+  }
 
   for (const name of Object.keys(keyframes)) {
+    const layout = kfProps(name).filter((p) => LAYOUT.test(p));
+    if (layout.length) add('R7', `@keyframes ${name}`, `keyframes animate layout ${[...new Set(layout)].join(', ')}`);
     const low = smallScale(keyframes[name]);
     if (low !== null) add('R4', `@keyframes ${name}`, `keyframes scale ${low} (< 0.9)`);
   }
@@ -172,14 +195,22 @@ const SURFACES = [
   { name: 'side-sheet', cls: 'sheet--side', html: (p) => `<dialog class="${p}-sheet--side"><div class="${p}-sheet__slot">Sheet</div></dialog>`, open: 'el.showModal()', close: 'el.close()' },
   { name: 'modal-drawer', cls: 'drawer--modal', html: (p) => `<dialog class="${p}-drawer ${p}-drawer--modal"><a class="${p}-drawer__item" href="#a">A</a></dialog>`, open: 'el.showModal()', close: 'el.close()' },
   { name: 'menu', cls: 'menu', html: (p) => `<button popovertarget="m">x</button><div class="${p}-menu" id="m" popover><button class="${p}-menu__item">A</button></div>`, sel: '[popover]', open: 'el.showPopover()', close: 'el.hidePopover()' },
+  { name: 'modal-rail', cls: 'rail--modal', html: (p) => `<dialog class="${p}-rail ${p}-rail--expanded ${p}-rail--modal"><a class="${p}-rail__item" href="#a"><span class="${p}-rail__icon">A</span><span class="${p}-rail__label">A</span></a></dialog>`, open: 'el.showModal()', close: 'el.close()' },
+  { name: 'color-palette', cls: 'color-palette', html: (p) => `<button popovertarget="cp">x</button><div class="${p}-color-palette" id="cp" popover><button class="${p}-color-palette__swatch">A</button></div>`, sel: '[popover]', open: 'el.showPopover()', close: 'el.hidePopover()' },
+  // Bootstrap's JS sequences: inline display, reflow, .show; on hide it drops
+  // .show and clears display once the transition has run.
+  { name: 'bs-modal', raw: 'modal', html: () => `<div class="modal fade" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-body">Body</div></div></div></div>`, sel: '.modal', probe: '.modal-dialog', open: "el.style.display = 'block'; el.offsetHeight; el.classList.add('show')", close: "el.classList.remove('show'); setTimeout(() => { el.style.display = 'none'; }, 600)" },
+  { name: 'bs-offcanvas', raw: 'offcanvas', offscreen: true, html: () => `<div class="offcanvas offcanvas-start" tabindex="-1"><div class="offcanvas-body">Body</div></div>`, sel: '.offcanvas', open: "el.offsetHeight; el.classList.add('showing'); el.offsetHeight; requestAnimationFrame(() => { el.classList.add('show'); el.classList.remove('showing'); })", close: "el.classList.add('hiding'); el.classList.remove('show'); setTimeout(() => el.classList.remove('hiding'), 600)" },
+  { name: 'bs-offcanvas-rtl', raw: 'offcanvas', html: () => `<div dir="rtl"><div class="offcanvas offcanvas-start" tabindex="-1"><div class="offcanvas-body">Body</div></div></div>`, sel: '.offcanvas', open: "el.offsetHeight; el.classList.add('showing'); el.offsetHeight; requestAnimationFrame(() => { el.classList.add('show'); el.classList.remove('showing'); })", close: "el.classList.add('hiding'); el.classList.remove('show'); setTimeout(() => el.classList.remove('hiding'), 600)", offscreen: true },
   { name: 'fab-menu', cls: 'fab-menu__items', html: (p) => `<div class="${p}-fab-menu"><button class="${p}-fab ${p}-fab-menu__fab" popovertarget="fm">+</button><div class="${p}-fab-menu__items" id="fm" popover><button class="${p}-fab-menu__item"><span class="${p}-fab-menu__label">A</span></button></div></div>`, sel: '[popover]', open: 'el.showPopover()', close: 'el.hidePopover()' },
 ];
 
 async function sample(page, script) {
   return page.evaluate(async (script) => {
     const el = window.__el;
+    const probe = window.__probe || el;
     const read = () => {
-      const cs = getComputedStyle(el);
+      const cs = getComputedStyle(probe);
       return { display: cs.display, v: [cs.opacity, cs.translate, cs.transform, cs.scale].join('|') };
     };
     new Function('el', script)(el);
@@ -204,14 +235,24 @@ async function surfaceFindings(theme, browser, port, sheet) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
   try {
     for (const s of SURFACES) {
-      if (!sheet.includes(`.${theme.prefix}-${s.cls}`)) continue;
+      if (!sheet.includes(s.raw ? `.${s.raw}` : `.${theme.prefix}-${s.cls}`)) continue;
       await page.goto(`http://127.0.0.1:${port}/blank.html`);
-      await page.evaluate(({ html, sel }) => {
+      await page.evaluate(({ html, sel, probe }) => {
         document.body.innerHTML = html;
         window.__el = document.querySelector(sel);
-      }, { html: s.html(theme.prefix), sel: s.sel || 'dialog' });
+        window.__probe = probe ? document.querySelector(probe) : null;
+      }, { html: s.html(theme.prefix), sel: s.sel || 'dialog', probe: s.probe || null });
       const opening = await sample(page, s.open);
       const closing = await sample(page, s.close);
+      if (s.offscreen) {
+        // Closed, a sliding surface rests beyond its edge (RTL mirrors it), so
+        // it slides in from that edge rather than across the page.
+        const box = await page.evaluate(() => {
+          const r = window.__el.getBoundingClientRect();
+          return { left: r.left, right: r.right, vw: innerWidth };
+        });
+        if (box.right > 1 && box.left < box.vw - 1) out.push({ key: `${theme.name}:edge:${s.name}`, why: `${s.name} rests inside the viewport when closed (${Math.round(box.left)}..${Math.round(box.right)} of ${box.vw}), so it does not slide from its edge` });
+      }
       const enter = settleTime(opening);
       const visible = closing.filter((r) => r.display !== 'none');
       const before = closing[0] ? closing[0].v : '';
@@ -222,6 +263,124 @@ async function surfaceFindings(theme, browser, port, sheet) {
     }
   } finally {
     await page.close();
+  }
+  return out;
+}
+
+// --- browser: behaviours the improvements promise -----------------------------
+//   tooltip   keyboard focus reveals at once (no delay, no fade), even with
+//             the pointer on the anchor; pointer hover waits for
+//             --{p}-tooltip-show-delay, so the delay is themeable
+//   label     the floating label moves by translate/scale only (no font-size,
+//             inset or padding travel) and names its transition properties
+//   reduce    under reduced motion a dialog and Bootstrap's offcanvas fade
+//             without moving
+async function behaviourFindings(theme, browser, port, sheet) {
+  const out = [];
+  const p = theme.prefix;
+  const add = (rule, detail, why) => out.push({ key: `${theme.name}:${rule}:${detail}`, why });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+  try {
+    if (sheet.includes(`.${p}-tooltip-anchor`)) {
+      await page.goto(`http://127.0.0.1:${port}/blank.html`);
+      const setup = () => page.evaluate((p) => {
+        document.body.innerHTML = `<p style="margin:200px"><span class="${p}-tooltip-anchor" id="a"><button id="b">Go</button><span class="${p}-tooltip" role="tooltip" id="t">Tip</span></span>
+          <span class="${p}-tooltip-anchor" id="a2" style="--${p}-tooltip-show-delay: 123ms"><button id="b2">Go</button><span class="${p}-tooltip" role="tooltip" id="t2">Tip</span></span></p>`;
+      }, p);
+      await setup();
+      const delay = (id) => page.evaluate((id) => getComputedStyle(document.getElementById(id)).transitionDelay.split(',').map((x) => parseFloat(x) * (x.includes('ms') ? 1 : 1000)), id);
+      const timing = (id) => page.evaluate((id) => {
+        const c = getComputedStyle(document.getElementById(id));
+        const ms = (v) => v.split(',').map((x) => parseFloat(x) * (x.includes('ms') ? 1 : 1000));
+        return { delay: ms(c.transitionDelay), duration: ms(c.transitionDuration), opacity: c.opacity };
+      }, id);
+      // Keyboard focus, with the pointer elsewhere and then resting on the
+      // anchor (whose hover delay must not reach the keyboard reveal).
+      for (const pointer of ['away', 'over']) {
+        await page.mouse.move(0, 0);
+        await setup(); // a fresh document, so Tab lands on #b
+        if (pointer === 'over') await page.hover('#b');
+        await page.keyboard.press('Tab');
+        if (!(await page.evaluate(() => document.activeElement.id === 'b'))) add('tooltip', `focus-${pointer}`, 'test setup: Tab did not focus the anchor');
+        const k = await timing('t');
+        if (k.delay.some((d) => d !== 0)) add('tooltip', `focus-delay-${pointer}`, `keyboard focus (pointer ${pointer}) reveals the tooltip after ${k.delay.join(', ')}ms, not at once`);
+        if (k.duration.some((d) => d !== 0)) add('tooltip', `focus-fade-${pointer}`, `keyboard focus (pointer ${pointer}) fades the tooltip in over ${k.duration.join(', ')}ms (rule 2)`);
+        await page.evaluate(() => document.activeElement.blur());
+      }
+      await page.mouse.move(0, 0);
+      await page.hover('#b2');
+      const hoverDelay = await delay('t2');
+      if (!hoverDelay.every((d) => d === 123)) add('tooltip', 'hover-delay', `hover delay ${hoverDelay.join(', ')}ms ignores --${p}-tooltip-show-delay: 123ms`);
+    }
+    if (sheet.includes(`.${p}-field__label`)) {
+      for (const variant of ['filled', 'outlined']) {
+        await page.goto(`http://127.0.0.1:${port}/blank.html`);
+        const r = await page.evaluate(async ({ p, variant }) => {
+          document.body.innerHTML = `<div class="${p}-field ${p}-field--${variant}" style="margin:40px"><input class="${p}-field__input" id="i" placeholder=" "><label class="${p}-field__label" for="i">Label</label></div>`;
+          const l = document.querySelector('label');
+          const read = () => { const c = getComputedStyle(l); return { fs: c.fontSize, top: c.insetBlockStart, pad: c.paddingInlineStart, tr: c.translate, sc: c.scale, prop: c.transitionProperty }; };
+          const rest = read();
+          document.getElementById('i').focus();
+          for (const a of document.getAnimations()) try { a.finish(); } catch (e) {}
+          return { rest, float: read() };
+        }, { p, variant });
+        if (/(^|,\s*)all(\s*,|$)/.test(r.rest.prop)) add('label', `${variant}-all`, `floating label transitions "all"`);
+        for (const k of ['fs', 'top', 'pad']) if (r.rest[k] !== r.float[k]) add('label', `${variant}-${k}`, `floating label changes a layout value (${k} ${r.rest[k]} -> ${r.float[k]}) instead of transforming`);
+        if (r.rest.tr === r.float.tr && r.rest.sc === r.float.sc) add('label', `${variant}-static`, `floating label does not move by translate/scale`);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+  if (sheet.includes(`.${p}-dialog`)) {
+    const calm = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    try {
+      await calm.goto(`http://127.0.0.1:${port}/blank.html`);
+      await calm.evaluate((p) => {
+        document.body.innerHTML = `<dialog class="${p}-dialog"><div class="${p}-dialog__content">Body</div></dialog>`;
+        window.__el = document.querySelector('dialog');
+        window.__probe = null;
+      }, p);
+      for (const [phase, script] of [['open', 'el.showModal()'], ['close', 'el.close()']]) {
+        const rows = await sample(calm, script);
+        const shown = rows.filter((x) => x.display !== 'none');
+        const moves = new Set(shown.map((x) => x.v.split('|').slice(1).join('|'))).size;
+        if (moves > 1) add('reduce', `dialog-${phase}`, `dialog moves while it ${phase}s under reduced motion`);
+      }
+      // Bootstrap's offcanvas keeps a short fade under reduced motion.
+      if (sheet.includes('.offcanvas')) {
+        // ...but inside an expanded navbar it is an inline container: shown,
+        // in place, in either motion setting.
+        for (const media of ['reduce', 'no-preference']) {
+          await calm.emulateMedia({ reducedMotion: media });
+          const box = await calm.evaluate(() => {
+            document.body.innerHTML = '<nav class="navbar navbar-expand-lg"><div class="offcanvas offcanvas-end"><div class="offcanvas-body"><a class="nav-link" href="#a">Link</a></div></div></nav>';
+            const el = document.querySelector('.offcanvas');
+            const c = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return { opacity: c.opacity, right: r.right, vw: innerWidth };
+          });
+          if (box.opacity !== '1') add('reduce', `bs-navbar-offcanvas-opacity-${media}`, `an expanded navbar's offcanvas has opacity ${box.opacity} (${media})`);
+          if (box.right > box.vw + 1) add('edge', `bs-navbar-offcanvas-${media}`, `an expanded navbar's offcanvas is pushed off-screen (right ${Math.round(box.right)} of ${box.vw})`);
+        }
+        await calm.emulateMedia({ reducedMotion: 'reduce' });
+        const s = SURFACES.find((x) => x.name === 'bs-offcanvas');
+        await calm.evaluate((html) => {
+          document.body.innerHTML = html;
+          window.__el = document.querySelector('.offcanvas');
+          window.__probe = null;
+        }, s.html(p));
+        for (const [phase, script] of [['open', s.open], ['close', s.close]]) {
+          const rows = await sample(calm, script);
+          const opac = new Set(rows.map((x) => x.v.split('|')[0])).size;
+          const moves = new Set(rows.map((x) => x.v.split('|').slice(1).join('|'))).size;
+          if (moves > 1) add('reduce', `bs-offcanvas-${phase}`, `offcanvas moves while it ${phase}s under reduced motion`);
+          if (opac < 3) add('reduce', `bs-offcanvas-fade-${phase}`, `offcanvas does not fade while it ${phase}s under reduced motion`);
+        }
+      }
+    } finally {
+      await calm.close();
+    }
   }
   return out;
 }
@@ -246,7 +405,7 @@ async function run() {
         await page.goto(`http://127.0.0.1:${server.port}/page.html`);
         const cssom = await collect(page);
         await page.close();
-        const findings = [...staticFindings(theme, cssom), ...(await surfaceFindings(theme, browser, server.port, sheet))];
+        const findings = [...staticFindings(theme, cssom), ...(await surfaceFindings(theme, browser, server.port, sheet)), ...(await behaviourFindings(theme, browser, server.port, sheet))];
         let excepted = 0;
         for (const f of findings) {
           const rest = f.key.slice(theme.name.length + 1);

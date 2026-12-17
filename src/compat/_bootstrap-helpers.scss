@@ -164,9 +164,12 @@
     }
   }
 
-  .icon-link-hover:hover > svg,
-  .icon-link-hover:hover > .bi {
-    translate: #{t.role("space-1")} 0;
+  // A nudge is hover motion: fine pointers only (motion rule 9).
+  @media (hover: hover) and (pointer: fine) {
+    .icon-link-hover:hover > svg,
+    .icon-link-hover:hover > .bi {
+      translate: #{t.role("space-1")} 0;
+    }
   }
 
   // --- content / typography classes -----------------------------------------

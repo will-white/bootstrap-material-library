@@ -15,4 +15,7 @@ $tokens: (
 // Motion slots: slot -> (duration role, easing role).
 $motion: (
   "sheet": ("motion-duration-medium4", "motion-easing-emphasized-decelerate"),
+  // Exit: emphasized accelerate, shorter than the 400ms entrance (M3
+  // "Easing and duration": exiting elements accelerate, at about half).
+  "sheet-exit": ("motion-duration-short4", "motion-easing-emphasized-accelerate"),
 );

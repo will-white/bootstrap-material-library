@@ -341,36 +341,61 @@ $tokens: (
 
 // --- floating label ---------------------------------------------------------
 
+// The label floats with transforms, not by animating its inset and type
+// size: it keeps body-large and its resting inset, and floating translates
+// it to the target and scales it by field-label-float-scale (body-small over
+// body-large). Scaling from the inline-start top corner keeps its start edge
+// on the text column.
+@function -label-center() {
+  @return calc(
+    (#{v("field-height")} + #{t.role("density")} * #{t.role("density-step")}) / 2
+  );
+}
+
 @mixin label-resting {
   @include m.own-box;
   display: block;
   position: absolute;
   inset-inline-start: #{-slot-start()};
-  inset-block-start: calc(
-    (#{v("field-height")} + #{t.role("density")} * #{t.role("density-step")}) / 2
-  );
+  inset-block-start: #{-label-center()};
   translate: 0 -50%;
+  scale: 1;
   color: #{v("field-label-color")};
   pointer-events: none;
   transform-origin: left top;
   @include m.typescale("body-large");
-  @include m.motion((all) "color" "field-label");
+  @include m.motion(
+    (translate, scale) "move" "field-label",
+    (color, background-color) "color"
+  );
+
+  &:dir(rtl) {
+    transform-origin: right top;
+  }
+}
+
+// Outlined label: it always carries the notch padding (so the floated label
+// cuts the outline), pulled back by the same amount so the resting text
+// stays on the text column.
+@mixin label-outlined {
+  padding-inline: #{t.role("space-1")};
+  margin-inline-start: calc(-1 * #{t.role("space-1")});
 }
 
 // Filled float target: small label pinned inside the top of the container.
 @mixin label-float-filled {
-  inset-block-start: #{t.role("space-2")};
-  translate: 0 0;
-  @include m.typescale("body-small");
+  translate: 0 calc(#{t.role("space-2")} - #{-label-center()});
+  scale: t.constant("field-label-float-scale");
 }
 
-// Outlined float target: small label cut through the outline.
+// Outlined float target: small label centred on the outline, its notch
+// (padding included) starting on the text column.
 @mixin label-float-outlined {
-  inset-block-start: #{t.role("space-none")};
-  translate: 0 -50%;
-  padding-inline: #{t.role("space-1")};
+  $scale: t.constant("field-label-float-scale");
+  translate: calc(#{t.role("space-1")} * var(--_inline-sign, 1))
+    calc(-1 * #{-label-center()} - #{$scale} * 50%);
+  scale: $scale;
   background-color: #{v("field-label-bg")};
-  @include m.typescale("body-small");
 }
 
 @mixin label-focused {
@@ -557,6 +582,11 @@ $tokens: (
 
   .#{$p}-field__label {
     @include label-resting;
+    @include m.inline-sign;
+  }
+
+  .#{$p}-field--outlined .#{$p}-field__label {
+    @include label-outlined;
   }
 
   // Float: focused, or holding a value (placeholder hidden).

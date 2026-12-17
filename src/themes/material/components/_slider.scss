@@ -27,4 +27,7 @@ $tokens: (
 );
 
 // Motion slots: slot -> (duration role, easing role).
-$motion: ();
+$motion: (
+  // The handle's press narrowing keeps the timing it had (short4, standard).
+  "slider-thumb": ("motion-duration-short4", "motion-easing-standard"),
+);

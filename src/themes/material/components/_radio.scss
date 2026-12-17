@@ -7,6 +7,10 @@
 
 // Component tokens and build-time constants (see docs/theming.md).
 $tokens: (
+  // Constants: M3's radio dot grows from nothing (material-web radio; an
+  // exception to rule 4 in docs/motion.md) and does not fade.
+  "radio-dot-hidden-scale": 0,
+  "radio-dot-hidden-opacity": 1,
   "radio-size": #{fn.rem(20)},
   "radio-dot-size": #{fn.rem(10)},
 );

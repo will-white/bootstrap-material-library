@@ -14,6 +14,11 @@ $motion: (
   "bs-collapse": ("motion-duration-medium2", "motion-easing-standard"),
   "bs-modal": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
   "bs-offcanvas": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+  // Exits: emphasized accelerate, shorter than the entrance. The modal's
+  // dialog finishes within the .modal's own 150ms fade, which is what
+  // Bootstrap's JS waits for before hiding it.
+  "bs-modal-exit": ("motion-duration-short3", "motion-easing-emphasized-accelerate"),
+  "bs-offcanvas-exit": ("motion-duration-short4", "motion-easing-emphasized-accelerate"),
   // Loops; the placeholder doubles its slot's duration.
   "bs-placeholder-glow": ("motion-duration-extra-long4", "motion-easing-standard"),
   "bs-placeholder-wave": ("motion-duration-extra-long4", "motion-easing-linear"),
@@ -21,4 +26,5 @@ $motion: (
   "bs-carousel": ("motion-duration-long2", "motion-easing-emphasized"),
   "bs-carousel-fade": ("motion-duration-long2", "motion-easing-standard"),
   "bs-icon-link": ("motion-duration-short4", "motion-easing-standard"),
+  "bs-progress": ("motion-duration-short4", "motion-easing-standard"),
 );

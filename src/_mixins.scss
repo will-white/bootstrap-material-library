@@ -87,6 +87,18 @@
   }
 }
 
+// Hover that MOVES something (a nudge, a lift by translate): only where the
+// pointer is fine as well as able to hover, so a touch screen that emulates
+// hover never strands an element mid-move (motion rule 9). Colour-only hover
+// uses hover().
+@mixin hover-motion($selector: "&:hover") {
+  @media (hover: hover) and (pointer: fine) {
+    #{$selector} {
+      @content;
+    }
+  }
+}
+
 // Same guard for a selector that is not a plain parent suffix.
 @mixin hover-selector($selector) {
   @media (hover: hover) {
@@ -134,10 +146,20 @@
   }
   &:focus-visible {
     --_state-opacity: #{t.role("state-focus-opacity")};
+    @include keyboard-instant;
   }
   &:active {
     @include pressed-opacity;
   }
+}
+
+// Keyboard-driven changes do not animate (motion rule 2): include this on
+// the element whose transition should be instant while keyboard focus is
+// what changed it (the focus tint arriving, a tooltip revealed by Tab). It
+// sets the duration on that element only; a pseudo-element or child with its
+// own transition needs its own include. Leaving focus animates as usual.
+@mixin keyboard-instant {
+  transition-duration: 0s;
 }
 
 // The emphasis layer: a PERSISTENT tint on the container, composited UNDER
@@ -201,6 +223,10 @@
   }
   &:focus-within #{$child} {
     --_state-opacity: #{t.role("state-focus-opacity")};
+  }
+  // Own rule: a browser without :has() drops only this.
+  &:has(:focus-visible) #{$child} {
+    @include keyboard-instant;
   }
   &:active #{$child} {
     @include pressed-opacity;
@@ -836,37 +862,194 @@ $-own-pseudo-selectors: ();
 //   @include m.motion((background-color, color) "color", (border-radius) "press" "btn-shape");
 @mixin motion($groups...) {
   @media (prefers-reduced-motion: no-preference) {
-    @if list.length($groups) == 1 and list.length(list.nth(list.nth($groups, 1), 1)) >= 1 {
-      $g: list.nth($groups, 1);
-      $slot: null;
-      @if list.length($g) > 2 {
-        $slot: list.nth($g, 3);
-      }
-      $spec: t.motion(list.nth($g, 2), $slot);
-      transition-property: list.nth($g, 1);
-      transition-duration: list.nth($spec, 1);
-      transition-timing-function: list.nth($spec, 2);
-    } @else {
-      $props: ();
-      $durations: ();
-      $easings: ();
-      @each $g in $groups {
-        $slot: null;
-      @if list.length($g) > 2 {
-        $slot: list.nth($g, 3);
-      }
-        $spec: t.motion(list.nth($g, 2), $slot);
-        @each $property in list.nth($g, 1) {
-          $props: list.append($props, $property, comma);
-          $durations: list.append($durations, list.nth($spec, 1), comma);
-          $easings: list.append($easings, list.nth($spec, 2), comma);
-        }
-      }
-      transition-property: $props;
-      transition-duration: $durations;
-      transition-timing-function: $easings;
+    @include -transition($groups);
+  }
+  // Reduced motion keeps short colour and opacity changes and drops
+  // everything that moves: the calm properties of every group, on the
+  // theme's colour timing.
+  $calm: -calm-properties($groups);
+  @if list.length($calm) > 0 {
+    @media (prefers-reduced-motion: reduce) {
+      $group: list.append(list.append((), $calm, space), "color", space);
+      @include -transition(list.append((), $group, comma));
     }
   }
+}
+
+// Properties that change colour or opacity and never move or resize
+// anything: the only transitions reduced motion keeps.
+$-calm: (
+  color, background-color, border-color, outline-color, text-decoration-color,
+  fill, stroke, opacity, box-shadow, caret-color, accent-color,
+  // discrete: keeps a fading element rendered until its fade ends
+  content-visibility, visibility, display, overlay
+);
+
+@function -calm-properties($groups) {
+  $calm: ();
+  @each $g in $groups {
+    @each $property in list.nth($g, 1) {
+      @if list.index($-calm, $property) != null and list.index($calm, $property) == null {
+        $calm: list.append($calm, $property, comma);
+      }
+    }
+  }
+  @return $calm;
+}
+
+// A group's (duration, easing).
+@function -group-spec($g) {
+  $slot: null;
+  @if list.length($g) > 2 {
+    $slot: list.nth($g, 3);
+  }
+  @return t.motion(list.nth($g, 2), $slot);
+}
+
+// transition-property / -duration / -timing-function for a list of groups.
+// One group emits single values; several emit one entry per property.
+@mixin -transition($groups) {
+  @if list.length($groups) == 1 and list.length(list.nth(list.nth($groups, 1), 1)) >= 1 {
+    $g: list.nth($groups, 1);
+    $spec: -group-spec($g);
+    transition-property: list.nth($g, 1);
+    transition-duration: list.nth($spec, 1);
+    transition-timing-function: list.nth($spec, 2);
+  } @else {
+    $props: ();
+    $durations: ();
+    $easings: ();
+    @each $g in $groups {
+      $spec: -group-spec($g);
+      @each $property in list.nth($g, 1) {
+        $props: list.append($props, $property, comma);
+        $durations: list.append($durations, list.nth($spec, 1), comma);
+        $easings: list.append($easings, list.nth($spec, 2), comma);
+      }
+    }
+    transition-property: $props;
+    transition-duration: $durations;
+    transition-timing-function: $easings;
+  }
+}
+
+// --- surface enter / exit ------------------------------------------------------
+//
+// Motion for a surface that opens and closes in the top layer (<dialog>,
+// [popover]): it enters from $hidden and leaves back to $hidden, so the exit
+// retraces the entrance. The closed state carries the exit timing (the
+// "exit" role, slot "<slot>-exit"); the open state ($open) carries the enter
+// timing (role "enter", slot $slot, or $enter groups for per-property
+// timing). display and overlay transition discretely so the surface stays
+// rendered, and in the top layer, until its exit has played.
+// Reduced motion keeps a short opacity fade (the "color" role) and no
+// movement.
+//   $hidden  map of property -> closed value, e.g. (opacity: 0, translate: 0 1rem)
+//   $open    the open-state selector: "&[open]", "&:popover-open"
+//   $scrim   also fade the ::backdrop with the surface
+@mixin surface-motion($slot, $hidden, $open: "&[open]", $enter: null, $scrim: false) {
+  $props: map.keys($hidden);
+  $discrete: (display, overlay);
+  $enter-groups: $enter or ((list.join($props, (), comma) "enter" $slot),);
+  $exit-spec: t.motion("exit", "#{$slot}-exit");
+  $calm: t.motion("color");
+
+  @media (prefers-reduced-motion: no-preference) {
+    @each $p, $v in $hidden {
+      #{$p}: $v;
+    }
+    transition-property: list.join($props, $discrete, comma);
+    transition-duration: list.nth($exit-spec, 1);
+    transition-timing-function: list.nth($exit-spec, 2);
+    transition-behavior: allow-discrete;
+
+    #{$open} {
+      @each $p, $v in $hidden {
+        #{$p}: -rest($p);
+      }
+      @include -transition(list.append($enter-groups, ($discrete "enter" $slot), comma));
+      transition-behavior: allow-discrete;
+
+      @starting-style {
+        @each $p, $v in $hidden {
+          #{$p}: $v;
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: #{t.role("opacity-hidden")};
+    transition-property: opacity, display, overlay;
+    transition-duration: list.nth($calm, 1);
+    transition-timing-function: list.nth($calm, 2);
+    transition-behavior: allow-discrete;
+
+    #{$open} {
+      opacity: #{t.role("opacity-full")};
+
+      @starting-style {
+        opacity: #{t.role("opacity-hidden")};
+      }
+    }
+  }
+
+  @if $scrim {
+    &::backdrop {
+      opacity: #{t.role("opacity-hidden")};
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &::backdrop {
+        transition-duration: list.nth($exit-spec, 1);
+        transition-timing-function: list.nth($exit-spec, 2);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &::backdrop {
+        transition-duration: list.nth($calm, 1);
+        transition-timing-function: list.nth($calm, 2);
+      }
+    }
+    #{$open}::backdrop {
+      opacity: #{t.role("opacity-full")};
+      @starting-style {
+        opacity: #{t.role("opacity-hidden")};
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #{$open}::backdrop {
+        $enter-spec: -group-spec(list.nth($enter-groups, 1));
+        transition-duration: list.nth($enter-spec, 1);
+        transition-timing-function: list.nth($enter-spec, 2);
+      }
+    }
+  }
+}
+
+// +1 in left-to-right text, -1 in right-to-left: multiply an inline-axis
+// translate by it. Set by inline-sign on the element (:dir() where
+// supported; without it the value stays 1, the left-to-right travel).
+$inline-sign: var(--_inline-sign, 1);
+@mixin inline-sign {
+  &:dir(rtl) {
+    --_inline-sign: -1;
+  }
+}
+
+// The resting value of a property a surface animates.
+@function -rest($property) {
+  @if $property == opacity {
+    @return t.role("opacity-full");
+  }
+  @if $property == scale {
+    @return 1;
+  }
+  @if $property == translate {
+    @return 0 0;
+  }
+  @error "surface-motion: no resting value for #{$property}";
 }
 
 @mixin reduced-motion-off {

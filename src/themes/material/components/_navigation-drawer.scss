@@ -15,4 +15,5 @@ $tokens: (
 $motion: (
   // The modal drawer (and the modal rail) slides in: medium2, emphasized decelerate.
   "modal-drawer": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+  "modal-drawer-exit": ("motion-duration-short4", "motion-easing-emphasized-accelerate"),
 );

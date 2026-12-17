@@ -144,22 +144,15 @@ $tokens: (
   }
 }
 
-// Entry motion for the open stack (same recipe as the menu). Include only
-// on a selector that stands alone: :popover-open never shares a list.
+// Enter and exit for the open stack: it rises into place, fading, and
+// settles back down on close, faster. Include on the closed [popover]
+// selector (the open state is its own :popover-open rule).
 @mixin popover-entry {
-  @media (prefers-reduced-motion: no-preference) {
-    opacity: #{t.role("opacity-full")};
-    translate: 0 0;
-    transition-property: opacity, translate;
-    transition-duration: #{m.duration("enter", "fab-menu")};
-    transition-timing-function: #{m.easing("enter", "fab-menu")};
-    transition-behavior: allow-discrete;
-
-    @starting-style {
-      opacity: #{t.role("opacity-hidden")};
-      translate: 0 #{t.role("space-1")};
-    }
-  }
+  @include m.surface-motion(
+    "fab-menu",
+    (opacity: #{t.role("opacity-hidden")}, translate: 0 #{t.role("space-1")}),
+    $open: "&:popover-open"
+  );
 }
 
 // One item: an extended-fab-like pill (<button> or <a>), state-layered.
@@ -248,7 +241,7 @@ $tokens: (
     }
   }
 
-  .#{$p}-fab-menu__items[popover]:popover-open {
+  .#{$p}-fab-menu__items[popover] {
     @include popover-entry;
   }
 

@@ -13,4 +13,6 @@ $tokens: (
 // Motion slots: slot -> (duration role, easing role).
 $motion: (
   "fab-menu": ("motion-duration-short4", "motion-easing-emphasized-decelerate"),
+  // Exit: emphasized accelerate, one rung shorter than the entrance.
+  "fab-menu-exit": ("motion-duration-short3", "motion-easing-emphasized-accelerate"),
 );

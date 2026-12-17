@@ -40,8 +40,8 @@
 //   <section class="m3-motion-shared-x m3-motion--reverse">...</section>  (back)
 //   <section class="m3-motion-shared-x-out">...</section>
 //
-// Every pattern sits behind `prefers-reduced-motion: no-preference`; with
-// reduced motion the element simply appears.
+// The patterns' travel and scale sit behind `prefers-reduced-motion:
+// no-preference`; with reduced motion each one is a short cross-fade.
 // ============================================================================
 
 @use "../config" as c;
@@ -278,6 +278,33 @@ $split: 30%;
 
     .#{$p}-motion-fade-out {
 @include -pattern("fade-out", $role: "exit", $slot: "pattern-fade-out");
+    }
+  }
+
+  // Reduced motion: every pattern becomes a short cross-fade with no travel
+  // or scale. It still animates, so `animationend` -- the documented cue for
+  // removing the outgoing element -- still fires.
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes #{$p}-motion-calm-in {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes #{$p}-motion-calm-out {
+      to {
+        opacity: 0;
+      }
+    }
+
+    @each $pattern in ("fade-through", "shared-x", "shared-y", "shared-z", "fade") {
+      .#{$p}-motion-#{$pattern} {
+        animation: #{$p}-motion-calm-in m.duration("color") m.easing("color") both;
+      }
+
+      .#{$p}-motion-#{$pattern}-out {
+        animation: #{$p}-motion-calm-out m.duration("color") m.easing("color") both;
+      }
     }
   }
 

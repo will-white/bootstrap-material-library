@@ -7,9 +7,18 @@
 
 // Component tokens and build-time constants (see docs/theming.md).
 $tokens: (
+  // MDC's tooltip show delay (material-components-web mdc-tooltip
+  // SHOW_DELAY_MS = 500).
+  "tooltip-show-delay": 500ms,
   "tooltip-max-width": #{fn.rem(200)},
   "tooltip-rich-max-width": #{fn.rem(320)},
 );
 
 // Motion slots: slot -> (duration role, easing role).
-$motion: ();
+$motion: (
+  // Enter keeps the fade the tooltip had (short4, standard); the exit is
+  // faster, on the accelerate curve (MDC fades a tooltip out in about half
+  // its fade-in).
+  "tooltip": ("motion-duration-short4", "motion-easing-standard"),
+  "tooltip-exit": ("motion-duration-short2", "motion-easing-standard-accelerate"),
+);

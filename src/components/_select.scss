@@ -136,25 +136,9 @@ $tokens: (
       max-inline-size: #{menu.v("menu-max-width")};
       @include m.elevation(2);
 
-      @media (prefers-reduced-motion: no-preference) {
-        opacity: #{t.role("opacity-full")};
-        translate: 0 0;
-        transition-property: opacity, translate, display, overlay;
-        transition-duration: #{m.duration("enter", "popover-fade")},
-          #{m.duration("enter", "popover-move")},
-          #{m.duration("enter", "popover-move")},
-          #{m.duration("enter", "popover-move")};
-        transition-timing-function: #{m.easing("enter", "popover-fade")},
-          #{m.easing("enter", "popover-move")},
-          #{m.easing("enter", "popover-move")},
-          #{m.easing("enter", "popover-move")};
-        transition-behavior: allow-discrete;
-
-        @starting-style {
-          opacity: #{t.role("opacity-hidden")};
-          translate: 0 calc(-1 * #{t.role("space-1")});
-        }
-      }
+      // The menu's enter and exit: drops in from just above and leaves the
+      // same way, faster.
+      @include menu.popover-entry;
     }
 
     // The CSS-drawn chevron on the control stays; the UA glyph goes.

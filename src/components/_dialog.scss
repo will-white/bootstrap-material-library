@@ -101,22 +101,13 @@ $tokens: (
     @include backdrop-fill;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition-property: opacity, translate, display, overlay;
-    transition-duration: #{m.duration("enter", "dialog")};
-    transition-timing-function: #{m.easing("enter", "dialog")};
-    transition-behavior: allow-discrete;
-
-    &[open] {
-      opacity: #{t.role("opacity-full")};
-      translate: 0 0;
-
-      @starting-style {
-        opacity: #{t.role("opacity-hidden")};
-        translate: 0 #{t.role("space-3")};
-      }
-    }
-  }
+  // Enters rising and fading in; leaves the same way, faster; the scrim
+  // fades with it.
+  @include m.surface-motion(
+    "dialog",
+    (opacity: #{t.role("opacity-hidden")}, translate: 0 #{t.role("space-3")}),
+    $scrim: true
+  );
 }
 
 // The M3 scrim, reused by Bootstrap's .modal-backdrop and .offcanvas-backdrop.

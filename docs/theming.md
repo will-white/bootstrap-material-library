@@ -108,18 +108,32 @@ component used before the split:
 | `dialog`, `modal-drawer` | enter | medium2, emphasized decelerate |
 | `sheet` | enter | medium4, emphasized decelerate |
 | `fab-menu` | enter | short4, emphasized decelerate |
-| `popover-fade` / `popover-move` | enter | fast effects / default spatial spring (menu, select) |
-| `radio-dot` | enter | short3, emphasized decelerate |
-| `field-label` | color | short3, standard |
+| `popover-fade` / `popover-move` | enter | fast effects / default spatial spring (menu, select, colour palette) |
+| `dialog-exit`, `sheet-exit`, `modal-drawer-exit` | exit | short4, emphasized accelerate |
+| `fab-menu-exit` | exit | short3, emphasized accelerate |
+| `popover-exit` | exit | fast effects spring |
+| `tooltip` / `tooltip-exit` | enter / exit | short4, standard / short2, standard accelerate |
+| `radio-dot` | move | short3, emphasized decelerate |
+| `field-label` | move | short3, standard (the label's translate and scale) |
+| `slider-thumb` | press | short4, standard |
+| `dial-hand` | move | short4, standard (time picker) |
 | `icon-turn` | move | fast spatial spring (chevrons) |
 | `switch-handle` | move | fast spatial spring |
 | `progress-*`, `loading-*`, `bs-placeholder-*`, `bs-progress-stripes` | loop | extra-long2/4 on standard or linear |
 | `pattern`, `pattern-out`, `pattern-fade`, `pattern-fade-out`, `view-transition` | enter / exit / move | M3 transition patterns |
-| `bs-fade`, `bs-collapse`, `bs-modal`, `bs-offcanvas`, `bs-carousel`, `bs-carousel-fade`, `bs-icon-link` | color / move / enter | Bootstrap compat timings |
+| `bs-fade`, `bs-collapse`, `bs-modal`, `bs-offcanvas`, `bs-carousel`, `bs-carousel-fade`, `bs-icon-link`, `bs-progress` | color / move / enter | Bootstrap compat timings |
+| `bs-modal-exit`, `bs-offcanvas-exit` | exit | short3 / short4, emphasized accelerate |
 | `spring-<name>` | move | each M3 Expressive spring (the public `m.transition($spring-properties)` and `m.spring-transition()` mixins) |
 
+Material also answers the roles themselves: `enter` medium2 emphasized
+decelerate, `exit` short4 emphasized accelerate, `loop` extra-long4 linear.
 Without a slot or role answer, a theme's role reads
-`motion-<role>-duration` / `motion-<role>-easing`. `docs/motion.md` has the
+`motion-<role>-duration` / `motion-<role>-easing`.
+
+Constants added for motion: `field-label-float-scale` (Material 0.75),
+`radio-dot-hidden-scale` / `radio-dot-hidden-opacity` (Material 0 / 1), and
+the component token `tooltip-show-delay` (Material 500ms; `null` shows at
+once). `docs/motion.md` has the
 rules every theme's values follow.
 
 ## Settings, not themes

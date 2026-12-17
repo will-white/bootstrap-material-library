@@ -15,4 +15,7 @@ $tokens: (
 $motion: (
   // Enter: medium2 on the emphasized decelerate curve.
   "dialog": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+  // Exit: M3's exiting elements take emphasized accelerate at a shorter
+  // duration (short4, 200ms against the 300ms entrance).
+  "dialog-exit": ("motion-duration-short4", "motion-easing-emphasized-accelerate"),
 );

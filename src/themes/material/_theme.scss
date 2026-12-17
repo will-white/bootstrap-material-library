@@ -34,6 +34,13 @@ $motion: (
   "press": ("motion-spring-fast-spatial-duration", "motion-spring-fast-spatial"),
   // Container-scale movement: the default spatial spring.
   "move": ("motion-spring-default-spatial-duration", "motion-spring-default-spatial"),
+  // Surfaces entering and leaving, and indeterminate loops (M3 "Easing and
+  // duration": emphasized decelerate for entering elements, emphasized
+  // accelerate and a shorter duration for exiting ones; linear for constant
+  // motion). Components route their own slots; these answer the rest.
+  "enter": ("motion-duration-medium2", "motion-easing-emphasized-decelerate"),
+  "exit": ("motion-duration-short4", "motion-easing-emphasized-accelerate"),
+  "loop": ("motion-duration-extra-long4", "motion-easing-linear"),
   // The opt-in theme transition (.m3-theme-transition): medium2, standard.
   "theme-transition": ("motion-duration-medium2", "motion-easing-standard"),
 );

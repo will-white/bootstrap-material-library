@@ -69,7 +69,8 @@ $tokens: (
     --_layer-color: #{v("radio-selected-state-layer-color")};
   }
 
-  // Selection dot, scaled in from the center when checked.
+  // Selection dot: grows in from the centre when checked, from the theme's
+  // hidden scale and opacity, and shrinks back out when unchecked.
   &::after {
     @include m.own-pseudo;
     content: "";
@@ -78,8 +79,9 @@ $tokens: (
     block-size: #{v("radio-dot-size")};
     border-radius: #{t.role("radius-pill")};
     background-color: #{v("radio-selected-color")};
-    scale: 0;
-    @include m.motion((scale) "enter" "radio-dot");
+    scale: t.constant("radio-dot-hidden-scale");
+    opacity: t.constant("radio-dot-hidden-opacity");
+    @include m.motion((scale, opacity) "move" "radio-dot");
   }
 
   &:checked {
@@ -92,6 +94,7 @@ $tokens: (
 
     &::after {
       scale: 1;
+      opacity: #{t.role("opacity-full")};
     }
   }
 

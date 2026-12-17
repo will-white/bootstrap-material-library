@@ -99,19 +99,14 @@ $tokens: (
     );
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    &[open] {
-      transition-property: translate, display, overlay;
-      transition-duration: #{m.duration("enter", "modal-drawer")};
-      transition-timing-function: #{m.easing("enter", "modal-drawer")};
-      transition-behavior: allow-discrete;
-      translate: 0 0;
-
-      @starting-style {
-        translate: -100% 0;
-      }
-    }
-  }
+  // Slides in from the leading edge and back out to it, faster; the scrim
+  // fades with it. In right-to-left text the leading edge is on the right.
+  @include m.inline-sign;
+  @include m.surface-motion(
+    "modal-drawer",
+    (translate: calc(-100% * #{m.$inline-sign}) 0),
+    $scrim: true
+  );
 }
 
 // One destination row (<a>). Full state system; the active row re-points

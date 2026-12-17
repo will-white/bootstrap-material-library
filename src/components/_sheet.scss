@@ -68,23 +68,10 @@ $tokens: (
   );
 }
 
-// Enter motion for the modal variants: discrete display/overlay transitions
-// keep the dialog in the top layer while it slides in from $start.
+// Enter and exit for the modal variants: the sheet slides in from $start
+// and leaves back to it, faster; the scrim fades with it.
 @mixin -modal-motion($start) {
-  @media (prefers-reduced-motion: no-preference) {
-    transition-property: translate, opacity, display, overlay;
-    transition-duration: #{m.duration("enter", "sheet")};
-    transition-timing-function: #{m.easing("enter", "sheet")};
-    transition-behavior: allow-discrete;
-
-    &[open] {
-      translate: 0 0;
-
-      @starting-style {
-        translate: $start;
-      }
-    }
-  }
+  @include m.surface-motion("sheet", (translate: $start), $scrim: true);
 }
 
 // Shared sheet surface (also included by the Bootstrap .offcanvas skin).
@@ -168,7 +155,9 @@ $tokens: (
     @include -scrim;
   }
 
-  @include -modal-motion((100% 0));
+  // In right-to-left text the trailing edge is on the left.
+  @include m.inline-sign;
+  @include -modal-motion((calc(100% * #{m.$inline-sign}) 0));
 }
 
 // Drag handle affordance at the top of a bottom sheet (visual only).

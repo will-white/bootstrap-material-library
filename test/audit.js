@@ -7,6 +7,7 @@
 //      on the $enable-bootstrap-important-parity build.
 // Fixtures: test/fixtures/sink.html (one of everything), hostile.css.
 const fs = require('fs');
+const { settle } = require('./lib/settle');
 const path = require('path');
 const sass = require('sass');
 const { launch, serve } = require('./lib/browser');
@@ -64,6 +65,7 @@ async function snapshot(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
   page.on('pageerror', (e) => console.error('page error', url, String(e)));
   await page.goto(url);
+  await settle(page);
   await page.waitForTimeout(150);
   const out = await page.evaluate((PROPS) => {
     const ctx = document.createElement('canvas').getContext('2d');

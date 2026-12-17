@@ -21,6 +21,7 @@
 // flattening the scale deletes the press and selection morph, which is what
 // the emphasis tokens exist to give back.
 const fs = require('fs');
+const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 
@@ -185,6 +186,7 @@ async function run() {
       reducedMotion: 'reduce',
     });
     await page.goto(`http://127.0.0.1:${server.port}/shape.html`);
+    await settle(page);
     r = await page.evaluate(
       ([slots, assignment, library]) => {
         const px = (v) => Math.round(parseFloat(v) * 100) / 100;

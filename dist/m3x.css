@@ -2485,6 +2485,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .fade {
+        transition-property: opacity;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .fade:not(.show) {
       opacity: var(--m3-sys-opacity-hidden);
     }
@@ -2557,6 +2564,7 @@
     }
     .btn:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .btn:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -2570,6 +2578,13 @@
         transition-property: background-color, color, box-shadow, border-color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -3039,6 +3054,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-group > .btn:has(+ .dropdown-toggle-split) {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (hover: hover) {
       .btn-group > .btn:has(+ .dropdown-toggle-split):hover {
         border-start-end-radius: var(--m3-split-button-inner-shape-active, var(--md-sys-shape-corner-medium));
@@ -3061,6 +3083,13 @@
         transition-property: background-color, color, box-shadow, border-color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-group > .btn.dropdown-toggle-split {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (hover: hover) {
@@ -3147,6 +3176,7 @@
     }
     .m3-toolbar--dense select.form-select:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-toolbar--dense select.form-select:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -3156,6 +3186,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-toolbar--dense select.form-select {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-toolbar--dense select.form-select {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -3189,17 +3226,42 @@
       }
       @media (prefers-reduced-motion: no-preference) {
         .m3-toolbar--dense select.form-select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          translate: 0 calc(-1 * var(--m3-sys-space-1));
+          transition-property: opacity, translate, display, overlay;
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+          transition-behavior: allow-discrete;
+        }
+        .m3-toolbar--dense select.form-select::picker(select):popover-open {
           opacity: var(--m3-sys-opacity-full);
           translate: 0 0;
           transition-property: opacity, translate, display, overlay;
-          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration);
-          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial);
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
           transition-behavior: allow-discrete;
         }
         @starting-style {
-          .m3-toolbar--dense select.form-select::picker(select) {
+          .m3-toolbar--dense select.form-select::picker(select):popover-open {
             opacity: var(--m3-sys-opacity-hidden);
             translate: 0 calc(-1 * var(--m3-sys-space-1));
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .m3-toolbar--dense select.form-select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          transition-property: opacity, display, overlay;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+          transition-behavior: allow-discrete;
+        }
+        .m3-toolbar--dense select.form-select::picker(select):popover-open {
+          opacity: var(--m3-sys-opacity-full);
+        }
+        @starting-style {
+          .m3-toolbar--dense select.form-select::picker(select):popover-open {
+            opacity: var(--m3-sys-opacity-hidden);
           }
         }
       }
@@ -3222,6 +3284,13 @@
         letter-spacing: var(--md-sys-typescale-label-large-tracking);
       }
       @media (prefers-reduced-motion: no-preference) {
+        .m3-toolbar--dense select.form-select option {
+          transition-property: background-color, color;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
         .m3-toolbar--dense select.form-select option {
           transition-property: background-color, color;
           transition-duration: var(--md-sys-motion-duration-short4);
@@ -3357,6 +3426,7 @@
     }
     .btn-close:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .btn-close:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -3382,6 +3452,13 @@
         transition-property: background-color, color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-close {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -3811,6 +3888,7 @@
     }
     .accordion-button:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .accordion-button:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -3820,6 +3898,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .accordion-button {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .accordion-button {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -3940,6 +4025,7 @@
     }
     .list-group-item-action:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .list-group-item-action:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -3949,6 +4035,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .list-group-item-action {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .list-group-item-action {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -4133,6 +4226,7 @@
     }
     .dropdown-item:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .dropdown-item:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -4142,6 +4236,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .dropdown-item {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .dropdown-item {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -4252,6 +4353,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-link {
+        transition-property: color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (hover: hover) {
       .nav-link:hover {
         color: var(--md-sys-color-on-surface);
@@ -4311,6 +4419,7 @@
     }
     .nav-tabs .nav-link:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .nav-tabs .nav-link:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -4320,6 +4429,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .nav-tabs .nav-link {
+        transition-property: color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .nav-tabs .nav-link {
         transition-property: color, background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -4377,6 +4493,7 @@
     }
     .nav-pills .nav-link:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .nav-pills .nav-link:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -4505,6 +4622,7 @@
     }
     .navbar-toggler:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .navbar-toggler:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -4530,6 +4648,13 @@
         transition-property: background-color, color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .navbar-toggler {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -4622,9 +4747,11 @@
       inline-size: auto;
       block-size: auto;
       visibility: visible;
+      opacity: var(--m3-sys-opacity-full);
       background-color: transparent;
       border: none;
       transform: none;
+      translate: none;
       box-shadow: none;
       transition: none;
     }
@@ -4659,9 +4786,11 @@
         inline-size: auto;
         block-size: auto;
         visibility: visible;
+        opacity: var(--m3-sys-opacity-full);
         background-color: transparent;
         border: none;
         transform: none;
+        translate: none;
         box-shadow: none;
         transition: none;
       }
@@ -4697,9 +4826,11 @@
         inline-size: auto;
         block-size: auto;
         visibility: visible;
+        opacity: var(--m3-sys-opacity-full);
         background-color: transparent;
         border: none;
         transform: none;
+        translate: none;
         box-shadow: none;
         transition: none;
       }
@@ -4735,9 +4866,11 @@
         inline-size: auto;
         block-size: auto;
         visibility: visible;
+        opacity: var(--m3-sys-opacity-full);
         background-color: transparent;
         border: none;
         transform: none;
+        translate: none;
         box-shadow: none;
         transition: none;
       }
@@ -4773,9 +4906,11 @@
         inline-size: auto;
         block-size: auto;
         visibility: visible;
+        opacity: var(--m3-sys-opacity-full);
         background-color: transparent;
         border: none;
         transform: none;
+        translate: none;
         box-shadow: none;
         transition: none;
       }
@@ -4811,9 +4946,11 @@
         inline-size: auto;
         block-size: auto;
         visibility: visible;
+        opacity: var(--m3-sys-opacity-full);
         background-color: transparent;
         border: none;
         transform: none;
+        translate: none;
         box-shadow: none;
         transition: none;
       }
@@ -4852,12 +4989,19 @@
     @media (prefers-reduced-motion: no-preference) {
       .modal.fade .modal-dialog {
         transition-property: translate;
-        transition-duration: var(--md-sys-motion-duration-medium2);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-duration: var(--md-sys-motion-duration-short3);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
       }
     }
     .modal.show .modal-dialog {
       translate: 0 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .modal.show .modal-dialog {
+        transition-property: translate;
+        transition-duration: var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+      }
     }
     .modal-dialog-centered {
       display: flex;
@@ -4975,25 +5119,62 @@
       max-inline-size: 100%;
       visibility: hidden;
     }
+    .offcanvas:dir(rtl) {
+      --_inline-sign: -1;
+    }
     @media (prefers-reduced-motion: no-preference) {
       .offcanvas {
         transition-property: translate, visibility;
-        transition-duration: var(--md-sys-motion-duration-medium2);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .offcanvas {
+        transition-property: visibility;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     .offcanvas.showing, .offcanvas.show:not(.hiding) {
       translate: 0 0;
       visibility: visible;
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .offcanvas.showing, .offcanvas.show:not(.hiding) {
+        transition-property: translate, visibility;
+        transition-duration: var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .offcanvas.showing, .offcanvas.show:not(.hiding) {
+        transition-property: visibility;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .offcanvas.showing, .offcanvas.hiding, .offcanvas.show {
       visibility: visible;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .offcanvas {
+        opacity: var(--m3-sys-opacity-hidden);
+      }
+      .offcanvas, .offcanvas.showing, .offcanvas.show:not(.hiding) {
+        transition-property: opacity, visibility;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+      .offcanvas.showing, .offcanvas.show:not(.hiding) {
+        opacity: var(--m3-sys-opacity-full);
+      }
     }
     .offcanvas-start {
       inset-block: var(--m3-sys-space-none);
       inset-inline-start: var(--m3-sys-space-none);
       inline-size: var(--m3-sheet-side-width, 20rem);
-      translate: -100% 0;
+      translate: calc(-100% * var(--_inline-sign, 1)) 0;
       border-start-end-radius: var(--md-sys-shape-corner-large);
       border-end-end-radius: var(--md-sys-shape-corner-large);
     }
@@ -5001,7 +5182,7 @@
       inset-block: var(--m3-sys-space-none);
       inset-inline-end: var(--m3-sys-space-none);
       inline-size: var(--m3-sheet-side-width, 20rem);
-      translate: 100% 0;
+      translate: calc(100% * var(--_inline-sign, 1)) 0;
       border-start-start-radius: var(--md-sys-shape-corner-large);
       border-end-start-radius: var(--md-sys-shape-corner-large);
     }
@@ -5097,6 +5278,7 @@
     }
     .page-link:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .page-link:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -5106,6 +5288,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .page-link {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .page-link {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -5381,6 +5570,9 @@
     .toast:not(.show) {
       display: none;
     }
+    .toast.showing {
+      opacity: var(--m3-sys-opacity-hidden);
+    }
     .toast-container {
       display: flex;
       flex-direction: column;
@@ -5583,6 +5775,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .form-control {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .form-control::placeholder {
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       opacity: var(--m3-sys-opacity-full);
@@ -5684,6 +5883,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .form-control-plaintext {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .form-control-plaintext::placeholder {
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       opacity: var(--m3-sys-opacity-full);
@@ -5776,6 +5982,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .form-select {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .form-select::placeholder {
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       opacity: var(--m3-sys-opacity-full);
@@ -5855,17 +6068,42 @@
       }
       @media (prefers-reduced-motion: no-preference) {
         .form-select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          translate: 0 calc(-1 * var(--m3-sys-space-1));
+          transition-property: opacity, translate, display, overlay;
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+          transition-behavior: allow-discrete;
+        }
+        .form-select::picker(select):popover-open {
           opacity: var(--m3-sys-opacity-full);
           translate: 0 0;
           transition-property: opacity, translate, display, overlay;
-          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration);
-          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial);
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
           transition-behavior: allow-discrete;
         }
         @starting-style {
-          .form-select::picker(select) {
+          .form-select::picker(select):popover-open {
             opacity: var(--m3-sys-opacity-hidden);
             translate: 0 calc(-1 * var(--m3-sys-space-1));
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .form-select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          transition-property: opacity, display, overlay;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+          transition-behavior: allow-discrete;
+        }
+        .form-select::picker(select):popover-open {
+          opacity: var(--m3-sys-opacity-full);
+        }
+        @starting-style {
+          .form-select::picker(select):popover-open {
+            opacity: var(--m3-sys-opacity-hidden);
           }
         }
       }
@@ -5888,6 +6126,13 @@
         letter-spacing: var(--md-sys-typescale-label-large-tracking);
       }
       @media (prefers-reduced-motion: no-preference) {
+        .form-select option {
+          transition-property: background-color, color;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
         .form-select option {
           transition-property: background-color, color;
           transition-duration: var(--md-sys-motion-duration-short4);
@@ -5987,6 +6232,13 @@
       flex: none;
     }
     @media (prefers-reduced-motion: no-preference) {
+      .form-check-input[type=checkbox] {
+        transition-property: background-color, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .form-check-input[type=checkbox] {
         transition-property: background-color, border-color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -6120,6 +6372,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .form-check-input[type=radio] {
+        transition-property: border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .form-check-input[type=radio] {
       position: relative;
     }
@@ -6171,12 +6430,20 @@
       border-radius: var(--m3-sys-shape-pill);
       background-color: var(--m3-radio-selected-color, var(--md-sys-color-primary));
       scale: 0;
+      opacity: 1;
     }
     @media (prefers-reduced-motion: no-preference) {
       .form-check-input[type=radio]::after {
-        transition-property: scale;
+        transition-property: scale, opacity;
         transition-duration: var(--md-sys-motion-duration-short3);
         transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .form-check-input[type=radio]::after {
+        transition-property: opacity;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     .form-check-input[type=radio]:checked {
@@ -6188,6 +6455,7 @@
     }
     .form-check-input[type=radio]:checked::after {
       scale: 1;
+      opacity: var(--m3-sys-opacity-full);
     }
     .form-check-input[type=radio]:disabled {
       cursor: not-allowed;
@@ -6243,6 +6511,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .form-switch .form-check-input {
+        transition-property: background-color, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .form-switch .form-check-input {
       position: relative;
     }
@@ -6259,6 +6534,12 @@
       --_handle: var(--m3-switch-handle-size, 1rem);
       --_overhang: var(--m3-sys-space-1);
       --_handle-x: calc(var(--m3-switch-height, 2rem) / 2 + var(--_overhang));
+      --_travel: 0px;
+    }
+    .form-switch .form-check-input:dir(rtl) {
+      --_inline-sign: -1;
+    }
+    .form-switch .form-check-input {
       --_layer-color: var(--m3-switch-state-layer-color, var(--md-sys-color-on-surface));
       --_layer-opacity: var(--md-sys-state-none);
     }
@@ -6270,14 +6551,21 @@
       border-radius: var(--m3-sys-shape-pill);
       background-color: var(--m3-switch-handle-color, var(--md-sys-color-outline));
       inset-block-start: 50%;
-      inset-inline-start: calc((var(--m3-switch-height, 2rem) - var(--_handle)) / 2 - var(--m3-sys-stroke-thick));
-      translate: 0 -50%;
+      inset-inline-start: calc(var(--m3-switch-height, 2rem) / 2 - var(--m3-sys-stroke-thick));
+      translate: calc((var(--_travel) - 50%) * var(--_inline-sign, 1)) -50%;
     }
     @media (prefers-reduced-motion: no-preference) {
       .form-switch .form-check-input::before {
-        transition-property: background-color, inset-inline-start, inline-size, block-size;
+        transition-property: background-color, translate, inline-size, block-size;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .form-switch .form-check-input::before {
+        transition-property: background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     .form-switch .form-check-input::after {
@@ -6320,9 +6608,11 @@
     .form-switch .form-check-input:checked:active {
       --_handle: var(--m3-switch-pressed-handle-size, 1.75rem);
     }
+    .form-switch .form-check-input:checked {
+      --_travel: calc(var(--m3-switch-width, 3.25rem) - var(--m3-switch-height, 2rem));
+    }
     .form-switch .form-check-input:checked::before {
       background-color: var(--m3-switch-selected-handle-color, var(--md-sys-color-on-primary));
-      inset-inline-start: calc(100% - var(--_handle) - (var(--m3-switch-height, 2rem) - var(--_handle)) / 2 + var(--m3-sys-stroke-thick));
     }
     @media (hover: hover) {
       .form-switch .form-check-input:checked:hover:not(:disabled)::before {
@@ -6458,6 +6748,13 @@
     @media (prefers-reduced-motion: no-preference) {
       .form-range::-webkit-slider-thumb {
         transition-property: inline-size, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .form-range::-webkit-slider-thumb {
+        transition-property: background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
@@ -6492,6 +6789,13 @@
     @media (prefers-reduced-motion: no-preference) {
       .form-range::-moz-range-thumb {
         transition-property: inline-size, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .form-range::-moz-range-thumb {
+        transition-property: background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
@@ -6582,6 +6886,7 @@
       inset-inline-start: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       inset-block-start: calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2);
       translate: 0 -50%;
+      scale: 1;
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       pointer-events: none;
       transform-origin: left top;
@@ -6593,41 +6898,36 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .form-floating > label {
-        transition-property: all;
-        transition-duration: var(--md-sys-motion-duration-short3);
+        transition-property: translate, scale, color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short3), var(--md-sys-motion-duration-short3), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .form-floating > label {
+        transition-property: color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
+    }
+    .form-floating > label:dir(rtl) {
+      transform-origin: right top;
     }
     .form-floating > label {
       z-index: var(--m3-sys-z-raised);
     }
     .form-floating > .form-control:focus + label {
-      inset-block-start: var(--m3-sys-space-2);
-      translate: 0 0;
-      font-family: var(--md-sys-typescale-body-small-font);
-      font-size: var(--md-sys-typescale-body-small-size);
-      line-height: var(--md-sys-typescale-body-small-line-height);
-      font-weight: var(--md-sys-typescale-body-small-weight);
-      letter-spacing: var(--md-sys-typescale-body-small-tracking);
+      translate: 0 calc(var(--m3-sys-space-2) - calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2));
+      scale: 0.75;
       color: var(--m3-field-focus-color, var(--md-sys-color-primary));
     }
     .form-floating > .form-control:not(:placeholder-shown) + label {
-      inset-block-start: var(--m3-sys-space-2);
-      translate: 0 0;
-      font-family: var(--md-sys-typescale-body-small-font);
-      font-size: var(--md-sys-typescale-body-small-size);
-      line-height: var(--md-sys-typescale-body-small-line-height);
-      font-weight: var(--md-sys-typescale-body-small-weight);
-      letter-spacing: var(--md-sys-typescale-body-small-tracking);
+      translate: 0 calc(var(--m3-sys-space-2) - calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2));
+      scale: 0.75;
     }
     .form-floating > .form-select + label {
-      inset-block-start: var(--m3-sys-space-2);
-      translate: 0 0;
-      font-family: var(--md-sys-typescale-body-small-font);
-      font-size: var(--md-sys-typescale-body-small-size);
-      line-height: var(--md-sys-typescale-body-small-line-height);
-      font-weight: var(--md-sys-typescale-body-small-weight);
-      letter-spacing: var(--md-sys-typescale-body-small-tracking);
+      translate: 0 calc(var(--m3-sys-space-2) - calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2));
+      scale: 0.75;
     }
     .invalid-feedback {
       display: none;
@@ -6744,6 +7044,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .carousel-fade .carousel-item {
+        transition-property: opacity;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .carousel-fade .carousel-item.active,
     .carousel-fade .carousel-item-next.carousel-item-start,
     .carousel-fade .carousel-item-prev.carousel-item-end {
@@ -6839,6 +7146,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .carousel-indicators [data-bs-target] {
+        transition-property: background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .carousel-indicators [data-bs-target] {
         transition-property: background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -8929,6 +9243,7 @@
     }
     .m3-btn:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-btn:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -8942,6 +9257,13 @@
         transition-property: background-color, color, box-shadow, border-color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-btn {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -9185,6 +9507,7 @@
     }
     .m3-icon-btn:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-icon-btn:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -9210,6 +9533,13 @@
         transition-property: background-color, color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-icon-btn {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -9395,6 +9725,7 @@
     }
     .m3-fab:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-fab:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -9404,6 +9735,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-fab {
+        transition-property: background-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-fab {
         transition-property: background-color, box-shadow;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -9612,6 +9950,13 @@
       background-color: color-mix(in srgb, var(--_state-color) var(--_state-opacity), var(--_container));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-segmented__segment .m3-segmented__label {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-segmented__segment .m3-segmented__label {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -9952,6 +10297,7 @@
     }
     .m3-snackbar__action:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-snackbar__action:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -9973,6 +10319,13 @@
       height: max(100%, var(--m3-sys-target-size));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-snackbar__action {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-snackbar__action {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -10024,6 +10377,7 @@
     }
     .m3-snackbar__close:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-snackbar__close:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -10051,6 +10405,13 @@
       height: max(100%, var(--m3-sys-target-size));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-snackbar__close {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-snackbar__close {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -10140,24 +10501,63 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .m3-tooltip-anchor > .m3-tooltip {
-        transition-property: opacity;
+        transition-property: opacity, visibility;
+        transition-duration: var(--md-sys-motion-duration-short2);
+        transition-timing-function: var(--md-sys-motion-easing-standard-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-tooltip-anchor > .m3-tooltip {
+        transition-property: opacity, visibility;
         transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
-    .m3-tooltip-anchor:hover > .m3-tooltip {
+    @media (hover: hover) {
+      .m3-tooltip-anchor:hover > .m3-tooltip {
+        opacity: var(--m3-sys-opacity-full);
+        visibility: visible;
+        transition-delay: var(--m3-tooltip-show-delay, 500ms);
+      }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .m3-tooltip-anchor:hover > .m3-tooltip {
+        transition-property: opacity, visibility;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: reduce) {
+      .m3-tooltip-anchor:hover > .m3-tooltip {
+        transition-property: opacity, visibility;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (hover: hover) {
+      .m3-tooltip-anchor:hover > .m3-tooltip--rich {
+        pointer-events: auto;
+      }
+    }
+    .m3-tooltip-anchor:has(:focus-visible) > .m3-tooltip {
       opacity: var(--m3-sys-opacity-full);
       visibility: visible;
+      transition-duration: 0s;
+      transition-delay: 0s;
     }
-    .m3-tooltip-anchor:focus-within > .m3-tooltip {
-      opacity: var(--m3-sys-opacity-full);
-      visibility: visible;
-    }
-    .m3-tooltip-anchor:hover > .m3-tooltip--rich {
+    .m3-tooltip-anchor:has(:focus-visible) > .m3-tooltip--rich {
       pointer-events: auto;
     }
-    .m3-tooltip-anchor:focus-within > .m3-tooltip--rich {
-      pointer-events: auto;
+    @supports not selector(:has(*)) {
+      .m3-tooltip-anchor:focus-within > .m3-tooltip {
+        opacity: var(--m3-sys-opacity-full);
+        visibility: visible;
+        transition-duration: 0s;
+        transition-delay: 0s;
+      }
+      .m3-tooltip-anchor:focus-within > .m3-tooltip--rich {
+        pointer-events: auto;
+      }
     }
     .m3-tooltip--floating {
       display: none;
@@ -10214,6 +10614,7 @@
     }
     .m3-card--interactive:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-card--interactive:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -10223,6 +10624,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-card--interactive {
+        transition-property: background-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-card--interactive {
         transition-property: background-color, box-shadow;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -10381,6 +10789,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-carousel__indicator {
+        transition-property: background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .m3-carousel__indicator.active, .m3-carousel__indicator[aria-current=true] {
       background-color: var(--m3-carousel-indicator-active-color, var(--md-sys-color-primary));
     }
@@ -10415,20 +10830,74 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .m3-dialog {
+        opacity: var(--m3-sys-opacity-hidden);
+        translate: 0 var(--m3-sys-space-3);
         transition-property: opacity, translate, display, overlay;
-        transition-duration: var(--md-sys-motion-duration-medium2);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
         transition-behavior: allow-discrete;
       }
       .m3-dialog[open] {
         opacity: var(--m3-sys-opacity-full);
         translate: 0 0;
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-dialog[open] {
           opacity: var(--m3-sys-opacity-hidden);
           translate: 0 var(--m3-sys-space-3);
         }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-dialog {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-dialog[open] {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-dialog[open] {
+          opacity: var(--m3-sys-opacity-hidden);
+        }
+      }
+    }
+    .m3-dialog::backdrop {
+      opacity: var(--m3-sys-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-dialog::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-dialog::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    .m3-dialog[open]::backdrop {
+      opacity: var(--m3-sys-opacity-full);
+    }
+    @starting-style {
+      .m3-dialog[open]::backdrop {
+        opacity: var(--m3-sys-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-dialog[open]::backdrop {
+        transition-duration: var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
       }
     }
     .m3-dialog--static {
@@ -10620,6 +11089,7 @@
     button.m3-list-item:focus-visible,
     .m3-list-item--interactive:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     a.m3-list-item:active,
     button.m3-list-item:active,
@@ -10633,6 +11103,15 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      a.m3-list-item,
+      button.m3-list-item,
+      .m3-list-item--interactive {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       a.m3-list-item,
       button.m3-list-item,
       .m3-list-item--interactive {
@@ -10835,18 +11314,71 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .m3-sheet--bottom {
-        transition-property: translate, opacity, display, overlay;
-        transition-duration: var(--md-sys-motion-duration-medium4);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        translate: 0 100%;
+        transition-property: translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
         transition-behavior: allow-discrete;
       }
       .m3-sheet--bottom[open] {
         translate: 0 0;
+        transition-property: translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-medium4), var(--md-sys-motion-duration-medium4), var(--md-sys-motion-duration-medium4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-sheet--bottom[open] {
           translate: 0 100%;
         }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-sheet--bottom {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-sheet--bottom[open] {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-sheet--bottom[open] {
+          opacity: var(--m3-sys-opacity-hidden);
+        }
+      }
+    }
+    .m3-sheet--bottom::backdrop {
+      opacity: var(--m3-sys-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-sheet--bottom::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-sheet--bottom::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    .m3-sheet--bottom[open]::backdrop {
+      opacity: var(--m3-sys-opacity-full);
+    }
+    @starting-style {
+      .m3-sheet--bottom[open]::backdrop {
+        opacity: var(--m3-sys-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-sheet--bottom[open]::backdrop {
+        transition-duration: var(--md-sys-motion-duration-medium4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
       }
     }
     .m3-sheet--side {
@@ -10880,20 +11412,76 @@
     .m3-sheet--side::backdrop {
       background-color: color-mix(in srgb, var(--md-sys-color-scrim) var(--m3-sys-opacity-scrim), transparent);
     }
+    .m3-sheet--side:dir(rtl) {
+      --_inline-sign: -1;
+    }
     @media (prefers-reduced-motion: no-preference) {
       .m3-sheet--side {
-        transition-property: translate, opacity, display, overlay;
-        transition-duration: var(--md-sys-motion-duration-medium4);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        translate: calc(100% * var(--_inline-sign, 1)) 0;
+        transition-property: translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
         transition-behavior: allow-discrete;
       }
       .m3-sheet--side[open] {
         translate: 0 0;
+        transition-property: translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-medium4), var(--md-sys-motion-duration-medium4), var(--md-sys-motion-duration-medium4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-sheet--side[open] {
-          translate: 100% 0;
+          translate: calc(100% * var(--_inline-sign, 1)) 0;
         }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-sheet--side {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-sheet--side[open] {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-sheet--side[open] {
+          opacity: var(--m3-sys-opacity-hidden);
+        }
+      }
+    }
+    .m3-sheet--side::backdrop {
+      opacity: var(--m3-sys-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-sheet--side::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-sheet--side::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    .m3-sheet--side[open]::backdrop {
+      opacity: var(--m3-sys-opacity-full);
+    }
+    @starting-style {
+      .m3-sheet--side[open]::backdrop {
+        opacity: var(--m3-sys-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-sheet--side[open]::backdrop {
+        transition-duration: var(--md-sys-motion-duration-medium4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
       }
     }
     .m3-sheet--side-standard {
@@ -10983,6 +11571,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-nav-bar__item {
+        transition-property: color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (hover: hover) {
       .m3-nav-bar__item:hover .m3-nav-bar__icon {
         --_state-opacity: var(--md-sys-state-hover-state-layer-opacity);
@@ -11014,6 +11609,13 @@
       background-color: color-mix(in srgb, var(--_state-color) var(--_state-opacity), var(--_container));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-nav-bar__icon {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-nav-bar__icon {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11072,18 +11674,76 @@
     .m3-drawer--modal::backdrop {
       background-color: color-mix(in srgb, var(--md-sys-color-scrim) var(--m3-sys-opacity-scrim), transparent);
     }
+    .m3-drawer--modal:dir(rtl) {
+      --_inline-sign: -1;
+    }
     @media (prefers-reduced-motion: no-preference) {
-      .m3-drawer--modal[open] {
+      .m3-drawer--modal {
+        translate: calc(-100% * var(--_inline-sign, 1)) 0;
         transition-property: translate, display, overlay;
-        transition-duration: var(--md-sys-motion-duration-medium2);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
         transition-behavior: allow-discrete;
+      }
+      .m3-drawer--modal[open] {
         translate: 0 0;
+        transition-property: translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-drawer--modal[open] {
-          translate: -100% 0;
+          translate: calc(-100% * var(--_inline-sign, 1)) 0;
         }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-drawer--modal {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-drawer--modal[open] {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-drawer--modal[open] {
+          opacity: var(--m3-sys-opacity-hidden);
+        }
+      }
+    }
+    .m3-drawer--modal::backdrop {
+      opacity: var(--m3-sys-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-drawer--modal::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-drawer--modal::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    .m3-drawer--modal[open]::backdrop {
+      opacity: var(--m3-sys-opacity-full);
+    }
+    @starting-style {
+      .m3-drawer--modal[open]::backdrop {
+        opacity: var(--m3-sys-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-drawer--modal[open]::backdrop {
+        transition-duration: var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
       }
     }
     .m3-drawer__item {
@@ -11116,6 +11776,7 @@
     }
     .m3-drawer__item:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-drawer__item:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -11125,6 +11786,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-drawer__item {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-drawer__item {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11205,6 +11873,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-rail__item {
+        transition-property: color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .m3-rail__item {
       --_state-opacity: var(--md-sys-state-none);
     }
@@ -11238,6 +11913,13 @@
       background-color: color-mix(in srgb, var(--_state-color) var(--_state-opacity, var(--md-sys-state-none)), var(--_container));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-rail__icon {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-rail__icon {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11289,6 +11971,13 @@
       letter-spacing: var(--md-sys-typescale-label-large-tracking);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-rail--expanded .m3-rail__item {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-rail--expanded .m3-rail__item {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11349,18 +12038,76 @@
     .m3-rail--modal::backdrop {
       background-color: color-mix(in srgb, var(--md-sys-color-scrim) var(--m3-sys-opacity-scrim), transparent);
     }
+    .m3-rail--modal:dir(rtl) {
+      --_inline-sign: -1;
+    }
     @media (prefers-reduced-motion: no-preference) {
-      .m3-rail--modal[open] {
+      .m3-rail--modal {
+        translate: calc(-100% * var(--_inline-sign, 1)) 0;
         transition-property: translate, display, overlay;
-        transition-duration: var(--md-sys-motion-duration-medium2);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
         transition-behavior: allow-discrete;
+      }
+      .m3-rail--modal[open] {
         translate: 0 0;
+        transition-property: translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-rail--modal[open] {
-          translate: -100% 0;
+          translate: calc(-100% * var(--_inline-sign, 1)) 0;
         }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-rail--modal {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-rail--modal[open] {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-rail--modal[open] {
+          opacity: var(--m3-sys-opacity-hidden);
+        }
+      }
+    }
+    .m3-rail--modal::backdrop {
+      opacity: var(--m3-sys-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-rail--modal::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-rail--modal::backdrop {
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    .m3-rail--modal[open]::backdrop {
+      opacity: var(--m3-sys-opacity-full);
+    }
+    @starting-style {
+      .m3-rail--modal[open]::backdrop {
+        opacity: var(--m3-sys-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .m3-rail--modal[open]::backdrop {
+        transition-duration: var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
       }
     }
     .m3-rail--modal .m3-rail__header {
@@ -11387,6 +12134,13 @@
       letter-spacing: var(--md-sys-typescale-label-large-tracking);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-rail--modal .m3-rail__item {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-rail--modal .m3-rail__item {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11456,6 +12210,7 @@
     }
     .m3-tabs__tab:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-tabs__tab:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -11465,6 +12220,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-tabs__tab {
+        transition-property: color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-tabs__tab {
         transition-property: color, background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11609,37 +12371,41 @@
       background-color: var(--m3-top-app-bar-scrolled-container-color, var(--md-sys-color-surface-container));
     }
     @supports (animation-timeline: scroll()) {
-      .m3-top-app-bar--sticky.m3-top-app-bar--medium {
-        overflow: clip;
-        animation-name: m3-top-app-bar-scroll, m3-top-app-bar-collapse;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(nearest block);
-        animation-range: 0 var(--m3-top-app-bar-scroll-range, 4rem), 0 calc(var(--m3-top-app-bar-height-medium, 7rem) - var(--m3-top-app-bar-height, 4rem));
-      }
-      .m3-top-app-bar--sticky.m3-top-app-bar--medium .m3-top-app-bar__title {
-        animation-name: m3-top-app-bar-title-fade;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(nearest block);
-        animation-range: 0 calc((var(--m3-top-app-bar-height-medium, 7rem) - var(--m3-top-app-bar-height, 4rem)) / 2);
+      @media (prefers-reduced-motion: no-preference) {
+        .m3-top-app-bar--sticky.m3-top-app-bar--medium {
+          overflow: clip;
+          animation-name: m3-top-app-bar-scroll, m3-top-app-bar-collapse;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: scroll(nearest block);
+          animation-range: 0 var(--m3-top-app-bar-scroll-range, 4rem), 0 calc(var(--m3-top-app-bar-height-medium, 7rem) - var(--m3-top-app-bar-height, 4rem));
+        }
+        .m3-top-app-bar--sticky.m3-top-app-bar--medium .m3-top-app-bar__title {
+          animation-name: m3-top-app-bar-title-fade;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: scroll(nearest block);
+          animation-range: 0 calc((var(--m3-top-app-bar-height-medium, 7rem) - var(--m3-top-app-bar-height, 4rem)) / 2);
+        }
       }
     }
     @supports (animation-timeline: scroll()) {
-      .m3-top-app-bar--sticky.m3-top-app-bar--large {
-        overflow: clip;
-        animation-name: m3-top-app-bar-scroll, m3-top-app-bar-collapse;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(nearest block);
-        animation-range: 0 var(--m3-top-app-bar-scroll-range, 4rem), 0 calc(var(--m3-top-app-bar-height-large, 9.5rem) - var(--m3-top-app-bar-height, 4rem));
-      }
-      .m3-top-app-bar--sticky.m3-top-app-bar--large .m3-top-app-bar__title {
-        animation-name: m3-top-app-bar-title-fade;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(nearest block);
-        animation-range: 0 calc((var(--m3-top-app-bar-height-large, 9.5rem) - var(--m3-top-app-bar-height, 4rem)) / 2);
+      @media (prefers-reduced-motion: no-preference) {
+        .m3-top-app-bar--sticky.m3-top-app-bar--large {
+          overflow: clip;
+          animation-name: m3-top-app-bar-scroll, m3-top-app-bar-collapse;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: scroll(nearest block);
+          animation-range: 0 var(--m3-top-app-bar-scroll-range, 4rem), 0 calc(var(--m3-top-app-bar-height-large, 9.5rem) - var(--m3-top-app-bar-height, 4rem));
+        }
+        .m3-top-app-bar--sticky.m3-top-app-bar--large .m3-top-app-bar__title {
+          animation-name: m3-top-app-bar-title-fade;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: scroll(nearest block);
+          animation-range: 0 calc((var(--m3-top-app-bar-height-large, 9.5rem) - var(--m3-top-app-bar-height, 4rem)) / 2);
+        }
       }
     }
     @keyframes m3-top-app-bar-scroll {
@@ -11697,6 +12463,13 @@
       flex: none;
     }
     @media (prefers-reduced-motion: no-preference) {
+      input[type=checkbox].m3-checkbox {
+        transition-property: background-color, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       input[type=checkbox].m3-checkbox {
         transition-property: background-color, border-color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -11830,6 +12603,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=radio].m3-radio {
+        transition-property: border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     input[type=radio].m3-radio {
       position: relative;
     }
@@ -11881,12 +12661,20 @@
       border-radius: var(--m3-sys-shape-pill);
       background-color: var(--m3-radio-selected-color, var(--md-sys-color-primary));
       scale: 0;
+      opacity: 1;
     }
     @media (prefers-reduced-motion: no-preference) {
       input[type=radio].m3-radio::after {
-        transition-property: scale;
+        transition-property: scale, opacity;
         transition-duration: var(--md-sys-motion-duration-short3);
         transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=radio].m3-radio::after {
+        transition-property: opacity;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     input[type=radio].m3-radio:checked {
@@ -11898,6 +12686,7 @@
     }
     input[type=radio].m3-radio:checked::after {
       scale: 1;
+      opacity: var(--m3-sys-opacity-full);
     }
     input[type=radio].m3-radio:disabled {
       cursor: not-allowed;
@@ -11944,6 +12733,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=checkbox].m3-switch {
+        transition-property: background-color, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     input[type=checkbox].m3-switch {
       position: relative;
     }
@@ -11960,6 +12756,12 @@
       --_handle: var(--m3-switch-handle-size, 1rem);
       --_overhang: var(--m3-sys-space-1);
       --_handle-x: calc(var(--m3-switch-height, 2rem) / 2 + var(--_overhang));
+      --_travel: 0px;
+    }
+    input[type=checkbox].m3-switch:dir(rtl) {
+      --_inline-sign: -1;
+    }
+    input[type=checkbox].m3-switch {
       --_layer-color: var(--m3-switch-state-layer-color, var(--md-sys-color-on-surface));
       --_layer-opacity: var(--md-sys-state-none);
     }
@@ -11971,14 +12773,21 @@
       border-radius: var(--m3-sys-shape-pill);
       background-color: var(--m3-switch-handle-color, var(--md-sys-color-outline));
       inset-block-start: 50%;
-      inset-inline-start: calc((var(--m3-switch-height, 2rem) - var(--_handle)) / 2 - var(--m3-sys-stroke-thick));
-      translate: 0 -50%;
+      inset-inline-start: calc(var(--m3-switch-height, 2rem) / 2 - var(--m3-sys-stroke-thick));
+      translate: calc((var(--_travel) - 50%) * var(--_inline-sign, 1)) -50%;
     }
     @media (prefers-reduced-motion: no-preference) {
       input[type=checkbox].m3-switch::before {
-        transition-property: background-color, inset-inline-start, inline-size, block-size;
+        transition-property: background-color, translate, inline-size, block-size;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-spatial-duration), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-spatial), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=checkbox].m3-switch::before {
+        transition-property: background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     input[type=checkbox].m3-switch::after {
@@ -12021,9 +12830,11 @@
     input[type=checkbox].m3-switch:checked:active {
       --_handle: var(--m3-switch-pressed-handle-size, 1.75rem);
     }
+    input[type=checkbox].m3-switch:checked {
+      --_travel: calc(var(--m3-switch-width, 3.25rem) - var(--m3-switch-height, 2rem));
+    }
     input[type=checkbox].m3-switch:checked::before {
       background-color: var(--m3-switch-selected-handle-color, var(--md-sys-color-on-primary));
-      inset-inline-start: calc(100% - var(--_handle) - (var(--m3-switch-height, 2rem) - var(--_handle)) / 2 + var(--m3-sys-stroke-thick));
     }
     @media (hover: hover) {
       input[type=checkbox].m3-switch:checked:hover:not(:disabled)::before {
@@ -12107,6 +12918,7 @@
     }
     .m3-chip--assist:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-chip--assist:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -12116,6 +12928,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-chip--assist {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-chip--assist {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -12152,6 +12971,7 @@
     }
     .m3-chip--suggestion:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-chip--suggestion:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -12161,6 +12981,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-chip--suggestion {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-chip--suggestion {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -12228,6 +13055,13 @@
       background-color: color-mix(in srgb, var(--_state-color) var(--_state-opacity), var(--_container));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-chip--filter .m3-chip__label {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-chip--filter .m3-chip__label {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -12324,6 +13158,13 @@
       background-color: color-mix(in srgb, var(--_state-color) var(--_state-opacity), var(--_container));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-chip--input .m3-chip__label {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-chip--input .m3-chip__label {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -12479,6 +13320,7 @@
     }
     .m3-menu__item:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-menu__item:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -12488,6 +13330,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-menu__item {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-menu__item {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -12571,18 +13420,43 @@
       }
     }
     @media (prefers-reduced-motion: no-preference) {
-      .m3-menu[popover]:popover-open {
+      .m3-menu[popover]:not(.m3-menu--static) {
+        opacity: var(--m3-sys-opacity-hidden);
+        translate: 0 calc(-1 * var(--m3-sys-space-1));
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+        transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+        transition-behavior: allow-discrete;
+      }
+      .m3-menu[popover]:not(.m3-menu--static):popover-open {
         opacity: var(--m3-sys-opacity-full);
         translate: 0 0;
-        transition-property: opacity, translate;
-        transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration);
-        transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial);
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
         transition-behavior: allow-discrete;
       }
       @starting-style {
-        .m3-menu[popover]:popover-open {
+        .m3-menu[popover]:not(.m3-menu--static):popover-open {
           opacity: var(--m3-sys-opacity-hidden);
           translate: 0 calc(-1 * var(--m3-sys-space-1));
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-menu[popover]:not(.m3-menu--static) {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-menu[popover]:not(.m3-menu--static):popover-open {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-menu[popover]:not(.m3-menu--static):popover-open {
+          opacity: var(--m3-sys-opacity-hidden);
         }
       }
     }
@@ -12693,6 +13567,13 @@
     @media (prefers-reduced-motion: no-preference) {
       input[type=range].m3-slider::-webkit-slider-thumb {
         transition-property: inline-size, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=range].m3-slider::-webkit-slider-thumb {
+        transition-property: background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
@@ -12727,6 +13608,13 @@
     @media (prefers-reduced-motion: no-preference) {
       input[type=range].m3-slider::-moz-range-thumb {
         transition-property: inline-size, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=range].m3-slider::-moz-range-thumb {
+        transition-property: background-color;
         transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
@@ -12810,6 +13698,13 @@
       letter-spacing: var(--md-sys-typescale-label-large-tracking);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-slider__label {
+        transition-property: opacity;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-slider__label {
         transition-property: opacity;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -12949,6 +13844,17 @@
       letter-spacing: var(--md-sys-typescale-body-large-tracking);
     }
     @media (prefers-reduced-motion: no-preference) {
+      input[type=date].m3-datetime,
+      input[type=time].m3-datetime,
+      input[type=datetime-local].m3-datetime,
+      input[type=month].m3-datetime,
+      input[type=week].m3-datetime {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       input[type=date].m3-datetime,
       input[type=time].m3-datetime,
       input[type=datetime-local].m3-datetime,
@@ -13192,6 +14098,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-field__input {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .m3-field__input::placeholder {
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       opacity: var(--m3-sys-opacity-full);
@@ -13329,6 +14242,7 @@
       inset-inline-start: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       inset-block-start: calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2);
       translate: 0 -50%;
+      scale: 1;
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       pointer-events: none;
       transform-origin: left top;
@@ -13340,32 +14254,38 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .m3-field__label {
-        transition-property: all;
-        transition-duration: var(--md-sys-motion-duration-short3);
+        transition-property: translate, scale, color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short3), var(--md-sys-motion-duration-short3), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-field__label {
+        transition-property: color, background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    .m3-field__label:dir(rtl) {
+      transform-origin: right top;
+    }
+    .m3-field__label:dir(rtl) {
+      --_inline-sign: -1;
+    }
+    .m3-field--outlined .m3-field__label {
+      padding-inline: var(--m3-sys-space-1);
+      margin-inline-start: calc(-1 * var(--m3-sys-space-1));
+    }
     .m3-field--filled .m3-field__input:focus + .m3-field__label,
     .m3-field--filled .m3-field__input:not(:placeholder-shown) + .m3-field__label {
-      inset-block-start: var(--m3-sys-space-2);
-      translate: 0 0;
-      font-family: var(--md-sys-typescale-body-small-font);
-      font-size: var(--md-sys-typescale-body-small-size);
-      line-height: var(--md-sys-typescale-body-small-line-height);
-      font-weight: var(--md-sys-typescale-body-small-weight);
-      letter-spacing: var(--md-sys-typescale-body-small-tracking);
+      translate: 0 calc(var(--m3-sys-space-2) - calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2));
+      scale: 0.75;
     }
     .m3-field--outlined .m3-field__input:focus + .m3-field__label,
     .m3-field--outlined .m3-field__input:not(:placeholder-shown) + .m3-field__label {
-      inset-block-start: var(--m3-sys-space-none);
-      translate: 0 -50%;
-      padding-inline: var(--m3-sys-space-1);
+      translate: calc(var(--m3-sys-space-1) * var(--_inline-sign, 1)) calc(-1 * calc((var(--m3-field-height, 3.5rem) + var(--m3-sys-density) * var(--m3-sys-density-step)) / 2) - 0.75 * 50%);
+      scale: 0.75;
       background-color: var(--m3-field-label-bg, var(--md-sys-color-surface));
-      font-family: var(--md-sys-typescale-body-small-font);
-      font-size: var(--md-sys-typescale-body-small-size);
-      line-height: var(--md-sys-typescale-body-small-line-height);
-      font-weight: var(--md-sys-typescale-body-small-weight);
-      letter-spacing: var(--md-sys-typescale-body-small-tracking);
     }
     .m3-field__input:focus + .m3-field__label {
       color: var(--m3-field-focus-color, var(--md-sys-color-primary));
@@ -13531,6 +14451,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-search {
+        transition-property: background-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (hover: hover) {
       .m3-search:hover {
         background-color: color-mix(in srgb, var(--m3-search-content-color, var(--md-sys-color-on-surface)) var(--md-sys-state-hover-state-layer-opacity), var(--m3-search-container-color, var(--md-sys-color-surface-container-high)));
@@ -13655,6 +14582,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      select.m3-select {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     select.m3-select::placeholder {
       color: var(--m3-field-label-color, var(--md-sys-color-on-surface-variant));
       opacity: var(--m3-sys-opacity-full);
@@ -13734,17 +14668,42 @@
       }
       @media (prefers-reduced-motion: no-preference) {
         select.m3-select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          translate: 0 calc(-1 * var(--m3-sys-space-1));
+          transition-property: opacity, translate, display, overlay;
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+          transition-behavior: allow-discrete;
+        }
+        select.m3-select::picker(select):popover-open {
           opacity: var(--m3-sys-opacity-full);
           translate: 0 0;
           transition-property: opacity, translate, display, overlay;
-          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration);
-          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial);
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
           transition-behavior: allow-discrete;
         }
         @starting-style {
-          select.m3-select::picker(select) {
+          select.m3-select::picker(select):popover-open {
             opacity: var(--m3-sys-opacity-hidden);
             translate: 0 calc(-1 * var(--m3-sys-space-1));
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        select.m3-select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          transition-property: opacity, display, overlay;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+          transition-behavior: allow-discrete;
+        }
+        select.m3-select::picker(select):popover-open {
+          opacity: var(--m3-sys-opacity-full);
+        }
+        @starting-style {
+          select.m3-select::picker(select):popover-open {
+            opacity: var(--m3-sys-opacity-hidden);
           }
         }
       }
@@ -13767,6 +14726,13 @@
         letter-spacing: var(--md-sys-typescale-label-large-tracking);
       }
       @media (prefers-reduced-motion: no-preference) {
+        select.m3-select option {
+          transition-property: background-color, color;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
         select.m3-select option {
           transition-property: background-color, color;
           transition-duration: var(--md-sys-motion-duration-short4);
@@ -13891,6 +14857,13 @@
       box-shadow: var(--md-sys-elevation-3);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-toolbar {
+        transition-property: background-color, color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-toolbar {
         transition-property: background-color, color, box-shadow;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -14075,6 +15048,7 @@
     }
     .m3-toolbar__dropdown:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-toolbar__dropdown:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -14088,6 +15062,13 @@
         transition-property: background-color, color, box-shadow, border-color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-toolbar__dropdown {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -14210,6 +15191,7 @@
     }
     select.m3-toolbar__select:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     select.m3-toolbar__select:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -14219,6 +15201,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      select.m3-toolbar__select {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       select.m3-toolbar__select {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -14252,17 +15241,42 @@
       }
       @media (prefers-reduced-motion: no-preference) {
         select.m3-toolbar__select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          translate: 0 calc(-1 * var(--m3-sys-space-1));
+          transition-property: opacity, translate, display, overlay;
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+          transition-behavior: allow-discrete;
+        }
+        select.m3-toolbar__select::picker(select):popover-open {
           opacity: var(--m3-sys-opacity-full);
           translate: 0 0;
           transition-property: opacity, translate, display, overlay;
-          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-spring-default-spatial-duration);
-          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-spatial);
+          transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+          transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
           transition-behavior: allow-discrete;
         }
         @starting-style {
-          select.m3-toolbar__select::picker(select) {
+          select.m3-toolbar__select::picker(select):popover-open {
             opacity: var(--m3-sys-opacity-hidden);
             translate: 0 calc(-1 * var(--m3-sys-space-1));
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        select.m3-toolbar__select::picker(select) {
+          opacity: var(--m3-sys-opacity-hidden);
+          transition-property: opacity, display, overlay;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+          transition-behavior: allow-discrete;
+        }
+        select.m3-toolbar__select::picker(select):popover-open {
+          opacity: var(--m3-sys-opacity-full);
+        }
+        @starting-style {
+          select.m3-toolbar__select::picker(select):popover-open {
+            opacity: var(--m3-sys-opacity-hidden);
           }
         }
       }
@@ -14285,6 +15299,13 @@
         letter-spacing: var(--md-sys-typescale-label-large-tracking);
       }
       @media (prefers-reduced-motion: no-preference) {
+        select.m3-toolbar__select option {
+          transition-property: background-color, color;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
         select.m3-toolbar__select option {
           transition-property: background-color, color;
           transition-duration: var(--md-sys-motion-duration-short4);
@@ -14381,6 +15402,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-toolbar__stepper-input {
+        transition-property: border-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .m3-toolbar__stepper-input::-webkit-inner-spin-button, .m3-toolbar__stepper-input::-webkit-outer-spin-button {
       appearance: none;
       margin: var(--m3-sys-space-none);
@@ -14441,17 +15469,42 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .m3-toolbar__choice[open] > .m3-menu:not([popover]) {
+        opacity: var(--m3-sys-opacity-hidden);
+        translate: 0 calc(-1 * var(--m3-sys-space-1));
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+        transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+        transition-behavior: allow-discrete;
+      }
+      .m3-toolbar__choice[open] > .m3-menu:not([popover]):popover-open {
         opacity: var(--m3-sys-opacity-full);
         translate: 0 0;
-        transition-property: opacity, translate;
-        transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration);
-        transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial);
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
         transition-behavior: allow-discrete;
       }
       @starting-style {
-        .m3-toolbar__choice[open] > .m3-menu:not([popover]) {
+        .m3-toolbar__choice[open] > .m3-menu:not([popover]):popover-open {
           opacity: var(--m3-sys-opacity-hidden);
           translate: 0 calc(-1 * var(--m3-sys-space-1));
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-toolbar__choice[open] > .m3-menu:not([popover]) {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-toolbar__choice[open] > .m3-menu:not([popover]):popover-open {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-toolbar__choice[open] > .m3-menu:not([popover]):popover-open {
+          opacity: var(--m3-sys-opacity-hidden);
         }
       }
     }
@@ -14916,6 +15969,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-split-button__action {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (hover: hover) {
       .m3-split-button__action:hover {
         border-start-end-radius: var(--m3-split-button-inner-shape-active, var(--md-sys-shape-corner-medium));
@@ -14938,6 +15998,13 @@
         transition-property: background-color, color, box-shadow, border-color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-split-button__toggle {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (hover: hover) {
@@ -15224,18 +16291,43 @@
       }
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-fab-menu__items[popover] {
+        opacity: var(--m3-sys-opacity-hidden);
+        translate: 0 var(--m3-sys-space-1);
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short3);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+        transition-behavior: allow-discrete;
+      }
       .m3-fab-menu__items[popover]:popover-open {
         opacity: var(--m3-sys-opacity-full);
         translate: 0 0;
-        transition-property: opacity, translate;
-        transition-duration: var(--md-sys-motion-duration-short4);
-        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
         transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-fab-menu__items[popover]:popover-open {
           opacity: var(--m3-sys-opacity-hidden);
           translate: 0 var(--m3-sys-space-1);
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-fab-menu__items[popover] {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-fab-menu__items[popover]:popover-open {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-fab-menu__items[popover]:popover-open {
+          opacity: var(--m3-sys-opacity-hidden);
         }
       }
     }
@@ -15277,6 +16369,7 @@
     }
     .m3-fab-menu__item:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-fab-menu__item:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -15286,6 +16379,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-fab-menu__item {
+        transition-property: background-color, color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-fab-menu__item {
         transition-property: background-color, color, box-shadow;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -15460,6 +16560,7 @@
     }
     .m3-date-picker__year:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-date-picker__year:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -15469,6 +16570,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-date-picker__year {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-date-picker__year {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -15579,6 +16687,7 @@
     }
     .m3-date-picker__menu:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-date-picker__menu:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -15592,6 +16701,13 @@
         transition-property: background-color, color, box-shadow, border-color, border-radius;
         transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-fast-spatial-duration);
         transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-date-picker__menu {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
     @media (forced-colors: active) {
@@ -15736,6 +16852,7 @@
     }
     .m3-date-picker__day:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-date-picker__day:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -15757,6 +16874,13 @@
       height: max(100%, var(--m3-sys-target-size));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-date-picker__day {
+        transition-property: background-color, color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-date-picker__day {
         transition-property: background-color, color, box-shadow;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -15968,6 +17092,13 @@
       @media (prefers-reduced-motion: no-preference) {
         .m3-time-picker__dial-hand {
           transition-property: rotate, opacity;
+          transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .m3-time-picker__dial-hand {
+          transition-property: opacity;
           transition-duration: var(--md-sys-motion-duration-short4);
           transition-timing-function: var(--md-sys-motion-easing-standard);
         }
@@ -16038,6 +17169,9 @@
       .m3-time-picker__dial-number:has(> input:checked) {
         color: var(--m3-time-picker-dial-selected-color, var(--md-sys-color-on-primary));
       }
+      .m3-time-picker__dial:has(input:focus-visible) .m3-time-picker__dial-hand {
+        transition-duration: 0s;
+      }
       .m3-time-picker__dial-number {
         z-index: var(--m3-sys-z-raised);
       }
@@ -16106,6 +17240,7 @@
     }
     .m3-time-picker__input:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     .m3-time-picker__input:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -16115,6 +17250,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-time-picker__input {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-time-picker__input {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -16276,6 +17418,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-time-picker__period-option .m3-time-picker__period-label {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     .m3-time-picker__period-option .m3-time-picker__period-label {
       --_state-color: var(--_content);
       --_state-opacity: var(--md-sys-state-none);
@@ -16291,6 +17440,9 @@
     }
     .m3-time-picker__period-option:focus-within .m3-time-picker__period-label {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    }
+    .m3-time-picker__period-option:has(:focus-visible) .m3-time-picker__period-label {
+      transition-duration: 0s;
     }
     .m3-time-picker__period-option:active .m3-time-picker__period-label {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -16351,18 +17503,43 @@
       }
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-color-palette[popover] {
+        opacity: var(--m3-sys-opacity-hidden);
+        translate: 0 calc(-1 * var(--m3-sys-space-1));
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
+        transition-timing-function: var(--md-sys-motion-spring-fast-effects);
+        transition-behavior: allow-discrete;
+      }
       .m3-color-palette[popover]:popover-open {
         opacity: var(--m3-sys-opacity-full);
         translate: 0 0;
-        transition-property: opacity, translate;
-        transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration);
-        transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial);
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--md-sys-motion-spring-fast-effects-duration), var(--md-sys-motion-spring-default-spatial-duration), var(--md-sys-motion-duration-medium2), var(--md-sys-motion-duration-medium2);
+        transition-timing-function: var(--md-sys-motion-spring-fast-effects), var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-easing-emphasized-decelerate), var(--md-sys-motion-easing-emphasized-decelerate);
         transition-behavior: allow-discrete;
       }
       @starting-style {
         .m3-color-palette[popover]:popover-open {
           opacity: var(--m3-sys-opacity-hidden);
           translate: 0 calc(-1 * var(--m3-sys-space-1));
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-color-palette[popover] {
+        opacity: var(--m3-sys-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+        transition-behavior: allow-discrete;
+      }
+      .m3-color-palette[popover]:popover-open {
+        opacity: var(--m3-sys-opacity-full);
+      }
+      @starting-style {
+        .m3-color-palette[popover]:popover-open {
+          opacity: var(--m3-sys-opacity-hidden);
         }
       }
     }
@@ -16400,6 +17577,13 @@
       cursor: pointer;
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-color-palette__swatch {
+        transition-property: outline-color, box-shadow;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-color-palette__swatch {
         transition-property: outline-color, box-shadow;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -16883,6 +18067,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .m3-adaptive-nav .m3-adaptive-nav__item {
+        transition-property: color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (hover: hover) {
       .m3-adaptive-nav .m3-adaptive-nav__item:hover .m3-adaptive-nav__icon {
         --_state-opacity: var(--md-sys-state-hover-state-layer-opacity);
@@ -16914,6 +18105,13 @@
       background-color: color-mix(in srgb, var(--_state-color) var(--_state-opacity), var(--_container));
     }
     @media (prefers-reduced-motion: no-preference) {
+      .m3-adaptive-nav .m3-adaptive-nav__icon {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .m3-adaptive-nav .m3-adaptive-nav__icon {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -16986,6 +18184,13 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
+    @media (min-width: 600px) and (prefers-reduced-motion: reduce) {
+      .m3-adaptive-nav .m3-adaptive-nav__item {
+        transition-property: color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
     @media (min-width: 600px) and (hover: hover) {
       .m3-adaptive-nav .m3-adaptive-nav__item:hover {
         --_state-opacity: var(--md-sys-state-hover-state-layer-opacity);
@@ -17018,6 +18223,13 @@
       }
     }
     @media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+      .m3-adaptive-nav .m3-adaptive-nav__icon {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (min-width: 600px) and (prefers-reduced-motion: reduce) {
       .m3-adaptive-nav .m3-adaptive-nav__icon {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -17088,6 +18300,7 @@
     @media (min-width: 1200px) {
       .m3-adaptive-nav .m3-adaptive-nav__item:focus-visible {
         --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+        transition-duration: 0s;
       }
       .m3-adaptive-nav .m3-adaptive-nav__item:active {
         --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -17098,6 +18311,13 @@
       }
     }
     @media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+      .m3-adaptive-nav .m3-adaptive-nav__item {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
       .m3-adaptive-nav .m3-adaptive-nav__item {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -17261,6 +18481,7 @@
     }
     details.m3-disclosure > summary:focus-visible {
       --_state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      transition-duration: 0s;
     }
     details.m3-disclosure > summary:active {
       --_state-opacity: var(--m3-sys-emphasis-pressed-state-layer-opacity, var(--md-sys-state-pressed-state-layer-opacity));
@@ -17270,6 +18491,13 @@
       outline-offset: var(--md-sys-state-focus-indicator-offset);
     }
     @media (prefers-reduced-motion: no-preference) {
+      details.m3-disclosure > summary {
+        transition-property: background-color, color;
+        transition-duration: var(--md-sys-motion-duration-short4);
+        transition-timing-function: var(--md-sys-motion-easing-standard);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       details.m3-disclosure > summary {
         transition-property: background-color, color;
         transition-duration: var(--md-sys-motion-duration-short4);
@@ -17306,12 +18534,20 @@
       details.m3-disclosure::details-content {
         block-size: 0;
         overflow: clip;
+        opacity: var(--m3-sys-opacity-hidden);
       }
       @media (prefers-reduced-motion: no-preference) {
         details.m3-disclosure::details-content {
-          transition-property: content-visibility, block-size;
-          transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-default-spatial-duration);
-          transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-default-spatial);
+          transition-property: content-visibility, opacity, block-size;
+          transition-duration: var(--md-sys-motion-duration-short4), var(--md-sys-motion-duration-short4), var(--md-sys-motion-spring-default-spatial-duration);
+          transition-timing-function: var(--md-sys-motion-easing-standard), var(--md-sys-motion-easing-standard), var(--md-sys-motion-spring-default-spatial);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        details.m3-disclosure::details-content {
+          transition-property: content-visibility, opacity;
+          transition-duration: var(--md-sys-motion-duration-short4);
+          transition-timing-function: var(--md-sys-motion-easing-standard);
         }
       }
       details.m3-disclosure::details-content {
@@ -17319,6 +18555,7 @@
       }
       details.m3-disclosure[open]::details-content {
         block-size: auto;
+        opacity: var(--m3-sys-opacity-full);
       }
     }
   }
@@ -18257,6 +19494,48 @@
         animation-fill-mode: both;
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      @keyframes m3-motion-calm-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes m3-motion-calm-out {
+        to {
+          opacity: 0;
+        }
+      }
+      .m3-motion-fade-through {
+        animation: m3-motion-calm-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-fade-through-out {
+        animation: m3-motion-calm-out var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-shared-x {
+        animation: m3-motion-calm-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-shared-x-out {
+        animation: m3-motion-calm-out var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-shared-y {
+        animation: m3-motion-calm-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-shared-y-out {
+        animation: m3-motion-calm-out var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-shared-z {
+        animation: m3-motion-calm-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-shared-z-out {
+        animation: m3-motion-calm-out var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-fade {
+        animation: m3-motion-calm-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+      .m3-motion-fade-out {
+        animation: m3-motion-calm-out var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard) both;
+      }
+    }
     @supports (view-transition-name: none) {
       .m3-container-transform {
         view-transition-name: var(--m3-sys-view-transition-name, auto);
@@ -18569,9 +19848,11 @@
         transition-timing-function: var(--md-sys-motion-easing-standard);
       }
     }
-    .icon-link-hover:hover > svg,
-    .icon-link-hover:hover > .bi {
-      translate: var(--m3-sys-space-1) 0;
+    @media (hover: hover) and (pointer: fine) {
+      .icon-link-hover:hover > svg,
+      .icon-link-hover:hover > .bi {
+        translate: var(--m3-sys-space-1) 0;
+      }
     }
     .lead {
       font-family: var(--md-sys-typescale-body-large-font);

@@ -161,24 +161,17 @@ $tokens: (
   @include m.typescale("label-small");
 }
 
-// Entry motion for the open popover. Include only on a selector that stands
-// alone: :popover-open must never share a selector list (contract rule 10).
-@mixin popover-entry {
-  @media (prefers-reduced-motion: no-preference) {
-    opacity: #{t.role("opacity-full")};
-    translate: 0 0;
-    transition-property: opacity, translate;
-    transition-duration: #{m.duration("enter", "popover-fade")},
-      #{m.duration("enter", "popover-move")};
-    transition-timing-function: #{m.easing("enter", "popover-fade")},
-      #{m.easing("enter", "popover-move")};
-    transition-behavior: allow-discrete;
-
-    @starting-style {
-      opacity: #{t.role("opacity-hidden")};
-      translate: 0 calc(-1 * #{t.role("space-1")});
-    }
-  }
+// Enter and exit for the popover: it drops in from just above, fading, and
+// leaves back the way it came, faster. Include on the closed [popover]
+// selector; the open state is its own :popover-open rule (contract rule 10:
+// :popover-open never shares a selector list).
+@mixin popover-entry($open: "&:popover-open") {
+  @include m.surface-motion(
+    "popover",
+    (opacity: #{t.role("opacity-hidden")}, translate: 0 calc(-1 * #{t.role("space-1")})),
+    $open: $open,
+    $enter: ((opacity) "enter" "popover-fade", (translate) "enter" "popover-move")
+  );
 }
 
 // M3's trailing supporting text on a menu item: a keyboard shortcut, a
@@ -290,7 +283,7 @@ $tokens: (
     }
   }
 
-  .#{$p}-menu[popover]:popover-open {
+  .#{$p}-menu[popover]:not(.#{$p}-menu--static) {
     @include popover-entry;
   }
 }

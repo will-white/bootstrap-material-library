@@ -809,6 +809,7 @@
     }
     .ui-btn:focus-visible {
       --_state-opacity: var(--ui-state-focus-opacity);
+      transition-duration: 0s;
     }
     .ui-btn:active {
       --_state-opacity: var(--ui-press-tint-opacity);
@@ -822,6 +823,13 @@
         transition-property: background-color, color, box-shadow, border-color, scale;
         transition-duration: var(--ui-motion-color-duration), var(--ui-motion-color-duration), var(--ui-motion-color-duration), var(--ui-motion-color-duration), var(--ui-motion-press-duration);
         transition-timing-function: var(--ui-motion-color-easing), var(--ui-motion-color-easing), var(--ui-motion-color-easing), var(--ui-motion-color-easing), var(--ui-motion-press-easing);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-btn {
+        transition-property: background-color, color, box-shadow, border-color;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -1032,6 +1040,13 @@
         transition-timing-function: var(--ui-motion-color-easing);
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=checkbox].ui-switch {
+        transition-property: background-color, border-color;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+      }
+    }
     input[type=checkbox].ui-switch {
       position: relative;
     }
@@ -1048,6 +1063,12 @@
       --_handle: var(--ui-switch-handle-size, 1rem);
       --_overhang: var(--ui-space-1);
       --_handle-x: calc(var(--ui-switch-height, 1.5rem) / 2 + var(--_overhang));
+      --_travel: 0px;
+    }
+    input[type=checkbox].ui-switch:dir(rtl) {
+      --_inline-sign: -1;
+    }
+    input[type=checkbox].ui-switch {
       --_layer-color: var(--ui-switch-state-layer-color, var(--ui-color-text));
       --_layer-opacity: var(--ui-state-none);
     }
@@ -1059,14 +1080,21 @@
       border-radius: var(--ui-radius-pill);
       background-color: var(--ui-switch-handle-color, var(--ui-color-border));
       inset-block-start: 50%;
-      inset-inline-start: calc((var(--ui-switch-height, 1.5rem) - var(--_handle)) / 2 - var(--ui-stroke-thick));
-      translate: 0 -50%;
+      inset-inline-start: calc(var(--ui-switch-height, 1.5rem) / 2 - var(--ui-stroke-thick));
+      translate: calc((var(--_travel) - 50%) * var(--_inline-sign, 1)) -50%;
     }
     @media (prefers-reduced-motion: no-preference) {
       input[type=checkbox].ui-switch::before {
-        transition-property: background-color, inset-inline-start, inline-size, block-size;
-        transition-duration: var(--ui-motion-color-duration), var(--ui-motion-move-duration), var(--ui-motion-move-duration), var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-color-easing), var(--ui-motion-move-easing), var(--ui-motion-move-easing), var(--ui-motion-move-easing);
+        transition-property: background-color, translate;
+        transition-duration: var(--ui-motion-color-duration), var(--ui-motion-move-duration);
+        transition-timing-function: var(--ui-motion-color-easing), var(--ui-motion-move-easing);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      input[type=checkbox].ui-switch::before {
+        transition-property: background-color;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
       }
     }
     input[type=checkbox].ui-switch::after {
@@ -1099,10 +1127,10 @@
       --_layer-color: var(--ui-switch-selected-state-layer-color, var(--ui-color-accent));
       background-color: var(--ui-switch-selected-track-color, var(--ui-color-accent));
       border-color: var(--ui-switch-selected-track-color, var(--ui-color-accent));
+      --_travel: calc(var(--ui-switch-width, 2.75rem) - var(--ui-switch-height, 1.5rem));
     }
     input[type=checkbox].ui-switch:checked::before {
       background-color: var(--ui-switch-selected-handle-color, var(--ui-color-on-accent));
-      inset-inline-start: calc(100% - var(--_handle) - (var(--ui-switch-height, 1.5rem) - var(--_handle)) / 2 + var(--ui-stroke-thick));
     }
     input[type=checkbox].ui-switch:disabled {
       cursor: not-allowed;

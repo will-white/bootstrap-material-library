@@ -55,6 +55,9 @@ $tokens: (
   "tooltip-rich-content-color": #{t.ref("color-text-muted")},
   "tooltip-rich-title-color": #{t.ref("color-text")},
   "tooltip-shape": #{t.ref("radius-xs")},
+  // How long a pointer rests on the trigger before the tooltip shows.
+  // Keyboard focus shows it at once.
+  "tooltip-show-delay": null,
   "tooltip-rich-shape": #{t.ref("radius-md")},
   "tooltip-max-width": null,
   "tooltip-rich-max-width": null,
@@ -117,12 +120,27 @@ $tokens: (
   opacity: #{t.role("opacity-hidden")};
   visibility: hidden;
   pointer-events: none;
-  @include m.motion((opacity) "color");
+  // Leaving: a quick fade; visibility flips at its end, so the fade shows.
+  @include m.motion((opacity, visibility) "exit" "tooltip-exit");
 }
 
-@mixin revealed {
+// $delay: wait before showing (pointer hover).
+@mixin revealed($delay: null) {
   opacity: #{t.role("opacity-full")};
   visibility: visible;
+  @include m.motion((opacity, visibility) "enter" "tooltip");
+  @if $delay != null {
+    transition-delay: $delay;
+  }
+}
+
+// Keyboard focus: shown at once, with no fade and no delay -- even while the
+// pointer rests on the anchor, whose hover rule this outranks.
+@mixin revealed-by-keyboard {
+  opacity: #{t.role("opacity-full")};
+  visibility: visible;
+  @include m.keyboard-instant;
+  transition-delay: 0s;
 }
 
 // Anchor-positioning enhancement (see header). Hidden where unsupported.
@@ -161,24 +179,39 @@ $tokens: (
     @include anchored;
   }
 
-  // :hover and :focus-within are separate rules on purpose (selector
-  // hygiene: one unsupported selector would kill a shared list).
-  .#{$p}-tooltip-anchor:hover > .#{$p}-tooltip {
-    @include revealed;
+  // Pointer hover shows after the theme's delay, and only on devices that
+  // hover (a tap on a touch screen would otherwise pin it). Keyboard focus
+  // shows at once. Each is its own rule (selector hygiene: one unsupported
+  // selector would kill a shared list).
+  @media (hover: hover) {
+    .#{$p}-tooltip-anchor:hover > .#{$p}-tooltip {
+      @include revealed(#{v("tooltip-show-delay")});
+    }
+
+    // Rich tooltips become hoverable while shown; the tooltip is a child of
+    // the anchor, so pointing at it keeps the anchor's :hover rule active.
+    .#{$p}-tooltip-anchor:hover > .#{$p}-tooltip--rich {
+      pointer-events: auto;
+    }
   }
 
-  .#{$p}-tooltip-anchor:focus-within > .#{$p}-tooltip {
-    @include revealed;
+  .#{$p}-tooltip-anchor:has(:focus-visible) > .#{$p}-tooltip {
+    @include revealed-by-keyboard;
   }
 
-  // Rich tooltips become hoverable while shown; the tooltip is a child of
-  // the anchor, so pointing at it keeps the anchor's :hover rule active.
-  .#{$p}-tooltip-anchor:hover > .#{$p}-tooltip--rich {
+  .#{$p}-tooltip-anchor:has(:focus-visible) > .#{$p}-tooltip--rich {
     pointer-events: auto;
   }
 
-  .#{$p}-tooltip-anchor:focus-within > .#{$p}-tooltip--rich {
-    pointer-events: auto;
+  // Without :has(), any focus inside the anchor shows it.
+  @supports not selector(:has(*)) {
+    .#{$p}-tooltip-anchor:focus-within > .#{$p}-tooltip {
+      @include revealed-by-keyboard;
+    }
+
+    .#{$p}-tooltip-anchor:focus-within > .#{$p}-tooltip--rich {
+      pointer-events: auto;
+    }
   }
 
   .#{$p}-tooltip--floating {
