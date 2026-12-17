@@ -81,7 +81,8 @@ $tokens: (
     background-color: #{v("radio-selected-color")};
     scale: t.constant("radio-dot-hidden-scale");
     opacity: t.constant("radio-dot-hidden-opacity");
-    @include m.motion((scale, opacity) "move" "radio-dot");
+    // Leaving: back out on the exit timing.
+    @include m.motion((scale, opacity) "exit" "radio-dot-exit");
   }
 
   &:checked {
@@ -95,6 +96,7 @@ $tokens: (
     &::after {
       scale: 1;
       opacity: #{t.role("opacity-full")};
+      @include m.motion((scale, opacity) "enter" "radio-dot");
     }
   }
 

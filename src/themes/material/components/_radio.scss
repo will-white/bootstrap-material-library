@@ -18,4 +18,6 @@ $tokens: (
 // Motion slots: slot -> (duration role, easing role).
 $motion: (
   "radio-dot": ("motion-duration-short3", "motion-easing-emphasized-decelerate"),
+  // M3 uses one timing both ways (MDC mdc-radio).
+  "radio-dot-exit": ("motion-duration-short3", "motion-easing-emphasized-decelerate"),
 );

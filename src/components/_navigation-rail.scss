@@ -92,6 +92,8 @@ $tokens: (
   "rail-expanded-item-height": null,
   // M3's HeaderSpaceMinimum.
   "rail-header-gap": null,
+  "rail-modal-container-color": #{t.ref("color-surface-container")},
+  "rail-modal-shape": #{t.ref("radius-lg")},
 );
 
 @function v($name) {

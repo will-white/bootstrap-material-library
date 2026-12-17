@@ -13,8 +13,9 @@
 //     ease-in-out cubic-bezier(0.77, 0, 0.175, 1) for on-screen movement,
 //     `ease` for colour, durations inside the skills' tables, and a 0.97
 //     press scale.
-//   - Touch target: 44px, above WCAG 2.2 SC 2.5.8 (24px) and matching
-//     SC 2.5.5 (44px).
+//   - Touch targets: every target meets WCAG 2.2 SC 2.5.8 (24px, checked by
+//     test/a11y.js); components that pad their hit area to the target-size
+//     role pad it to 44px (SC 2.5.5).
 // Other themes start from this map and override what their system defines
 // (see src/themes/<name>/_theme.scss).
 // ============================================================================
@@ -22,6 +23,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "../../functions" as fn;
+@use "components";
 
 // light / dark pairs
 @function -s($light, $dark) {
@@ -222,9 +224,18 @@ $motion: (
   "motion-press-easing": $-ease-out,
   "motion-color-duration": 150ms,
   "motion-color-easing": ease,
+  // Indeterminate indicators: a constant rate.
+  "motion-loop-duration": 1.2s,
+  "motion-loop-easing": linear,
+);
+
+$fonts: (
+  "font-plain": $-stack,
+  "font-brand": $-stack,
 );
 
 $values: map.merge($colors, $radii);
+$values: map.merge($values, $fonts);
 $values: map.merge($values, type-roles($-type, $-stack));
 $values: map.merge($values, $layout);
 $values: map.merge($values, $elevation);
@@ -239,18 +250,7 @@ $slots: (
   "select-tint-color": var(--_state-color),
 );
 
-$components: (
-  "btn-height-large": 3.5rem,
-  "btn-height-xl": 4rem,
-  "btn-padding-inline-xl": 2rem,
-  "btn-icon-size-large": 1.5rem,
-  "btn-icon-size-xl": 1.75rem,
-
-  "switch-width": 2.75rem,
-  "switch-height": 1.5rem,
-  "switch-handle-size": 1rem,
-  "switch-selected-handle-size": 1rem,
-);
+$components: components.$tokens;
 
 @function -type-scales() {
   $out: ();

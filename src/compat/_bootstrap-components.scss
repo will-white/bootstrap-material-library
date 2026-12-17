@@ -468,6 +468,7 @@ $-themes: (
     @include m.inherit-text;
     font-weight: #{t.role("type-label-large-weight")};
     cursor: pointer;
+    @include m.focus-ring;
   }
 
   .alert-dismissible {
@@ -978,6 +979,7 @@ $-themes: (
     text-decoration: none;
     cursor: pointer;
     color: #{top-app-bar.v("top-app-bar-content-color")};
+    @include m.focus-ring;
   }
 
   .navbar-nav {

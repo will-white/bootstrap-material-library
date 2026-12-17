@@ -136,6 +136,10 @@ $tokens: (
   // Dial mode. M3's clock face is 256dp with 48dp number targets, which puts
   // their centres on a (256 - 48) / 2 = 104dp radius.
   "time-picker-dial-size": null,
+  "time-picker-dial-container-color": #{t.ref("color-surface-highest")},
+  "time-picker-dial-number-size": null,
+  "time-picker-dial-hand-color": #{t.ref("color-accent")},
+  "time-picker-dial-selected-color": #{t.ref("color-on-accent")},
 );
 
 @function v($name) {
@@ -447,6 +451,12 @@ $tokens: (
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   @include m.typescale("body-large");
+
+  // Keyboard focus on the hidden radio rings its number.
+  &:has(> input:focus-visible) {
+    outline: #{t.role("focus-ring-width")} solid #{t.role("focus-ring-color")};
+    outline-offset: #{t.role("focus-ring-offset")};
+  }
 
   // The radio is the control; it is heard and focusable, not seen. The label
   // around it is what the pointer hits, and what carries the look.

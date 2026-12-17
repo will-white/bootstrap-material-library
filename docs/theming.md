@@ -88,6 +88,25 @@ minimum and maximum, the motion patterns' travel and scales):
 Theme choices that are not public API -- the elevation a filled button lifts
 to on hover -- are read with `m.choice(name)` and emitted as-is.
 
+Design-system flourishes are constants too, and a theme that does not give
+them gets a plainer form of the same component rather than Material's:
+
+| Constant / token | Material | Without it |
+|---|---|---|
+| `loading-indicator-shapes` (clip-path polygons) | M3 Expressive morph: square, flower, circle, clover | a turning ring with an open quarter |
+| `progress-slide-scales` / `progress-slide-segment` | full bar on a translate + scaleX loop (0.4, 0.6, 0.4) | a segment of the given fraction that only translates |
+| `progress-pulse-from-scale` | 0 (Bootstrap `.spinner-grow`) | the theme's own start (Neutral 0.9) |
+| `progress-wave-amplitude` (token) | wavy linear and circular variants | `--wavy` renders flat |
+| `slider-thumb-width-pressed` (token) | the 4dp handle narrows to 2dp | no width change |
+
+Colour palette swatches (`$color-palette` in `src/_config.scss`) may name a
+role as a quoted string (`"color-accent"`); the active theme resolves it, so
+the "theme" group follows whichever theme is built.
+
+A new theme can start from Neutral's component values
+(`src/themes/neutral/_components.scss`): every size the base leaves `null`
+has a compact answer there on a 4px grid.
+
 ### Motion roles and slots
 
 The base never names a duration or curve. It asks for a **role** -- `enter`,

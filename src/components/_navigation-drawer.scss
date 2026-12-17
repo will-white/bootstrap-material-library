@@ -178,4 +178,9 @@ $tokens: (
   .#{$p}-drawer__badge {
     @include badge;
   }
+
+  // On the active row's container the count takes the row's content colour.
+  .#{$p}-drawer__item:is(.active, [aria-current="page"]) .#{$p}-drawer__badge {
+    color: inherit;
+  }
 }

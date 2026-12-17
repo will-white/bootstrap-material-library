@@ -148,6 +148,11 @@ $tokens: (
   // M3's year-selection grid: 72x36dp pills, three to a row, scrolling
   // inside the surface the calendar was filling.
   "date-picker-year-width": null,
+  "date-picker-year-height": null,
+  "date-picker-years-height": null,
+  "date-picker-supporting-color": #{t.ref("color-text-muted")},
+  "date-picker-headline-color": #{t.ref("color-text")},
+  "date-picker-divider-color": #{t.ref("color-border-subtle")},
 );
 
 @function v($name) {

@@ -62,6 +62,7 @@
 
 @use "sass:list";
 @use "sass:map";
+@use "sass:meta";
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
@@ -302,6 +303,15 @@ $tokens: (
   }
 }
 
+// A configured swatch: a quoted role name resolves through the theme;
+// anything else is a colour, emitted as given.
+@function swatch-color($value) {
+  @if meta.type-of($value) == "string" and t.has-role($value) {
+    @return t.role($value);
+  }
+  @return $value;
+}
+
 // Paint the n-th swatch of each configured group from $color-palette.
 @mixin paint {
   $p: c.$prefix;
@@ -312,7 +322,7 @@ $tokens: (
 
     @for $i from 1 through list.length($colors) {
       .#{$p}-color-palette__#{$group} > .#{$p}-color-palette__swatch:nth-child(#{$i}) {
-        --_swatch: #{list.nth($colors, $i)};
+        --_swatch: #{swatch-color(list.nth($colors, $i))};
       }
     }
   }

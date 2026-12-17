@@ -114,7 +114,13 @@ $tokens: (
   "slider-stop-color": #{t.ref("color-accent")},
   "slider-ticks": 10,
   // Value label (M3's value indicator).
-  "slider-label-container-color": null,
+  "slider-label-container-color": #{t.ref("color-inverse-surface")},
+  "slider-label-color": #{t.ref("color-on-inverse-surface")},
+  "slider-label-gap": null,
+  "slider-label-padding-block": #{t.ref("space-2")},
+  "slider-label-padding-inline": #{t.ref("space-4")},
+  "slider-label-shape": #{t.ref("radius-full")},
+  "slider-length": null,
 );
 
 // Defaults that build on another token in this map: resolved through
@@ -277,8 +283,13 @@ $tokens: (
     calc(-1 * var(--_reach)) var(--_band-start),
     0 var(--_band-start)
   );
-  // The handle narrows while pressed (a box change; see docs/motion.md).
-  @include m.motion((inline-size) "press" "slider-thumb", (background-color) "color");
+  // The handle narrows while pressed (a box change; see docs/motion.md),
+  // in themes that give it a pressed width.
+  @if m.provided($tokens, "slider-thumb-width-pressed") {
+    @include m.motion((inline-size) "press" "slider-thumb", (background-color) "color");
+  } @else {
+    @include m.motion((background-color) "color");
+  }
   @include m.forced-colors-border;
 }
 
@@ -373,8 +384,10 @@ $tokens: (
   }
 
   // Pressed: the handle narrows (the vendor thumb rules read the private).
-  &:active:not(:disabled) {
-    --_thumb-width: #{v("slider-thumb-width-pressed")};
+  @if m.provided($tokens, "slider-thumb-width-pressed") {
+    &:active:not(:disabled) {
+      --_thumb-width: #{v("slider-thumb-width-pressed")};
+    }
   }
 
   // Disabled: inactive track at 12% on-surface; handle, fill and marks at

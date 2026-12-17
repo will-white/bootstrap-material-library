@@ -381,6 +381,21 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
     @include item-selected;
   }
 
+  // On the selected container, text and icons take the container's
+  // content colour: the resting colours pair with the surface, not with the
+  // secondary container (at high contrast, on-surface on M3's
+  // secondary-container is about 3:1).
+  .#{$p}-list-item:is(.active, [aria-selected="true"], [aria-current="true"])
+    :is(
+      .#{$p}-list-item__overline,
+      .#{$p}-list-item__headline,
+      .#{$p}-list-item__supporting,
+      .#{$p}-list-item__leading:not(.#{$p}-list-item__leading--avatar),
+      .#{$p}-list-item__trailing
+    ) {
+    color: inherit;
+  }
+
   .#{$p}-list-item__body {
     @include body;
   }

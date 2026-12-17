@@ -16,6 +16,7 @@ const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -94,8 +95,18 @@ function rendered(SKIP) {
   const lin = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
   const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
   const cr = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // The nearest opaque paint behind the text: the element's own ::before
+  // when it is a box at least as large as the text (a range band or a
+  // filled circle drawn behind a date-picker day), otherwise the nearest
+  // ancestor background.
   const behind = (el) => {
+    const r = el.getBoundingClientRect();
     for (let n = el; n; n = n.parentElement) {
+      const b = getComputedStyle(n, '::before');
+      if (b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6) {
+        const c = px(b.backgroundColor);
+        if (c[3] > 0.9 && parseFloat(b.opacity) > 0.9) return c;
+      }
       const c = px(getComputedStyle(n).backgroundColor);
       if (c[3] > 0.9) return c;
     }
@@ -122,31 +133,43 @@ function rendered(SKIP) {
   return out;
 }
 
+// Every built theme, light and dark, at standard and high contrast
+// ([data-contrast="high"] on the root). WCAG 2.2 AA minimums throughout.
 async function renderedPass() {
   const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
-  const server = await serve(ROOT, {
-    '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'),
-    '/page.html': fixture.replace('<!--HEAD-->', '<style>@import url("/m3x.css");</style>'),
-  });
   const browser = await launch();
   const failures = [];
   let checked = 0;
+  const done = [];
   try {
-    for (const colorScheme of ['light', 'dark']) {
-      const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme, reducedMotion: 'reduce' });
-      await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
-      await page.goto(`http://127.0.0.1:${server.port}/page.html`, { waitUntil: 'load' });
-      await settle(page);
-      const bad = await page.evaluate(rendered, RENDERED_SKIP);
-      checked += await page.evaluate(() => document.querySelectorAll('#sink *').length);
-      for (const b of bad) failures.push(`${colorScheme}: ${b}`);
-      await page.close();
+    for (const theme of themes.built()) {
+      const server = await serve(ROOT, {
+        '/theme.css': themes.css(theme),
+        '/page.html': themes.adapt(fixture, theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
+      });
+      try {
+        for (const contrast of ['standard', 'high']) {
+          for (const colorScheme of ['light', 'dark']) {
+            const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme, reducedMotion: 'reduce' });
+            await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
+            await page.goto(`http://127.0.0.1:${server.port}/page.html`, { waitUntil: 'load' });
+            if (contrast === 'high') await page.evaluate(() => document.documentElement.setAttribute('data-contrast', 'high'));
+            await settle(page);
+            const bad = await page.evaluate(rendered, themes.adapt(RENDERED_SKIP, theme));
+            checked += await page.evaluate(() => document.querySelectorAll('#sink *').length);
+            for (const b of bad) failures.push(`${theme.name} ${contrast} ${colorScheme}: ${b}`);
+            await page.close();
+          }
+        }
+        done.push(theme.name);
+      } finally {
+        server.close();
+      }
     }
   } finally {
     await browser.close();
-    server.close();
   }
-  return { failures, checked };
+  return { failures, checked, done };
 }
 
 async function run() {
@@ -160,7 +183,7 @@ async function run() {
   for (const f of failures) console.log('  ' + f);
 
   const r = await renderedPass();
-  console.log(`[contrast rendered] ${r.checked} elements across light and dark (islands and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
+  console.log(`[contrast rendered] ${r.checked} elements in ${r.done.join(', ')}, light and dark, standard and high contrast (islands and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
   for (const f of r.failures) console.log('  ' + f);
   return failures.concat(r.failures);
 }

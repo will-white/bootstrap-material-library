@@ -39,6 +39,24 @@ $-bg-pairs: (
 
 $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted", "border", "inverse-accent");
 
+
+// See "High contrast" in the island section of classes().
+@mixin -island-high-contrast($p) {
+  @scope (.#{$p}-island--primary) {
+    :scope {
+      #{t.prop("color-accent")}: #{t.role("color-on-accent-container")};
+      #{t.prop("color-on-accent")}: #{t.role("color-accent-container")};
+    }
+  }
+
+  @scope (.#{$p}-island--tertiary) {
+    :scope {
+      #{t.prop("color-accent")}: #{t.role("color-on-tertiary-container")};
+      #{t.prop("color-on-accent")}: #{t.role("color-tertiary-container")};
+    }
+  }
+}
+
 @mixin styles {
   $p: c.$prefix;
 
@@ -230,6 +248,23 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
       );
       background-color: #{t.role("color-surface")};
       color: #{t.role("color-text")};
+    }
+  }
+
+  // High contrast: a container island's accent is re-pointed to the
+  // container's own on- colour (and the label on a filled control to the
+  // container), because the accent/container pair is only guaranteed at
+  // standard contrast -- M3's high-contrast primary (tone 28) on its
+  // primary-container (tone 40) is about 1.5:1. Applies where the island sits
+  // under [data-contrast="high"], or under prefers-contrast: more, up to the
+  // nearest element that forces another level.
+  @scope ([data-contrast="high"]) to ([data-contrast]:not([data-contrast="high"])) {
+    @include -island-high-contrast($p);
+  }
+
+  @media (prefers-contrast: more) {
+    @scope (:root) to ([data-contrast]:not([data-contrast="high"])) {
+      @include -island-high-contrast($p);
     }
   }
 

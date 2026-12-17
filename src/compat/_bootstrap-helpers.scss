@@ -160,7 +160,7 @@
       inline-size: #{t.role("icon-size-small")};
       block-size: #{t.role("icon-size-small")};
       fill: currentColor;
-      @include m.motion((translate) "move" "bs-icon-link");
+      @include m.motion((translate) "color" "bs-icon-link");
     }
   }
 

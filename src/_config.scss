@@ -184,16 +184,17 @@ $toolbar-dense-collapse: (
 // Color palette swatches, in order. The n-th swatch of
 // .m3-color-palette__<group> is painted from the list, and a dense toolbar's
 // swatch indicator follows the checked one, so the markup carries no colors
-// (a swatch overrides its own with --m3-color-palette-swatch-color). "theme" holds M3
-// roles; "standard" is the familiar editor grid, ten columns by eight rows:
+// (a swatch overrides its own with --m3-color-palette-swatch-color). An entry
+// is a CSS colour, or a quoted theme role name ("color-accent") that the active
+// theme resolves (Material: the matching --md-sys-color-*). "theme" holds roles; "standard" is the familiar editor grid, ten columns by eight rows:
 // grays, pure hues, three lighter and three darker rows.
 $color-palette: (
   "theme": (
-    var(--#{$sys-prefix}-sys-color-on-surface), var(--#{$sys-prefix}-sys-color-on-surface-variant),
-    var(--#{$sys-prefix}-sys-color-primary), var(--#{$sys-prefix}-sys-color-secondary),
-    var(--#{$sys-prefix}-sys-color-tertiary), var(--#{$sys-prefix}-sys-color-error),
-    var(--#{$sys-prefix}-sys-color-primary-container), var(--#{$sys-prefix}-sys-color-secondary-container),
-    var(--#{$sys-prefix}-sys-color-tertiary-container), var(--#{$sys-prefix}-sys-color-surface)
+    "color-text", "color-text-muted",
+    "color-accent", "color-secondary",
+    "color-tertiary", "color-danger",
+    "color-accent-container", "color-secondary-container",
+    "color-tertiary-container", "color-surface"
   ),
   "standard": (
     #000000, #434343, #666666, #999999, #b7b7b7, #cccccc, #d9d9d9, #efefef, #f3f3f3, #ffffff,

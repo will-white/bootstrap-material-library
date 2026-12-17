@@ -70,6 +70,9 @@ $tokens: (
   // M3's MinSmallItemSize and MaxSmallItemSize are 40 and 56dp, with the
   // real width chosen between them; clamp() is that choice.
   "carousel-small-width": null,
+  "carousel-medium-width": null,
+  "carousel-large-width": null,
+  "carousel-uncontained-width": null,
 );
 
 @function v($name) {

@@ -7,6 +7,11 @@
 
 // Component tokens and build-time constants (see docs/theming.md).
 $tokens: (
+  // Linear indeterminate: the full bar's scaleX at 0%, 40% and 100%
+  // (material-components-web mdc-linear-progress scales its bars on X).
+  "progress-slide-scales": (0.4 0.6 0.4),
+  // Bootstrap .spinner-grow grows from scale(0) (bootstrap/scss/_spinners.scss).
+  "progress-pulse-from-scale": 0,
   "progress-thickness": #{fn.rem(4)},
   "progress-circle-size": #{fn.rem(48)},
   "progress-circle-thickness": #{fn.rem(4)},

@@ -192,6 +192,7 @@
 @use "select";
 @use "menu";
 @use "button";
+@use "color-palette";
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
@@ -711,7 +712,7 @@ $tokens: (
       .#{$p}-toolbar__color:has(
           .#{$p}-color-palette__#{$group} > .#{$p}-color-palette__swatch:nth-child(#{$i}) > :checked
         ) {
-        --#{$p}-toolbar-swatch-color: #{list.nth($colors, $i)};
+        --#{$p}-toolbar-swatch-color: #{color-palette.swatch-color(list.nth($colors, $i))};
       }
     }
   }

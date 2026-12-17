@@ -101,6 +101,9 @@ $tokens: (
   // after it, so 12 + 24 + 16 = 52dp -- the same geometry as Android's 48dp
   // icon view plus its 4dp margin.
   "field-icon-slot": null,
+  "field-affix-color": #{t.ref("color-text-muted")},
+  "field-affix-size": #{t.ref("space-5")},
+  "field-counter-color": #{t.ref("color-text-muted")},
 );
 
 @function v($name) {

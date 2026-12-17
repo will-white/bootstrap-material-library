@@ -329,6 +329,37 @@ async function behaviourFindings(theme, browser, port, sheet) {
         if (r.rest.tr === r.float.tr && r.rest.sc === r.float.sc) add('label', `${variant}-static`, `floating label does not move by translate/scale`);
       }
     }
+    // Indeterminate linear progress enters and leaves at the track's edges,
+    // in either direction: at the loop's start the bar sits beyond the
+    // inline-start edge.
+    if (sheet.includes(`.${p}-progress--indeterminate`)) {
+      for (const dir of ['ltr', 'rtl']) {
+        await page.goto(`http://127.0.0.1:${port}/blank.html`);
+        const r = await page.evaluate(({ p, dir }) => {
+          document.body.innerHTML = `<div dir="${dir}" style="width:400px;margin:40px"><div class="${p}-progress ${p}-progress--indeterminate" role="progressbar"><div class="${p}-progress__bar"></div></div></div>`;
+          const bar = document.querySelector(`.${p}-progress__bar`);
+          const track = bar.parentElement.getBoundingClientRect();
+          const a = bar.getAnimations().find((x) => /progress-slide/.test(x.animationName));
+          if (!a) return null;
+          a.pause();
+          const at = (time) => { a.currentTime = time; return bar.getBoundingClientRect(); };
+          const b = at(0);
+          const e = at(a.effect.getComputedTiming().duration - 1);
+          const ltr = dir === 'ltr';
+          return {
+            dir,
+            outside: ltr ? b.right <= track.left + 1 : b.left >= track.right - 1,
+            leaves: ltr ? e.left >= track.right - 1 : e.right <= track.left + 1,
+            b: [Math.round(b.left), Math.round(b.right)],
+            e: [Math.round(e.left), Math.round(e.right)],
+            t: [Math.round(track.left), Math.round(track.right)],
+          };
+        }, { p, dir });
+        if (r && !r.outside) add('edge', `progress-${dir}`, `indeterminate progress starts inside the track (${r.b.join('..')} in ${r.t.join('..')}, ${dir})`);
+        if (r && !r.leaves) add('edge', `progress-${dir}-end`, `indeterminate progress ends inside the track (${r.e.join('..')} in ${r.t.join('..')}, ${dir})`);
+        if (!r) add('edge', `progress-${dir}`, `indeterminate progress has no slide animation (${dir})`);
+      }
+    }
   } finally {
     await page.close();
   }
