@@ -46,6 +46,7 @@ $tokens: (
   padding-inline: #{t.role("space-4")};
   @include m.control-height(v("bottom-app-bar-height"));
   background-color: #{v("bottom-app-bar-container-color")};
+  @include m.material(v("bottom-app-bar-container-color"));
   #{t.prop("container-color")}: #{v("bottom-app-bar-container-color")};
   color: #{v("bottom-app-bar-content-color")};
 }

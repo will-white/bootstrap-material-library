@@ -1,0 +1,288 @@
+// ============================================================================
+// Apple theme: an UNOFFICIAL approximation of Apple's iOS / macOS interface
+// conventions for the web. Not affiliated with or endorsed by Apple Inc. No
+// Apple fonts, icons or images are bundled: text uses the platform's system
+// font where the browser exposes it (-apple-system / system-ui).
+//
+// Sources (values marked ~ are approximations; "AA" marks a deliberate
+// accessibility deviation from the source):
+//   [HIG-color]  Apple Human Interface Guidelines, Color: system colours and
+//                their Increase Contrast variants (UIKit UIColor.systemBlue
+//                #007AFF / #0A84FF, accessible #0040DD / #409CFF; systemRed,
+//                systemGreen, systemOrange, systemTeal, systemIndigo likewise),
+//                system backgrounds (#FFFFFF / #F2F2F7 / #000000 / #1C1C1E /
+//                #2C2C2E), systemGray..systemGray6, separator / opaqueSeparator
+//                (#C6C6C8 / #38383A), fills (rgba(120,120,128,.2) ...).
+//   [HIG-type]   HIG Typography, iOS Dynamic Type sizes at the default
+//                ("Large") setting: Large Title 34/41, Title 1 28/34,
+//                Title 2 22/28, Title 3 20/25, Headline 17/22 semibold,
+//                Body 17/22, Callout 16/21, Subheadline 15/20, Footnote 13/18,
+//                Caption 1 12/16, Caption 2 11/13; SF Pro tracking table
+//                (~ rounded, in px).
+//   [HIG-layout] HIG Layout / Buttons / Toggles / Segmented controls / Lists:
+//                44x44pt minimum hit target; switch 51x31 with a 27pt thumb
+//                (~); segmented control 32pt (~) with a sliding thumb; inset
+//                grouped lists with ~10pt corners; alerts ~270pt wide with
+//                ~14pt corners (~).
+//   [skill]      Emil Kowalski, apple-design (github.com/emilkowalski/skills
+//                @ ea0f5d8), from WWDC 2018 "Designing Fluid Interfaces":
+//                critically damped springs (damping 1.0, response 0.3-0.4s),
+//                0.97 press scale on a 100ms ease-out, translucent materials
+//                (blur(20px) saturate(180%)), solid under reduced transparency
+//                and increased contrast, cross-fades under reduced motion.
+//   [apple.com]  apple.com's link colour #0066CC (AA, see below).
+//
+// AA deviations (WCAG 2.2 AA requires 4.5:1 for text):
+//   - Light accent: systemBlue #007AFF is 4.0:1 on white. The accent is
+//     apple.com's #0066CC (5.6:1); fills keep white labels (5.6:1).
+//   - Dark accent: systemBlue #0A84FF is 5.8:1 on black but 4.2:1 on the
+//     raised grays and 3.4:1 on its own tinted container, so dark mode uses
+//     the Increase Contrast systemBlue #409CFF, with black labels on accent
+//     fills (8.4:1). Dark tertiary likewise uses systemIndigo's Increase
+//     Contrast #A5A3FF. Tinted containers are mixed over black, not
+//     #1C1C1E, so the accent stays above 4.5:1 on them.
+//   - Danger, warning, success and info in light mode use the Increase
+//     Contrast variants (systemRed #D70015, systemOrange #C93400, systemGreen
+//     #248A3D darkened ~ to #1F7A35, systemTeal #008299 darkened ~ to
+//     #007285); the standard ones are 2.2-3.6:1 on white.
+//   - Secondary text: secondaryLabel (60% label over the background, ~#8A8A8E)
+//     is 3.4:1 on white. Muted text is darker so it holds 4.5:1 on the
+//     gray fills too: #636366 (dark-mode systemGray2) in light mode, and
+//     ~#98989F (dark secondaryLabel over black) in dark mode.
+// ============================================================================
+
+@use "sass:color";
+@use "sass:list";
+@use "sass:map";
+@use "../../functions" as fn;
+@use "../neutral/theme" as neutral;
+@use "components";
+
+@function -s($light, $dark) {
+  @return (light: $light, dark: $dark);
+}
+
+@function -hc($light, $dark, $light-high, $dark-high) {
+  @return (light: $light, dark: $dark, light-high: $light-high, dark-high: $dark-high);
+}
+
+// Opaque tint of a system colour over a background, for the "tinted" style
+// (Apple's tinted buttons draw the tint at low opacity over the surface).
+@function -tint($color, $over, $amount) {
+  @return color.mix($color, $over, $amount);
+}
+
+$-blue-l: #0066cc; // [apple.com] AA
+$-blue-d: #409cff; // [HIG-color] Increase Contrast systemBlue, AA
+
+$colors: (
+  "color-accent": -hc($-blue-l, $-blue-d, #0040dd, $-blue-d),
+  "color-on-accent": -s(#ffffff, #000000),
+  "color-accent-container": -s(-tint(#007aff, #ffffff, 14%), -tint(#0a84ff, #000000, 24%)),
+  "color-on-accent-container": -hc(#0058b0, #ffffff, #0040dd, #ffffff),
+  // Secondary: Apple's gray system (gray fills behind gray-labelled controls).
+  "color-secondary": -hc(#6c6c70, #8e8e93, #48484a, #aeaeb2),
+  "color-on-secondary": -s(#ffffff, #000000),
+  "color-secondary-container": -s(#e5e5ea, #2c2c2e),
+  "color-on-secondary-container": -s(#000000, #ffffff),
+  // Tertiary: systemIndigo (accessible variants where the standard fails).
+  "color-tertiary": -hc(#5856d6, #a5a3ff, #3634a3, #a5a3ff), // dark: Increase Contrast, AA
+  "color-on-tertiary": -s(#ffffff, #000000),
+  "color-tertiary-container": -s(-tint(#5856d6, #ffffff, 14%), -tint(#5e5ce6, #000000, 28%)),
+  "color-on-tertiary-container": -s(#3634a3, #ffffff),
+  "color-danger": -hc(#d70015, #ff453a, #ad0011, #ff6961),
+  "color-on-danger": -s(#ffffff, #000000),
+  "color-danger-container": -s(-tint(#ff3b30, #ffffff, 14%), -tint(#ff453a, #1c1c1e, 26%)),
+  "color-on-danger-container": -s(#a2000f, #ffffff),
+  "color-success": -hc(#1f7a35, #30d158, #17602a, #30db5b),
+  "color-on-success": -s(#ffffff, #000000),
+  "color-success-container": -s(-tint(#34c759, #ffffff, 16%), -tint(#30d158, #1c1c1e, 24%)),
+  "color-on-success-container": -s(#17602a, #ffffff),
+  "color-warning": -hc(#c93400, #ff9f0a, #a32a00, #ffb340),
+  "color-on-warning": -s(#ffffff, #000000),
+  "color-warning-container": -s(-tint(#ff9500, #ffffff, 16%), -tint(#ff9f0a, #1c1c1e, 24%)),
+  "color-on-warning-container": -s(#8a2400, #ffffff),
+  "color-info": -hc(#007285, #40c8e0, #005866, #5de6ff),
+  "color-on-info": -s(#ffffff, #000000),
+  "color-info-container": -s(-tint(#30b0c7, #ffffff, 16%), -tint(#40c8e0, #1c1c1e, 24%)),
+  "color-on-info-container": -s(#005866, #ffffff),
+  // Backgrounds [HIG-color]: grouped background behind white cells in light
+  // mode; black with raised grays in dark mode.
+  "color-surface": -s(#ffffff, #000000),
+  "color-surface-dim": -s(#f2f2f7, #000000),
+  "color-surface-bright": -s(#ffffff, #1c1c1e), // grouped cells, alerts, menus
+  // The white knob of switches and the segmented control's thumb
+  // (systemGray in dark mode for the thumb, as UISegmentedControl draws it).
+  "color-control-thumb": -s(#ffffff, #636366),
+  "color-surface-lowest": -s(#ffffff, #000000),
+  "color-surface-low": -s(#f2f2f7, #1c1c1e),
+  "color-surface-container": -s(#f2f2f7, #1c1c1e),
+  "color-surface-high": -s(#e5e5ea, #2c2c2e),
+  "color-surface-highest": -s(#d1d1d6, #3a3a3c),
+  "color-background": -s(#ffffff, #000000),
+  "color-on-background": -s(#000000, #ffffff),
+  "color-text": -s(#000000, #ffffff),
+  "color-text-muted": -hc(#636366, #98989f, #48484a, #aeaeb2), // AA, see above
+  // Component boundaries need 3:1: systemGray; hairlines: opaqueSeparator.
+  "color-border": -hc(#8e8e93, #8e8e93, #6c6c70, #aeaeb2),
+  "color-border-subtle": -hc(#c6c6c8, #38383a, #8e8e93, #8e8e93),
+  "color-inverse-surface": -s(#1c1c1e, #f2f2f7),
+  "color-on-inverse-surface": -s(#ffffff, #000000),
+  "color-inverse-accent": -s(#409cff, #0058b0),
+  "color-scrim": #000000,
+  "color-shadow": #000000,
+  "color-surface-tint": -s($-blue-l, $-blue-d),
+  "focus-ring-color": -hc(#007aff, #0a84ff, #0040dd, #409cff),
+);
+
+$radii: (
+  "radius-none": 0px,
+  "radius-xs": 0.25rem,
+  "radius-sm": 0.375rem,
+  "radius-md": 0.5rem,
+  "radius-lg": 0.625rem, // ~10pt: grouped lists, cards
+  "radius-lg-increased": 0.75rem, // ~12pt: large buttons
+  "radius-xl": 0.875rem, // ~14pt: alerts, menus
+  "radius-xl-increased": 1rem,
+  "radius-2xl": 1.25rem,
+  "radius-full": 9999px,
+  "radius-pill": 9999px,
+  "corner-shape": round,
+);
+
+$-stack: (-apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif);
+
+// scale -> (size line-height weight tracking) [HIG-type]; tracking in px
+// from the SF Pro table (~).
+$-type: (
+  "display-large": (34 41 700 0.37px), // Large Title (bold, as in navigation bars)
+  "display-medium": (34 41 400 0.37px), // Large Title
+  "display-small": (28 34 400 0.36px), // Title 1
+  "headline-large": (28 34 700 0.36px), // Title 1, emphasized
+  "headline-medium": (22 28 700 0.35px), // Title 2, emphasized
+  "headline-small": (20 25 600 0.38px), // Title 3, semibold
+  "title-large": (20 25 600 0.38px), // Title 3
+  "title-medium": (17 22 600 -0.43px), // Headline
+  "title-small": (15 20 600 -0.23px), // Subheadline, semibold
+  "body-large": (17 22 400 -0.43px), // Body
+  "body-medium": (15 20 400 -0.23px), // Subheadline
+  "body-small": (13 18 400 -0.08px), // Footnote
+  "label-large": (17 22 400 -0.43px), // Body: button and row labels
+  "label-medium": (13 18 400 -0.08px), // Footnote
+  "label-small": (11 13 400 0.07px), // Caption 2
+);
+
+$fonts: (
+  "font-plain": $-stack,
+  "font-brand": $-stack,
+);
+
+$layout: map.merge(neutral.$layout, (
+  "control-height-sm": 1.75rem, // ~28pt small button
+  "control-height": 2.125rem, // ~34pt regular button
+  "control-height-lg": 3.125rem, // ~50pt large button
+  "target-size": 44px, // [HIG-layout]
+  "icon-size": 1.375rem, // ~22pt SF Symbol in a row
+  "opacity-scrim": 40%, // ~ dimming behind alerts and sheets
+));
+
+$elevation: (
+  "elevation-0": none,
+  // Apple separates layers with material and colour more than shadow (~).
+  "elevation-1": (0 1px 2px rgb(0 0 0 / 0.08)),
+  "elevation-2": (0 2px 8px rgb(0 0 0 / 0.08)),
+  "elevation-3": (0 8px 24px rgb(0 0 0 / 0.12)),
+  "elevation-4": (0 12px 32px rgb(0 0 0 / 0.16)),
+  "elevation-5": (0 20px 48px rgb(0 0 0 / 0.2)),
+  "elevation-tint-1": 0%,
+  "elevation-tint-2": 0%,
+  "elevation-tint-3": 0%,
+  "elevation-tint-4": 0%,
+  "elevation-tint-5": 0%,
+);
+
+$feedback: map.merge(neutral.$feedback, (
+  // iOS highlights by dimming and scaling, not with a hover tint (~).
+  "state-hover-opacity": 4%,
+  "state-pressed-opacity": 8%,
+  "focus-ring-width": 3px, // ~ the macOS keyboard focus ring
+  "focus-ring-offset": 1px,
+  "press-scale": 0.97, // [skill]
+  "press-tint-opacity": 0%,
+  // Translucent materials [skill].
+  "material-blur": blur(20px) saturate(180%),
+  "material-opacity": 72%,
+));
+
+// Critically damped spring (damping 1.0) as a CSS easing: x(t) = 1 - (1 +
+// wt) e^-wt, sampled to 99% settled and closed at 1. Its duration is
+// 6.64 / w with w = 2*pi / response [skill].
+$-spring: linear(0, 0.0443, 0.1434, 0.2628, 0.3831, 0.4942, 0.5918, 0.6746, 0.7432, 0.7991, 0.8438, 0.8793, 0.9072, 0.929, 0.9459, 0.9589, 0.9689, 0.9765, 0.9823, 0.9867, 1);
+
+$motion: (
+  "motion-enter-duration": 370ms, // response 0.35
+  "motion-enter-easing": $-spring,
+  "motion-exit-duration": 264ms, // response 0.25: exits faster
+  "motion-exit-easing": $-spring,
+  "motion-move-duration": 317ms, // response 0.3
+  "motion-move-easing": $-spring,
+  // Small and frequent surfaces (tooltips, menus, the radio dot, the switch
+  // handle) on a quicker spring: response 0.25 in, 0.2 out.
+  "motion-small-enter-duration": 264ms,
+  "motion-small-exit-duration": 211ms,
+  "motion-press-duration": 100ms, // [skill]
+  "motion-press-easing": ease-out,
+  "motion-color-duration": 200ms,
+  "motion-color-easing": ease,
+  "motion-loop-duration": 1s,
+  "motion-loop-easing": linear,
+);
+
+// Slots routed off their role (base/_theme.scss motion()).
+$-small-in: ("motion-small-enter-duration", "motion-enter-easing");
+$-small-out: ("motion-small-exit-duration", "motion-exit-easing");
+$motion-slots: (
+  "tooltip": $-small-in,
+  "tooltip-exit": $-small-out,
+  "radio-dot": $-small-in,
+  "radio-dot-exit": $-small-out,
+  "popover": $-small-in,
+  "popover-exit": $-small-out,
+  "popover-fade": $-small-in,
+  "popover-move": $-small-in,
+  "fab-menu": $-small-in,
+  "fab-menu-exit": $-small-out,
+  "switch-handle": ("motion-small-enter-duration", "motion-move-easing"),
+  "segmented-thumb": ("motion-small-enter-duration", "motion-move-easing"),
+);
+
+$values: map.merge($colors, $radii);
+$values: map.merge($values, $fonts);
+$values: map.merge($values, neutral.type-roles($-type, $-stack));
+$values: map.merge($values, $layout);
+$values: map.merge($values, $elevation);
+$values: map.merge($values, $feedback);
+$values: map.merge($values, $motion);
+
+@function -type-scales() {
+  $out: ();
+  @each $scale, $spec in $-type {
+    $out: list.append($out, $scale);
+  }
+  @each $scale, $spec in $-type {
+    $out: list.append($out, "#{$scale}-emphasized");
+  }
+  @return $out;
+}
+
+$theme: (
+  "name": "apple",
+  "lists": (
+    "type-scales": -type-scales(),
+    "status-colors": ("success", "warning", "info"),
+  ),
+  "values": $values,
+  "slots": neutral.$slots,
+  "motion": $motion-slots,
+  "components": components.$tokens,
+);

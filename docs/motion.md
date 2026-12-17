@@ -37,6 +37,31 @@ handle to the fast spatial spring, container movement to the default spatial
 spring -- and every other theme answers with its `--<prefix>-motion-<role>-*`
 variables.
 
+Each theme's values, with their sources in its `_theme.scss`:
+
+| Role | Neutral | Apple |
+|---|---|---|
+| `enter` | 200ms, strong ease-out | 370ms, critically damped spring (response 0.35s) |
+| `exit` | 150ms | 264ms, the same spring (response 0.25s) |
+| `move` | 200ms | 317ms, the same spring (response 0.3s) |
+| `press` | 160ms ease-out | 100ms ease-out |
+| `color` | 150ms ease | 200ms ease |
+| `loop` | 1.2s linear | 1s linear |
+
+Apple routes its small and frequent surfaces -- tooltips, menus and
+popovers, the FAB menu, the radio dot, the switch handle and the segmented
+control's thumb -- to a quicker spring: 264ms in (response 0.25) and 211ms
+out (response 0.2).
+
+Apple's spring is the closed form of a damping-1.0 spring, x(t) = 1 - (1 +
+wt) e^-wt, sampled into `linear()` and cut at 99% settled, from
+`apple-design` (emilkowalski/skills @ `ea0f5d8`, after WWDC 2018 *Designing
+Fluid Interfaces*). A critically damped spring starts from rest, so a
+tapped menu is slower off the mark than an ease-out (about 4% opacity after
+one frame); that is the physics apple-design asks for and is kept.
+Where `linear()` is unsupported the declaration is
+dropped and the transition falls back to `ease`.
+
 Under `prefers-reduced-motion: no-preference` every group transitions as
 declared. Under `reduce`, `m.motion()` keeps only the calm properties
 (colour, background, border and outline colour, fill, stroke, opacity,
@@ -155,6 +180,12 @@ official source. "It looked better" is not a source.
 | 4 | neutral | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
 | 4 | neutral | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
 | 7 | neutral | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | Reason: the bar gives its height back to the content as the page scrolls, which a transform cannot do (a scaled bar would leave the content where it was). A sticky bar with a negative `top` offset would collapse with no animated layout, but it hides the title row instead of shrinking it, and the medium and large anatomy keeps the title in the bar; revisit if a theme drops that anatomy. Scroll-linked, so it follows the user's input rather than playing on its own, and off under reduced motion. |
+| 4 | apple | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | As for Neutral (the label is on screen throughout and shrinks to sit above the value; not an entrance). |
+| 4 | apple | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
+| 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
+| 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
+| 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
+| 7 | apple | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | HIG, Navigation bars: a large title collapses into the standard 44pt bar as the content scrolls (developer.apple.com/design/human-interface-guidelines/navigation-bars). Same reason as Neutral's row: the bar gives its height back to the content, which a transform cannot do. Scroll-linked and off under reduced motion. |
 | 7 | * | Disclosure (`<details>`) | `R7:block-size@details.{p}-disclosure::details-content` | Reason: revealing content into the space it needs has no transform equivalent (a scaled box would distort its text and leave the following content in place); `interpolate-size: allow-keywords` animates to the content's auto height (CSS Values 5). The content also fades, which reduced motion keeps. |
 | 7 | * | Bootstrap `.collapse` | `R7:height@.collapsing` | Bootstrap 5.3 animates the collapsing element's height between measured values set by its JavaScript (bootstrap/scss/_transitions.scss `.collapsing`, js/src/collapse.js). The compat layer keeps Bootstrap's API. |
 | 7 | * | Bootstrap `.collapse-horizontal` | `R7:width@.collapsing.collapse-horizontal` | As above (`.collapsing.collapse-horizontal` animates width). |

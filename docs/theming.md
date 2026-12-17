@@ -98,10 +98,53 @@ them gets a plainer form of the same component rather than Material's:
 | `progress-pulse-from-scale` | 0 (Bootstrap `.spinner-grow`) | the theme's own start (Neutral 0.9) |
 | `progress-wave-amplitude` (token) | wavy linear and circular variants | `--wavy` renders flat |
 | `slider-thumb-width-pressed` (token) | the 4dp handle narrows to 2dp | no width change |
+| `slider-thumb-round` | not given: a bar handle | given (Neutral, Apple): the handle is clipped to a circle, so the active-fill shadow cannot paint its box corners |
 
 Colour palette swatches (`$color-palette` in `src/_config.scss`) may name a
 role as a quoted string (`"color-accent"`); the active theme resolves it, so
 the "theme" group follows whichever theme is built.
+
+### Optional roles
+
+Feedback beyond the state layer is opted into by defining a role; a theme
+that leaves it out ships none of its CSS (`t.has-role`):
+
+| Role | Effect | Defined by |
+|---|---|---|
+| `press-scale` | buttons shrink while pressed (motion allowed only) | Neutral, Apple (0.97) |
+| `press-dim-opacity` | controls dim while pressed | -- |
+| `material-blur`, `material-opacity` | bars (top app bar, navigation bar, bottom app bar) and menus become a translucent material: `m.material($color)` paints the surface at `material-opacity` with `backdrop-filter: material-blur`, solid under `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `[data-contrast="high"]` and without `backdrop-filter`; `m.material-color()` keeps later colour changes (a scrolled bar) translucent | Apple |
+
+A theme may also define roles of its own for its structure file (Apple's
+`color-control-thumb`); they are emitted like any other value.
+
+### Theme structure
+
+A theme whose anatomy differs from the base's adds `_structure.scss` with an
+`all` mixin and hands it to the build:
+
+```scss
+@include build.all(
+  meta.get-mixin("emit", "values"),
+  meta.get-mixin("all", "structure")
+);
+```
+
+Its rules land in `@layer components` after the base rules, and read only
+roles and component tokens, so the cascade rules still hold.
+`test/anatomy.js` checks the geometry structure files add. Apple's:
+
+- **Alerts**: basic dialogs centre their title and message; the actions run
+  edge to edge under a hairline, split by hairlines, and stack from three.
+  The alert settles from scale 1.1 with a fade (modals grow from the centre).
+- **Segmented control**: equal-width segments on a gray track; for
+  single-select groups of up to 8 a thumb slides (`translate`, the `move`
+  role) behind the checked segment, positioned with `:has()`. It jumps when
+  the arrow keys move the selection, disappears in forced colours (the
+  selected segment outlines itself) and, without `:has()`, the selected
+  segment paints itself.
+- **Inset grouped lists**: rounded cells, no padding around the rows,
+  separators inset to the text.
 
 A new theme can start from Neutral's component values
 (`src/themes/neutral/_components.scss`): every size the base leaves `null`
@@ -182,6 +225,7 @@ npm run build -- neutral # one theme
 |---|---|---|---|
 | Material | `src/index.scss` | `dist/m3x.css` (also `dist/material.css`) | `m3` / `md` |
 | Neutral | `src/themes/neutral/index.scss` | `dist/neutral.css` | `ui` |
+| Apple | `src/themes/apple/index.scss` | `dist/apple.css` | `ui` |
 
 Each build also writes `.min.css`, source maps and a W3C design-token
 export (`dist/<name>.tokens.json`; Material's is `dist/m3x.tokens.json`).

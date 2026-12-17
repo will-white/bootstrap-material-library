@@ -88,6 +88,8 @@
 // ============================================================================
 
 @use "sass:map";
+@use "sass:math";
+@use "sass:list";
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
@@ -255,20 +257,9 @@ $tokens: (
   @include m.forced-colors-border;
 }
 
-// The handle bar plus the gap ring around it. The clip-path keeps the ring
-// (and, in WebKit, the fill shadow) inside the handle's own box and the
-// track band -- see the geometry note in the header.
-@mixin -thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  box-sizing: border-box;
-  inline-size: var(--_thumb-width);
-  block-size: #{v("slider-thumb-height")};
-  margin: #{t.role("space-none")};
-  border: none;
-  border-radius: #{t.role("radius-full")};
-  background-color: var(--_active);
+// The handle's clip for a bar handle: its own box plus the track band
+// reaching out to the inline start, where the fill shadow paints.
+@mixin -bar-clip {
   clip-path: polygon(
     0 0,
     100% 0,
@@ -283,6 +274,65 @@ $tokens: (
     calc(-1 * var(--_reach)) var(--_band-start),
     0 var(--_band-start)
   );
+}
+
+// The clip for a round handle (constant "slider-thumb-round"): the circle
+// inscribed in the handle's box, traced with $-round-steps points, plus the
+// band on both sides. Without it the fill shadow paints the box's corners
+// and the round handle reads as a square.
+$-round-steps: 32;
+
+@function -round-clip() {
+  // From the band's top at the inline start, over the top of the circle to
+  // the band on the inline end, out along it and back, under the circle,
+  // and out along the band to the start.
+  $top: ();
+  @for $i from 1 to $-round-steps {
+    $a: math.div(180deg * $i, $-round-steps);
+    $x: math.percentage(math.div(1 - math.cos($a), 2));
+    $y: math.percentage(math.div(1 - math.sin($a), 2));
+    $top: list.append($top, #{$x $y}, comma);
+  }
+  $bottom: ();
+  @for $i from 1 to $-round-steps {
+    $a: math.div(180deg * $i, $-round-steps);
+    $x: math.percentage(math.div(1 + math.cos($a), 2));
+    $y: math.percentage(math.div(1 + math.sin($a), 2));
+    $bottom: list.append($bottom, #{$x $y}, comma);
+  }
+  @return polygon(
+    calc(-1 * var(--_reach)) var(--_band-start),
+    0 var(--_band-start),
+    $top,
+    100% var(--_band-start),
+    var(--_reach) var(--_band-start),
+    var(--_reach) var(--_band-end),
+    100% var(--_band-end),
+    $bottom,
+    0 var(--_band-end),
+    calc(-1 * var(--_reach)) var(--_band-end)
+  );
+}
+
+// The handle bar plus the gap ring around it. The clip-path keeps the ring
+// (and, in WebKit, the fill shadow) inside the handle's own box and the
+// track band -- see the geometry note in the header.
+@mixin -thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--_thumb-width);
+  block-size: #{v("slider-thumb-height")};
+  margin: #{t.role("space-none")};
+  border: none;
+  border-radius: #{t.role("radius-full")};
+  background-color: var(--_active);
+  @if m.provided((), "slider-thumb-round") {
+    clip-path: -round-clip();
+  } @else {
+    @include -bar-clip;
+  }
   // The handle narrows while pressed (a box change; see docs/motion.md),
   // in themes that give it a pressed width.
   @if m.provided($tokens, "slider-thumb-width-pressed") {

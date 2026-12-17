@@ -72,6 +72,7 @@ $tokens: (
 @mixin surface {
   @include m.own-box;
   background-color: #{v("menu-container-color")};
+  @include m.material(v("menu-container-color"));
   #{t.prop("container-color")}: #{v("menu-container-color")};
   color: #{v("menu-content-color")};
   border: none;

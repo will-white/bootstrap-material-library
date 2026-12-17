@@ -19,6 +19,7 @@ const DIST = path.join(ROOT, 'dist');
 const THEMES = {
   material: { entry: 'src/index.scss', out: ['m3x', 'material'] },
   neutral: { entry: 'src/themes/neutral/index.scss', out: ['neutral'] },
+  apple: { entry: 'src/themes/apple/index.scss', out: ['apple'] },
 };
 
 function compile(entry, style) {

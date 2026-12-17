@@ -64,6 +64,7 @@ $tokens: (
   gap: #{t.role("space-2")};
   padding-inline: #{t.role("space-2")};
   background-color: #{v("top-app-bar-container-color")};
+  @include m.material(v("top-app-bar-container-color"));
   #{t.prop("container-color")}: #{v("top-app-bar-container-color")};
   color: #{v("top-app-bar-content-color")};
   @include m.control-height(v("top-app-bar-height"));
@@ -132,7 +133,7 @@ $tokens: (
 
 // On-scroll container color, as a class (fallback / script-driven).
 @mixin scrolled {
-  background-color: #{v("top-app-bar-scrolled-container-color")};
+  background-color: #{m.material-color(v("top-app-bar-scrolled-container-color"))};
 }
 
 // On-scroll container color driven by the nearest scroll container.
@@ -177,7 +178,7 @@ $tokens: (
 @mixin keyframes {
   @keyframes #{c.$prefix}-top-app-bar-scroll {
     to {
-      background-color: #{v("top-app-bar-scrolled-container-color")};
+      background-color: #{m.material-color(v("top-app-bar-scrolled-container-color"))};
     }
   }
 

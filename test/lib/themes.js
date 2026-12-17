@@ -5,6 +5,8 @@
 //   file      built stylesheet in dist/
 //   prefix    class and component-token prefix (.ui-btn, --ui-btn-height)
 //   material  true for the theme that speaks M3's own token vocabulary
+//   target    the design system's minimum touch target in CSS px, where it
+//             asks for more than WCAG's 24 (test/a11y.js)
 const fs = require('fs');
 const path = require('path');
 
@@ -13,6 +15,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const THEMES = [
   { name: 'material', file: 'm3x.css', prefix: 'm3', material: true },
   { name: 'neutral', file: 'neutral.css', prefix: 'ui' },
+  { name: 'apple', file: 'apple.css', prefix: 'ui', target: 44 }, // HIG: 44x44pt
 ];
 
 // Only themes whose stylesheet has been built (npm run build).

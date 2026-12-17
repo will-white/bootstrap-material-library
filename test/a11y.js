@@ -6,7 +6,9 @@
 //             ring), in normal colours and under forced colors
 //   target    every pointer target is at least 24 by 24 CSS px (WCAG 2.2
 //             SC 2.5.8), or spaced so a 24px circle on it hits nothing else;
-//             links inside running text are exempt (the SC's inline exception)
+//             links inside running text are exempt (the SC's inline exception).
+//             A theme whose design system asks for more (test/lib/themes.js
+//             `target`) is held to that size the same way.
 //
 // Contrast has its own suite (contrast.js); this one reads geometry and
 // change, not colour values.
@@ -65,8 +67,9 @@ async function focusPass() {
   return { bad, checked };
 }
 
-// Runs in the page: SC 2.5.8 target size, by hit-testing a 24px circle.
-function targetPass() {
+// Runs in the page: SC 2.5.8 target size, by hit-testing a 24px circle (or
+// a theme's own minimum, `size`).
+function targetPass(size = 24) {
   const bad = [];
   let checked = 0;
   const label = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (el.id ? '#' + el.id : '');
@@ -84,17 +87,26 @@ function targetPass() {
     if (r.width < 1 || r.height < 1) continue;
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     checked++;
-    if (r.width >= 24 && r.height >= 24) continue;
+    if (r.width >= size && r.height >= size) continue;
     // Spacing exception: a 24px circle centred on the target overlaps no
     // other target.
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let clash = null;
     for (let a = 0; a < 16 && !clash; a++) {
-      const x = cx + 12 * Math.cos((a * Math.PI) / 8), y = cy + 12 * Math.sin((a * Math.PI) / 8);
+      const x = cx + (size / 2) * Math.cos((a * Math.PI) / 8), y = cy + (size / 2) * Math.sin((a * Math.PI) / 8);
       const o = owner(document.elementFromPoint(x, y));
-      if (o && o !== el && o !== hit && !hit.contains(o) && !o.contains(hit)) clash = o;
+      // An open overlay (a popover, a modal, a menu dropped out of an open
+      // <details>) lies over the page; what it covers is not a neighbour.
+      const above = (n) => {
+        for (let m = n; m; m = m.parentElement) {
+          if (m.matches(':popover-open, dialog[open]:modal')) return m;
+          if (m.matches('details[open] > :not(summary)') && /^(absolute|fixed)$/.test(getComputedStyle(m).position)) return m;
+        }
+        return null;
+      };
+      if (o && o !== el && o !== hit && !hit.contains(o) && !o.contains(hit) && (size === 24 || above(o) === above(el))) clash = o;
     }
-    if (clash) bad.push(`${label(el)}: ${Math.round(r.width)}x${Math.round(r.height)}px, and a 24px circle reaches ${label(clash)}`);
+    if (clash) bad.push(`${label(el)}: ${Math.round(r.width)}x${Math.round(r.height)}px, and a ${size}px circle reaches ${label(clash)}`);
   }
   return { bad, checked };
 }
@@ -129,6 +141,14 @@ async function run() {
             const t = await page.evaluate(targetPass);
             for (const b of t.bad) failures.push(`${theme.name} target: ${b}`);
             notes.push(`${t.checked} targets`);
+            // The design system's own minimum, where it asks for more than
+            // the SC (Apple: 44pt). Overlays are left out: what an open menu
+            // covers is not a neighbour.
+            if (theme.target) {
+              const t2 = await page.evaluate(targetPass, theme.target);
+              for (const b of t2.bad) failures.push(`${theme.name} target (${theme.target}px): ${b}`);
+              notes.push(`${t2.checked} at ${theme.target}px`);
+            }
           }
           await page.close();
         }

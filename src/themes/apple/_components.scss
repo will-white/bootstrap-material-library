@@ -1,0 +1,115 @@
+// ============================================================================
+// Apple component values (unofficial): the sizes and colours where Apple's
+// controls differ from Neutral's compact defaults, which this map is merged
+// over. Sources as in _theme.scss; ~ marks an approximation, AA a deliberate
+// accessibility deviation.
+//
+//   [HIG-layout]  44pt minimum hit target; navigation bar 44pt; tab bar 49pt
+//                 (~); table rows 44pt; switch 51x31pt with a 27pt thumb (~);
+//                 segmented control 32pt (~); slider thumb 28pt (~); alerts
+//                 270pt wide (~) with ~14pt corners; context menus ~250pt
+//                 wide (~) with 44pt rows (~).
+//   [HIG-color]   switch on: systemGreen (AA: its Increase Contrast variant,
+//                 the success role); tab bar and segmented tint: the accent.
+// ============================================================================
+
+@use "sass:map";
+@use "../../config" as c;
+@use "../../functions" as fn;
+@use "../neutral/components" as neutral;
+
+@function -r($role) {
+  @return var(--#{c.$prefix}-#{$role});
+}
+
+$tokens: map.merge(neutral.$tokens, (
+  // Buttons: rounded rectangles; the large ("prominent") size is 50pt.
+  "btn-shape": -r("radius-md"),
+  "btn-shape-square": -r("radius-md"),
+  "btn-shape-square-medium": -r("radius-lg-increased"),
+  "btn-shape-square-large": -r("radius-xl"),
+  "icon-btn-size": fn.rem(34),
+
+  // Switch [HIG-layout]: 51x31 with a 27pt white thumb; green when on (AA:
+  // the accessible green). The off track keeps a 3:1 outline (AA; iOS draws
+  // none).
+  "switch-width": fn.rem(51),
+  "switch-height": fn.rem(31),
+  "switch-handle-size": fn.rem(27),
+  "switch-selected-handle-size": fn.rem(27),
+  "switch-track-color": -r("color-surface-high"),
+  "switch-handle-color": #ffffff, // white in both schemes
+  "switch-selected-track-color": -r("color-success"),
+  "switch-selected-handle-color": #ffffff,
+  "checkbox-size": fn.rem(20), // ~ macOS checkbox, scaled to touch
+  "checkbox-icon-size": fn.rem(20),
+  "checkbox-shape": fn.rem(5),
+  "radio-size": fn.rem(20),
+  "radio-dot-size": fn.rem(8),
+  "slider-track-height": fn.rem(4),
+  "slider-thumb-width": fn.rem(28),
+  "slider-thumb-size": fn.rem(28),
+  "slider-track-color": -r("color-surface-highest"),
+  "slider-stop-size": fn.rem(0), // no end dot on Apple's sliders
+
+  // Segmented control [HIG-layout]: 32pt, a gray track with a sliding thumb
+  // (structure). The thumb is the selected segment's container.
+  "segmented-height": fn.rem(32),
+  "segmented-padding-inline": fn.rem(12),
+  "segmented-shape": fn.rem(9), // ~
+  "segmented-outline-width": 0px,
+  "segmented-outline-color": transparent,
+  "segmented-selected-container-color": -r("color-control-thumb"),
+  "segmented-selected-label-color": -r("color-text"),
+
+  // Fields and lists.
+  "field-height": fn.rem(36), // ~ rounded text field
+  "field-shape": -r("radius-md"),
+  "list-item-height": fn.rem(44),
+  "list-item-height-two-line": fn.rem(60),
+  "list-item-avatar-size": fn.rem(40),
+  "list-container-color": -r("color-surface-bright"),
+  "list-subheader-height": fn.rem(38),
+  "menu-item-height": fn.rem(44),
+  "menu-min-width": fn.rem(250),
+  "menu-max-width": fn.rem(320),
+  "menu-shape": -r("radius-xl"),
+  "menu-container-color": -r("color-surface-bright"),
+  "card-shape": -r("radius-lg"),
+
+  // Bars [HIG-layout]: 44pt navigation bar, 49pt tab bar tinted with the
+  // accent, no indicator pill.
+  "top-app-bar-height": fn.rem(44),
+  "top-app-bar-height-medium": fn.rem(96),
+  "top-app-bar-height-large": fn.rem(96), // large title bar (~)
+  "top-app-bar-scroll-range": fn.rem(52),
+  "nav-bar-height": fn.rem(49),
+  "nav-bar-pill-width": fn.rem(28),
+  "nav-bar-pill-height": fn.rem(28),
+  "nav-bar-container-color": -r("color-surface-low"),
+  "nav-bar-active-label-color": -r("color-accent"),
+  "nav-bar-active-icon-container-color": transparent,
+  "nav-bar-active-icon-color": -r("color-accent"),
+  "tabs-height": fn.rem(44),
+  "toolbar-height": fn.rem(44),
+  "bottom-app-bar-height": fn.rem(49),
+
+  // Alerts and sheets [HIG-layout].
+  "dialog-min-width": fn.rem(270),
+  "dialog-max-width": fn.rem(540),
+  "dialog-shape": -r("radius-xl"),
+  "dialog-container-color": -r("color-surface-bright"),
+  // Pickers sit on cells, not on the gray fill (AA: the accent is 4.4:1 on
+  // systemGray5).
+  "date-picker-container-color": -r("color-surface-bright"),
+  "time-picker-container-color": -r("color-surface-bright"),
+  "sheet-shape": fn.rem(10),
+  "sheet-handle-width": fn.rem(36),
+
+  // Feedback.
+  "tooltip-show-delay": 500ms, // ~ macOS help tag
+  "progress-thickness": fn.rem(4),
+  "progress-circle-size": fn.rem(20), // ~ the activity indicator
+  "progress-circle-thickness": fn.rem(2),
+  "loading-indicator-cycle": 1s, // one turn, the loop role's rate
+));

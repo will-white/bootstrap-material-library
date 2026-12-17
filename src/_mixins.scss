@@ -1096,6 +1096,57 @@ $inline-sign: var(--_inline-sign, 1);
   @return $groups;
 }
 
+// --- materials (translucency) ------------------------------------------------
+//
+// A bar, menu or sheet drawn as a translucent material over the content
+// that scrolls beneath it, in themes that define the roles:
+//   material-blur      the backdrop-filter (e.g. blur(20px) saturate(180%))
+//   material-opacity   how much of the surface colour stays opaque (e.g. 72%)
+// Include it AFTER the surface's own background-color; $color is that
+// colour. The surface turns solid under prefers-reduced-transparency:
+// reduce, prefers-contrast: more and a forced [data-contrast="high"], and
+// where backdrop-filter is unsupported (the colour alone would be too thin to
+// read over content). Material defines neither role and ships none of this.
+@mixin material($color) {
+  @if t.has-role("material-blur") {
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      --_material: #{t.role("material-opacity")};
+      background-color: material-color($color);
+      -webkit-backdrop-filter: #{t.role("material-blur")};
+      backdrop-filter: #{t.role("material-blur")};
+
+      @media (prefers-reduced-transparency: reduce) {
+        @include -material-solid;
+      }
+
+      @media (prefers-contrast: more) {
+        @include -material-solid;
+      }
+
+      :where([data-contrast="high"]) & {
+        @include -material-solid;
+      }
+    }
+  }
+}
+
+// The colour a material surface paints: $color at the surface's opacity
+// (opaque outside a material, and in themes without materials). For a state
+// that changes the surface colour later (a scrolled bar), so it stays
+// translucent.
+@function material-color($color) {
+  @if t.has-role("material-blur") {
+    @return string.unquote("color-mix(in srgb, #{$color} var(--_material, 100%), transparent)");
+  }
+  @return $color;
+}
+
+@mixin -material-solid {
+  --_material: 100%;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 // --- iconography ------------------------------------------------------------
 
 // CSS-drawn cross (close buttons) using currentColor; no images, no fonts.
