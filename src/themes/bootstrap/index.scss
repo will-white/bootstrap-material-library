@@ -1,0 +1,18 @@
+// ============================================================================
+// m3x Bootstrap theme -- dist/bootstrap.css (unofficial; see _theme.scss)
+//   @use "m3x/src/themes/bootstrap" with ($prefix: "acme");
+// Classes and variables use the prefix `ui` (.ui-btn, --ui-btn-*,
+// --ui-color-accent) unless configured otherwise.
+// ============================================================================
+
+@forward "../../config" with (
+  $prefix: "ui" !default,
+  $enable-bootstrap-compat: true !default
+);
+@forward "select";
+
+@use "sass:meta";
+@use "../../base/values";
+@use "../../build";
+
+@include build.all(meta.get-mixin("emit", "values"));

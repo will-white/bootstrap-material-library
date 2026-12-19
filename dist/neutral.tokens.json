@@ -2698,6 +2698,15 @@
           "$type": "dimension",
           "$value": "10rem"
         },
+        "item-padding-inline": {
+          "$value": "{ui.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-space-3)"
+            }
+          }
+        },
         "header-color": {
           "$value": "{ui.sys.color-text-muted}",
           "$type": "color",
@@ -3810,6 +3819,15 @@
           "$extensions": {
             "m3x": {
               "css": "var(--ui-stroke-hairline)"
+            }
+          }
+        },
+        "padding-block": {
+          "$value": "{ui.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-space-3)"
             }
           }
         },

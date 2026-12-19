@@ -2674,7 +2674,7 @@
       gap: var(--ui-space-3);
       inline-size: 100%;
       min-height: calc(var(--ui-menu-item-height, 2.75rem) + var(--ui-density) * var(--ui-density-step));
-      padding-inline: var(--ui-space-3);
+      padding-inline: var(--ui-menu-item-padding-inline, var(--ui-space-3));
       border: none;
       text-align: start;
       text-decoration: none;
@@ -4509,7 +4509,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-md));
-      padding-block: var(--ui-space-3);
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -11846,7 +11846,7 @@
       gap: var(--ui-space-3);
       inline-size: 100%;
       min-height: calc(var(--ui-menu-item-height, 2.75rem) + var(--ui-density) * var(--ui-density-step));
-      padding-inline: var(--ui-space-3);
+      padding-inline: var(--ui-menu-item-padding-inline, var(--ui-space-3));
       border: none;
       text-align: start;
       text-decoration: none;
@@ -12439,7 +12439,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-md));
-      padding-block: var(--ui-space-3);
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -12739,7 +12739,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-md));
-      padding-block: var(--ui-space-3);
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -12916,7 +12916,7 @@
     }
     .ui-field--outlined .ui-field__prefix,
     .ui-field--outlined .ui-field__suffix {
-      padding-block: var(--ui-space-3);
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
     }
     .ui-field__counter {
       display: block;
@@ -13151,7 +13151,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-md));
-      padding-block: var(--ui-space-3);
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {

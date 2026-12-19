@@ -1,0 +1,77 @@
+// ============================================================================
+// Bootstrap component values (unofficial), merged over Neutral's. Sources:
+// Bootstrap 5.3.8 _variables.scss (the `bootstrap` dev dependency); ~ marks
+// an approximation where Bootstrap has no such component.
+// ============================================================================
+
+@use "sass:map";
+@use "../../config" as c;
+@use "../../functions" as fn;
+@use "../neutral/components" as neutral;
+
+@function -r($role) {
+  @return var(--#{c.$prefix}-#{$role});
+}
+
+$tokens: map.merge(neutral.$tokens, (
+  // Buttons: $btn-padding-x .75rem, $border-radius; heights follow
+  // $input-height (38px).
+  "btn-padding-inline": -r("space-3"),
+  "btn-shape": -r("radius-md"),
+  "btn-shape-square": -r("radius-md"),
+  "icon-btn-size": fn.rem(38),
+
+  // Form controls: .form-check-input 1em, .form-switch 2em x 1em,
+  // .form-range thumb 1rem on a .5rem track, $form-check-input-border-radius
+  // .25em.
+  "switch-width": fn.rem(32),
+  "switch-height": fn.rem(16),
+  "switch-handle-size": fn.rem(12),
+  "switch-selected-handle-size": fn.rem(12),
+  "checkbox-size": fn.rem(16),
+  "checkbox-icon-size": fn.rem(16),
+  "checkbox-shape": fn.rem(4),
+  "radio-size": fn.rem(16),
+  "radio-dot-size": fn.rem(8),
+  "slider-track-height": fn.rem(8),
+  "slider-thumb-width": fn.rem(16),
+  "slider-thumb-size": fn.rem(16),
+  "slider-stop-size": fn.rem(0),
+  "slider-track-color": -r("color-surface-highest"), // $form-range-track-bg ($gray-300)
+  "field-height": fn.rem(38), // $input-height
+  "field-shape": -r("radius-md"),
+  "field-padding-inline": -r("space-3"), // $input-padding-x .75rem
+  "field-padding-block": fn.rem(6), // $input-padding-y .375rem
+  "menu-item-padding-inline": -r("space-4"), // $dropdown-item-padding-x 1rem
+
+  // Lists, menus, tabs: $list-group-item-padding .5rem 1rem,
+  // $dropdown-item-padding .25rem 1rem, $dropdown-min-width 10rem,
+  // $nav-link-padding .5rem 1rem.
+  "list-item-height": fn.rem(40),
+  "menu-item-height": fn.rem(32),
+  "menu-min-width": fn.rem(160),
+  "menu-shape": -r("radius-md"),
+  "tabs-height": fn.rem(40),
+  "card-shape": -r("radius-md"),
+  "card-padding": fn.rem(16), // $card-spacer
+
+  // Overlays: $modal-md 500px, $modal-inner-padding 1rem, $border-radius-lg;
+  // $tooltip-max-width 200px; $toast-max-width 350px; $offcanvas 400px.
+  "dialog-min-width": fn.rem(280), // ~
+  "dialog-max-width": fn.rem(500),
+  "dialog-padding": fn.rem(16),
+  "dialog-shape": -r("radius-lg"),
+  "dialog-container-color": -r("color-surface"),
+  "sheet-side-width": fn.rem(400),
+  "tooltip-max-width": fn.rem(200),
+  "snackbar-max-width": fn.rem(350),
+
+  // Indicators: $progress-height 1rem; .spinner-border 2rem, .25em border at
+  // $spinner-animation-speed .75s.
+  "progress-thickness": fn.rem(16),
+  "progress-circle-size": fn.rem(32),
+  "progress-circle-thickness": fn.rem(4),
+  "loading-indicator-cycle": 0.75s,
+  "tooltip-show-delay": 0ms, // Bootstrap tooltips show at once
+  "field-label-float-scale": 0.85, // $form-floating-label-transform scale(.85)
+));

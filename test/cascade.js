@@ -24,7 +24,10 @@ function names(theme) {
     return { accent: '--md-sys-color-primary', surfaceLow: '--md-sys-color-surface-container-low', shape: '--md-sys-shape-corner-full', space: '--m3-sys-space-4' };
   }
   const p = theme.prefix;
-  return { accent: `--${p}-color-accent`, surfaceLow: `--${p}-color-surface-low`, shape: `--${p}-radius-md`, space: `--${p}-space-4` };
+  // The spacing global the theme's button padding falls back to (Bootstrap's
+  // .75rem is space-3; most themes use space-4).
+  const sp = new RegExp(`--${p}-btn-padding-inline, var\\((--${p}-space-[0-9])\\)`).exec(css(theme));
+  return { accent: `--${p}-color-accent`, surfaceLow: `--${p}-color-surface-low`, shape: `--${p}-radius-md`, space: sp ? sp[1] : `--${p}-space-4` };
 }
 
 const page = (theme) => {

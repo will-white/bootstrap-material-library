@@ -4206,7 +4206,7 @@
       gap: var(--m3-sys-space-3);
       inline-size: 100%;
       min-height: calc(var(--m3-menu-item-height, 3rem) + var(--m3-sys-density) * var(--m3-sys-density-step));
-      padding-inline: var(--m3-sys-space-3);
+      padding-inline: var(--m3-menu-item-padding-inline, var(--m3-sys-space-3));
       border: none;
       text-align: start;
       text-decoration: none;
@@ -6012,7 +6012,7 @@
       background-color: transparent;
       border: var(--m3-field-outline-width, var(--m3-sys-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--m3-field-shape, var(--md-sys-shape-corner-extra-small));
-      padding-block: var(--m3-sys-space-3);
+      padding-block: var(--m3-field-padding-block, var(--m3-sys-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -13362,7 +13362,7 @@
       gap: var(--m3-sys-space-3);
       inline-size: 100%;
       min-height: calc(var(--m3-menu-item-height, 3rem) + var(--m3-sys-density) * var(--m3-sys-density-step));
-      padding-inline: var(--m3-sys-space-3);
+      padding-inline: var(--m3-menu-item-padding-inline, var(--m3-sys-space-3));
       border: none;
       text-align: start;
       text-decoration: none;
@@ -13958,7 +13958,7 @@
       background-color: transparent;
       border: var(--m3-field-outline-width, var(--m3-sys-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--m3-field-shape, var(--md-sys-shape-corner-extra-small));
-      padding-block: var(--m3-sys-space-3);
+      padding-block: var(--m3-field-padding-block, var(--m3-sys-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -14258,7 +14258,7 @@
       background-color: transparent;
       border: var(--m3-field-outline-width, var(--m3-sys-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--m3-field-shape, var(--md-sys-shape-corner-extra-small));
-      padding-block: var(--m3-sys-space-3);
+      padding-block: var(--m3-field-padding-block, var(--m3-sys-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -14435,7 +14435,7 @@
     }
     .m3-field--outlined .m3-field__prefix,
     .m3-field--outlined .m3-field__suffix {
-      padding-block: var(--m3-sys-space-3);
+      padding-block: var(--m3-field-padding-block, var(--m3-sys-space-3));
     }
     .m3-field__counter {
       display: block;
@@ -14670,7 +14670,7 @@
       background-color: transparent;
       border: var(--m3-field-outline-width, var(--m3-sys-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--m3-field-shape, var(--md-sys-shape-corner-extra-small));
-      padding-block: var(--m3-sys-space-3);
+      padding-block: var(--m3-field-padding-block, var(--m3-sys-space-3));
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {

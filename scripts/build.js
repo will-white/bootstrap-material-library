@@ -20,6 +20,7 @@ const THEMES = {
   material: { entry: 'src/index.scss', out: ['m3x', 'material'] },
   neutral: { entry: 'src/themes/neutral/index.scss', out: ['neutral'] },
   apple: { entry: 'src/themes/apple/index.scss', out: ['apple'] },
+  bootstrap: { entry: 'src/themes/bootstrap/index.scss', out: ['bootstrap'] },
 };
 
 function compile(entry, style) {

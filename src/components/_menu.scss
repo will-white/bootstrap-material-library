@@ -6,6 +6,7 @@
 //   --m3-menu-content-color    on-surface          item label + state tint
 //   --m3-menu-shape            corner-extra-small  surface radius
 //   --m3-menu-item-height      48px                item min height; density
+//   --m3-menu-item-padding-inline space-3          item inline padding
 //   --m3-menu-min-width        112px               surface min-inline-size
 //   --m3-menu-max-width        280px               surface max-inline-size
 //   --m3-menu-header-color     on-surface-variant  section header color
@@ -57,6 +58,7 @@ $tokens: (
   "menu-content-color": #{t.ref("color-text")},
   "menu-shape": #{t.ref("radius-xs")},
   "menu-item-height": null,
+  "menu-item-padding-inline": #{t.ref("space-3")},
   "menu-min-width": null,
   "menu-max-width": null,
   "menu-header-color": #{t.ref("color-text-muted")},
@@ -110,7 +112,7 @@ $tokens: (
   gap: #{t.role("space-3")};
   inline-size: 100%;
   @include m.control-min-height(v("menu-item-height"));
-  padding-inline: #{t.role("space-3")};
+  padding-inline: #{v("menu-item-padding-inline")};
   border: none;
   text-align: start;
   text-decoration: none;

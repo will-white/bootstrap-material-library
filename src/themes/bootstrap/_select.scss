@@ -1,0 +1,3 @@
+// Selects the Bootstrap theme for this build (loaded before the base).
+@use "theme" as bootstrap;
+@use "../../base/theme" with ($active: bootstrap.$theme);

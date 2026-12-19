@@ -16,6 +16,7 @@ const THEMES = [
   { name: 'material', file: 'm3x.css', prefix: 'm3', material: true },
   { name: 'neutral', file: 'neutral.css', prefix: 'ui' },
   { name: 'apple', file: 'apple.css', prefix: 'ui', target: 44 }, // HIG: 44x44pt
+  { name: 'bootstrap', file: 'bootstrap.css', prefix: 'ui' },
 ];
 
 // Only themes whose stylesheet has been built (npm run build).

@@ -20,6 +20,7 @@
 //   --m3-field-label-bg            surface (outlined label cutout; re-point
 //                                  when the field sits on another surface)
 //   --m3-field-padding-inline      space-4
+//   --m3-field-padding-block       space-3 (outlined text inset)
 //   --m3-field-icon-color          on-surface-variant
 //   --m3-field-icon-slot           52px, where text starts beside an icon
 //                                  (M3's 12dp inset + 24dp icon + 16dp gap)
@@ -95,6 +96,9 @@ $tokens: (
   "field-outline-width-focus": #{t.ref("stroke-heavy")},
   "field-label-bg": #{t.ref("color-surface")},
   "field-padding-inline": #{t.ref("space-4")},
+  // Outlined field's text inset top and bottom (and its affixes'), so a
+  // theme's shorter field-height is not held open by the padding.
+  "field-padding-block": #{t.ref("space-3")},
   "field-icon-color": #{t.ref("color-text-muted")},
   // Where the text starts when the field carries an icon on that side: M3
   // sets the icon 12dp in from the container edge and starts the text 16dp
@@ -308,7 +312,7 @@ $tokens: (
   background-color: transparent;
   border: #{v("field-outline-width")} solid var(--_indicator);
   border-radius: #{v("field-shape")};
-  padding-block: #{t.role("space-3")};
+  padding-block: #{v("field-padding-block")};
   box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
 
   @include m.hover {
@@ -464,7 +468,7 @@ $tokens: (
 }
 
 @mixin affix-outlined {
-  padding-block: #{t.role("space-3")};
+  padding-block: #{v("field-padding-block")};
 }
 
 // An affix sits inside whatever an icon already reserved, so it reads only
