@@ -9147,7 +9147,7 @@
     @media (prefers-reduced-motion: no-preference) {
       .ui-dialog {
         opacity: var(--ui-opacity-hidden);
-        translate: 0 var(--ui-space-3);
+        translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
         transition-property: opacity, translate, display, overlay;
         transition-duration: var(--ui-motion-exit-duration);
         transition-timing-function: var(--ui-motion-exit-easing);
@@ -9164,7 +9164,7 @@
       @starting-style {
         .ui-dialog[open] {
           opacity: var(--ui-opacity-hidden);
-          translate: 0 var(--ui-space-3);
+          translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
         }
       }
     }

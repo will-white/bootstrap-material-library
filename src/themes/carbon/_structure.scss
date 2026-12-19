@@ -1,0 +1,39 @@
+// ============================================================================
+// Carbon structure (unofficial): anatomy that differs from the base, emitted
+// in @layer components after the base rules (build.all's $structure hook).
+// Only roles and component tokens are read here, so a consumer re-pointing a
+// role on an ancestor still reaches these rules.
+//
+//   1. Fields: Carbon has one text-input style, a $field-01 fill with a
+//      single $border-strong-01 bottom border and square corners
+//      (@carbon/styles text-input: `border-block-end: 1px solid
+//      $border-strong`). The outlined variant draws that same field, so a
+//      page written for either variant looks like Carbon; its label floats
+//      inside the field, as the filled label does, with no outline notch.
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../components/text-field" as tf;
+
+@mixin -fields($p) {
+  .#{$p}-field--outlined .#{$p}-field__input {
+    @include tf.input-filled;
+  }
+
+  .#{$p}-field--outlined .#{$p}-field__label {
+    padding-inline: 0;
+    margin-inline-start: 0;
+  }
+
+  .#{$p}-field--outlined .#{$p}-field__input:focus + .#{$p}-field__label,
+  .#{$p}-field--outlined
+    .#{$p}-field__input:not(:placeholder-shown)
+    + .#{$p}-field__label {
+    @include tf.label-float-filled;
+    background-color: transparent;
+  }
+}
+
+@mixin all {
+  @include -fields(c.$prefix);
+}

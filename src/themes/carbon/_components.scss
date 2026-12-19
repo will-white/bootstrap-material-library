@@ -1,0 +1,108 @@
+// ============================================================================
+// Carbon component values (unofficial), merged over Neutral's. Sources:
+// @carbon/styles 1.x component styles and @carbon/layout sizes (sm 32px,
+// md 40px, lg 48px); ~ marks an approximation where Carbon has no such
+// component or no single value.
+// ============================================================================
+
+@use "sass:map";
+@use "../../config" as c;
+@use "../../functions" as fn;
+@use "../neutral/components" as neutral;
+
+@function -r($role) {
+  @return var(--#{c.$prefix}-#{$role});
+}
+
+$-square: -r("radius-none");
+
+$tokens: map.merge(neutral.$tokens, (
+  // Buttons: .cds--btn is $size-large (48px) by default, padded 15px at the
+  // start (Carbon leaves 63px at the end for an icon; the base pads both
+  // sides alike, ~).
+  "btn-height": fn.rem(48),
+  "btn-padding-inline": -r("space-4"),
+  "icon-btn-size": fn.rem(40), // icon-only button, md
+  "icon-btn-shape": $-square,
+  "button-group-shape": $-square,
+  "button-group-selected-shape": $-square,
+  "button-group-connected-gap": fn.rem(1), // $button-separator
+
+  // Toggle: 48x24 track, 18px knob, $toggle-off track, $icon-on-color knob,
+  // $support-success when on. Checkbox 16px with 2px corners; radio 18px.
+  "switch-width": fn.rem(48),
+  "switch-height": fn.rem(24),
+  "switch-handle-size": fn.rem(18),
+  "switch-selected-handle-size": fn.rem(18),
+  "switch-track-color": -r("color-border"), // $toggle-off: gray-50 / gray-60
+  "switch-outline-color": -r("color-border"),
+  "switch-handle-color": #ffffff,
+  "switch-selected-track-color": -r("color-success"),
+  "switch-selected-handle-color": #ffffff,
+  "checkbox-size": fn.rem(16),
+  "checkbox-icon-size": fn.rem(16),
+  "checkbox-shape": fn.rem(2),
+  "radio-size": fn.rem(18),
+  "radio-dot-size": fn.rem(8), // ~ .cds--radio-button__appearance::before
+  // Slider: 2px track, 14px thumb.
+  "slider-track-height": fn.rem(2),
+  "slider-thumb-width": fn.rem(14),
+  "slider-thumb-size": fn.rem(14),
+  "slider-stop-size": fn.rem(0),
+  "slider-label-shape": $-square,
+
+  // Fields: $size-medium, 1rem inline padding, $field-01 fill, a single
+  // $border-strong-01 bottom border, square corners (the outlined variant
+  // draws the same field; see _structure.scss).
+  "field-height": fn.rem(40),
+  "field-shape": $-square,
+  "field-padding-inline": -r("space-4"),
+  "field-container-color": -r("color-surface-low"), // $field-01
+  "field-indicator-color": -r("color-border"), // $border-strong-01
+  "field-indicator-width-focus": -r("stroke-thick"), // 2px $focus
+  "field-outline-color": -r("color-border"),
+  "search-shape": $-square,
+  "search-height": fn.rem(40),
+
+  // Lists, menus, tabs: menu items $size-medium with 1rem inline padding;
+  // structured-list rows 48px (~); line tabs 40px; content switcher 40px.
+  "list-item-height": fn.rem(48),
+  "menu-item-height": fn.rem(40),
+  "menu-item-padding-inline": -r("space-4"),
+  "menu-min-width": fn.rem(160), // ~
+  "tabs-height": fn.rem(40),
+  "segmented-height": fn.rem(40),
+  "segmented-shape": $-square,
+  "toolbar-shape": $-square,
+  "toolbar-dense-shape": $-square,
+  "fab-menu-item-shape": $-square,
+  "date-picker-day-shape": $-square,
+  "loading-indicator-container-shape": $-square,
+  "progress-bootstrap-shape": $-square,
+  "card-padding": fn.rem(16), // .cds--tile padding: $spacing-05
+  // Tags are Carbon's chips: pill-shaped, 24px ($size-xs ~).
+  "chip-shape": -r("radius-full"),
+  "chip-height": fn.rem(24),
+
+  // Overlays: the modal is $layer-01 with $spacing-05 padding, 48rem wide
+  // at most (~ md modal); tooltips 18rem wide, shown after 100ms
+  // (enterDelayMs); toasts 18rem-22rem.
+  "dialog-min-width": fn.rem(288), // ~
+  "dialog-max-width": fn.rem(768),
+  "dialog-padding": fn.rem(16),
+  "dialog-container-color": -r("color-surface-low"),
+  "date-picker-container-color": -r("color-surface-low"), // .cds--date-picker calendar: $layer-01
+  "time-picker-container-color": -r("color-surface-low"),
+  "dialog-enter-offset": fn.rem(-24), // .cds--modal-container translate3d(0, -24px, 0)
+  "tooltip-max-width": fn.rem(288),
+  "tooltip-show-delay": 100ms,
+  "snackbar-max-width": fn.rem(352),
+
+  // Indicators: progress bar 8px ($spacing-03 ~ big size); loading spins
+  // one turn in 690ms.
+  "progress-thickness": fn.rem(8),
+  "loading-indicator-cycle": 690ms,
+  // Carbon's label sits above the field in label-01 (12px) over
+  // body-compact-01 (14px) text; a floating label settles at that ratio.
+  "field-label-float-scale": 0.8571,
+));

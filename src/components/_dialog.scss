@@ -9,6 +9,8 @@
 //   --m3-dialog-min-width        280px
 //   --m3-dialog-max-width        560px
 //   --m3-dialog-icon-color       secondary   hero icon slot
+//   --m3-dialog-enter-offset     space-3 (the dialog enters from this far
+//                                below; a negative length enters from above)
 //
 // Markup:
 //   <dialog class="m3-dialog">
@@ -48,6 +50,7 @@ $tokens: (
   "dialog-min-width": null,
   "dialog-max-width": null,
   "dialog-icon-color": #{t.ref("color-secondary")},
+  "dialog-enter-offset": #{t.ref("space-3")},
 );
 
 @function v($name) {
@@ -101,11 +104,11 @@ $tokens: (
     @include backdrop-fill;
   }
 
-  // Enters rising and fading in; leaves the same way, faster; the scrim
+  // Enters rising (or, with a negative offset, dropping) and fading in; leaves the same way, faster; the scrim
   // fades with it.
   @include m.surface-motion(
     "dialog",
-    (opacity: #{t.role("opacity-hidden")}, translate: 0 #{t.role("space-3")}),
+    (opacity: #{t.role("opacity-hidden")}, translate: 0 #{v("dialog-enter-offset")}),
     $scrim: true
   );
 }

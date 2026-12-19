@@ -10873,7 +10873,7 @@
     @media (prefers-reduced-motion: no-preference) {
       .m3-dialog {
         opacity: var(--m3-sys-opacity-hidden);
-        translate: 0 var(--m3-sys-space-3);
+        translate: 0 var(--m3-dialog-enter-offset, var(--m3-sys-space-3));
         transition-property: opacity, translate, display, overlay;
         transition-duration: var(--md-sys-motion-duration-short4);
         transition-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
@@ -10890,7 +10890,7 @@
       @starting-style {
         .m3-dialog[open] {
           opacity: var(--m3-sys-opacity-hidden);
-          translate: 0 var(--m3-sys-space-3);
+          translate: 0 var(--m3-dialog-enter-offset, var(--m3-sys-space-3));
         }
       }
     }

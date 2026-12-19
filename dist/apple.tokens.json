@@ -3333,6 +3333,15 @@
           "$type": "dimension",
           "$value": "33.75rem"
         },
+        "enter-offset": {
+          "$value": "{ui.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-space-3)"
+            }
+          }
+        },
         "icon-color": {
           "$value": "{ui.sys.color-secondary}",
           "$type": "color",

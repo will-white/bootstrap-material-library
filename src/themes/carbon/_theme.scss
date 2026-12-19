@@ -1,0 +1,274 @@
+// ============================================================================
+// Carbon theme: an UNOFFICIAL rendering of IBM's Carbon Design System (v11)
+// on the library's components. Not affiliated with or endorsed by IBM. IBM
+// Plex is named in the font stack but not bundled; no Carbon icons or IBM
+// logos are bundled.
+//
+// Sources (npm packages, read as published):
+//   @carbon/themes 11.88  white (light) and g100 (dark) theme tokens,
+//                         buttonTokens, tagTokens, notificationTokens
+//   @carbon/colors        the palette (blue60, red70, ...)
+//   @carbon/type          productive type sets (body-compact-01, heading-0x)
+//   @carbon/layout        spacing scale, component sizes sm 32 / md 40 / lg 48
+//   @carbon/motion        durations fast-01 70ms, fast-02 110ms, moderate-01
+//                         150ms, moderate-02 240ms, slow-01 400ms; productive
+//                         and expressive curves
+//   @carbon/styles        component motion (modal, toggle, loading)
+// Every value below is a published token unless marked:
+//   ~   an approximation (Carbon has no equivalent; noted inline)
+//   AA  a deliberate accessibility deviation (WCAG 2.2 AA, 4.5:1 text)
+//
+// AA deviations:
+//   - Dark accent: Carbon's primary button stays $blue-60 #0F62FE in g100,
+//     which is 3.6:1 as text on #161616, and $interactive #4589FF is 3.3:1 on
+//     $layer-02. The accent is g100's $link-primary #78A9FF, with $gray-100
+//     labels on accent fills (7.6:1).
+//   - Secondary: g100's $button-secondary #6F6F6F is 3.6:1 as text, so the
+//     dark secondary is $text-secondary #C6C6C6 with $gray-100 labels.
+//   - Success and warning text: $support-success #24A148 and $support-warning
+//     #F1C21B are 3.3:1 and 1.6:1 on white; the text-capable roles use
+//     $green-60 #198038 and $yellow-60 #8E6A00 (~, Carbon has no warning text).
+//   - High contrast (Carbon has none): each role steps one grade further
+//     along Carbon's palette (blue-70, red-70, green-70; dark blue-40,
+//     red-30, green-30), and muted text and borders step to gray-80/gray-20.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../neutral/theme" as neutral;
+@use "components";
+
+@function -s($light, $dark) {
+  @return (light: $light, dark: $dark);
+}
+
+@function -hc($light, $dark, $light-high, $dark-high) {
+  @return (light: $light, dark: $dark, light-high: $light-high, dark-high: $dark-high);
+}
+
+$colors: (
+  "color-accent": -hc(#0f62fe, #78a9ff, #0043ce, #a6c8ff), // $interactive / AA g100 $link-primary; high: blue-70 / blue-30
+  "color-on-accent": -s(#ffffff, #161616), // $text-on-color; dark AA
+  // Light: $notification-background-info (blue-10), where the accent reads
+  // at 4.5:1; $highlight blue-20 holds it to 3.8:1 (AA).
+  "color-accent-container": -s(#edf5ff, #001d6c), // / g100 $highlight
+  "color-on-accent-container": -s(#002d9c, #d0e2ff), // blue-80 / blue-20 (~)
+  "color-secondary": -hc(#393939, #c6c6c6, #262626, #e0e0e0), // $button-secondary; dark AA $text-secondary
+  "color-on-secondary": -s(#ffffff, #161616),
+  "color-secondary-container": -s(#e0e0e0, #393939), // $layer-accent-01, $layer-selected-01
+  "color-on-secondary-container": -s(#161616, #f4f4f4),
+  // Carbon has no tertiary: its purple, as $tag-*-purple.
+  "color-tertiary": -s(#6929c4, #be95ff), // purple-70 / purple-40
+  "color-on-tertiary": -s(#ffffff, #161616),
+  // $tag-background-purple; dark purple-90 (~), as g100's tag purple-70
+  // holds the tertiary to 3.3:1 (AA).
+  "color-tertiary-container": -s(#e8daff, #31135e),
+  // $tag-color-purple is purple-70, the tertiary itself; one grade darker
+  // (purple-80, ~) so focus inside a tertiary island stays visible.
+  "color-on-tertiary-container": -s(#491d8b, #e8daff),
+  "color-danger": -hc(#da1e28, #ff8389, #a2191f, #ffb3b8), // $support-error / $text-error
+  "color-on-danger": -s(#ffffff, #161616),
+  "color-danger-container": -s(#ffd7d9, #a2191f), // $tag-background-red
+  "color-on-danger-container": -s(#a2191f, #ffd7d9), // $tag-color-red
+  "color-success": -hc(#198038, #42be65, #0e6027, #6fdc8c), // AA green-60 / $support-success
+  "color-on-success": -s(#ffffff, #161616),
+  "color-success-container": -s(#a7f0ba, #0e6027), // $tag-background-green
+  "color-on-success-container": -s(#0e6027, #a7f0ba), // $tag-color-green
+  "color-warning": -s(#8e6a00, #f1c21b), // AA yellow-60 / $support-warning
+  "color-on-warning": -s(#ffffff, #161616),
+  "color-warning-container": -s(#fcf4d6, #483700), // yellow-10 / yellow-80 (~)
+  "color-on-warning-container": -s(#483700, #fddc69), // yellow-80 / yellow-20 (~)
+  "color-info": -s(#0043ce, #4589ff), // $support-info
+  "color-on-info": -s(#ffffff, #161616),
+  "color-info-container": -s(#bae6ff, #00539a), // $tag-background-cyan
+  "color-on-info-container": -s(#00539a, #bae6ff), // $tag-color-cyan
+  // Surfaces: $background, $layer-01, $layer-hover-01, $layer-accent-01
+  // (white); $background, $layer-01, $layer-02, $layer-03 (g100).
+  "color-surface": -s(#ffffff, #161616),
+  "color-surface-dim": -s(#f4f4f4, #161616),
+  "color-surface-bright": -s(#ffffff, #393939),
+  "color-surface-lowest": -s(#ffffff, #161616),
+  "color-surface-low": -s(#f4f4f4, #262626),
+  "color-surface-container": -s(#f4f4f4, #262626),
+  "color-surface-high": -s(#e8e8e8, #393939),
+  "color-surface-highest": -s(#e0e0e0, #393939),
+  "color-background": -s(#ffffff, #161616),
+  "color-on-background": -s(#161616, #f4f4f4),
+  "color-text": -s(#161616, #f4f4f4), // $text-primary
+  "color-text-muted": -hc(#525252, #c6c6c6, #393939, #e0e0e0), // $text-secondary
+  "color-border": -hc(#8d8d8d, #6f6f6f, #525252, #a8a8a8), // $border-strong-01
+  "color-border-subtle": -hc(#c6c6c6, #525252, #8d8d8d, #8d8d8d), // $border-subtle-01
+  "color-inverse-surface": -s(#393939, #f4f4f4), // $background-inverse
+  "color-on-inverse-surface": -s(#ffffff, #161616), // $text-inverse
+  "color-inverse-accent": -s(#78a9ff, #0f62fe), // $link-inverse
+  "color-scrim": #000000, // $overlay rgba(0, 0, 0, .6)
+  "color-shadow": #000000,
+  "color-surface-tint": -s(#0f62fe, #78a9ff),
+  "focus-ring-color": -hc(#0f62fe, #ffffff, #000000, #ffffff), // $focus
+);
+
+// Carbon's corners are square. Round controls stay round: the toggle, the
+// radio button and the slider thumb (radius-full); tags are pills.
+$radii: (
+  "radius-none": 0px,
+  "radius-xs": 0px,
+  "radius-sm": 0px,
+  "radius-md": 0px,
+  "radius-lg": 0px,
+  "radius-lg-increased": 0px,
+  "radius-xl": 0px,
+  "radius-xl-increased": 0px,
+  "radius-2xl": 0px,
+  "radius-full": 9999px,
+  "radius-pill": 9999px,
+  "corner-shape": round,
+);
+
+// IBM Plex Sans is Carbon's typeface (not bundled; the stack falls back to
+// the system UI font, as Carbon's own $font-family stack does).
+$-stack: ("IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, ".SFNSText-Regular", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+
+// scale -> (size line-height weight tracking), px, from @carbon/type's
+// productive sets: heading-07..01, body-compact-02/01, body-01, label-01.
+// Fields, lists and buttons in Carbon set body-compact-01 (14px), so
+// body-large and label-large are that.
+$-type: (
+  "display-large": (54 65 300 normal), // productive-heading-07
+  "display-medium": (42 50 300 normal), // productive-heading-06
+  "display-small": (32 40 400 normal), // productive-heading-05
+  "headline-large": (32 40 400 normal), // productive-heading-05
+  "headline-medium": (28 36 400 normal), // productive-heading-04
+  "headline-small": (20 28 400 normal), // productive-heading-03
+  "title-large": (20 28 400 normal), // productive-heading-03
+  "title-medium": (16 22 600 normal), // heading-compact-02
+  "title-small": (14 18 600 0.16px), // heading-compact-01
+  "body-large": (14 18 400 0.16px), // body-compact-01: fields, lists
+  "body-medium": (14 20 400 0.16px), // body-01
+  "body-small": (12 16 400 0.32px), // helper-text-01, caption-01
+  "label-large": (14 18 400 0.16px), // body-compact-01: buttons, tabs
+  "label-medium": (12 16 400 0.32px), // label-01
+  "label-small": (12 16 400 0.32px), // label-01 (~)
+);
+
+$fonts: (
+  "font-plain": $-stack,
+  "font-brand": $-stack,
+);
+
+$layout: map.merge(neutral.$layout, (
+  // $spacing-02..$spacing-10: 4 8 12 16 24 32 48 64.
+  "space-1": 0.25rem,
+  "space-2": 0.5rem,
+  "space-3": 0.75rem,
+  "space-4": 1rem,
+  "space-5": 1.5rem,
+  "space-6": 2rem,
+  "space-7": 3rem,
+  "space-8": 4rem,
+  "control-height-sm": 2rem, // $size-small
+  "control-height": 2.5rem, // $size-medium
+  "control-height-lg": 3rem, // $size-large
+  "icon-size": 1rem, // $icon-size-01
+  "icon-size-small": 1rem,
+  "opacity-scrim": 60%, // $overlay
+));
+
+// Carbon raises only floating layers: menus, popovers, tooltips and
+// toasts share one drop shadow (`box-shadow: 0 2px 6px $shadow`, $shadow
+// rgba(0,0,0,.3)); tiles and modals sit flat on their layer.
+$-float: (0 2px 6px rgb(0 0 0 / 0.3));
+$elevation: (
+  "elevation-0": none,
+  "elevation-1": none,
+  "elevation-2": $-float,
+  "elevation-3": $-float,
+  "elevation-4": $-float,
+  "elevation-5": $-float,
+  "elevation-tint-1": 0%,
+  "elevation-tint-2": 0%,
+  "elevation-tint-3": 0%,
+  "elevation-tint-4": 0%,
+  "elevation-tint-5": 0%,
+);
+
+// Carbon presses by changing the fill ($background-hover, $*-active); no
+// scale. Expressed as the state layer's tint of the content colour:
+// $background-hover is gray-50 at 12% (~).
+$feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
+  "state-hover-opacity": 12%, // $background-hover
+  "state-pressed-opacity": 20%, // ~ $background-active is darker still
+  "press-tint-opacity": 20%,
+  // Focus: `outline: 2px solid $focus; outline-offset: -2px` (inset).
+  "focus-ring-width": 2px,
+  "focus-ring-offset": -2px,
+  "disabled-content-opacity": 25%, // $text-disabled: text-primary at 25%
+  // Carbon marks a selection with its own fill ($layer-selected, the
+  // selected button's colours), not a tint over the container.
+  "select-tint-opacity": 0%,
+));
+
+// Productive motion: standard (0.2,0,0.38,0.9), entrance (0,0,0.38,0.9),
+// exit (0.2,0,1,0.9). Expressive, for the modal: entrance (0,0,0.3,1), exit
+// (0.4,0.14,1,1).
+$-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+$-entrance: cubic-bezier(0, 0, 0.38, 0.9);
+$-exit: cubic-bezier(0.2, 0, 1, 0.9);
+
+$motion: (
+  // moderate-01, Carbon's duration for small expansions (~: Carbon menus and
+  // popovers open without an entrance of their own).
+  "motion-enter-duration": 150ms,
+  "motion-enter-easing": $-entrance,
+  "motion-exit-duration": 110ms, // fast-02
+  "motion-exit-easing": $-exit,
+  "motion-move-duration": 240ms, // moderate-02: expansion, tabs
+  "motion-move-easing": $-standard,
+  "motion-press-duration": 70ms, // fast-01: button and control feedback
+  "motion-press-easing": $-standard,
+  "motion-color-duration": 110ms, // fast-02
+  "motion-color-easing": $-standard,
+  "motion-loop-duration": 690ms, // .cds--loading: rotate 690ms linear
+  "motion-loop-easing": linear,
+  // The modal: moderate-02 on the expressive curves.
+  "motion-modal-duration": 240ms,
+  "motion-modal-enter-easing": cubic-bezier(0, 0, 0.3, 1),
+  "motion-modal-exit-easing": cubic-bezier(0.4, 0.14, 1, 1),
+);
+
+$motion-slots: (
+  "dialog": ("motion-modal-duration", "motion-modal-enter-easing"),
+  "dialog-exit": ("motion-modal-duration", "motion-modal-exit-easing"),
+  // .cds--toggle__switch::before: transform fast-01, exit productive.
+  "switch-handle": ("motion-press-duration", "motion-exit-easing"),
+);
+
+$values: map.merge($colors, $radii);
+$values: map.merge($values, $fonts);
+$values: map.merge($values, neutral.type-roles($-type, $-stack));
+$values: map.merge($values, $layout);
+$values: map.merge($values, $elevation);
+$values: map.merge($values, $feedback);
+$values: map.merge($values, $motion);
+
+@function -type-scales() {
+  $out: ();
+  @each $scale, $spec in $-type {
+    $out: list.append($out, $scale);
+  }
+  @each $scale, $spec in $-type {
+    $out: list.append($out, "#{$scale}-emphasized");
+  }
+  @return $out;
+}
+
+$theme: (
+  "name": "carbon",
+  "lists": (
+    "type-scales": -type-scales(),
+    "status-colors": ("success", "warning", "info"),
+  ),
+  "values": $values,
+  "slots": neutral.$slots,
+  "motion": $motion-slots,
+  "components": components.$tokens,
+);

@@ -21,6 +21,7 @@ const THEMES = {
   neutral: { entry: 'src/themes/neutral/index.scss', out: ['neutral'] },
   apple: { entry: 'src/themes/apple/index.scss', out: ['apple'] },
   bootstrap: { entry: 'src/themes/bootstrap/index.scss', out: ['bootstrap'] },
+  carbon: { entry: 'src/themes/carbon/index.scss', out: ['carbon'] },
 };
 
 function compile(entry, style) {

@@ -4677,6 +4677,15 @@
           "$type": "dimension",
           "$value": "35rem"
         },
+        "enter-offset": {
+          "$value": "{m3.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--m3-sys-space-3)"
+            }
+          }
+        },
         "icon-color": {
           "$value": "{md.sys.color.secondary}",
           "$type": "color",
