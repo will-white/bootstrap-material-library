@@ -55,6 +55,7 @@ $tokens: map.merge(neutral.$tokens, (
   // $border-strong-01 bottom border, square corners (the outlined variant
   // draws the same field; see _structure.scss).
   "field-height": fn.rem(40),
+  "field-filled-height": fn.rem(48), // $size-large (text input lg); the floated label fits above the value
   "field-shape": $-square,
   "field-padding-inline": -r("space-4"),
   "field-container-color": -r("color-surface-low"), // $field-01

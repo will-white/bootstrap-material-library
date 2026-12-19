@@ -9,13 +9,18 @@
 //      (@carbon/styles text-input: `border-block-end: 1px solid
 //      $border-strong`). The outlined variant draws that same field, so a
 //      page written for either variant looks like Carbon; its label floats
-//      inside the field, as the filled label does, with no outline notch.
+//      inside the field, as the filled label does, with no outline notch, and
+//      it takes the filled height so the label clears the value.
 // ============================================================================
 
 @use "../../config" as c;
 @use "../../components/text-field" as tf;
 
 @mixin -fields($p) {
+  .#{$p}-field--outlined {
+    @include tf.filled-height;
+  }
+
   .#{$p}-field--outlined .#{$p}-field__input {
     @include tf.input-filled;
   }

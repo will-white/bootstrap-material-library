@@ -3,6 +3,9 @@
 //
 // PUBLIC VARIABLE API (tier-3 tokens)
 //   --m3-field-height              56px; participates in density
+//   --m3-field-filled-height       the filled variant's height, where it
+//                                  needs room above the value for the
+//                                  floated label (default: field-height)
 //   --m3-field-container-color     surface-container-highest (filled)
 //   --m3-field-shape               corner-extra-small
 //   --m3-field-content-color       on-surface
@@ -69,6 +72,7 @@
 // validation) and the .is-invalid / .was-validated interop classes.
 // ============================================================================
 
+@use "sass:string";
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
@@ -80,6 +84,7 @@
 // ancestor still wins (see mixins.scss "component token defaults").
 $tokens: (
   "field-height": null,
+  "field-filled-height": null,
   "field-container-color": #{t.ref("color-surface-highest")},
   "field-shape": #{t.ref("radius-xs")},
   "field-content-color": #{t.ref("color-text")},
@@ -112,6 +117,26 @@ $tokens: (
 
 @function v($name) {
   @return m.token($tokens, $name);
+}
+
+// The field's height: --_h, which the filled wrapper points at
+// field-filled-height; everywhere else (outlined, Bootstrap's bare
+// .form-control) it is field-height.
+@function -height() {
+  @return var(--_h, #{v("field-height")});
+}
+
+@function -filled-height() {
+  @if m.provided($tokens, "field-filled-height") {
+    @return v("field-filled-height");
+  }
+  @return "var(--#{c.$prefix}-field-filled-height, #{v("field-height")})";
+}
+
+// Gives a field the filled variant's height, so a floated label clears the
+// value. A theme whose structure draws another variant as filled uses it too.
+@mixin filled-height {
+  --_h: #{string.unquote(-filled-height())};
 }
 
 
@@ -159,7 +184,7 @@ $tokens: (
   position: absolute;
   inset-block-start: 0;
   block-size: calc(
-    #{v("field-height")} + #{t.role("density")} * #{t.role("density-step")}
+    #{-height()} + #{t.role("density")} * #{t.role("density-step")}
   );
 }
 
@@ -170,7 +195,7 @@ $tokens: (
 
   display: block;
   inline-size: 100%;
-  @include m.control-min-height(v("field-height"));
+  @include m.control-min-height(-height());
   padding-inline-start: #{-slot-start()};
   padding-inline-end: #{-slot-end()};
   color: var(--_content);
@@ -355,7 +380,7 @@ $tokens: (
 // on the text column.
 @function -label-center() {
   @return calc(
-    (#{v("field-height")} + #{t.role("density")} * #{t.role("density-step")}) / 2
+    (#{-height()} + #{t.role("density")} * #{t.role("density-step")}) / 2
   );
 }
 
@@ -529,6 +554,10 @@ $tokens: (
     @include wrapper;
   }
 
+  .#{$p}-field--filled {
+    @include filled-height;
+  }
+
   .#{$p}-field__input {
     @include input-base;
     // The field row; the supporting row below it is the wrapper's second.
@@ -577,7 +606,7 @@ $tokens: (
   textarea.#{$p}-field__input {
     block-size: auto;
     min-block-size: calc(
-      #{v("field-height")} + #{t.role("density")} * #{t.role("density-step")}
+      #{-height()} + #{t.role("density")} * #{t.role("density-step")}
     );
     resize: vertical;
 

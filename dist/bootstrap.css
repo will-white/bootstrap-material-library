@@ -4144,7 +4144,7 @@
       --_content: var(--ui-field-content-color, var(--ui-color-text));
       display: block;
       inline-size: 100%;
-      min-height: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-height: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -4252,7 +4252,7 @@
       --_content: var(--ui-field-content-color, var(--ui-color-text));
       display: block;
       inline-size: 100%;
-      min-height: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-height: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -4351,7 +4351,7 @@
       --_content: var(--ui-field-content-color, var(--ui-color-text));
       display: block;
       inline-size: 100%;
-      min-height: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-height: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -5281,7 +5281,7 @@
       display: block;
       position: absolute;
       inset-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
-      inset-block-start: calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2);
+      inset-block-start: calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2);
       translate: 0 -50%;
       scale: 1;
       color: var(--ui-field-label-color, var(--ui-color-text-muted));
@@ -5314,16 +5314,16 @@
       z-index: var(--ui-z-raised);
     }
     .form-floating > .form-control:focus + label {
-      translate: 0 calc(var(--ui-space-2) - calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2));
+      translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
       scale: 0.85;
       color: var(--ui-field-focus-color, var(--ui-color-accent));
     }
     .form-floating > .form-control:not(:placeholder-shown) + label {
-      translate: 0 calc(var(--ui-space-2) - calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2));
+      translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
       scale: 0.85;
     }
     .form-floating > .form-select + label {
-      translate: 0 calc(var(--ui-space-2) - calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2));
+      translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
       scale: 0.85;
     }
     .invalid-feedback {
@@ -12128,7 +12128,7 @@
       --_content: var(--ui-field-content-color, var(--ui-color-text));
       display: block;
       inline-size: 100%;
-      min-height: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-height: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -12384,11 +12384,14 @@
       inline-size: 100%;
       cursor: text;
     }
+    .ui-field--filled {
+      --_h: var(--ui-field-filled-height, 3.625rem);
+    }
     .ui-field__input {
       --_content: var(--ui-field-content-color, var(--ui-color-text));
       display: block;
       inline-size: 100%;
-      min-height: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-height: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -12551,7 +12554,7 @@
     }
     textarea.ui-field__input {
       block-size: auto;
-      min-block-size: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-block-size: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       resize: vertical;
     }
     @supports (field-sizing: content) {
@@ -12563,7 +12566,7 @@
       display: block;
       position: absolute;
       inset-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
-      inset-block-start: calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2);
+      inset-block-start: calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2);
       translate: 0 -50%;
       scale: 1;
       color: var(--ui-field-label-color, var(--ui-color-text-muted));
@@ -12601,12 +12604,12 @@
     }
     .ui-field--filled .ui-field__input:focus + .ui-field__label,
     .ui-field--filled .ui-field__input:not(:placeholder-shown) + .ui-field__label {
-      translate: 0 calc(var(--ui-space-2) - calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2));
+      translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
       scale: 0.85;
     }
     .ui-field--outlined .ui-field__input:focus + .ui-field__label,
     .ui-field--outlined .ui-field__input:not(:placeholder-shown) + .ui-field__label {
-      translate: calc(var(--ui-space-1) * var(--_inline-sign, 1)) calc(-1 * calc((var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step)) / 2) - 0.85 * 50%);
+      translate: calc(var(--ui-space-1) * var(--_inline-sign, 1)) calc(-1 * calc((var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step)) / 2) - 0.85 * 50%);
       scale: 0.85;
       background-color: var(--ui-field-label-bg, var(--ui-color-surface));
     }
@@ -12625,7 +12628,7 @@
     .ui-field__leading {
       position: absolute;
       inset-block-start: 0;
-      block-size: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      block-size: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -12636,7 +12639,7 @@
     .ui-field__trailing {
       position: absolute;
       inset-block-start: 0;
-      block-size: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      block-size: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -12656,7 +12659,7 @@
     .ui-field__prefix {
       position: absolute;
       inset-block-start: 0;
-      block-size: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      block-size: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       display: flex;
       align-items: center;
       color: var(--ui-field-affix-color, var(--ui-color-text-muted));
@@ -12672,7 +12675,7 @@
     .ui-field__suffix {
       position: absolute;
       inset-block-start: 0;
-      block-size: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      block-size: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       display: flex;
       align-items: center;
       color: var(--ui-field-affix-color, var(--ui-color-text-muted));
@@ -12872,7 +12875,7 @@
       --_content: var(--ui-field-content-color, var(--ui-color-text));
       display: block;
       inline-size: 100%;
-      min-height: calc(var(--ui-field-height, 2.375rem) + var(--ui-density) * var(--ui-density-step));
+      min-height: calc(var(--_h, var(--ui-field-height, 2.375rem)) + var(--ui-density) * var(--ui-density-step));
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-3)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -15098,6 +15101,7 @@
       grid-template-columns: repeat(7, minmax(var(--ui-date-picker-day-size, 2.25rem), 1fr));
       grid-auto-rows: var(--ui-date-picker-cell-size, 2.5rem);
       justify-items: center;
+      isolation: isolate;
       align-items: center;
       padding-inline: var(--ui-date-picker-padding, var(--ui-space-3));
     }
@@ -15126,7 +15130,6 @@
       padding: var(--ui-space-none);
       border: none;
       border-radius: var(--ui-date-picker-day-shape, var(--ui-radius-full));
-      isolation: isolate;
       cursor: pointer;
       user-select: none;
       text-align: center;

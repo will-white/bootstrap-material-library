@@ -39,6 +39,7 @@ $tokens: map.merge(neutral.$tokens, (
   "slider-stop-size": fn.rem(0),
   "slider-track-color": -r("color-surface-highest"), // $form-range-track-bg ($gray-300)
   "field-height": fn.rem(38), // $input-height
+  "field-filled-height": fn.rem(58), // .form-floating: $form-floating-height (3.5rem + 2px border)
   "field-shape": -r("radius-md"),
   "field-padding-inline": -r("space-3"), // $input-padding-x .75rem
   "field-padding-block": fn.rem(6), // $input-padding-y .375rem

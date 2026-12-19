@@ -34,7 +34,55 @@ npm i && npm run build
 #                       vocabularies side by side
 #   demo/adaptive.html  the navigation bar / rail / drawer switch, the
 #                       collapsing large app bar, and a list-detail layout
+#   demo/themes.html    every component in each of the six themes, with
+#                       scheme, contrast and density switches
 ```
+
+## Themes
+
+m3x is a design-neutral base themed at build time. Material 3 is the
+default and keeps the whole API this README describes; five more themes
+build from the same components:
+
+| Theme | Build | Look |
+|---|---|---|
+| Material 3 | `dist/m3x.css` | M3 Expressive: tonal colour from a seed, shape morphs, spring motion |
+| Neutral | `dist/neutral.css` | an original, quiet design: thin borders, little shadow, minimal motion |
+| Apple | `dist/apple.css` | system font, translucent bars and menus, alerts, sliding segmented control, inset grouped lists, critically damped springs |
+| Fluent 2 | `dist/fluent.css` | Fluent UI web tokens, layered input strokes, Acrylic menus and bars, black/white focus ring |
+| Bootstrap | `dist/bootstrap.css` | Bootstrap 5.3's own values (checked against the `bootstrap` package) |
+| Carbon | `dist/carbon.css` | IBM Carbon v11: square corners, 32/40/48px controls, bottom-border fields, productive motion |
+
+> The Apple, Fluent 2, Bootstrap and Carbon themes are **unofficial**
+> interpretations of public design guidance. They are not affiliated with or
+> endorsed by Apple, Microsoft, the Bootstrap team or IBM, and they bundle no
+> proprietary fonts, icons or logos (SF Pro, Segoe UI and IBM Plex are only
+> named in font stacks). Each theme's sources and approximations are listed
+> at the top of its `src/themes/<name>/_theme.scss`.
+
+```bash
+npm run build              # all six
+npm run build -- carbon    # one
+```
+
+Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`);
+Bootstrap class names work in every theme. Scheme (`[data-theme]`),
+contrast (`[data-contrast]`) and density are settings that work the same in
+all six. Sizes, minified and gzipped:
+
+| Theme | `.min.css` | gzip |
+|---|---|---|
+| Material | 830 KB | 90 KB |
+| Neutral | 643 KB | 68 KB |
+| Apple | 664 KB | 71 KB |
+| Fluent 2 | 650 KB | 69 KB |
+| Bootstrap | 646 KB | 68 KB |
+| Carbon | 645 KB | 69 KB |
+
+[docs/theming.md](docs/theming.md) covers the structure (base, theme,
+theme structure), how a theme supplies values, migration from Material to
+another theme, and writing your own; [docs/motion.md](docs/motion.md) covers
+the motion rules and each theme's recorded exceptions.
 
 ---
 

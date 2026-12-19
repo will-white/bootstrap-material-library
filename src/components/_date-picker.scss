@@ -296,6 +296,8 @@ $tokens: (
   );
   grid-auto-rows: #{v("date-picker-cell-size")};
   justify-items: center;
+  // The range band's stacking context (see `day`).
+  isolation: isolate;
   align-items: center;
   padding-inline: #{v("date-picker-padding")};
 }
@@ -314,9 +316,12 @@ $tokens: (
 
 // One day: a 40px circle with the full state system and a >= 48px touch
 // target. The range band is a ::before behind the circle: it stretches from
-// the circle to the cell edges so adjacent bands join; the button is its own
-// stacking context (isolation) so the band's negative z-index only pulls it
-// under the button's background, never under the surface.
+// the circle to the cell edges so adjacent bands join. The GRID is the
+// stacking context (isolation on __grid), so the band's negative z-index
+// puts it under every day's fill but over the surface. (Isolating the day
+// itself would not: a stacking context paints its own background first and
+// its negative-z children over it, so the band covered half of each range
+// end's circle.)
 @mixin day {
   @include m.own-box;
   --_container: transparent;
@@ -330,7 +335,6 @@ $tokens: (
   padding: #{t.role("space-none")};
   border: none;
   border-radius: #{v("date-picker-day-shape")};
-  isolation: isolate;
   cursor: pointer;
   user-select: none;
   text-align: center;

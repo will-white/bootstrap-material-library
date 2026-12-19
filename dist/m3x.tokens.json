@@ -5136,6 +5136,15 @@
             }
           }
         },
+        "filled-height": {
+          "$type": "dimension",
+          "$value": "var(--m3-field-height, 3.5rem)",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--m3-field-height, 3.5rem)"
+            }
+          }
+        },
         "icon-slot": {
           "$type": "dimension",
           "$value": "3.25rem"

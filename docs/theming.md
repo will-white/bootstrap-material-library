@@ -241,6 +241,46 @@ npm run build -- neutral # one theme
 Each build also writes `.min.css`, source maps and a W3C design-token
 export (`dist/<name>.tokens.json`; Material's is `dist/m3x.tokens.json`).
 
+## Migration
+
+**From m3x before the split.** Nothing changes. `@use "m3x/src"`,
+`dist/m3x.css`, the `.m3-*` and Bootstrap class names, every `--md-*` and
+`--m3-*` token, the Sass config (`$prefix`, `$enable-*`, `$seed`, ...) and the
+public mixins are where they were, and the Material build's computed styles
+match the pre-split baseline (`test/equivalence.js`) apart from the recorded
+motion improvements (`docs/motion-reviews/phase-3.md`). Material Theme
+Builder exports still theme it with no adapter. Two paths moved inside the
+package: M3's token modules and shape library now live in
+`src/themes/material/` (`m3x/src` still forwards the shape library as
+`material-*`).
+
+**From Material to another theme.**
+
+1. Load the theme's stylesheet (`dist/<name>.css`) or `@use
+   "m3x/src/themes/<name>"` instead of `dist/m3x.css` / `m3x/src`.
+2. Rename the class prefix: `.m3-btn` becomes `.ui-btn` (or configure
+   `$prefix: "m3"` on the theme's module to keep your markup:
+   `@use "m3x/src/themes/neutral" with ($prefix: "m3")`). Bootstrap's class
+   names (`.btn`, `.form-control`, ...) are the same in every theme.
+3. Component tokens keep their names under the prefix:
+   `--m3-btn-height` becomes `--ui-btn-height`.
+4. Material's system tokens do not exist outside Material. Re-point the
+   theme's roles instead: `--md-sys-color-primary` becomes
+   `--ui-color-accent`, `--md-sys-color-surface-container-low` becomes
+   `--ui-color-surface-low`, `--md-sys-shape-corner-medium` becomes
+   `--ui-radius-md`, and so on (each theme's `_theme.scss` lists its roles;
+   `dist/<name>.tokens.json` exports them). Seed-based colour (`--md-seed`)
+   and M3's scheme variants are Material features.
+5. `[data-theme]`, `[data-contrast]` and the density role work the same way
+   (see *Settings, not themes*).
+
+**Writing your own theme.** Copy `src/themes/neutral/` (values in
+`_theme.scss`, component sizes in `_components.scss`), set every role, and
+register it in `scripts/build.js` and `test/lib/themes.js`; `npm test` then
+runs every suite on it. Add `_structure.scss` only for anatomy a value
+cannot express, and record any motion your design system specifies against
+the rules as an exception in `docs/motion.md`.
+
 ## Decisions
 
 - **Material resolves roles to M3's tokens instead of emitting `--ui-*`

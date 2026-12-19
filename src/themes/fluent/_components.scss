@@ -53,6 +53,7 @@ $tokens: map.merge(neutral.$tokens, (
   // border whose bottom edge is $colorNeutralStrokeAccessible (the layered
   // stroke; see _structure.scss), and a 2px brand underline on focus.
   "field-height": fn.rem(32),
+  "field-filled-height": fn.rem(52), // ~ Fluent has no floating label; room above the value for it
   "field-shape": $-rounded,
   "field-padding-inline": -r("space-3"), // $spacingHorizontalM
   "field-padding-block": fn.rem(5), // (32 - 20 line - 2 border) / 2
