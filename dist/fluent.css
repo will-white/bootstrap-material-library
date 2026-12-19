@@ -5316,6 +5316,7 @@
       white-space: nowrap;
     }
     .form-floating {
+      --_h: var(--ui-field-filled-height, 3.25rem);
       display: block;
       position: relative;
     }

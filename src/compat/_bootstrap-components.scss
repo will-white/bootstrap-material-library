@@ -1914,6 +1914,7 @@ $-themes: (
   // field anatomy exactly, so the same label mixins drive it.
   .form-floating {
     @include m.own-box;
+    @include field.filled-height;
     display: block;
     position: relative;
 

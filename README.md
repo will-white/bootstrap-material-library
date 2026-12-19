@@ -57,8 +57,9 @@ build from the same components:
 > interpretations of public design guidance. They are not affiliated with or
 > endorsed by Apple, Microsoft, the Bootstrap team or IBM, and they bundle no
 > proprietary fonts, icons or logos (SF Pro, Segoe UI and IBM Plex are only
-> named in font stacks). Each theme's sources and approximations are listed
-> at the top of its `src/themes/<name>/_theme.scss`.
+> named in font stacks). Each theme's sources are listed at the top of its
+> `src/themes/<name>/_theme.scss`; approximations are marked `~` there and in
+> its `_components.scss`.
 
 ```bash
 npm run build              # all six
@@ -1807,9 +1808,10 @@ the `own` sub-layer.
 
 ```bash
 npm i
-npm run build    # dist/m3x.css + dist/m3x.min.css with source maps + dist/m3x.tokens.json
+npm run build    # every theme: dist/<theme>.css, .min.css, source maps, .tokens.json (Material also as dist/m3x.*)
+npm run build -- carbon   # one theme
 npm run shapes   # regenerate src/_shape-library.scss (build runs this first)
-npm run watch
+npm run watch    # rebuilds the Material build on change
 npm run tokens   # regenerate the token export from dist/m3x.css
 npm test         # contrast assertions, box-ownership + stock-parity audits, hit areas
 ```

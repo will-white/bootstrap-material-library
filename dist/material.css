@@ -6895,6 +6895,7 @@
       white-space: nowrap;
     }
     .form-floating {
+      --_h: var(--m3-field-filled-height, var(--m3-field-height, 3.5rem));
       display: block;
       position: relative;
     }
