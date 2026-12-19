@@ -193,8 +193,11 @@ $feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
 $motion: (
   "motion-enter-duration": 300ms, // $modal-transition: transform .3s ease-out
   "motion-enter-easing": ease-out,
-  "motion-exit-duration": 150ms, // $transition-fade: opacity .15s linear
-  "motion-exit-easing": linear,
+  // Exits: $transition-fade's .15s; on ease-out, the curve $modal-transition
+  // moves the dialog on both ways (Bootstrap's .fade is linear, but only
+  // for opacity, and the exit role also moves sheets and drawers).
+  "motion-exit-duration": 150ms,
+  "motion-exit-easing": ease-out,
   "motion-move-duration": 350ms, // $transition-collapse: .35s ease
   "motion-move-easing": ease,
   "motion-press-duration": 150ms, // $btn-transition: .15s ease-in-out
@@ -203,6 +206,10 @@ $motion: (
   "motion-color-easing": ease-in-out,
   "motion-loop-duration": 0.75s, // $spinner-animation-speed
   "motion-loop-easing": linear,
+  // $form-floating-transition: transform .1s ease-in-out.
+  "motion-label-duration": 0.1s,
+  // $accordion-icon-transition: transform .2s ease-in-out.
+  "motion-icon-duration": 0.2s,
 );
 
 // Small surfaces fade on $transition-fade both ways (Bootstrap's .fade:
@@ -213,6 +220,12 @@ $motion-slots: (
   "popover": $-fade,
   "popover-fade": $-fade,
   "switch-handle": ("motion-color-duration", "motion-color-easing"), // $form-switch-transition .15s ease-in-out
+  "field-label": ("motion-label-duration", "motion-press-easing"),
+  "icon-turn": ("motion-icon-duration", "motion-press-easing"),
+  // $form-check-transition is null: the dot only cross-fades, on the
+  // colour timing (motion rule: no long animation on arrow-key selection).
+  "radio-dot": ("motion-color-duration", "motion-color-easing"),
+  "radio-dot-exit": ("motion-color-duration", "motion-color-easing"),
 );
 
 $values: map.merge($colors, $radii);

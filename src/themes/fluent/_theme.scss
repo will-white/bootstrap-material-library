@@ -122,8 +122,9 @@ $radii: (
   "corner-shape": round,
 );
 
-// $fontFamilyBase
-$-stack: ("Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif);
+// $fontFamilyBase, less "Segoe UI Web (West European)" (the name of
+// Microsoft's hosted web font, which this library does not load).
+$-stack: ("Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif);
 
 // scale -> (size line-height weight tracking), px, from Fluent's web type
 // ramp ($fontSizeBase*/$fontSizeHero* with their line heights):
@@ -206,7 +207,9 @@ $feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
   // bars: the surface over a blurred backdrop. WinUI's in-app acrylic
   // blurs 30px at about 85% luminosity (~, web Fluent v9 has no acrylic
   // token).
-  "material-blur": blur(30px) saturate(125%),
+  // 20px, not WinUI's 30px: the bars carry it while they collapse, and 20px
+  // is the most the review standard allows on a moving surface.
+  "material-blur": blur(20px) saturate(125%),
   "material-opacity": 85%,
 ));
 
@@ -217,8 +220,11 @@ $feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
 $motion: (
   "motion-enter-duration": 200ms, // Slide preset: durationNormal, decelerateMid
   "motion-enter-easing": cubic-bezier(0, 0, 0, 1),
-  "motion-exit-duration": 150ms, // durationFast (~), accelerateMid (Slide exit curve)
-  "motion-exit-easing": cubic-bezier(1, 0, 1, 1),
+  // FadeSnappy: durationFast, easyEase. Fluent's slide-out curve
+  // (accelerateMid, cubic-bezier(1,0,1,1)) holds a surface still and then
+  // cuts it, so the shared exit role takes the fade's curve.
+  "motion-exit-duration": 150ms,
+  "motion-exit-easing": cubic-bezier(0.33, 0, 0.67, 1),
   "motion-move-duration": 300ms, // tab indicator: durationSlow, decelerateMax
   "motion-move-easing": cubic-bezier(0.1, 0.9, 0.2, 1),
   "motion-press-duration": 100ms, // Button: durationFaster, easyEase
@@ -249,6 +255,12 @@ $motion-slots: (
   "popover-fade": $-popover,
   "popover-move": $-popover,
   "popover-exit": $-gone,
+  // A select's listbox (Dropdown/Combobox) has no motion of its own in
+  // Fluent v9: it takes the enter and exit roles, not the menu's 400ms.
+  "picker": ("motion-enter-duration", "motion-enter-easing"),
+  "picker-fade": ("motion-enter-duration", "motion-enter-easing"),
+  "picker-move": ("motion-enter-duration", "motion-enter-easing"),
+  "picker-exit": ("motion-exit-duration", "motion-exit-easing"),
   "switch-handle": ("motion-switch-duration", "motion-press-easing"),
 );
 

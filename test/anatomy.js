@@ -101,6 +101,32 @@ async function run() {
           return out;
         }, theme.prefix);
         failures.push(...r.seg.map((f) => `${theme.name}: segmented ${f}`), ...r.alerts.map((f) => `${theme.name}: alert ${f}`));
+        // Every font stack the theme declares must parse as a font-family:
+        // the build writes the stack unquoted, and one name that is not a
+        // valid identifier (".SFNSText-Regular", "Web (West European)")
+        // drops the whole declaration and the text falls back to serif.
+        const fonts = await pg.evaluate(() => {
+          const bad = [];
+          for (const sheet of document.styleSheets) {
+            let rules;
+            try { rules = sheet.cssRules; } catch (e) { continue; }
+            const walk = (list) => {
+              for (const rule of list) {
+                if (rule.cssRules) walk(rule.cssRules);
+                if (!rule.style) continue;
+                for (const prop of rule.style) {
+                  if (!/^--.*-(font|font-plain|font-brand)$/.test(prop)) continue;
+                  const v = rule.style.getPropertyValue(prop).trim();
+                  if (v.startsWith('var(')) continue;
+                  if (!CSS.supports('font-family', v)) bad.push(`${prop}: ${v}`);
+                }
+              }
+            };
+            walk(rules);
+          }
+          return [...new Set(bad)];
+        });
+        failures.push(...fonts.map((f) => `${theme.name}: font stack does not parse: ${f}`));
         counts.push(`${theme.name} ${r.thumbs} thumbs`);
 
         // Round handle: the box corner just outside the circle must not be

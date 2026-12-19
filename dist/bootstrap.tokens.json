@@ -1942,10 +1942,10 @@
       },
       "motion-exit-easing": {
         "$type": "cubicBezier",
-        "$value": "linear",
+        "$value": "ease-out",
         "$extensions": {
           "m3x": {
-            "css": "linear"
+            "css": "ease-out"
           }
         }
       },
@@ -2000,6 +2000,14 @@
             "css": "linear"
           }
         }
+      },
+      "motion-label-duration": {
+        "$type": "duration",
+        "$value": "0.1s"
+      },
+      "motion-icon-duration": {
+        "$type": "duration",
+        "$value": "0.2s"
       }
     },
     "comp": {

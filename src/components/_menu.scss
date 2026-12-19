@@ -168,12 +168,26 @@ $tokens: (
 // leaves back the way it came, faster. Include on the closed [popover]
 // selector; the open state is its own :popover-open rule (contract rule 10:
 // :popover-open never shares a selector list).
-@mixin popover-entry($open: "&:popover-open") {
+//   $kind  "popover" (menus and popovers), or a more specific slot family
+//          that falls back to the popover's: "picker" for a select's list,
+//          so a theme can time a listbox apart from a menu.
+@mixin popover-entry($open: "&:popover-open", $kind: "popover") {
+  $fade: "popover-fade";
+  $move: "popover-move";
+  $exit: "popover-exit";
+  $slot: "popover";
+  @if $kind != "popover" {
+    $fade: ("#{$kind}-fade", "popover-fade");
+    $move: ("#{$kind}-move", "popover-move");
+    $exit: ("#{$kind}-exit", "popover-exit");
+    $slot: ($kind, "popover");
+  }
   @include m.surface-motion(
-    "popover",
+    $slot,
     (opacity: #{t.role("opacity-hidden")}, translate: 0 calc(-1 * #{t.role("space-1")})),
     $open: $open,
-    $enter: ((opacity) "enter" "popover-fade", (translate) "enter" "popover-move")
+    $enter: ((opacity) "enter" $fade, (translate) "enter" $move),
+    $exit-slot: $exit
   );
 }
 

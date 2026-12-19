@@ -42,7 +42,7 @@ Each theme's values, with their sources in its `_theme.scss`:
 | Role | Neutral | Apple | Fluent 2 | Bootstrap | Carbon |
 |---|---|---|---|---|---|
 | `enter` | 200ms, strong ease-out | 370ms, critically damped spring (response 0.35s) | 200ms decelerateMid | 300ms ease-out (`$modal-transition`) | 150ms entrance-productive |
-| `exit` | 150ms | 264ms, the same spring (response 0.25s) | 150ms accelerateMid | 150ms linear (`$transition-fade`) | 110ms exit-productive |
+| `exit` | 150ms | 264ms, the same spring (response 0.25s) | 150ms easyEase (FadeSnappy) | 150ms ease-out | 110ms exit-productive |
 | `move` | 200ms | 317ms, the same spring (response 0.3s) | 300ms decelerateMax | 350ms ease (`$transition-collapse`) | 240ms standard-productive |
 | `press` | 160ms ease-out | 100ms ease-out | 100ms easyEase | 150ms ease-in-out | 70ms standard-productive |
 | `color` | 150ms ease | 200ms ease | 100ms easyEase | 150ms ease-in-out | 110ms standard-productive |
@@ -50,8 +50,11 @@ Each theme's values, with their sources in its `_theme.scss`:
 
 Fluent 2's dialog scales from 0.85 over 250ms (decelerateMid in,
 accelerateMin out) and its menus and popovers fade and slide in over 400ms
-with no exit. Bootstrap's tooltips and popovers fade on `$transition-fade`
-both ways, and its switch knob moves on `$form-switch-transition`. Carbon's
+with no exit; a select's listbox, which has no motion in Fluent, takes the
+plain enter and exit roles. Bootstrap's tooltips and popovers fade on `$transition-fade`
+both ways, its switch knob moves on `$form-switch-transition`, its floating
+label on `$form-floating-transition` (100ms) and its chevrons on
+`$accordion-icon-transition` (200ms); the radio dot only cross-fades. Carbon's
 modal drops 24px on the expressive curves over 240ms both ways, and its
 toggle knob moves on fast-01 with the productive exit curve. Each set is
 Material-style: it is the system's own, and every place it breaks a rule
@@ -208,7 +211,7 @@ official source. "It looked better" is not a source.
 | 4 | carbon | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
 | 7 | carbon | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | Carbon's UI shell header does not collapse; same reason as Neutral's row (the bar gives its height back to the content, which a transform cannot do). Scroll-linked and off under reduced motion. |
 | 8 | carbon | Dialog (modal) | `speed:dialog` | @carbon/styles modal (scss/components/modal/_modal.scss): the container moves `translate3d(0, -24px, 0)` to `0` and fades in on `$duration-moderate-02 motion(entrance, expressive)` and leaves on the same `$duration-moderate-02` with `motion(exit, expressive)`. Carbon's exit is not shorter; its exit curve front-loads less of the move, and the suite measures the eased time. |
-| 8 | carbon | Exits: dialog, menus, popovers, switch handle | (easing; not a suite key) | @carbon/motion: Carbon's exit curves `motion(exit, productive)` cubic-bezier(0.2, 0, 1, 0.9) and `motion(exit, expressive)` cubic-bezier(0.4, 0.14, 1, 1) accelerate (ease-in), used by the modal, the toggle knob (toggle/_toggle.scss `transform $duration-fast-01 motion(exit, productive)`) and dismissals. STANDARDS prefers ease-out; Carbon's own curves are kept. |
+| 8 | carbon | Exits: dialog (expressive), menus, popovers, tooltips, sheets, drawers, FAB menu, the switch knob (productive) | (easing; not a suite key) | @carbon/motion: Carbon's exit curves `motion(exit, productive)` cubic-bezier(0.2, 0, 1, 0.9) and `motion(exit, expressive)` cubic-bezier(0.4, 0.14, 1, 1) accelerate (ease-in). @carbon/styles uses them for the modal (modal/_modal.scss, moderate-02 exit expressive) and the toggle knob (toggle/_toggle.scss `transform $duration-fast-01 motion(exit, productive)`); the theme's exit role carries the productive one for every other dismissal. STANDARDS prefers ease-out; Carbon's own curves are kept. |
 | 4 | fluent | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Fluent sets a field's label in caption1 (12px) over body1 (14px) text (@fluentui/react-field, react-input; @fluentui/tokens type ramp), so a floating label settles at 12/14 = 0.857. As for Neutral, the label is on screen throughout and shrinks to sit above the value; not an entrance. |
 | 4 | fluent | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | fluent | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
@@ -220,7 +223,7 @@ official source. "It looked better" is not a source.
 | 8 | fluent | Dialog | `speed:dialog` | @fluentui/react-dialog `DialogSurfaceMotion`: `duration: durationGentle` (250ms) in on `curveDecelerateMid`, `exitDuration: durationGentle` out on `curveAccelerateMin`. Fluent's exit is not shorter. |
 | 8 | fluent | Menu | `exit:menu` | @fluentui/react-menu `MenuSurfaceMotion`: fade and a 10px slide in, "There is no exit animation; the surface unmounts immediately" (`exit: []`). The menu leaves at once. |
 | 8 | fluent | Colour palette (a popover) | `exit:color-palette` | @fluentui/react-popover `PopoverSurfaceMotion`: enter-only, `exit: []`. |
-| 8 | fluent | Exits: dialog, menus | (easing; not a suite key) | @fluentui/tokens: Fluent exits on accelerating curves, `curveAccelerateMin` cubic-bezier(0.8, 0, 0.78, 1) for the dialog and `curveAccelerateMid` cubic-bezier(1, 0, 1, 1) for slides out (react-motion-components-preview Slide). STANDARDS prefers ease-out; Fluent's own curves are kept. |
+| 8 | fluent | Dialog exit easing | (easing; not a suite key) | @fluentui/react-dialog `DialogSurfaceMotion`: `exitEasing: curveAccelerateMin` cubic-bezier(0.8, 0, 0.78, 1), an accelerating (ease-in) exit. STANDARDS prefers ease-out; Fluent's own curve is kept for the dialog only. Every other exit takes the FadeSnappy curve (easyEase). Under reduced motion the menu, which has no exit at full motion, fades out on the colour timing like every surface. |
 | 7 | * | Disclosure (`<details>`) | `R7:block-size@details.{p}-disclosure::details-content` | Reason: revealing content into the space it needs has no transform equivalent (a scaled box would distort its text and leave the following content in place); `interpolate-size: allow-keywords` animates to the content's auto height (CSS Values 5). The content also fades, which reduced motion keeps. |
 | 7 | * | Bootstrap `.collapse` | `R7:height@.collapsing` | Bootstrap 5.3 animates the collapsing element's height between measured values set by its JavaScript (bootstrap/scss/_transitions.scss `.collapsing`, js/src/collapse.js). The compat layer keeps Bootstrap's API. |
 | 7 | * | Bootstrap `.collapse-horizontal` | `R7:width@.collapsing.collapse-horizontal` | As above (`.collapsing.collapse-horizontal` animates width). |

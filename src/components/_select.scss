@@ -138,7 +138,7 @@ $tokens: (
 
       // The menu's enter and exit: drops in from just above and leaves the
       // same way, faster.
-      @include menu.popover-entry;
+      @include menu.popover-entry($kind: "picker");
     }
 
     // The CSS-drawn chevron on the control stays; the UA glyph goes.

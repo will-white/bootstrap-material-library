@@ -316,7 +316,7 @@
     --ui-motion-enter-duration: 300ms;
     --ui-motion-enter-easing: ease-out;
     --ui-motion-exit-duration: 150ms;
-    --ui-motion-exit-easing: linear;
+    --ui-motion-exit-easing: ease-out;
     --ui-motion-move-duration: 350ms;
     --ui-motion-move-easing: ease;
     --ui-motion-press-duration: 150ms;
@@ -325,6 +325,8 @@
     --ui-motion-color-easing: ease-in-out;
     --ui-motion-loop-duration: 0.75s;
     --ui-motion-loop-easing: linear;
+    --ui-motion-label-duration: 0.1s;
+    --ui-motion-icon-duration: 0.2s;
   }
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme=light]):not([data-bs-theme=light])) {
@@ -1509,8 +1511,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .btn-group > .btn.dropdown-toggle-split::after {
         transition-property: rotate, translate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     .btn-group > .btn.dropdown-toggle-split[aria-expanded=true] {
@@ -2320,8 +2322,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .accordion-button::after {
         transition-property: rotate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     .accordion-button:not(.collapsed) {
@@ -4835,8 +4837,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .form-check-input[type=radio]::after {
         transition-property: scale, opacity;
-        transition-duration: var(--ui-motion-exit-duration);
-        transition-timing-function: var(--ui-motion-exit-easing);
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -4860,8 +4862,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .form-check-input[type=radio]:checked::after {
         transition-property: scale, opacity;
-        transition-duration: var(--ui-motion-enter-duration);
-        transition-timing-function: var(--ui-motion-enter-easing);
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -5294,8 +5296,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .form-floating > label {
         transition-property: translate, scale, color, background-color;
-        transition-duration: var(--ui-motion-move-duration), var(--ui-motion-move-duration), var(--ui-motion-color-duration), var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-move-easing), var(--ui-motion-move-easing), var(--ui-motion-color-easing), var(--ui-motion-color-easing);
+        transition-duration: var(--ui-motion-label-duration), var(--ui-motion-label-duration), var(--ui-motion-color-duration), var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-press-easing), var(--ui-motion-press-easing), var(--ui-motion-color-easing), var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -10992,8 +10994,8 @@
     @media (prefers-reduced-motion: no-preference) {
       input[type=radio].ui-radio::after {
         transition-property: scale, opacity;
-        transition-duration: var(--ui-motion-exit-duration);
-        transition-timing-function: var(--ui-motion-exit-easing);
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -11017,8 +11019,8 @@
     @media (prefers-reduced-motion: no-preference) {
       input[type=radio].ui-radio:checked::after {
         transition-property: scale, opacity;
-        transition-duration: var(--ui-motion-enter-duration);
-        transition-timing-function: var(--ui-motion-enter-easing);
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -12576,8 +12578,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .ui-field__label {
         transition-property: translate, scale, color, background-color;
-        transition-duration: var(--ui-motion-move-duration), var(--ui-motion-move-duration), var(--ui-motion-color-duration), var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-move-easing), var(--ui-motion-move-easing), var(--ui-motion-color-easing), var(--ui-motion-color-easing);
+        transition-duration: var(--ui-motion-label-duration), var(--ui-motion-label-duration), var(--ui-motion-color-duration), var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-press-easing), var(--ui-motion-press-easing), var(--ui-motion-color-easing), var(--ui-motion-color-easing);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -13460,8 +13462,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .ui-toolbar__dropdown::after {
         transition-property: rotate, translate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     .ui-toolbar__dropdown[aria-expanded=true]::after {
@@ -14348,8 +14350,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .ui-split-button__toggle::after {
         transition-property: rotate, translate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     .ui-split-button__toggle[aria-expanded=true] {
@@ -14560,8 +14562,8 @@
       .ui-fab-menu__fab > svg,
       .ui-fab-menu__fab > img {
         transition-property: rotate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     .ui-fab-menu__fab:has(+ .ui-fab-menu__items:popover-open) {
@@ -15078,8 +15080,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .ui-date-picker__menu::after {
         transition-property: rotate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     .ui-date-picker__menu[aria-expanded=true]::after {
@@ -16822,8 +16824,8 @@
     @media (prefers-reduced-motion: no-preference) {
       details.ui-disclosure > summary::after {
         transition-property: rotate, translate;
-        transition-duration: var(--ui-motion-move-duration);
-        transition-timing-function: var(--ui-motion-move-easing);
+        transition-duration: var(--ui-motion-icon-duration);
+        transition-timing-function: var(--ui-motion-press-easing);
       }
     }
     details.ui-disclosure[open] > summary::after {

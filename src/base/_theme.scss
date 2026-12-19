@@ -208,8 +208,17 @@ $-missing: "__missing-role__";
 @function motion($role, $slot: null) {
   $table: map.get(-theme(), "motion") or ();
   $spec: null;
-  @if $slot != null and map.has-key($table, $slot) {
-    $spec: map.get($table, $slot);
+  // A slot may be a list of names, most specific first ("picker-fade",
+  // "popover-fade"): the first one the theme routes wins.
+  @if $slot != null {
+    @each $name in $slot {
+      @if $spec == null and map.has-key($table, $name) {
+        $spec: map.get($table, $name);
+      }
+    }
+  }
+  @if $spec != null {
+    // routed by a slot
   } @else if map.has-key($table, $role) {
     $spec: map.get($table, $role);
   } @else {

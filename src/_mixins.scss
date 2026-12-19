@@ -947,11 +947,13 @@ $-calm: (
 //   $hidden  map of property -> closed value, e.g. (opacity: 0, translate: 0 1rem)
 //   $open    the open-state selector: "&[open]", "&:popover-open"
 //   $scrim   also fade the ::backdrop with the surface
-@mixin surface-motion($slot, $hidden, $open: "&[open]", $enter: null, $scrim: false) {
+//   $exit-slot  the exit's slot, when it is not "<slot>-exit" (a list of
+//            names falls back in order; see t.motion)
+@mixin surface-motion($slot, $hidden, $open: "&[open]", $enter: null, $scrim: false, $exit-slot: null) {
   $props: map.keys($hidden);
   $discrete: (display, overlay);
   $enter-groups: $enter or ((list.join($props, (), comma) "enter" $slot),);
-  $exit-spec: t.motion("exit", "#{$slot}-exit");
+  $exit-spec: t.motion("exit", $exit-slot or "#{$slot}-exit");
   $calm: t.motion("color");
 
   @media (prefers-reduced-motion: no-preference) {
