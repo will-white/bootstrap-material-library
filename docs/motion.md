@@ -54,7 +54,7 @@ with no exit; a select's listbox, which has no motion in Fluent, takes the
 plain enter and exit roles. Bootstrap's tooltips and popovers fade on `$transition-fade`
 both ways, its switch knob moves on `$form-switch-transition`, its floating
 label on `$form-floating-transition` (100ms) and its chevrons on
-`$accordion-icon-transition` (200ms); the radio dot only cross-fades. Carbon's
+`$accordion-icon-transition` (200ms); the radio dot fades and settles from 0.9 on the colour timing. Carbon's
 modal drops 24px on the expressive curves over 240ms both ways, and its
 toggle knob moves on fast-01 with the productive exit curve. Each set is
 Material-style: it is the system's own, and every place it breaks a rule

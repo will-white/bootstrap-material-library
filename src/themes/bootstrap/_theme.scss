@@ -222,8 +222,8 @@ $motion-slots: (
   "switch-handle": ("motion-color-duration", "motion-color-easing"), // $form-switch-transition .15s ease-in-out
   "field-label": ("motion-label-duration", "motion-press-easing"),
   "icon-turn": ("motion-icon-duration", "motion-press-easing"),
-  // $form-check-transition is null: the dot only cross-fades, on the
-  // colour timing (motion rule: no long animation on arrow-key selection).
+  // $form-check-transition is null: the dot fades and settles from 0.9 on
+  // the colour timing (motion rule: no long animation on arrow-key selection).
   "radio-dot": ("motion-color-duration", "motion-color-easing"),
   "radio-dot-exit": ("motion-color-duration", "motion-color-easing"),
 );
