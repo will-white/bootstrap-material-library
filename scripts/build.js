@@ -22,6 +22,7 @@ const THEMES = {
   apple: { entry: 'src/themes/apple/index.scss', out: ['apple'] },
   bootstrap: { entry: 'src/themes/bootstrap/index.scss', out: ['bootstrap'] },
   carbon: { entry: 'src/themes/carbon/index.scss', out: ['carbon'] },
+  fluent: { entry: 'src/themes/fluent/index.scss', out: ['fluent'] },
 };
 
 function compile(entry, style) {

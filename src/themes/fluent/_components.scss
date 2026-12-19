@@ -1,0 +1,107 @@
+// ============================================================================
+// Fluent 2 component values (unofficial), merged over Neutral's. Sources:
+// the Fluent UI React v9 style files (@fluentui/react-*, *.styles.js), at
+// the medium size; ~ marks an approximation where Fluent has no such
+// component or no single value.
+// ============================================================================
+
+@use "sass:map";
+@use "../../config" as c;
+@use "../../functions" as fn;
+@use "../neutral/components" as neutral;
+
+@function -r($role) {
+  @return var(--#{c.$prefix}-#{$role});
+}
+
+$-rounded: -r("radius-md"); // $borderRadiusMedium, Fluent's default control corner
+
+$tokens: map.merge(neutral.$tokens, (
+  // Button (medium): 32px, padding 5px $spacingHorizontalM, min-width 96px,
+  // $borderRadiusMedium; icon-only 32px.
+  "btn-padding-inline": -r("space-3"),
+  "btn-shape": $-rounded,
+  "btn-shape-square": $-rounded,
+  "icon-btn-size": fn.rem(32),
+  "icon-btn-shape": $-rounded,
+  "button-group-shape": $-rounded,
+  "button-group-selected-shape": $-rounded,
+
+  // Switch: 40x20 track, $colorNeutralStrokeAccessible outline and thumb
+  // when off, brand fill when on; the thumb is an 18px circle glyph that
+  // draws about 14px (~). Checkbox 16px at $borderRadiusSmall; radio 16px.
+  "switch-width": fn.rem(40),
+  "switch-height": fn.rem(20),
+  "switch-handle-size": fn.rem(14),
+  "switch-selected-handle-size": fn.rem(14),
+  "switch-track-color": transparent,
+  "switch-outline-color": -r("color-stroke-accessible"),
+  "switch-handle-color": -r("color-stroke-accessible"),
+  "checkbox-size": fn.rem(16),
+  "checkbox-icon-size": fn.rem(16),
+  "checkbox-shape": -r("radius-xs"),
+  "radio-size": fn.rem(16),
+  "radio-dot-size": fn.rem(10), // ~
+  // Slider: 4px rail ($colorNeutralStrokeAccessible), 20px thumb.
+  "slider-track-height": fn.rem(4),
+  "slider-thumb-width": fn.rem(20),
+  "slider-thumb-size": fn.rem(20),
+  "slider-stop-size": fn.rem(0),
+  "slider-track-color": -r("color-stroke-accessible"),
+
+  // Input (medium): 32px, $borderRadiusMedium, a 1px $colorNeutralStroke1
+  // border whose bottom edge is $colorNeutralStrokeAccessible (the layered
+  // stroke; see _structure.scss), and a 2px brand underline on focus.
+  "field-height": fn.rem(32),
+  "field-shape": $-rounded,
+  "field-padding-inline": -r("space-3"), // $spacingHorizontalM
+  "field-padding-block": fn.rem(5), // (32 - 20 line - 2 border) / 2
+  "field-container-color": -r("color-surface"), // filled-lighter: $colorNeutralBackground1
+  "field-indicator-color": -r("color-stroke-accessible"),
+  "field-indicator-width-focus": -r("stroke-thick"),
+  "field-outline-width-focus": -r("stroke-thick"),
+  "search-shape": $-rounded,
+  "search-height": fn.rem(32),
+
+  // Menu: items 32px with 6px inline padding at $borderRadiusMedium; the
+  // popover 138px to 300px wide.
+  "menu-item-height": fn.rem(32),
+  "menu-item-padding-inline": fn.rem(6), // $spacingVerticalSNudge
+  "menu-min-width": fn.rem(138),
+  "menu-max-width": fn.rem(300),
+  "menu-shape": $-rounded,
+  "list-item-height": fn.rem(32), // ~ list rows as menu items
+  // Tabs (medium): $spacingVerticalM above and below a 20px line: 44px.
+  "tabs-height": fn.rem(44),
+  "segmented-height": fn.rem(32),
+  "segmented-shape": $-rounded,
+  "toolbar-shape": $-rounded,
+  "toolbar-dense-shape": $-rounded,
+  "fab-menu-item-shape": $-rounded,
+
+  // Card (medium): 12px padding, $borderRadiusMedium, $shadow4.
+  "card-shape": $-rounded,
+  "card-padding": fn.rem(12),
+
+  // Dialog: up to 600px, 24px padding, $borderRadiusXLarge, $shadow64, on
+  // $colorNeutralBackground1. Tooltip: 240px, shown after 250ms. Toast:
+  // 12px padding at $borderRadiusMedium.
+  "dialog-max-width": fn.rem(600),
+  "dialog-padding": fn.rem(24),
+  "dialog-shape": -r("radius-xl"),
+  "dialog-container-color": -r("color-surface-low"),
+  "date-picker-container-color": -r("color-surface-low"), // Calendar: $colorNeutralBackground1
+  "time-picker-container-color": -r("color-surface-low"),
+  "tooltip-max-width": fn.rem(240),
+  "tooltip-show-delay": 250ms,
+
+  // Progress bar 2px (medium); Spinner medium 32px with a 3px stroke
+  // ($strokeWidthThicker), one turn in 1.5s.
+  "progress-thickness": fn.rem(2),
+  "progress-circle-size": fn.rem(32),
+  "progress-circle-thickness": fn.rem(3),
+  "loading-indicator-cycle": 1.5s,
+  // Fluent's label sits above the field in caption1 (12px) over body1
+  // (14px) text; a floating label settles at that ratio (~).
+  "field-label-float-scale": 0.8571,
+));

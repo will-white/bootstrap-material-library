@@ -18,6 +18,7 @@ const THEMES = [
   { name: 'apple', file: 'apple.css', prefix: 'ui', target: 44 }, // HIG: 44x44pt
   { name: 'bootstrap', file: 'bootstrap.css', prefix: 'ui' },
   { name: 'carbon', file: 'carbon.css', prefix: 'ui' },
+  { name: 'fluent', file: 'fluent.css', prefix: 'ui' },
 ];
 
 // Only themes whose stylesheet has been built (npm run build).

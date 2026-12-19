@@ -98,7 +98,7 @@ them gets a plainer form of the same component rather than Material's:
 | `progress-pulse-from-scale` | 0 (Bootstrap `.spinner-grow`) | the theme's own start (Neutral 0.9) |
 | `progress-wave-amplitude` (token) | wavy linear and circular variants | `--wavy` renders flat |
 | `slider-thumb-width-pressed` (token) | the 4dp handle narrows to 2dp | no width change |
-| `slider-thumb-round` | not given: a bar handle | given (Neutral, Apple): the handle is clipped to a circle, so the active-fill shadow cannot paint its box corners |
+| `slider-thumb-round` | not given: a bar handle | given (Neutral and every theme built on its components): the handle is clipped to a circle, so the active-fill shadow cannot paint its box corners |
 
 Colour palette swatches (`$color-palette` in `src/_config.scss`) may name a
 role as a quoted string (`"color-accent"`); the active theme resolves it, so
@@ -113,10 +113,12 @@ that leaves it out ships none of its CSS (`t.has-role`):
 |---|---|---|
 | `press-scale` | buttons shrink while pressed (motion allowed only) | Neutral, Apple (0.97) |
 | `press-dim-opacity` | controls dim while pressed | -- |
-| `material-blur`, `material-opacity` | bars (top app bar, navigation bar, bottom app bar) and menus become a translucent material: `m.material($color)` paints the surface at `material-opacity` with `backdrop-filter: material-blur`, solid under `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `[data-contrast="high"]` and without `backdrop-filter`; `m.material-color()` keeps later colour changes (a scrolled bar) translucent | Apple |
+| `material-blur`, `material-opacity` | bars (top app bar, navigation bar, bottom app bar) and menus become a translucent material: `m.material($color)` paints the surface at `material-opacity` with `backdrop-filter: material-blur`, solid under `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `[data-contrast="high"]` and without `backdrop-filter`; `m.material-color()` keeps later colour changes (a scrolled bar) translucent | Apple; Fluent 2 (Acrylic, approximated) |
 
-A theme may also define roles of its own for its structure file (Apple's
-`color-control-thumb`); they are emitted like any other value.
+A theme may also define roles of its own for its structure file or its
+motion slots (Apple's `color-control-thumb`, Fluent 2's
+`color-stroke-accessible` and `motion-dialog-*`); they are emitted like any
+other value.
 
 ### Theme structure
 
@@ -145,6 +147,12 @@ roles and component tokens, so the cascade rules still hold.
   segment paints itself.
 - **Inset grouped lists**: rounded cells, no padding around the rows,
   separators inset to the text.
+
+Fluent 2's: outlined fields draw Fluent's layered stroke (a light border
+with a darker accessible bottom edge, which turns into the 2px brand
+underline on focus), and the dialog scales up from 0.85 instead of rising.
+Carbon's: the outlined field draws Carbon's single field, a filled box with
+one bottom border. Bootstrap needs none.
 
 A new theme can start from Neutral's component values
 (`src/themes/neutral/_components.scss`): every size the base leaves `null`
@@ -226,6 +234,9 @@ npm run build -- neutral # one theme
 | Material | `src/index.scss` | `dist/m3x.css` (also `dist/material.css`) | `m3` / `md` |
 | Neutral | `src/themes/neutral/index.scss` | `dist/neutral.css` | `ui` |
 | Apple | `src/themes/apple/index.scss` | `dist/apple.css` | `ui` |
+| Fluent 2 | `src/themes/fluent/index.scss` | `dist/fluent.css` | `ui` |
+| Bootstrap | `src/themes/bootstrap/index.scss` | `dist/bootstrap.css` | `ui` |
+| Carbon | `src/themes/carbon/index.scss` | `dist/carbon.css` | `ui` |
 
 Each build also writes `.min.css`, source maps and a W3C design-token
 export (`dist/<name>.tokens.json`; Material's is `dist/m3x.tokens.json`).

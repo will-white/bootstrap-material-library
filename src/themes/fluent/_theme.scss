@@ -1,0 +1,284 @@
+// ============================================================================
+// Fluent 2 theme: an UNOFFICIAL rendering of Microsoft's Fluent 2 design
+// language (as Fluent UI React v9 ships it for the web) on the library's
+// components. Not affiliated with or endorsed by Microsoft. Segoe UI is
+// named in the font stack but not bundled; no Fluent icons or Microsoft
+// logos are bundled.
+//
+// Sources (npm packages, read as published):
+//   @fluentui/tokens 1.0.0-alpha.25   webLightTheme / webDarkTheme: colours,
+//                                     radii, type ramp, shadows, strokes,
+//                                     durations and curves
+//   @fluentui/react-* (v9)            component styles (*.styles.js): button,
+//                                     input, switch, checkbox, radio, slider,
+//                                     menu, popover, tooltip, dialog, card,
+//                                     tabs, progress, spinner, toast
+//   @fluentui/react-dialog            DialogSurfaceMotion; react-popover
+//                                     PopoverSurfaceMotion;
+//                                     react-motion-components-preview presets
+// Every value below is a published token unless marked:
+//   ~   an approximation (Fluent has no equivalent; noted inline)
+//   AA  a deliberate accessibility deviation (WCAG 2.2 AA, 4.5:1 text)
+//
+// AA deviations:
+//   - Dark danger text: $colorStatusDangerForeground1 #DC626D is 4.2:1 on
+//     $colorNeutralBackground1 #292929; the dark danger role uses
+//     $colorStatusDangerForeground3 #EEACB2.
+//   - Accent fills in dark mode use the compound brand colour #479EF5 with
+//     $colorNeutralForegroundInverted #242424 labels, as Fluent's own
+//     checkbox and switch do (Fluent's dark primary button is #115EA3 with
+//     white text).
+//   - High contrast (Fluent web has a separate HC theme built on system
+//     colours; forced colours already use those): each role steps to
+//     Fluent's darker or lighter brand and status tokens, muted text to
+//     $colorNeutralForeground2, borders to $colorNeutralStrokeAccessible.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../neutral/theme" as neutral;
+@use "components";
+
+@function -s($light, $dark) {
+  @return (light: $light, dark: $dark);
+}
+
+@function -hc($light, $dark, $light-high, $dark-high) {
+  @return (light: $light, dark: $dark, light-high: $light-high, dark-high: $dark-high);
+}
+
+$colors: (
+  "color-accent": -hc(#0f6cbd, #479ef5, #0f548c, #62abf5), // $colorBrandForeground1 / $colorCompoundBrandBackground; high: $colorBrandBackgroundSelected / $colorBrandForeground2
+  "color-on-accent": -s(#ffffff, #242424), // $colorNeutralForegroundOnBrand / $colorNeutralForegroundInverted
+  "color-accent-container": -s(#ebf3fc, #082338), // $colorBrandBackground2
+  "color-on-accent-container": -s(#115ea3, #62abf5), // $colorBrandForeground2
+  "color-secondary": -hc(#424242, #d6d6d6, #242424, #ffffff), // $colorNeutralForeground2
+  "color-on-secondary": -s(#ffffff, #242424),
+  "color-secondary-container": -s(#ebebeb, #333333), // $colorSubtleBackgroundSelected
+  "color-on-secondary-container": -s(#242424, #ffffff), // $colorNeutralForeground1
+  // Fluent has no tertiary: its berry palette ($colorPaletteBerry*).
+  "color-tertiary": -s(#af33a1, #da7ed0), // Foreground1
+  "color-on-tertiary": -s(#ffffff, #242424),
+  "color-tertiary-container": -s(#fdf5fc, #3a1136), // Background1
+  "color-on-tertiary-container": -s(#6d2064, #edbbe7), // Foreground2
+  "color-danger": -hc(#b10e1c, #eeacb2, #6e0811, #eeacb2), // $colorStatusDangerForeground1 / AA Foreground3
+  "color-on-danger": -s(#ffffff, #242424),
+  "color-danger-container": -s(#fdf3f4, #3b0509), // $colorStatusDangerBackground1
+  "color-on-danger-container": -s(#6e0811, #eeacb2), // $colorStatusDangerForeground2
+  "color-success": -hc(#0e700e, #54b054, #094509, #9fd89f), // $colorStatusSuccessForeground1
+  "color-on-success": -s(#ffffff, #242424),
+  "color-success-container": -s(#f1faf1, #052505),
+  "color-on-success-container": -s(#094509, #9fd89f),
+  "color-warning": -s(#bc4b09, #faa06b), // $colorStatusWarningForeground1
+  "color-on-warning": -s(#ffffff, #242424),
+  "color-warning-container": -s(#fff9f5, #4a1e04),
+  "color-on-warning-container": -s(#8a3707, #fdcfb4),
+  // Fluent v9 has no info status: the brand link colours (~).
+  "color-info": -s(#115ea3, #62abf5),
+  "color-on-info": -s(#ffffff, #242424),
+  "color-info-container": -s(#ebf3fc, #082338),
+  "color-on-info-container": -s(#115ea3, #62abf5),
+  // Surfaces: $colorNeutralBackground1-6. Light pages sit on Background1
+  // with Background2-5 for layers; dark pages on Background2 (#1F1F1F)
+  // with cards and flyouts lifted to Background1 (#292929) and 6.
+  "color-surface": -s(#ffffff, #1f1f1f),
+  "color-surface-dim": -s(#f5f5f5, #141414),
+  "color-surface-bright": -s(#ffffff, #333333),
+  "color-surface-lowest": -s(#ffffff, #141414),
+  "color-surface-low": -s(#fafafa, #292929),
+  "color-surface-container": -s(#f5f5f5, #292929),
+  "color-surface-high": -s(#f0f0f0, #333333),
+  "color-surface-highest": -s(#ebebeb, #383838), // dark: $colorSubtleBackgroundHover (~)
+  "color-background": -s(#ffffff, #1f1f1f),
+  "color-on-background": -s(#242424, #ffffff),
+  "color-text": -s(#242424, #ffffff), // $colorNeutralForeground1
+  "color-text-muted": -hc(#616161, #adadad, #424242, #d6d6d6), // $colorNeutralForeground3
+  "color-border": -hc(#d1d1d1, #666666, #616161, #adadad), // $colorNeutralStroke1; high: $colorNeutralStrokeAccessible
+  "color-border-subtle": -hc(#e0e0e0, #525252, #616161, #adadad), // $colorNeutralStroke2
+  // The layered stroke Fluent draws under inputs and around unchecked
+  // controls: $colorNeutralStrokeAccessible (3:1 against the surface).
+  "color-stroke-accessible": -s(#616161, #adadad),
+  "color-inverse-surface": -s(#292929, #ffffff), // $colorNeutralBackgroundInverted
+  "color-on-inverse-surface": -s(#ffffff, #242424), // $colorNeutralForegroundInverted
+  "color-inverse-accent": -s(#479ef5, #0f6cbd), // the other scheme's brand foreground
+  "color-scrim": #000000, // $colorBackgroundOverlay rgba(0, 0, 0, .4)
+  "color-shadow": #000000,
+  "color-surface-tint": -s(#0f6cbd, #479ef5),
+  "focus-ring-color": -s(#000000, #ffffff), // $colorStrokeFocus2
+);
+
+$radii: (
+  "radius-none": 0px,
+  "radius-xs": 2px, // $borderRadiusSmall
+  "radius-sm": 4px, // $borderRadiusMedium
+  "radius-md": 4px,
+  "radius-lg": 6px, // $borderRadiusLarge
+  "radius-lg-increased": 6px,
+  "radius-xl": 8px, // $borderRadiusXLarge
+  "radius-xl-increased": 8px,
+  "radius-2xl": 8px,
+  "radius-full": 10000px, // $borderRadiusCircular
+  "radius-pill": 10000px,
+  "corner-shape": round,
+);
+
+// $fontFamilyBase
+$-stack: ("Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif);
+
+// scale -> (size line-height weight tracking), px, from Fluent's web type
+// ramp ($fontSizeBase*/$fontSizeHero* with their line heights):
+// display 68/92, largeTitle 40/52, title1 32/40, title2 28/36, title3 24/32,
+// subtitle1 20/28, subtitle2 16/22, body1 14/20, caption1 12/16, caption2
+// 10/14; titles at $fontWeightSemibold 600. Buttons are body1 semibold.
+$-type: (
+  "display-large": (68 92 600 normal), // display
+  "display-medium": (40 52 600 normal), // largeTitle
+  "display-small": (32 40 600 normal), // title1
+  "headline-large": (32 40 600 normal), // title1
+  "headline-medium": (28 36 600 normal), // title2
+  "headline-small": (24 32 600 normal), // title3
+  "title-large": (20 28 600 normal), // subtitle1
+  "title-medium": (16 22 600 normal), // subtitle2
+  "title-small": (14 20 600 normal), // body1Strong
+  "body-large": (14 20 400 normal), // body1: inputs, menus, lists
+  "body-medium": (14 20 400 normal), // body1
+  "body-small": (12 16 400 normal), // caption1
+  "label-large": (14 20 600 normal), // Button medium: body1, semibold
+  "label-medium": (12 16 400 normal), // caption1
+  "label-small": (10 14 400 normal), // caption2
+);
+
+$fonts: (
+  "font-plain": $-stack,
+  "font-brand": $-stack,
+);
+
+$layout: map.merge(neutral.$layout, (
+  // $spacingHorizontalXS 4, S 8, M 12, L 16, XXL 24, XXXL 32; 48 and 64
+  // are ~ (Fluent's scale stops at 32).
+  "space-1": 0.25rem,
+  "space-2": 0.5rem,
+  "space-3": 0.75rem,
+  "space-4": 1rem,
+  "space-5": 1.5rem,
+  "space-6": 2rem,
+  "space-7": 3rem,
+  "space-8": 4rem,
+  "control-height-sm": 1.5rem, // small: 24px
+  "control-height": 2rem, // medium: 32px
+  "control-height-lg": 2.5rem, // large: 40px
+  "icon-size": 1.25rem, // Fluent System Icons, 20 regular
+  "icon-size-small": 1rem,
+  "opacity-scrim": 40%, // $colorBackgroundOverlay (dark .5, ~)
+));
+
+// $shadow2 ... $shadow64 (light alphas; the dark theme doubles them, ~).
+$elevation: (
+  "elevation-0": none,
+  "elevation-1": (0 0 2px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.14)), // $shadow2
+  "elevation-2": (0 0 2px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.14)), // $shadow4: cards
+  "elevation-3": (0 0 2px rgb(0 0 0 / 0.12), 0 8px 16px rgb(0 0 0 / 0.14)), // $shadow16: menus, popovers
+  "elevation-4": (0 0 8px rgb(0 0 0 / 0.12), 0 14px 28px rgb(0 0 0 / 0.14)), // $shadow28
+  "elevation-5": (0 0 8px rgb(0 0 0 / 0.12), 0 32px 64px rgb(0 0 0 / 0.14)), // $shadow64: dialogs
+  "elevation-tint-1": 0%,
+  "elevation-tint-2": 0%,
+  "elevation-tint-3": 0%,
+  "elevation-tint-4": 0%,
+  "elevation-tint-5": 0%,
+);
+
+// Fluent changes the fill on hover and press ($colorSubtleBackgroundHover
+// #F5F5F5 and Pressed #E0E0E0 over white are 5% and 14% of the foreground);
+// no scale.
+$feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
+  "state-hover-opacity": 5%,
+  "state-pressed-opacity": 14%,
+  "press-tint-opacity": 14%,
+  // Focus: a 2px $colorStrokeFocus2 ring (createFocusOutlineStyle). Fluent
+  // also insets a 1px $colorStrokeFocus1 line on buttons; that inner line
+  // is not drawn here (~).
+  "focus-ring-width": 2px,
+  "focus-ring-offset": 0px,
+  // Selection is a fill of its own ($colorSubtleBackgroundSelected, the
+  // brand fills), not a tint over the container.
+  "select-tint-opacity": 0%,
+  // Acrylic, Fluent's material for transient surfaces (menus, flyouts) and
+  // bars: the surface over a blurred backdrop. WinUI's in-app acrylic
+  // blurs 30px at about 85% luminosity (~, web Fluent v9 has no acrylic
+  // token).
+  "material-blur": blur(30px) saturate(125%),
+  "material-opacity": 85%,
+));
+
+// Durations: $durationFaster 100, Fast 150, Normal 200, Gentle 250, Slow
+// 300, Slower 400. Curves: $curveDecelerateMid (0,0,0,1), DecelerateMax
+// (0.1,0.9,0.2,1), AccelerateMid (1,0,1,1), AccelerateMin (0.8,0,0.78,1),
+// EasyEase (0.33,0,0.67,1).
+$motion: (
+  "motion-enter-duration": 200ms, // Slide preset: durationNormal, decelerateMid
+  "motion-enter-easing": cubic-bezier(0, 0, 0, 1),
+  "motion-exit-duration": 150ms, // durationFast (~), accelerateMid (Slide exit curve)
+  "motion-exit-easing": cubic-bezier(1, 0, 1, 1),
+  "motion-move-duration": 300ms, // tab indicator: durationSlow, decelerateMax
+  "motion-move-easing": cubic-bezier(0.1, 0.9, 0.2, 1),
+  "motion-press-duration": 100ms, // Button: durationFaster, easyEase
+  "motion-press-easing": cubic-bezier(0.33, 0, 0.67, 1),
+  "motion-color-duration": 100ms,
+  "motion-color-easing": cubic-bezier(0.33, 0, 0.67, 1),
+  "motion-loop-duration": 1.5s, // Spinner
+  "motion-loop-easing": linear,
+  // DialogSurfaceMotion: Scale from 0.85, durationGentle, decelerateMid in,
+  // accelerateMin out.
+  "motion-dialog-duration": 250ms,
+  "motion-dialog-enter-easing": cubic-bezier(0, 0, 0, 1),
+  "motion-dialog-exit-easing": cubic-bezier(0.8, 0, 0.78, 1),
+  // PopoverSurfaceMotion: fade + 10px slide, durationSlower, decelerateMid;
+  // no exit (the surface unmounts at once).
+  "motion-popover-duration": 400ms,
+  "motion-instant-duration": 0ms,
+  // Switch thumb: durationNormal, easyEase.
+  "motion-switch-duration": 200ms,
+);
+
+$-popover: ("motion-popover-duration", "motion-enter-easing");
+$-gone: ("motion-instant-duration", "motion-exit-easing");
+$motion-slots: (
+  "dialog": ("motion-dialog-duration", "motion-dialog-enter-easing"),
+  "dialog-exit": ("motion-dialog-duration", "motion-dialog-exit-easing"),
+  "popover": $-popover,
+  "popover-fade": $-popover,
+  "popover-move": $-popover,
+  "popover-exit": $-gone,
+  "switch-handle": ("motion-switch-duration", "motion-press-easing"),
+);
+
+$values: map.merge($colors, $radii);
+$values: map.merge($values, $fonts);
+$values: map.merge($values, neutral.type-roles($-type, $-stack));
+$values: map.merge($values, $layout);
+$values: map.merge($values, $elevation);
+$values: map.merge($values, $feedback);
+$values: map.merge($values, $motion);
+
+@function -type-scales() {
+  $out: ();
+  @each $scale, $spec in $-type {
+    $out: list.append($out, $scale);
+  }
+  @each $scale, $spec in $-type {
+    $out: list.append($out, "#{$scale}-emphasized");
+  }
+  @return $out;
+}
+
+$theme: (
+  "name": "fluent",
+  "lists": (
+    "type-scales": -type-scales(),
+    "status-colors": ("success", "warning", "info"),
+  ),
+  "values": $values,
+  "slots": neutral.$slots,
+  "motion": $motion-slots,
+  "components": components.$tokens,
+);

@@ -1,0 +1,52 @@
+// ============================================================================
+// Fluent 2 structure (unofficial): anatomy that differs from the base,
+// emitted in @layer components after the base rules (build.all's $structure
+// hook). Only roles and component tokens are read here, so a consumer
+// re-pointing a role on an ancestor still reaches these rules.
+//
+//   1. Layered strokes on inputs: a 1px $colorNeutralStroke1 border whose
+//      bottom edge is the darker $colorNeutralStrokeAccessible, and on focus
+//      a 2px brand underline at the bottom only (react-input
+//      useInputStyles: `border-bottom-color: colorNeutralStrokeAccessible`,
+//      the focus `::after` underline).
+//   2. Dialog: scales up from 0.85 and fades, with no rise
+//      (react-dialog DialogSurfaceMotion: Scale, outScale 0.85).
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/text-field" as tf;
+@use "../../components/dialog";
+
+@mixin -fields($p) {
+  .#{$p}-field--outlined .#{$p}-field__input {
+    border-color: #{tf.v("field-outline-color")};
+    border-block-end-color: var(--_indicator);
+    box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+    --_indicator: #{tf.v("field-indicator-color")};
+  }
+}
+
+@mixin -dialog($p) {
+  .#{$p}-dialog {
+    @include m.surface-motion(
+      "dialog",
+      (opacity: #{t.role("opacity-hidden")}, scale: 0.85),
+      $scrim: true
+    );
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: none;
+
+      &[open] {
+        translate: none;
+      }
+    }
+  }
+}
+
+@mixin all {
+  @include -fields(c.$prefix);
+  @include -dialog(c.$prefix);
+}

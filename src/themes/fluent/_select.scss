@@ -1,0 +1,3 @@
+// Selects the Fluent 2 theme for this build (loaded before the base).
+@use "theme" as fluent;
+@use "../../base/theme" with ($active: fluent.$theme);
