@@ -661,6 +661,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -858,6 +860,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -925,6 +929,7 @@
     :where(mark[class]) {
       padding: 0.1875em;
       background-color: var(--bs-highlight-bg);
+      color: var(--bs-highlight-color);
     }
     :where(hr[class]) {
       margin-block: var(--ui-space-4);
@@ -4240,30 +4245,25 @@
       cursor: not-allowed;
     }
     .form-control {
-      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
+      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: var(--ui-field-container-color, var(--ui-color-surface));
-      border: none;
-      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
-      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-md));
-      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-md));
-      border-end-start-radius: var(--ui-radius-none);
-      border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      background-color: transparent;
+      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      border-radius: var(--ui-field-shape, var(--ui-radius-md));
+      padding-block: var(--ui-field-padding-block, 0.3125rem);
+      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
       .form-control:hover {
-        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface)));
+        --_indicator: var(--ui-color-text);
       }
     }
     .form-control:focus, .form-control:focus-visible {
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-indicator-width-focus, var(--ui-stroke-thick)) -
-          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
+        var(--ui-field-outline-width-focus, var(--ui-stroke-thick)) -
+          var(--ui-field-outline-width, var(--ui-stroke-hairline))
       );
     }
     .form-control:user-invalid {
@@ -4283,6 +4283,12 @@
     }
     .was-validated .form-control:valid {
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
+    }
+    .form-control {
+      border-color: var(--ui-field-outline-color, var(--ui-color-border));
+      border-block-end-color: var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
     }
     textarea.form-control {
       block-size: auto;
@@ -4487,6 +4493,10 @@
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
     .form-select {
+      border-color: var(--ui-field-outline-color, var(--ui-color-border));
+      border-block-end-color: var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
       appearance: none;
       cursor: pointer;
       padding-inline-end: var(--ui-select-padding-end, var(--ui-space-7));
@@ -9193,78 +9203,6 @@
     .ui-dialog::backdrop {
       background-color: color-mix(in srgb, var(--ui-color-scrim) var(--ui-opacity-scrim), transparent);
     }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog {
-        opacity: var(--ui-opacity-hidden);
-        translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
-        transition-property: opacity, translate, display, overlay;
-        transition-duration: var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-exit-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog[open] {
-        opacity: var(--ui-opacity-full);
-        translate: 0 0;
-        transition-property: opacity, translate, display, overlay;
-        transition-duration: var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing);
-        transition-behavior: allow-discrete;
-      }
-      @starting-style {
-        .ui-dialog[open] {
-          opacity: var(--ui-opacity-hidden);
-          translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
-        }
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog {
-        opacity: var(--ui-opacity-hidden);
-        transition-property: opacity, display, overlay;
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog[open] {
-        opacity: var(--ui-opacity-full);
-      }
-      @starting-style {
-        .ui-dialog[open] {
-          opacity: var(--ui-opacity-hidden);
-        }
-      }
-    }
-    .ui-dialog::backdrop {
-      opacity: var(--ui-opacity-hidden);
-      transition-property: opacity, display, overlay;
-      transition-behavior: allow-discrete;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog::backdrop {
-        transition-duration: var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-exit-easing);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog::backdrop {
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-      }
-    }
-    .ui-dialog[open]::backdrop {
-      opacity: var(--ui-opacity-full);
-    }
-    @starting-style {
-      .ui-dialog[open]::backdrop {
-        opacity: var(--ui-opacity-hidden);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog[open]::backdrop {
-        transition-duration: var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-enter-easing);
-      }
-    }
     .ui-dialog--static {
       position: static;
       inline-size: auto;
@@ -9314,6 +9252,150 @@
       max-inline-size: 100%;
       max-block-size: 100%;
       border-radius: var(--ui-radius-none);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog:not(.ui-dialog--fullscreen) {
+        opacity: var(--ui-opacity-hidden);
+        scale: var(--ui-dialog-enter-scale, 0.85);
+        transition-property: opacity, scale, display, overlay;
+        transition-duration: var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-exit-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+        opacity: var(--ui-opacity-full);
+        scale: 1;
+        transition-property: opacity, scale, display, overlay;
+        transition-duration: var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing);
+        transition-behavior: allow-discrete;
+      }
+      @starting-style {
+        .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+          opacity: var(--ui-opacity-hidden);
+          scale: var(--ui-dialog-enter-scale, 0.85);
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog:not(.ui-dialog--fullscreen) {
+        opacity: var(--ui-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+        opacity: var(--ui-opacity-full);
+      }
+      @starting-style {
+        .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+          opacity: var(--ui-opacity-hidden);
+        }
+      }
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
+      opacity: var(--ui-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
+        transition-duration: var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-exit-easing);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+      }
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
+      opacity: var(--ui-opacity-full);
+    }
+    @starting-style {
+      .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
+        opacity: var(--ui-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
+        transition-duration: var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-enter-easing);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog--fullscreen {
+        opacity: var(--ui-opacity-hidden);
+        translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-exit-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog--fullscreen[open] {
+        opacity: var(--ui-opacity-full);
+        translate: 0 0;
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing);
+        transition-behavior: allow-discrete;
+      }
+      @starting-style {
+        .ui-dialog--fullscreen[open] {
+          opacity: var(--ui-opacity-hidden);
+          translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog--fullscreen {
+        opacity: var(--ui-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog--fullscreen[open] {
+        opacity: var(--ui-opacity-full);
+      }
+      @starting-style {
+        .ui-dialog--fullscreen[open] {
+          opacity: var(--ui-opacity-hidden);
+        }
+      }
+    }
+    .ui-dialog--fullscreen::backdrop {
+      opacity: var(--ui-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog--fullscreen::backdrop {
+        transition-duration: var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-exit-easing);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog--fullscreen::backdrop {
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+      }
+    }
+    .ui-dialog--fullscreen[open]::backdrop {
+      opacity: var(--ui-opacity-full);
+    }
+    @starting-style {
+      .ui-dialog--fullscreen[open]::backdrop {
+        opacity: var(--ui-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog--fullscreen[open]::backdrop {
+        transition-duration: var(--ui-motion-dialog-duration);
+        transition-timing-function: var(--ui-motion-dialog-enter-easing);
+      }
     }
     @scope (.ui-dialog) to (.ui-dialog__content) {
       h2,
@@ -12449,6 +12531,10 @@
     input[type=datetime-local].ui-datetime,
     input[type=month].ui-datetime,
     input[type=week].ui-datetime {
+      border-color: var(--ui-field-outline-color, var(--ui-color-border));
+      border-block-end-color: var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
       min-inline-size: var(--ui-datetime-min-width, 10rem);
       cursor: default;
     }
@@ -12714,6 +12800,12 @@
     }
     .was-validated .ui-field--outlined .ui-field__input:valid {
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
+    }
+    .ui-field--outlined .ui-field__input {
+      border-color: var(--ui-field-outline-color, var(--ui-color-border));
+      border-block-end-color: var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
     }
     textarea.ui-field__input {
       block-size: auto;
@@ -13128,6 +13220,10 @@
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
     select.ui-select {
+      border-color: var(--ui-field-outline-color, var(--ui-color-border));
+      border-block-end-color: var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
       appearance: none;
       cursor: pointer;
       padding-inline-end: var(--ui-select-padding-end, var(--ui-space-7));
@@ -17053,92 +17149,6 @@
       details.ui-disclosure[open]::details-content {
         block-size: auto;
         opacity: var(--ui-opacity-full);
-      }
-    }
-    .ui-field--outlined .ui-field__input {
-      border-color: var(--ui-field-outline-color, var(--ui-color-border));
-      border-block-end-color: var(--_indicator);
-      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
-      --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog {
-        opacity: var(--ui-opacity-hidden);
-        scale: 0.85;
-        transition-property: opacity, scale, display, overlay;
-        transition-duration: var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-exit-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog[open] {
-        opacity: var(--ui-opacity-full);
-        scale: 1;
-        transition-property: opacity, scale, display, overlay;
-        transition-duration: var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration), var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing), var(--ui-motion-dialog-enter-easing);
-        transition-behavior: allow-discrete;
-      }
-      @starting-style {
-        .ui-dialog[open] {
-          opacity: var(--ui-opacity-hidden);
-          scale: 0.85;
-        }
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog {
-        opacity: var(--ui-opacity-hidden);
-        transition-property: opacity, display, overlay;
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog[open] {
-        opacity: var(--ui-opacity-full);
-      }
-      @starting-style {
-        .ui-dialog[open] {
-          opacity: var(--ui-opacity-hidden);
-        }
-      }
-    }
-    .ui-dialog::backdrop {
-      opacity: var(--ui-opacity-hidden);
-      transition-property: opacity, display, overlay;
-      transition-behavior: allow-discrete;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog::backdrop {
-        transition-duration: var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-exit-easing);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog::backdrop {
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-      }
-    }
-    .ui-dialog[open]::backdrop {
-      opacity: var(--ui-opacity-full);
-    }
-    @starting-style {
-      .ui-dialog[open]::backdrop {
-        opacity: var(--ui-opacity-hidden);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog[open]::backdrop {
-        transition-duration: var(--ui-motion-dialog-duration);
-        transition-timing-function: var(--ui-motion-dialog-enter-easing);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog {
-        translate: none;
-      }
-      .ui-dialog[open] {
-        translate: none;
       }
     }
   }

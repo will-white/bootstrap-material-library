@@ -275,6 +275,20 @@ $values: map.merge($values, $motion);
   @return $out;
 }
 
+// Anatomy [HIG-alerts, HIG-segmented, HIG-lists]: alerts centre their text
+// over a row of equal action cells and settle from a slightly larger scale;
+// segmented controls are a track with a sliding thumb; lists are inset
+// grouped.
+$anatomy: map.merge(
+  neutral.$anatomy,
+  (
+    "dialog": "alert",
+    "dialog-enter": "scale",
+    "segmented": "track",
+    "list": "inset-grouped",
+  )
+);
+
 $theme: (
   "name": "apple",
   "lists": (
@@ -284,5 +298,6 @@ $theme: (
   "values": $values,
   "slots": neutral.$slots,
   "motion": $motion-slots,
+  "anatomy": $anatomy,
   "components": components.$tokens,
 );

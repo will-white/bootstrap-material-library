@@ -6,7 +6,8 @@
 // They are emitted under --<prefix>-sys-*, the library's own system tier,
 // which keeps them distinguishable from the per-component tier
 // (--<prefix>-<component>-*). $legacy-global-aliases also emits the pre-1.0
-// names and has the sys token read them, so either name works as an override.
+// names and has the sys token read them, so either name works as an
+// override at :root; on a subtree, set the --<prefix>-sys-* name.
 // ============================================================================
 
 @use "sass:list";

@@ -263,6 +263,13 @@ $components: components.$tokens;
   @return $out;
 }
 
+// Anatomy (t.anatomy): Bootstrap's bare .form-control is a bordered box in
+// every system but M3, so Neutral draws it outlined; the field classes keep
+// the base's filled and outlined variants.
+$anatomy: (
+  "control": "outlined",
+);
+
 $theme: (
   "name": "neutral",
   "lists": (
@@ -271,5 +278,6 @@ $theme: (
   ),
   "values": $values,
   "slots": $slots,
+  "anatomy": $anatomy,
   "components": $components,
 );

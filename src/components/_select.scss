@@ -66,7 +66,7 @@ $tokens: (
   // UA default for <select>: single line, whitespace preserved.
   white-space: pre;
   @include field.input-base;
-  @include field.input-outlined;
+  @include field.input(field.variant("control-outlined"));
   appearance: none;
   cursor: pointer;
   padding-inline-end: #{v("select-padding-end")};
@@ -201,10 +201,10 @@ $tokens: (
   }
 }
 
-// Filled variant. input-filled only touches background-color (never the
+// Filled variant. The filled input only touches background-color (never the
 // background shorthand), so the chevron gradients from control survive.
 @mixin filled {
-  @include field.input-filled;
+  @include field.input(field.variant("control-filled"));
 }
 
 @mixin classes {

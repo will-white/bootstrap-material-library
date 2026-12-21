@@ -69,7 +69,9 @@
 // different component) with nothing in the name to tell them apart.
 //
 // With $legacy-global-aliases on, the pre-1.0 name is emitted too and the sys
-// token reads it, so overriding either name still works.
+// token reads it, so overriding either name at :root still works. The alias
+// is resolved at :root and inherited, so on a subtree only the sys name moves
+// the components inside it.
 @mixin global-token($name, $value) {
   @if config.$legacy-global-aliases {
     --#{config.$prefix}-#{$name}: #{$value};

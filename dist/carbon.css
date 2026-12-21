@@ -663,6 +663,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -860,6 +862,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -927,6 +931,7 @@
     :where(mark[class]) {
       padding: 0.1875em;
       background-color: var(--bs-highlight-bg);
+      color: var(--bs-highlight-color);
     }
     :where(hr[class]) {
       margin-block: var(--ui-space-4);
@@ -4228,6 +4233,9 @@
     .was-validated .form-control:valid {
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
+    .form-control {
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+    }
     textarea.form-control {
       block-size: auto;
       min-block-size: calc(var(--ui-field-height, 2.5rem) + var(--ui-density) * var(--ui-density-step));
@@ -4391,25 +4399,30 @@
       cursor: not-allowed;
     }
     .form-select {
-      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: transparent;
-      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      border-radius: var(--ui-field-shape, var(--ui-radius-none));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
-      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
+      background-color: var(--ui-field-container-color, var(--ui-color-surface-low));
+      border: none;
+      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-end-start-radius: var(--ui-radius-none);
+      border-end-end-radius: var(--ui-radius-none);
+      padding-block-start: var(--ui-space-4);
+      padding-block-end: var(--ui-space-1);
     }
     @media (hover: hover) {
       .form-select:hover {
-        --_indicator: var(--ui-color-text);
+        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-low)));
       }
     }
     .form-select:focus, .form-select:focus-visible {
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-outline-width-focus, var(--ui-stroke-heavy)) -
-          var(--ui-field-outline-width, var(--ui-stroke-hairline))
+        var(--ui-field-indicator-width-focus, var(--ui-stroke-thick)) -
+          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
       );
     }
     .form-select:user-invalid {
@@ -4431,6 +4444,7 @@
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
     .form-select {
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       appearance: none;
       cursor: pointer;
       padding-inline-end: var(--ui-select-padding-end, var(--ui-space-7));
@@ -12201,13 +12215,18 @@
     input[type=datetime-local].ui-datetime,
     input[type=month].ui-datetime,
     input[type=week].ui-datetime {
-      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: transparent;
-      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      border-radius: var(--ui-field-shape, var(--ui-radius-none));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
-      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
+      background-color: var(--ui-field-container-color, var(--ui-color-surface-low));
+      border: none;
+      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-end-start-radius: var(--ui-radius-none);
+      border-end-end-radius: var(--ui-radius-none);
+      padding-block-start: var(--ui-space-4);
+      padding-block-end: var(--ui-space-1);
     }
     @media (hover: hover) {
       input[type=date].ui-datetime:hover,
@@ -12215,7 +12234,7 @@
       input[type=datetime-local].ui-datetime:hover,
       input[type=month].ui-datetime:hover,
       input[type=week].ui-datetime:hover {
-        --_indicator: var(--ui-color-text);
+        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-low)));
       }
     }
     input[type=date].ui-datetime:focus, input[type=date].ui-datetime:focus-visible,
@@ -12230,8 +12249,8 @@
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-outline-width-focus, var(--ui-stroke-heavy)) -
-          var(--ui-field-outline-width, var(--ui-stroke-hairline))
+        var(--ui-field-indicator-width-focus, var(--ui-stroke-thick)) -
+          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
       );
     }
     input[type=date].ui-datetime:user-invalid,
@@ -12277,6 +12296,7 @@
     input[type=datetime-local].ui-datetime,
     input[type=month].ui-datetime,
     input[type=week].ui-datetime {
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       min-inline-size: var(--ui-datetime-min-width, 10rem);
       cursor: default;
     }
@@ -12368,6 +12388,13 @@
     .was-validated input[type=week].ui-datetime--filled:valid {
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
+    input[type=date].ui-datetime--filled,
+    input[type=time].ui-datetime--filled,
+    input[type=datetime-local].ui-datetime--filled,
+    input[type=month].ui-datetime--filled,
+    input[type=week].ui-datetime--filled {
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+    }
     .ui-field {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -12376,6 +12403,9 @@
       cursor: text;
     }
     .ui-field--filled {
+      --_h: var(--ui-field-filled-height, 3rem);
+    }
+    .ui-field--outlined {
       --_h: var(--ui-field-filled-height, 3rem);
     }
     .ui-field__input {
@@ -12504,25 +12534,30 @@
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
     .ui-field--outlined .ui-field__input {
-      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: transparent;
-      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      border-radius: var(--ui-field-shape, var(--ui-radius-none));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
-      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
+      background-color: var(--ui-field-container-color, var(--ui-color-surface-low));
+      border: none;
+      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-end-start-radius: var(--ui-radius-none);
+      border-end-end-radius: var(--ui-radius-none);
+      padding-block-start: var(--ui-space-4);
+      padding-block-end: var(--ui-space-1);
     }
     @media (hover: hover) {
       .ui-field--outlined .ui-field__input:hover {
-        --_indicator: var(--ui-color-text);
+        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-low)));
       }
     }
     .ui-field--outlined .ui-field__input:focus, .ui-field--outlined .ui-field__input:focus-visible {
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-outline-width-focus, var(--ui-stroke-heavy)) -
-          var(--ui-field-outline-width, var(--ui-stroke-hairline))
+        var(--ui-field-indicator-width-focus, var(--ui-stroke-thick)) -
+          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
       );
     }
     .ui-field--outlined .ui-field__input:user-invalid {
@@ -12589,10 +12624,6 @@
     .ui-field__label:dir(rtl) {
       --_inline-sign: -1;
     }
-    .ui-field--outlined .ui-field__label {
-      padding-inline: var(--ui-space-1);
-      margin-inline-start: calc(-1 * var(--ui-space-1));
-    }
     .ui-field--filled .ui-field__input:focus + .ui-field__label,
     .ui-field--filled .ui-field__input:not(:placeholder-shown) + .ui-field__label {
       translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
@@ -12600,9 +12631,8 @@
     }
     .ui-field--outlined .ui-field__input:focus + .ui-field__label,
     .ui-field--outlined .ui-field__input:not(:placeholder-shown) + .ui-field__label {
-      translate: calc(var(--ui-space-1) * var(--_inline-sign, 1)) calc(-1 * calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step)) / 2) - 0.8571 * 50%);
+      translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
       scale: 0.8571;
-      background-color: var(--ui-field-label-bg, var(--ui-color-surface));
     }
     .ui-field__input:focus + .ui-field__label {
       color: var(--ui-field-focus-color, var(--ui-color-accent));
@@ -12686,7 +12716,8 @@
     }
     .ui-field--outlined .ui-field__prefix,
     .ui-field--outlined .ui-field__suffix {
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block-start: var(--ui-space-4);
+      padding-block-end: var(--ui-space-1);
     }
     .ui-field__counter {
       display: block;
@@ -12916,25 +12947,30 @@
       cursor: not-allowed;
     }
     select.ui-select {
-      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
+      --_indicator: var(--ui-field-indicator-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: transparent;
-      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      border-radius: var(--ui-field-shape, var(--ui-radius-none));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
-      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
+      background-color: var(--ui-field-container-color, var(--ui-color-surface-low));
+      border: none;
+      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
+      border-end-start-radius: var(--ui-radius-none);
+      border-end-end-radius: var(--ui-radius-none);
+      padding-block-start: var(--ui-space-4);
+      padding-block-end: var(--ui-space-1);
     }
     @media (hover: hover) {
       select.ui-select:hover {
-        --_indicator: var(--ui-color-text);
+        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-low)));
       }
     }
     select.ui-select:focus, select.ui-select:focus-visible {
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-outline-width-focus, var(--ui-stroke-heavy)) -
-          var(--ui-field-outline-width, var(--ui-stroke-hairline))
+        var(--ui-field-indicator-width-focus, var(--ui-stroke-thick)) -
+          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
       );
     }
     select.ui-select:user-invalid {
@@ -12956,6 +12992,7 @@
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
     }
     select.ui-select {
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
       appearance: none;
       cursor: pointer;
       padding-inline-end: var(--ui-select-padding-end, var(--ui-space-7));
@@ -13152,6 +13189,9 @@
     }
     .was-validated select.ui-select--filled:valid {
       --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
+    }
+    select.ui-select--filled {
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
     }
     .ui-toolbar {
       --_container: var(--ui-toolbar-container-color, var(--ui-color-surface-container));
@@ -16853,64 +16893,6 @@
         block-size: auto;
         opacity: var(--ui-opacity-full);
       }
-    }
-    .ui-field--outlined {
-      --_h: var(--ui-field-filled-height, 3rem);
-    }
-    .ui-field--outlined .ui-field__input {
-      --_indicator: var(--ui-field-indicator-color, var(--ui-color-border));
-      --_indicator-grow: 0px;
-      background-color: var(--ui-field-container-color, var(--ui-color-surface-low));
-      border: none;
-      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
-      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-none));
-      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
-      border-end-start-radius: var(--ui-radius-none);
-      border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
-    }
-    @media (hover: hover) {
-      .ui-field--outlined .ui-field__input:hover {
-        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-low)));
-      }
-    }
-    .ui-field--outlined .ui-field__input:focus, .ui-field--outlined .ui-field__input:focus-visible {
-      outline: none;
-      --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
-      --_indicator-grow: calc(
-        var(--ui-field-indicator-width-focus, var(--ui-stroke-thick)) -
-          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
-      );
-    }
-    .ui-field--outlined .ui-field__input:user-invalid {
-      --_indicator: var(--ui-field-error-color, var(--ui-color-danger));
-      caret-color: var(--ui-field-error-color, var(--ui-color-danger));
-    }
-    .ui-field--outlined .ui-field__input.is-invalid {
-      --_indicator: var(--ui-field-error-color, var(--ui-color-danger));
-      caret-color: var(--ui-field-error-color, var(--ui-color-danger));
-    }
-    .was-validated .ui-field--outlined .ui-field__input:invalid {
-      --_indicator: var(--ui-field-error-color, var(--ui-color-danger));
-      caret-color: var(--ui-field-error-color, var(--ui-color-danger));
-    }
-    .ui-field--outlined .ui-field__input.is-valid {
-      --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
-    }
-    .was-validated .ui-field--outlined .ui-field__input:valid {
-      --_indicator: var(--ui-field-valid-color, var(--ui-color-success));
-    }
-    .ui-field--outlined .ui-field__label {
-      padding-inline: 0;
-      margin-inline-start: 0;
-    }
-    .ui-field--outlined .ui-field__input:focus + .ui-field__label,
-    .ui-field--outlined .ui-field__input:not(:placeholder-shown) + .ui-field__label {
-      translate: 0 calc(var(--ui-space-2) - calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step)) / 2));
-      scale: 0.8571;
-      background-color: transparent;
     }
   }
   @layer own {

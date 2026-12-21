@@ -2194,6 +2194,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--md-sys-color-on-surface);
       --bs-code-color: var(--md-sys-color-tertiary);
+      --bs-highlight-bg: var(--md-extended-color-warning-container);
+      --bs-highlight-color: var(--md-extended-color-on-warning-container);
       --bs-progress-bg: var(--md-sys-color-secondary-container);
       --bs-progress-bar-color: var(--md-sys-color-on-primary);
       --bs-progress-bar-bg: var(--md-sys-color-primary);
@@ -2391,6 +2393,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--md-sys-color-on-surface);
       --bs-code-color: var(--md-sys-color-tertiary);
+      --bs-highlight-bg: var(--md-extended-color-warning-container);
+      --bs-highlight-color: var(--md-extended-color-on-warning-container);
       --bs-progress-bg: var(--md-sys-color-secondary-container);
       --bs-progress-bar-color: var(--md-sys-color-on-primary);
       --bs-progress-bar-bg: var(--md-sys-color-primary);
@@ -2458,6 +2462,7 @@
     :where(mark[class]) {
       padding: 0.1875em;
       background-color: var(--bs-highlight-bg);
+      color: var(--bs-highlight-color);
     }
     :where(hr[class]) {
       margin-block: var(--m3-sys-space-4);
@@ -19209,10 +19214,6 @@
       background-color: var(--md-extended-color-success-container);
       color: var(--md-extended-color-on-success-container);
     }
-    .m3-bg-success-container-container {
-      background-color: var(--md-extended-color-success-container-container);
-      color: var(--md-extended-color-on-success-container-container);
-    }
     .m3-text-success-container {
       color: var(--md-extended-color-success-container);
     }
@@ -19231,10 +19232,6 @@
       background-color: var(--md-extended-color-warning-container);
       color: var(--md-extended-color-on-warning-container);
     }
-    .m3-bg-warning-container-container {
-      background-color: var(--md-extended-color-warning-container-container);
-      color: var(--md-extended-color-on-warning-container-container);
-    }
     .m3-text-warning-container {
       color: var(--md-extended-color-warning-container);
     }
@@ -19252,10 +19249,6 @@
     .m3-bg-info-container {
       background-color: var(--md-extended-color-info-container);
       color: var(--md-extended-color-on-info-container);
-    }
-    .m3-bg-info-container-container {
-      background-color: var(--md-extended-color-info-container-container);
-      color: var(--md-extended-color-on-info-container-container);
     }
     .m3-text-info-container {
       color: var(--md-extended-color-info-container);

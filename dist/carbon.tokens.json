@@ -3861,39 +3861,12 @@
             }
           }
         },
-        "outline-color": {
-          "$value": "{ui.sys.color-border}",
-          "$type": "color",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-color-border)"
-            }
-          }
-        },
-        "outline-width": {
-          "$value": "{ui.sys.stroke-hairline}",
-          "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-stroke-hairline)"
-            }
-          }
-        },
         "padding-block": {
           "$value": "{ui.sys.space-3}",
           "$type": "dimension",
           "$extensions": {
             "m3x": {
               "css": "var(--ui-space-3)"
-            }
-          }
-        },
-        "outline-width-focus": {
-          "$value": "{ui.sys.stroke-heavy}",
-          "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-stroke-heavy)"
             }
           }
         },
@@ -3911,15 +3884,6 @@
           "$extensions": {
             "m3x": {
               "css": "var(--ui-space-5)"
-            }
-          }
-        },
-        "label-bg": {
-          "$value": "{ui.sys.color-surface}",
-          "$type": "color",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-color-surface)"
             }
           }
         },

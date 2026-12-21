@@ -7,6 +7,7 @@
 
 @use "sass:list";
 @use "sass:map";
+@use "sass:string";
 @use "../config" as c;
 @use "../mixins" as m;
 @use "../base/theme" as t;
@@ -89,9 +90,15 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
       background-color: #{t.role("color-#{$name}")};
       color: #{t.role("color-on-#{$name}")};
     }
-    .#{$p}-bg-#{$name}-container {
-      background-color: #{t.role("color-#{$name}-container")};
-      color: #{t.role("color-on-#{$name}-container")};
+    // A family's container (Material lists success-container too, since it
+    // has its own on- partner) has no container of its own: emitting one
+    // read --md-extended-color-success-container-container, which nothing
+    // declares.
+    @if string.slice($name, -10) != "-container" {
+      .#{$p}-bg-#{$name}-container {
+        background-color: #{t.role("color-#{$name}-container")};
+        color: #{t.role("color-on-#{$name}-container")};
+      }
     }
     .#{$p}-text-#{$name} {
       color: #{t.role("color-#{$name}")};

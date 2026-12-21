@@ -213,6 +213,7 @@ $-themes: (
   :where(mark[class]) {
     padding: c.$bootstrap-mark-padding;
     background-color: var(--bs-highlight-bg);
+    color: var(--bs-highlight-color);
   }
 
   :where(hr[class]) {
@@ -1731,7 +1732,7 @@ $-themes: (
 
   .form-control {
     @include field.input-base;
-    @include field.input-filled;
+    @include field.input(field.variant("control"));
   }
 
   textarea.form-control {

@@ -5,8 +5,9 @@
 //          utilities, overrides;
 //
 // Every theme builds through all(): the same base, components and compat
-// layer, with the theme's token emitter (and optional structure emitter)
-// handed in by its entry point. `bootstrap` is reserved for a consumer's
+// layer, with the theme's token emitter handed in by its entry point. A
+// theme's anatomy is chosen in its map (t.anatomy) and drawn here by the
+// components, never patched on afterwards. `bootstrap` is reserved for a consumer's
 // real Bootstrap import; `overrides` is declared, always empty, and owned by
 // consumers.
 // ============================================================================
@@ -84,9 +85,7 @@
 
 
 // $tokens     the theme's mixin for @layer tokens
-// $structure  optional: the theme's anatomy overrides, emitted in
-//             @layer components after the base component rules
-@mixin all($tokens, $structure: null) {
+@mixin all($tokens) {
   // --- 1. layer order: the first statement of the compiled CSS ----------------
   @if c.$emit-layer-statement {
     @include order.statement;
@@ -267,11 +266,6 @@
     }
     @if -on("disclosure") {
       @include disclosure.classes;
-    }
-
-    // The theme's anatomy overrides, for what variables cannot express.
-    @if $structure != null {
-      @include meta.apply($structure);
     }
     }
 

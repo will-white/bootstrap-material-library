@@ -42,6 +42,7 @@ $tokens: map.merge(neutral.$tokens, (
   "field-filled-height": fn.rem(58), // .form-floating: $form-floating-height (3.5rem + 2px border)
   "field-shape": -r("radius-md"),
   "field-padding-inline": -r("space-3"), // $input-padding-x .75rem
+  "select-padding-end": fn.rem(36), // $form-select-indicator-padding: $form-select-padding-x * 3
   "field-padding-block": fn.rem(6), // $input-padding-y .375rem
   "menu-item-padding-inline": -r("space-4"), // $dropdown-item-padding-x 1rem
 

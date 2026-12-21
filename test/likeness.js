@@ -18,6 +18,11 @@ const PAIRS = [
   ['primary button', '<button class="btn btn-primary">Save</button>', '<button class="ui-btn ui-btn--filled">Save</button>', 'button'],
   ['outline button', '<button class="btn btn-outline-secondary">Save</button>', '<button class="ui-btn ui-btn--outlined">Save</button>', 'button'],
   ['text field', '<input class="form-control" value="Text">', '<div class="ui-field ui-field--outlined"><input class="ui-field__input" value="Text" aria-label="t"></div>', 'input'],
+  // Bootstrap's own markup, drawn by the theme's compat layer: a page written
+  // for stock Bootstrap must look like Bootstrap, not like an M3 field.
+  ['form control', '<input class="form-control" value="Text" aria-label="t">', '<input class="form-control" value="Text" aria-label="t">', 'input'],
+  ['form select', '<select class="form-select" aria-label="s"><option>One</option></select>', '<select class="form-select" aria-label="s"><option>One</option></select>', 'select'],
+  ['floating control', '<div class="form-floating"><input class="form-control" id="f" placeholder=" " value="Text"><label for="f">Label</label></div>', '<div class="form-floating"><input class="form-control" id="f" placeholder=" " value="Text"><label for="f">Label</label></div>', 'input'],
   ['checkbox', '<input class="form-check-input" type="checkbox" checked aria-label="c">', '<input class="ui-checkbox" type="checkbox" checked aria-label="c">', 'input'],
   ['switch', '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" checked aria-label="s"></div>', '<input class="ui-switch" type="checkbox" role="switch" checked aria-label="s">', 'input'],
   ['card', '<div class="card"><div class="card-body">Card</div></div>', '<div class="ui-card ui-card--outlined"><div class="ui-card__slot">Card</div></div>', '.card, .ui-card'],

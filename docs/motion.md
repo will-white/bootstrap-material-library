@@ -217,8 +217,8 @@ official source. "It looked better" is not a source.
 | 4 | fluent | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
 | 4 | fluent | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
 | 4 | fluent | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
-| 4 | fluent | Dialog | `R4:scale@.{p}-dialog` | @fluentui/react-dialog `DialogSurfaceMotion`: `createPresenceComponentVariant(Scale, { outScale: 0.85, ... })`. The dialog grows from the centre (rule 5) from Fluent's own 0.85, with opacity. |
-| 4 | fluent | Dialog | `R4:scale@.{p}-dialog[open]` | As above (the `@starting-style` of the open state). |
+| 4 | fluent | Dialog | `R4:scale@.{p}-dialog:not(.{p}-dialog--fullscreen)` | @fluentui/react-dialog `DialogSurfaceMotion`: `createPresenceComponentVariant(Scale, { outScale: 0.85, ... })`. The dialog grows from the centre (rule 5) from Fluent's own 0.85, with opacity (the `scale` dialog-enter anatomy, `dialog-enter-scale` 0.85). A full-screen dialog keeps the base's rise. |
+| 4 | fluent | Dialog | `R4:scale@.{p}-dialog:not(.{p}-dialog--fullscreen)[open]` | As above (the `@starting-style` of the open state). |
 | 7 | fluent | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | Fluent has no collapsing app bar; same reason as Neutral's row (the bar gives its height back to the content, which a transform cannot do). Scroll-linked and off under reduced motion. |
 | 8 | fluent | Dialog | `speed:dialog` | @fluentui/react-dialog `DialogSurfaceMotion`: `duration: durationGentle` (250ms) in on `curveDecelerateMid`, `exitDuration: durationGentle` out on `curveAccelerateMin`. Fluent's exit is not shorter. |
 | 8 | fluent | Menu | `exit:menu` | @fluentui/react-menu `MenuSurfaceMotion`: fade and a 10px slide in, "There is no exit animation; the surface unmounts immediately" (`exit: []`). The menu leaves at once. |

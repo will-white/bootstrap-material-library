@@ -53,8 +53,9 @@ $tokens: map.merge(neutral.$tokens, (
   "slider-stop-size": fn.rem(0), // no end dot on Apple's sliders
 
   // Segmented control [HIG-layout]: 32pt, a gray track with a sliding thumb
-  // (structure). The thumb is the selected segment's container.
+  // (the "track" anatomy). The thumb is the selected segment's container.
   "segmented-height": fn.rem(32),
+  "segmented-selected-label-stroke": 0.035em, // ~ the selected label reads semibold without changing width
   "segmented-padding-inline": fn.rem(12),
   "segmented-shape": fn.rem(9), // ~
   "segmented-outline-width": 0px,
@@ -65,6 +66,7 @@ $tokens: map.merge(neutral.$tokens, (
   // Fields and lists.
   "field-height": fn.rem(36), // ~ rounded text field
   "field-filled-height": fn.rem(52), // ~ iOS has no floating label; room above the value for it
+  "dialog-enter-scale": 1.1, // ~ alerts settle from a slightly larger size [HIG-alerts]
   "field-shape": -r("radius-md"),
   "list-item-height": fn.rem(44),
   "list-item-height-two-line": fn.rem(60),

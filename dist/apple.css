@@ -713,6 +713,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -910,6 +912,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -977,6 +981,7 @@
     :where(mark[class]) {
       padding: 0.1875em;
       background-color: var(--bs-highlight-bg);
+      color: var(--bs-highlight-color);
     }
     :where(hr[class]) {
       margin-block: var(--ui-space-4);
@@ -4297,30 +4302,25 @@
       cursor: not-allowed;
     }
     .form-control {
-      --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
+      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
-      border: none;
-      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
-      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-md));
-      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-md));
-      border-end-start-radius: var(--ui-radius-none);
-      border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      background-color: transparent;
+      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      border-radius: var(--ui-field-shape, var(--ui-radius-md));
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
       .form-control:hover {
-        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-highest)));
+        --_indicator: var(--ui-color-text);
       }
     }
     .form-control:focus, .form-control:focus-visible {
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-indicator-width-focus, var(--ui-stroke-heavy)) -
-          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
+        var(--ui-field-outline-width-focus, var(--ui-stroke-heavy)) -
+          var(--ui-field-outline-width, var(--ui-stroke-hairline))
       );
     }
     .form-control:user-invalid {
@@ -8480,6 +8480,123 @@
       cursor: not-allowed;
       pointer-events: none;
     }
+    .ui-segmented {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: var(--ui-stroke-thick);
+      background-color: var(--ui-color-surface-high);
+    }
+    .ui-segmented .ui-segmented__segment + .ui-segmented__segment {
+      border-inline-start: none;
+    }
+    .ui-segmented .ui-segmented__input:checked + .ui-segmented__label::before {
+      display: none;
+    }
+    .ui-segmented .ui-segmented__input:checked + .ui-segmented__label {
+      -webkit-text-stroke: var(--ui-segmented-selected-label-stroke, 0.035em) currentColor;
+      box-shadow: var(--ui-elevation-1);
+    }
+    @supports selector(:has(*)) {
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) {
+        --_n: 1;
+        --_i: 0;
+        position: relative;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(2):last-of-type) {
+        --_n: 2;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(3):last-of-type) {
+        --_n: 3;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(4):last-of-type) {
+        --_n: 4;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(5):last-of-type) {
+        --_n: 5;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(6):last-of-type) {
+        --_n: 6;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(7):last-of-type) {
+        --_n: 7;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(8):last-of-type) {
+        --_n: 8;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(2) > .ui-segmented__input:checked) {
+        --_i: 1;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(3) > .ui-segmented__input:checked) {
+        --_i: 2;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(4) > .ui-segmented__input:checked) {
+        --_i: 3;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(5) > .ui-segmented__input:checked) {
+        --_i: 4;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(6) > .ui-segmented__input:checked) {
+        --_i: 5;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(7) > .ui-segmented__input:checked) {
+        --_i: 6;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(8) > .ui-segmented__input:checked) {
+        --_i: 7;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
+        content: "";
+        position: absolute;
+        inset-block: var(--ui-stroke-thick);
+        inset-inline-start: var(--ui-stroke-thick);
+        inline-size: calc((100% - 2 * var(--ui-stroke-thick)) / var(--_n));
+        border-radius: calc(var(--ui-segmented-shape, 0.5625rem) - var(--ui-stroke-thick));
+        background-color: var(--ui-segmented-selected-container-color, var(--ui-color-control-thumb));
+        box-shadow: var(--ui-elevation-1);
+        translate: calc(var(--_i) * 100%) 0;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
+          transition-property: translate, opacity;
+          transition-duration: var(--ui-motion-small-enter-duration), var(--ui-motion-color-duration);
+          transition-timing-function: var(--ui-motion-move-easing), var(--ui-motion-color-easing);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
+          transition-property: opacity;
+          transition-duration: var(--ui-motion-color-duration);
+          transition-timing-function: var(--ui-motion-color-easing);
+        }
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):dir(rtl)::before {
+        translate: calc(var(--_i) * -100%) 0;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(.ui-segmented__input:focus-visible)::before {
+        transition-duration: 0s;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):not(:has(.ui-segmented__input:checked))::before {
+        opacity: var(--ui-opacity-hidden);
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) .ui-segmented__segment {
+        z-index: 1;
+      }
+      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) .ui-segmented__input:checked + .ui-segmented__label {
+        --_container: transparent;
+        box-shadow: none;
+      }
+      @media (forced-colors: active) {
+        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
+          display: none;
+        }
+        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) .ui-segmented__input:checked + .ui-segmented__label {
+          outline: var(--ui-stroke-thick) solid Highlight;
+          outline-offset: calc(-1 * var(--ui-stroke-thick));
+        }
+      }
+    }
     @supports (corner-shape: bevel) {
       .ui-badge {
         corner-shape: round;
@@ -9255,78 +9372,6 @@
     .ui-dialog::backdrop {
       background-color: color-mix(in srgb, var(--ui-color-scrim) var(--ui-opacity-scrim), transparent);
     }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog {
-        opacity: var(--ui-opacity-hidden);
-        translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
-        transition-property: opacity, translate, display, overlay;
-        transition-duration: var(--ui-motion-exit-duration);
-        transition-timing-function: var(--ui-motion-exit-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog[open] {
-        opacity: var(--ui-opacity-full);
-        translate: 0 0;
-        transition-property: opacity, translate, display, overlay;
-        transition-duration: var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration);
-        transition-timing-function: var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing);
-        transition-behavior: allow-discrete;
-      }
-      @starting-style {
-        .ui-dialog[open] {
-          opacity: var(--ui-opacity-hidden);
-          translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
-        }
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog {
-        opacity: var(--ui-opacity-hidden);
-        transition-property: opacity, display, overlay;
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog[open] {
-        opacity: var(--ui-opacity-full);
-      }
-      @starting-style {
-        .ui-dialog[open] {
-          opacity: var(--ui-opacity-hidden);
-        }
-      }
-    }
-    .ui-dialog::backdrop {
-      opacity: var(--ui-opacity-hidden);
-      transition-property: opacity, display, overlay;
-      transition-behavior: allow-discrete;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog::backdrop {
-        transition-duration: var(--ui-motion-exit-duration);
-        transition-timing-function: var(--ui-motion-exit-easing);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog::backdrop {
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-      }
-    }
-    .ui-dialog[open]::backdrop {
-      opacity: var(--ui-opacity-full);
-    }
-    @starting-style {
-      .ui-dialog[open]::backdrop {
-        opacity: var(--ui-opacity-hidden);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog[open]::backdrop {
-        transition-duration: var(--ui-motion-enter-duration);
-        transition-timing-function: var(--ui-motion-enter-easing);
-      }
-    }
     .ui-dialog--static {
       position: static;
       inline-size: auto;
@@ -9376,6 +9421,201 @@
       max-inline-size: 100%;
       max-block-size: 100%;
       border-radius: var(--ui-radius-none);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog:not(.ui-dialog--fullscreen) {
+        opacity: var(--ui-opacity-hidden);
+        scale: var(--ui-dialog-enter-scale, 1.1);
+        transition-property: opacity, scale, display, overlay;
+        transition-duration: var(--ui-motion-exit-duration);
+        transition-timing-function: var(--ui-motion-exit-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+        opacity: var(--ui-opacity-full);
+        scale: 1;
+        transition-property: opacity, scale, display, overlay;
+        transition-duration: var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration);
+        transition-timing-function: var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing);
+        transition-behavior: allow-discrete;
+      }
+      @starting-style {
+        .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+          opacity: var(--ui-opacity-hidden);
+          scale: var(--ui-dialog-enter-scale, 1.1);
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog:not(.ui-dialog--fullscreen) {
+        opacity: var(--ui-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+        opacity: var(--ui-opacity-full);
+      }
+      @starting-style {
+        .ui-dialog:not(.ui-dialog--fullscreen)[open] {
+          opacity: var(--ui-opacity-hidden);
+        }
+      }
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
+      opacity: var(--ui-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
+        transition-duration: var(--ui-motion-exit-duration);
+        transition-timing-function: var(--ui-motion-exit-easing);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+      }
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
+      opacity: var(--ui-opacity-full);
+    }
+    @starting-style {
+      .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
+        opacity: var(--ui-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
+        transition-duration: var(--ui-motion-enter-duration);
+        transition-timing-function: var(--ui-motion-enter-easing);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog--fullscreen {
+        opacity: var(--ui-opacity-hidden);
+        translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--ui-motion-exit-duration);
+        transition-timing-function: var(--ui-motion-exit-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog--fullscreen[open] {
+        opacity: var(--ui-opacity-full);
+        translate: 0 0;
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration);
+        transition-timing-function: var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing);
+        transition-behavior: allow-discrete;
+      }
+      @starting-style {
+        .ui-dialog--fullscreen[open] {
+          opacity: var(--ui-opacity-hidden);
+          translate: 0 var(--ui-dialog-enter-offset, var(--ui-space-3));
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog--fullscreen {
+        opacity: var(--ui-opacity-hidden);
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+        transition-behavior: allow-discrete;
+      }
+      .ui-dialog--fullscreen[open] {
+        opacity: var(--ui-opacity-full);
+      }
+      @starting-style {
+        .ui-dialog--fullscreen[open] {
+          opacity: var(--ui-opacity-hidden);
+        }
+      }
+    }
+    .ui-dialog--fullscreen::backdrop {
+      opacity: var(--ui-opacity-hidden);
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog--fullscreen::backdrop {
+        transition-duration: var(--ui-motion-exit-duration);
+        transition-timing-function: var(--ui-motion-exit-easing);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-dialog--fullscreen::backdrop {
+        transition-duration: var(--ui-motion-color-duration);
+        transition-timing-function: var(--ui-motion-color-easing);
+      }
+    }
+    .ui-dialog--fullscreen[open]::backdrop {
+      opacity: var(--ui-opacity-full);
+    }
+    @starting-style {
+      .ui-dialog--fullscreen[open]::backdrop {
+        opacity: var(--ui-opacity-hidden);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-dialog--fullscreen[open]::backdrop {
+        transition-duration: var(--ui-motion-enter-duration);
+        transition-timing-function: var(--ui-motion-enter-easing);
+      }
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) {
+      padding: var(--ui-space-5) var(--ui-space-4) var(--ui-space-none);
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__title {
+      font-family: var(--ui-type-title-medium-font);
+      font-size: var(--ui-type-title-medium-size);
+      line-height: var(--ui-type-title-medium-line-height);
+      font-weight: var(--ui-type-title-medium-weight);
+      letter-spacing: var(--ui-type-title-medium-tracking);
+      text-align: center;
+      margin-block-end: var(--ui-space-1);
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__content {
+      font-family: var(--ui-type-body-small-font);
+      font-size: var(--ui-type-body-small-size);
+      line-height: var(--ui-type-body-small-line-height);
+      font-weight: var(--ui-type-body-small-weight);
+      letter-spacing: var(--ui-type-body-small-tracking);
+      text-align: center;
+      color: var(--ui-dialog-content-color, var(--ui-color-text));
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: var(--ui-stroke-hairline);
+      margin-block-start: var(--ui-space-5);
+      margin-inline: calc(-1 * var(--ui-space-4));
+      border-block-start: var(--ui-stroke-hairline) solid var(--ui-color-border-subtle);
+      background-color: var(--ui-color-border-subtle);
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions:has(> :nth-child(3)) {
+      grid-auto-flow: row;
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions > .ui-btn {
+      min-block-size: var(--ui-target-size);
+      border-radius: var(--ui-radius-none);
+      background-color: var(--ui-dialog-container-color, var(--ui-color-surface-bright));
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions > .ui-btn:last-child {
+      border-end-end-radius: var(--ui-dialog-shape, var(--ui-radius-xl));
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions > .ui-btn:first-child {
+      border-end-start-radius: var(--ui-dialog-shape, var(--ui-radius-xl));
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions:has(> :nth-child(3)) > .ui-btn:first-child {
+      border-end-start-radius: var(--ui-radius-none);
+    }
+    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions:has(> :nth-child(3)) > .ui-btn:last-child {
+      border-end-start-radius: var(--ui-dialog-shape, var(--ui-radius-xl));
     }
     @scope (.ui-dialog) to (.ui-dialog__content) {
       h2,
@@ -9698,6 +9938,29 @@
       display: block;
       flex: 1 1 auto;
       min-inline-size: 0;
+    }
+    .ui-list {
+      padding-block: var(--ui-space-none);
+      border-radius: var(--ui-radius-lg);
+      --_divider-inset: var(--ui-list-item-padding-inline, var(--ui-space-4));
+    }
+    .ui-list--inset {
+      --_divider-inset: var(--ui-list-divider-inset, calc(var(--ui-list-item-padding-inline, var(--ui-space-4)) + var(--ui-icon-size) + var(--ui-list-item-gap, var(--ui-space-4))));
+    }
+    .ui-list > :first-child {
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+    .ui-list > :last-child {
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+    .ui-list__subheader {
+      font-family: var(--ui-type-body-small-font);
+      font-size: var(--ui-type-body-small-size);
+      line-height: var(--ui-type-body-small-line-height);
+      font-weight: var(--ui-type-body-small-weight);
+      letter-spacing: var(--ui-type-body-small-tracking);
     }
     @scope (.ui-list-item) to (.ui-list-item__slot) {
       img {
@@ -17127,277 +17390,6 @@
         opacity: var(--ui-opacity-full);
       }
     }
-    .ui-dialog:not(.ui-dialog--fullscreen) {
-      padding: var(--ui-space-5) var(--ui-space-4) var(--ui-space-none);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog:not(.ui-dialog--fullscreen) {
-        opacity: var(--ui-opacity-hidden);
-        scale: 1.1;
-        transition-property: opacity, scale, display, overlay;
-        transition-duration: var(--ui-motion-exit-duration);
-        transition-timing-function: var(--ui-motion-exit-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
-        opacity: var(--ui-opacity-full);
-        scale: 1;
-        transition-property: opacity, scale, display, overlay;
-        transition-duration: var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration), var(--ui-motion-enter-duration);
-        transition-timing-function: var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing), var(--ui-motion-enter-easing);
-        transition-behavior: allow-discrete;
-      }
-      @starting-style {
-        .ui-dialog:not(.ui-dialog--fullscreen)[open] {
-          opacity: var(--ui-opacity-hidden);
-          scale: 1.1;
-        }
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog:not(.ui-dialog--fullscreen) {
-        opacity: var(--ui-opacity-hidden);
-        transition-property: opacity, display, overlay;
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-        transition-behavior: allow-discrete;
-      }
-      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
-        opacity: var(--ui-opacity-full);
-      }
-      @starting-style {
-        .ui-dialog:not(.ui-dialog--fullscreen)[open] {
-          opacity: var(--ui-opacity-hidden);
-        }
-      }
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
-      opacity: var(--ui-opacity-hidden);
-      transition-property: opacity, display, overlay;
-      transition-behavior: allow-discrete;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
-        transition-duration: var(--ui-motion-exit-duration);
-        transition-timing-function: var(--ui-motion-exit-easing);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui-dialog:not(.ui-dialog--fullscreen)::backdrop {
-        transition-duration: var(--ui-motion-color-duration);
-        transition-timing-function: var(--ui-motion-color-easing);
-      }
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
-      opacity: var(--ui-opacity-full);
-    }
-    @starting-style {
-      .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
-        opacity: var(--ui-opacity-hidden);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog:not(.ui-dialog--fullscreen)[open]::backdrop {
-        transition-duration: var(--ui-motion-enter-duration);
-        transition-timing-function: var(--ui-motion-enter-easing);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .ui-dialog:not(.ui-dialog--fullscreen) {
-        translate: none;
-      }
-      .ui-dialog:not(.ui-dialog--fullscreen)[open] {
-        translate: none;
-      }
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__title {
-      font-family: var(--ui-type-title-medium-font);
-      font-size: var(--ui-type-title-medium-size);
-      line-height: var(--ui-type-title-medium-line-height);
-      font-weight: var(--ui-type-title-medium-weight);
-      letter-spacing: var(--ui-type-title-medium-tracking);
-      text-align: center;
-      margin-block-end: var(--ui-space-1);
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__content {
-      font-family: var(--ui-type-body-small-font);
-      font-size: var(--ui-type-body-small-size);
-      line-height: var(--ui-type-body-small-line-height);
-      font-weight: var(--ui-type-body-small-weight);
-      letter-spacing: var(--ui-type-body-small-tracking);
-      text-align: center;
-      color: var(--ui-dialog-content-color, var(--ui-color-text));
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: var(--ui-stroke-hairline);
-      margin-block-start: var(--ui-space-5);
-      margin-inline: calc(-1 * var(--ui-space-4));
-      border-block-start: var(--ui-stroke-hairline) solid var(--ui-color-border-subtle);
-      background-color: var(--ui-color-border-subtle);
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions:has(> :nth-child(3)) {
-      grid-auto-flow: row;
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions > .ui-btn {
-      min-block-size: var(--ui-target-size);
-      border-radius: var(--ui-radius-none);
-      background-color: var(--ui-dialog-container-color, var(--ui-color-surface-bright));
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions > .ui-btn:last-child {
-      border-end-end-radius: var(--ui-dialog-shape, var(--ui-radius-xl));
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions > .ui-btn:first-child {
-      border-end-start-radius: var(--ui-dialog-shape, var(--ui-radius-xl));
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions:has(> :nth-child(3)) > .ui-btn:first-child {
-      border-end-start-radius: var(--ui-radius-none);
-    }
-    .ui-dialog:not(.ui-dialog--fullscreen) .ui-dialog__actions:has(> :nth-child(3)) > .ui-btn:last-child {
-      border-end-start-radius: var(--ui-dialog-shape, var(--ui-radius-xl));
-    }
-    .ui-segmented {
-      display: inline-grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      padding: var(--ui-stroke-thick);
-      background-color: var(--ui-color-surface-high);
-    }
-    .ui-segmented .ui-segmented__segment + .ui-segmented__segment {
-      border-inline-start: none;
-    }
-    .ui-segmented .ui-segmented__input:checked + .ui-segmented__label::before {
-      display: none;
-    }
-    .ui-segmented .ui-segmented__input:checked + .ui-segmented__label {
-      -webkit-text-stroke: 0.035em currentColor;
-      box-shadow: var(--ui-elevation-1);
-    }
-    @supports selector(:has(*)) {
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) {
-        --_n: 1;
-        --_i: 0;
-        position: relative;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(2):last-of-type) {
-        --_n: 2;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(3):last-of-type) {
-        --_n: 3;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(4):last-of-type) {
-        --_n: 4;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(5):last-of-type) {
-        --_n: 5;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(6):last-of-type) {
-        --_n: 6;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(7):last-of-type) {
-        --_n: 7;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(8):last-of-type) {
-        --_n: 8;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(2) > .ui-segmented__input:checked) {
-        --_i: 1;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(3) > .ui-segmented__input:checked) {
-        --_i: 2;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(4) > .ui-segmented__input:checked) {
-        --_i: 3;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(5) > .ui-segmented__input:checked) {
-        --_i: 4;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(6) > .ui-segmented__input:checked) {
-        --_i: 5;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(7) > .ui-segmented__input:checked) {
-        --_i: 6;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(> .ui-segmented__segment:nth-of-type(8) > .ui-segmented__input:checked) {
-        --_i: 7;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
-        content: "";
-        position: absolute;
-        inset-block: var(--ui-stroke-thick);
-        inset-inline-start: var(--ui-stroke-thick);
-        inline-size: calc((100% - 2 * var(--ui-stroke-thick)) / var(--_n));
-        border-radius: calc(var(--ui-segmented-shape, 0.5625rem) - var(--ui-stroke-thick));
-        background-color: var(--ui-segmented-selected-container-color, var(--ui-color-control-thumb));
-        box-shadow: var(--ui-elevation-1);
-        translate: calc(var(--_i) * 100%) 0;
-        pointer-events: none;
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
-          transition-property: translate, opacity;
-          transition-duration: var(--ui-motion-small-enter-duration), var(--ui-motion-color-duration);
-          transition-timing-function: var(--ui-motion-move-easing), var(--ui-motion-color-easing);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
-          transition-property: opacity;
-          transition-duration: var(--ui-motion-color-duration);
-          transition-timing-function: var(--ui-motion-color-easing);
-        }
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):dir(rtl)::before {
-        translate: calc(var(--_i) * -100%) 0;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):has(.ui-segmented__input:focus-visible)::before {
-        transition-duration: 0s;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))):not(:has(.ui-segmented__input:checked))::before {
-        opacity: var(--ui-opacity-hidden);
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) .ui-segmented__segment {
-        z-index: 1;
-      }
-      .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) .ui-segmented__input:checked + .ui-segmented__label {
-        --_container: transparent;
-        box-shadow: none;
-      }
-      @media (forced-colors: active) {
-        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before {
-          display: none;
-        }
-        .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9))) .ui-segmented__input:checked + .ui-segmented__label {
-          outline: var(--ui-stroke-thick) solid Highlight;
-          outline-offset: calc(-1 * var(--ui-stroke-thick));
-        }
-      }
-    }
-    .ui-list {
-      padding-block: var(--ui-space-none);
-      border-radius: var(--ui-radius-lg);
-      --_divider-inset: var(--ui-list-item-padding-inline, var(--ui-space-4));
-    }
-    .ui-list--inset {
-      --_divider-inset: var(--ui-list-divider-inset, calc(var(--ui-list-item-padding-inline, var(--ui-space-4)) + var(--ui-icon-size) + var(--ui-list-item-gap, var(--ui-space-4))));
-    }
-    .ui-list > :first-child {
-      border-start-start-radius: inherit;
-      border-start-end-radius: inherit;
-    }
-    .ui-list > :last-child {
-      border-end-start-radius: inherit;
-      border-end-end-radius: inherit;
-    }
-    .ui-list__subheader {
-      font-family: var(--ui-type-body-small-font);
-      font-size: var(--ui-type-body-small-size);
-      line-height: var(--ui-type-body-small-line-height);
-      font-weight: var(--ui-type-body-small-weight);
-      letter-spacing: var(--ui-type-body-small-tracking);
-    }
   }
   @layer own {
     .ui-btn, .ui-btn-group, .ui-icon-btn, .ui-fab, .ui-fab--extended .ui-fab__label, .ui-segmented, .ui-segmented__segment, .ui-segmented__segment .ui-segmented__input, .ui-segmented__segment .ui-segmented__label, .ui-badge, .ui-progress, .ui-progress__bar, .ui-progress-circle, .ui-spinner, .ui-snackbar, .ui-snackbar__text, .ui-snackbar__action, .ui-snackbar__close, .ui-tooltip, .ui-tooltip__title, .ui-card, .ui-carousel, .ui-carousel__item, .ui-carousel__indicators, .ui-carousel__indicator, .ui-dialog, .ui-dialog__icon, .ui-dialog__title, .ui-dialog__content, .ui-dialog__actions, .ui-divider, .ui-list, .ui-list__subheader, .ui-list-item, .ui-list-item__body, .ui-list-item__overline, .ui-list-item__headline, .ui-list-item__supporting, .ui-list-item__leading, .ui-list-item__trailing, .ui-sheet--bottom, .ui-sheet--side, .ui-sheet--side-standard, .ui-sheet__handle, .ui-nav-bar, .ui-nav-bar__item, .ui-nav-bar__icon, .ui-drawer, .ui-drawer--modal, .ui-drawer__item, .ui-drawer__headline, .ui-drawer__badge, .ui-rail, .ui-rail__item, .ui-rail__icon, .ui-rail__header, .ui-rail--modal, .ui-tabs, .ui-tabs__tab, .ui-tabs__input, .ui-top-app-bar, .ui-top-app-bar__title, .ui-bottom-app-bar, .ui-bottom-app-bar__trailing, input[type=checkbox].ui-checkbox, input[type=radio].ui-radio, input[type=checkbox].ui-switch, .ui-chip, .ui-chip__avatar, .ui-chip--filter .ui-chip__input, .ui-chip--filter .ui-chip__label, .ui-chip--input .ui-chip__input, .ui-chip--input .ui-chip__label, .ui-chip__remove, .ui-menu, .ui-menu__item, .ui-menu__header, .ui-menu__shortcut, input[type=range].ui-slider, .ui-slider-field, .ui-slider__label, .ui-slider-field--vertical, input[type=date].ui-datetime, input[type=time].ui-datetime, input[type=datetime-local].ui-datetime, input[type=month].ui-datetime, input[type=week].ui-datetime, .ui-field, .ui-field__input, .ui-field__label, .ui-field__leading, .ui-field__trailing, .ui-field__prefix, .ui-field__suffix, .ui-field__counter, .ui-field__supporting, .ui-search, .ui-search__input, .ui-search__leading, .ui-search__trailing, .ui-search__panel, select.ui-select, .ui-toolbar, .ui-toolbar__group, .ui-toolbar__dropdown, select.ui-toolbar__select, .ui-toolbar__stepper, .ui-toolbar__stepper-input, .ui-toolbar__spacer, .ui-toolbar__choice, .ui-toolbar__option, .ui-toolbar__color, .ui-button-group, .ui-btn-check, .ui-split-button, .ui-split-button__action, .ui-split-button__toggle, .ui-split-button__option, .ui-fab-menu, .ui-fab-menu__items, .ui-fab-menu__item, .ui-fab-menu__label, .ui-loading-indicator, .ui-date-picker, .ui-date-picker__years, .ui-date-picker__year, .ui-date-picker__header, .ui-date-picker__supporting, .ui-date-picker__headline, .ui-date-picker__nav, .ui-date-picker__menu, .ui-date-picker__arrows, .ui-date-picker__grid, .ui-date-picker__weekday, .ui-date-picker__day, .ui-date-picker__actions, .ui-time-picker, .ui-time-picker__dial, .ui-time-picker__dial-number, .ui-time-picker__dial-number > input, .ui-time-picker__dial-hand, .ui-time-picker__label, .ui-time-picker__fields, .ui-time-picker__field, .ui-time-picker__input, .ui-time-picker__hint, .ui-time-picker__separator, .ui-time-picker__period, .ui-time-picker__period-option, .ui-time-picker__period-option .ui-time-picker__period-input, .ui-time-picker__period-option .ui-time-picker__period-label, .ui-time-picker__actions, .ui-color-palette, .ui-color-palette__label, .ui-color-palette__grid, .ui-color-palette__swatch, .ui-color-palette__swatch > input, .ui-color-palette__custom, .ui-color-palette__custom > input, .ui-color-palette__theme, .ui-color-palette__standard, .ui-pane-layout, .ui-pane, .ui-adaptive-layout, .ui-adaptive-nav, .ui-adaptive-nav .ui-adaptive-nav__item, .ui-adaptive-nav .ui-adaptive-nav__icon, .ui-icon, details.ui-disclosure {
@@ -17563,7 +17555,7 @@
       color-scheme: inherit;
       image-rendering: inherit;
     }
-    .ui-icon-btn::after, .ui-fab--small::after, .ui-segmented__segment .ui-segmented__label::before, .ui-progress::before, .ui-progress::after, .ui-snackbar__action::after, .ui-snackbar__close::after, .ui-carousel__indicator::before, .ui-list--dividers > .ui-list-item:not(:last-child)::after, .ui-tabs__tab.active::after, .ui-tabs__tab[aria-current=page]::after, .ui-tabs__tab[aria-selected=true]::after, .ui-tabs__input:checked + .ui-tabs__tab::after, input[type=checkbox].ui-checkbox::before, input[type=checkbox].ui-checkbox::after, input[type=radio].ui-radio::before, input[type=radio].ui-radio::after, input[type=checkbox].ui-switch::after, input[type=checkbox].ui-switch::before, .ui-chip--filter .ui-chip__label::before, .ui-chip--input .ui-chip__label::before, .ui-toolbar__group + .ui-toolbar__group::before, .ui-toolbar__dropdown::after, .ui-toolbar__swatch::before, .ui-split-button__toggle::after, .ui-loading-indicator::before, .ui-date-picker__menu::after, .ui-date-picker__day::after, .ui-date-picker__day::before, .ui-time-picker__dial-hand::before, .ui-time-picker__dial-hand::after, .ui-color-palette__swatch::after, .ui-color-palette__custom::after, details.ui-disclosure > summary::after, .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before, .ui-btn::before, .ui-btn::after, .ui-btn-group::before, .ui-btn-group::after, .ui-icon-btn::before, .ui-fab::before, .ui-fab::after, .ui-fab--extended .ui-fab__label::before, .ui-fab--extended .ui-fab__label::after, .ui-segmented::before, .ui-segmented::after, .ui-segmented__segment::before, .ui-segmented__segment::after, .ui-segmented__segment .ui-segmented__input::before, .ui-segmented__segment .ui-segmented__input::after, .ui-segmented__segment .ui-segmented__label::after, .ui-badge::before, .ui-badge::after, .ui-progress__bar::before, .ui-progress__bar::after, .ui-progress-circle::before, .ui-progress-circle::after, .ui-spinner::before, .ui-spinner::after, .ui-snackbar::before, .ui-snackbar::after, .ui-snackbar__text::before, .ui-snackbar__text::after, .ui-snackbar__action::before, .ui-snackbar__close::before, .ui-tooltip::before, .ui-tooltip::after, .ui-tooltip__title::before, .ui-tooltip__title::after, .ui-card::before, .ui-card::after, .ui-carousel::before, .ui-carousel::after, .ui-carousel__item::before, .ui-carousel__item::after, .ui-carousel__indicators::before, .ui-carousel__indicators::after, .ui-carousel__indicator::after, .ui-dialog::before, .ui-dialog::after, .ui-dialog__icon::before, .ui-dialog__icon::after, .ui-dialog__title::before, .ui-dialog__title::after, .ui-dialog__content::before, .ui-dialog__content::after, .ui-dialog__actions::before, .ui-dialog__actions::after, .ui-divider::before, .ui-divider::after, .ui-list::before, .ui-list::after, .ui-list__subheader::before, .ui-list__subheader::after, .ui-list-item::before, .ui-list-item::after, .ui-list-item__body::before, .ui-list-item__body::after, .ui-list-item__overline::before, .ui-list-item__overline::after, .ui-list-item__headline::before, .ui-list-item__headline::after, .ui-list-item__supporting::before, .ui-list-item__supporting::after, .ui-list-item__leading::before, .ui-list-item__leading::after, .ui-list-item__trailing::before, .ui-list-item__trailing::after, .ui-sheet--bottom::before, .ui-sheet--bottom::after, .ui-sheet--side::before, .ui-sheet--side::after, .ui-sheet--side-standard::before, .ui-sheet--side-standard::after, .ui-sheet__handle::before, .ui-sheet__handle::after, .ui-nav-bar::before, .ui-nav-bar::after, .ui-nav-bar__item::before, .ui-nav-bar__item::after, .ui-nav-bar__icon::before, .ui-nav-bar__icon::after, .ui-drawer::before, .ui-drawer::after, .ui-drawer--modal::before, .ui-drawer--modal::after, .ui-drawer__item::before, .ui-drawer__item::after, .ui-drawer__headline::before, .ui-drawer__headline::after, .ui-drawer__badge::before, .ui-drawer__badge::after, .ui-rail::before, .ui-rail::after, .ui-rail__item::before, .ui-rail__item::after, .ui-rail__icon::before, .ui-rail__icon::after, .ui-rail__header::before, .ui-rail__header::after, .ui-rail--modal::before, .ui-rail--modal::after, .ui-tabs::before, .ui-tabs::after, .ui-tabs__tab::before, .ui-tabs__tab::after, .ui-tabs__input::before, .ui-tabs__input::after, .ui-top-app-bar::before, .ui-top-app-bar::after, .ui-top-app-bar__title::before, .ui-top-app-bar__title::after, .ui-bottom-app-bar::before, .ui-bottom-app-bar::after, .ui-bottom-app-bar__trailing::before, .ui-bottom-app-bar__trailing::after, .ui-chip::before, .ui-chip::after, .ui-chip__avatar::before, .ui-chip__avatar::after, .ui-chip--filter .ui-chip__input::before, .ui-chip--filter .ui-chip__input::after, .ui-chip--filter .ui-chip__label::after, .ui-chip--input .ui-chip__input::before, .ui-chip--input .ui-chip__input::after, .ui-chip--input .ui-chip__label::after, .ui-chip__remove::before, .ui-chip__remove::after, .ui-menu::before, .ui-menu::after, .ui-menu__item::before, .ui-menu__item::after, .ui-menu__header::before, .ui-menu__header::after, .ui-menu__shortcut::before, .ui-menu__shortcut::after, input[type=range].ui-slider::before, input[type=range].ui-slider::after, .ui-slider-field::before, .ui-slider-field::after, .ui-slider__label::before, .ui-slider__label::after, .ui-slider-field--vertical::before, .ui-slider-field--vertical::after, input[type=date].ui-datetime::before, input[type=date].ui-datetime::after, input[type=time].ui-datetime::before, input[type=time].ui-datetime::after, input[type=datetime-local].ui-datetime::before, input[type=datetime-local].ui-datetime::after, input[type=month].ui-datetime::before, input[type=month].ui-datetime::after, input[type=week].ui-datetime::before, input[type=week].ui-datetime::after, .ui-field::before, .ui-field::after, .ui-field__input::before, .ui-field__input::after, .ui-field__label::before, .ui-field__label::after, .ui-field__leading::before, .ui-field__leading::after, .ui-field__trailing::before, .ui-field__trailing::after, .ui-field__prefix::before, .ui-field__prefix::after, .ui-field__suffix::before, .ui-field__suffix::after, .ui-field__counter::before, .ui-field__counter::after, .ui-field__supporting::before, .ui-field__supporting::after, .ui-search::before, .ui-search::after, .ui-search__input::before, .ui-search__input::after, .ui-search__leading::before, .ui-search__leading::after, .ui-search__trailing::before, .ui-search__trailing::after, .ui-search__panel::before, .ui-search__panel::after, select.ui-select::before, select.ui-select::after, .ui-toolbar::before, .ui-toolbar::after, .ui-toolbar__group::before, .ui-toolbar__group::after, .ui-toolbar__dropdown::before, select.ui-toolbar__select::before, select.ui-toolbar__select::after, .ui-toolbar__stepper::before, .ui-toolbar__stepper::after, .ui-toolbar__stepper-input::before, .ui-toolbar__stepper-input::after, .ui-toolbar__spacer::before, .ui-toolbar__spacer::after, .ui-toolbar__choice::before, .ui-toolbar__choice::after, .ui-toolbar__option::before, .ui-toolbar__option::after, .ui-toolbar__color::before, .ui-toolbar__color::after, .ui-button-group::before, .ui-button-group::after, .ui-btn-check::before, .ui-btn-check::after, .ui-split-button::before, .ui-split-button::after, .ui-split-button__action::before, .ui-split-button__action::after, .ui-split-button__toggle::before, .ui-split-button__option::before, .ui-split-button__option::after, .ui-fab-menu::before, .ui-fab-menu::after, .ui-fab-menu__items::before, .ui-fab-menu__items::after, .ui-fab-menu__item::before, .ui-fab-menu__item::after, .ui-fab-menu__label::before, .ui-fab-menu__label::after, .ui-loading-indicator::after, .ui-date-picker::before, .ui-date-picker::after, .ui-date-picker__years::before, .ui-date-picker__years::after, .ui-date-picker__year::before, .ui-date-picker__year::after, .ui-date-picker__header::before, .ui-date-picker__header::after, .ui-date-picker__supporting::before, .ui-date-picker__supporting::after, .ui-date-picker__headline::before, .ui-date-picker__headline::after, .ui-date-picker__nav::before, .ui-date-picker__nav::after, .ui-date-picker__menu::before, .ui-date-picker__arrows::before, .ui-date-picker__arrows::after, .ui-date-picker__grid::before, .ui-date-picker__grid::after, .ui-date-picker__weekday::before, .ui-date-picker__weekday::after, .ui-date-picker__actions::before, .ui-date-picker__actions::after, .ui-time-picker::before, .ui-time-picker::after, .ui-time-picker__dial::before, .ui-time-picker__dial::after, .ui-time-picker__dial-number::before, .ui-time-picker__dial-number::after, .ui-time-picker__dial-number > input::before, .ui-time-picker__dial-number > input::after, .ui-time-picker__label::before, .ui-time-picker__label::after, .ui-time-picker__fields::before, .ui-time-picker__fields::after, .ui-time-picker__field::before, .ui-time-picker__field::after, .ui-time-picker__input::before, .ui-time-picker__input::after, .ui-time-picker__hint::before, .ui-time-picker__hint::after, .ui-time-picker__separator::before, .ui-time-picker__separator::after, .ui-time-picker__period::before, .ui-time-picker__period::after, .ui-time-picker__period-option::before, .ui-time-picker__period-option::after, .ui-time-picker__period-option .ui-time-picker__period-input::before, .ui-time-picker__period-option .ui-time-picker__period-input::after, .ui-time-picker__period-option .ui-time-picker__period-label::before, .ui-time-picker__period-option .ui-time-picker__period-label::after, .ui-time-picker__actions::before, .ui-time-picker__actions::after, .ui-color-palette::before, .ui-color-palette::after, .ui-color-palette__label::before, .ui-color-palette__label::after, .ui-color-palette__grid::before, .ui-color-palette__grid::after, .ui-color-palette__swatch::before, .ui-color-palette__swatch > input::before, .ui-color-palette__swatch > input::after, .ui-color-palette__custom::before, .ui-color-palette__custom > input::before, .ui-color-palette__custom > input::after, .ui-color-palette__theme::before, .ui-color-palette__theme::after, .ui-color-palette__standard::before, .ui-color-palette__standard::after, .ui-pane-layout::before, .ui-pane-layout::after, .ui-pane::before, .ui-pane::after, .ui-adaptive-layout::before, .ui-adaptive-layout::after, .ui-adaptive-nav::before, .ui-adaptive-nav::after, .ui-adaptive-nav .ui-adaptive-nav__item::before, .ui-adaptive-nav .ui-adaptive-nav__item::after, .ui-adaptive-nav .ui-adaptive-nav__icon::before, .ui-adaptive-nav .ui-adaptive-nav__icon::after, .ui-icon::before, .ui-icon::after, details.ui-disclosure::before, details.ui-disclosure::after, .ui-snackbar__slot::before, .ui-snackbar__slot::after, .ui-card__media::before, .ui-card__media::after, .ui-card__slot::before, .ui-card__slot::after, .ui-card__actions::before, .ui-card__actions::after, .ui-list-item__slot::before, .ui-list-item__slot::after, .ui-sheet__slot::before, .ui-sheet__slot::after, .ui-toolbar__label::before, .ui-toolbar__label::after, .ui-split-button__label::before, .ui-split-button__label::after, .ui-date-picker__input::before, .ui-date-picker__input::after, .ui-adaptive-nav .ui-adaptive-nav__label::before, .ui-adaptive-nav .ui-adaptive-nav__label::after, details.ui-disclosure > summary::before {
+    .ui-icon-btn::after, .ui-fab--small::after, .ui-segmented__segment .ui-segmented__label::before, .ui-segmented:has(> .ui-segmented__segment > .ui-segmented__input[type=radio]):not(:has(> .ui-segmented__segment:nth-of-type(9)))::before, .ui-progress::before, .ui-progress::after, .ui-snackbar__action::after, .ui-snackbar__close::after, .ui-carousel__indicator::before, .ui-list--dividers > .ui-list-item:not(:last-child)::after, .ui-tabs__tab.active::after, .ui-tabs__tab[aria-current=page]::after, .ui-tabs__tab[aria-selected=true]::after, .ui-tabs__input:checked + .ui-tabs__tab::after, input[type=checkbox].ui-checkbox::before, input[type=checkbox].ui-checkbox::after, input[type=radio].ui-radio::before, input[type=radio].ui-radio::after, input[type=checkbox].ui-switch::after, input[type=checkbox].ui-switch::before, .ui-chip--filter .ui-chip__label::before, .ui-chip--input .ui-chip__label::before, .ui-toolbar__group + .ui-toolbar__group::before, .ui-toolbar__dropdown::after, .ui-toolbar__swatch::before, .ui-split-button__toggle::after, .ui-loading-indicator::before, .ui-date-picker__menu::after, .ui-date-picker__day::after, .ui-date-picker__day::before, .ui-time-picker__dial-hand::before, .ui-time-picker__dial-hand::after, .ui-color-palette__swatch::after, .ui-color-palette__custom::after, details.ui-disclosure > summary::after, .ui-btn::before, .ui-btn::after, .ui-btn-group::before, .ui-btn-group::after, .ui-icon-btn::before, .ui-fab::before, .ui-fab::after, .ui-fab--extended .ui-fab__label::before, .ui-fab--extended .ui-fab__label::after, .ui-segmented::before, .ui-segmented::after, .ui-segmented__segment::before, .ui-segmented__segment::after, .ui-segmented__segment .ui-segmented__input::before, .ui-segmented__segment .ui-segmented__input::after, .ui-segmented__segment .ui-segmented__label::after, .ui-badge::before, .ui-badge::after, .ui-progress__bar::before, .ui-progress__bar::after, .ui-progress-circle::before, .ui-progress-circle::after, .ui-spinner::before, .ui-spinner::after, .ui-snackbar::before, .ui-snackbar::after, .ui-snackbar__text::before, .ui-snackbar__text::after, .ui-snackbar__action::before, .ui-snackbar__close::before, .ui-tooltip::before, .ui-tooltip::after, .ui-tooltip__title::before, .ui-tooltip__title::after, .ui-card::before, .ui-card::after, .ui-carousel::before, .ui-carousel::after, .ui-carousel__item::before, .ui-carousel__item::after, .ui-carousel__indicators::before, .ui-carousel__indicators::after, .ui-carousel__indicator::after, .ui-dialog::before, .ui-dialog::after, .ui-dialog__icon::before, .ui-dialog__icon::after, .ui-dialog__title::before, .ui-dialog__title::after, .ui-dialog__content::before, .ui-dialog__content::after, .ui-dialog__actions::before, .ui-dialog__actions::after, .ui-divider::before, .ui-divider::after, .ui-list::before, .ui-list::after, .ui-list__subheader::before, .ui-list__subheader::after, .ui-list-item::before, .ui-list-item::after, .ui-list-item__body::before, .ui-list-item__body::after, .ui-list-item__overline::before, .ui-list-item__overline::after, .ui-list-item__headline::before, .ui-list-item__headline::after, .ui-list-item__supporting::before, .ui-list-item__supporting::after, .ui-list-item__leading::before, .ui-list-item__leading::after, .ui-list-item__trailing::before, .ui-list-item__trailing::after, .ui-sheet--bottom::before, .ui-sheet--bottom::after, .ui-sheet--side::before, .ui-sheet--side::after, .ui-sheet--side-standard::before, .ui-sheet--side-standard::after, .ui-sheet__handle::before, .ui-sheet__handle::after, .ui-nav-bar::before, .ui-nav-bar::after, .ui-nav-bar__item::before, .ui-nav-bar__item::after, .ui-nav-bar__icon::before, .ui-nav-bar__icon::after, .ui-drawer::before, .ui-drawer::after, .ui-drawer--modal::before, .ui-drawer--modal::after, .ui-drawer__item::before, .ui-drawer__item::after, .ui-drawer__headline::before, .ui-drawer__headline::after, .ui-drawer__badge::before, .ui-drawer__badge::after, .ui-rail::before, .ui-rail::after, .ui-rail__item::before, .ui-rail__item::after, .ui-rail__icon::before, .ui-rail__icon::after, .ui-rail__header::before, .ui-rail__header::after, .ui-rail--modal::before, .ui-rail--modal::after, .ui-tabs::before, .ui-tabs::after, .ui-tabs__tab::before, .ui-tabs__tab::after, .ui-tabs__input::before, .ui-tabs__input::after, .ui-top-app-bar::before, .ui-top-app-bar::after, .ui-top-app-bar__title::before, .ui-top-app-bar__title::after, .ui-bottom-app-bar::before, .ui-bottom-app-bar::after, .ui-bottom-app-bar__trailing::before, .ui-bottom-app-bar__trailing::after, .ui-chip::before, .ui-chip::after, .ui-chip__avatar::before, .ui-chip__avatar::after, .ui-chip--filter .ui-chip__input::before, .ui-chip--filter .ui-chip__input::after, .ui-chip--filter .ui-chip__label::after, .ui-chip--input .ui-chip__input::before, .ui-chip--input .ui-chip__input::after, .ui-chip--input .ui-chip__label::after, .ui-chip__remove::before, .ui-chip__remove::after, .ui-menu::before, .ui-menu::after, .ui-menu__item::before, .ui-menu__item::after, .ui-menu__header::before, .ui-menu__header::after, .ui-menu__shortcut::before, .ui-menu__shortcut::after, input[type=range].ui-slider::before, input[type=range].ui-slider::after, .ui-slider-field::before, .ui-slider-field::after, .ui-slider__label::before, .ui-slider__label::after, .ui-slider-field--vertical::before, .ui-slider-field--vertical::after, input[type=date].ui-datetime::before, input[type=date].ui-datetime::after, input[type=time].ui-datetime::before, input[type=time].ui-datetime::after, input[type=datetime-local].ui-datetime::before, input[type=datetime-local].ui-datetime::after, input[type=month].ui-datetime::before, input[type=month].ui-datetime::after, input[type=week].ui-datetime::before, input[type=week].ui-datetime::after, .ui-field::before, .ui-field::after, .ui-field__input::before, .ui-field__input::after, .ui-field__label::before, .ui-field__label::after, .ui-field__leading::before, .ui-field__leading::after, .ui-field__trailing::before, .ui-field__trailing::after, .ui-field__prefix::before, .ui-field__prefix::after, .ui-field__suffix::before, .ui-field__suffix::after, .ui-field__counter::before, .ui-field__counter::after, .ui-field__supporting::before, .ui-field__supporting::after, .ui-search::before, .ui-search::after, .ui-search__input::before, .ui-search__input::after, .ui-search__leading::before, .ui-search__leading::after, .ui-search__trailing::before, .ui-search__trailing::after, .ui-search__panel::before, .ui-search__panel::after, select.ui-select::before, select.ui-select::after, .ui-toolbar::before, .ui-toolbar::after, .ui-toolbar__group::before, .ui-toolbar__group::after, .ui-toolbar__dropdown::before, select.ui-toolbar__select::before, select.ui-toolbar__select::after, .ui-toolbar__stepper::before, .ui-toolbar__stepper::after, .ui-toolbar__stepper-input::before, .ui-toolbar__stepper-input::after, .ui-toolbar__spacer::before, .ui-toolbar__spacer::after, .ui-toolbar__choice::before, .ui-toolbar__choice::after, .ui-toolbar__option::before, .ui-toolbar__option::after, .ui-toolbar__color::before, .ui-toolbar__color::after, .ui-button-group::before, .ui-button-group::after, .ui-btn-check::before, .ui-btn-check::after, .ui-split-button::before, .ui-split-button::after, .ui-split-button__action::before, .ui-split-button__action::after, .ui-split-button__toggle::before, .ui-split-button__option::before, .ui-split-button__option::after, .ui-fab-menu::before, .ui-fab-menu::after, .ui-fab-menu__items::before, .ui-fab-menu__items::after, .ui-fab-menu__item::before, .ui-fab-menu__item::after, .ui-fab-menu__label::before, .ui-fab-menu__label::after, .ui-loading-indicator::after, .ui-date-picker::before, .ui-date-picker::after, .ui-date-picker__years::before, .ui-date-picker__years::after, .ui-date-picker__year::before, .ui-date-picker__year::after, .ui-date-picker__header::before, .ui-date-picker__header::after, .ui-date-picker__supporting::before, .ui-date-picker__supporting::after, .ui-date-picker__headline::before, .ui-date-picker__headline::after, .ui-date-picker__nav::before, .ui-date-picker__nav::after, .ui-date-picker__menu::before, .ui-date-picker__arrows::before, .ui-date-picker__arrows::after, .ui-date-picker__grid::before, .ui-date-picker__grid::after, .ui-date-picker__weekday::before, .ui-date-picker__weekday::after, .ui-date-picker__actions::before, .ui-date-picker__actions::after, .ui-time-picker::before, .ui-time-picker::after, .ui-time-picker__dial::before, .ui-time-picker__dial::after, .ui-time-picker__dial-number::before, .ui-time-picker__dial-number::after, .ui-time-picker__dial-number > input::before, .ui-time-picker__dial-number > input::after, .ui-time-picker__label::before, .ui-time-picker__label::after, .ui-time-picker__fields::before, .ui-time-picker__fields::after, .ui-time-picker__field::before, .ui-time-picker__field::after, .ui-time-picker__input::before, .ui-time-picker__input::after, .ui-time-picker__hint::before, .ui-time-picker__hint::after, .ui-time-picker__separator::before, .ui-time-picker__separator::after, .ui-time-picker__period::before, .ui-time-picker__period::after, .ui-time-picker__period-option::before, .ui-time-picker__period-option::after, .ui-time-picker__period-option .ui-time-picker__period-input::before, .ui-time-picker__period-option .ui-time-picker__period-input::after, .ui-time-picker__period-option .ui-time-picker__period-label::before, .ui-time-picker__period-option .ui-time-picker__period-label::after, .ui-time-picker__actions::before, .ui-time-picker__actions::after, .ui-color-palette::before, .ui-color-palette::after, .ui-color-palette__label::before, .ui-color-palette__label::after, .ui-color-palette__grid::before, .ui-color-palette__grid::after, .ui-color-palette__swatch::before, .ui-color-palette__swatch > input::before, .ui-color-palette__swatch > input::after, .ui-color-palette__custom::before, .ui-color-palette__custom > input::before, .ui-color-palette__custom > input::after, .ui-color-palette__theme::before, .ui-color-palette__theme::after, .ui-color-palette__standard::before, .ui-color-palette__standard::after, .ui-pane-layout::before, .ui-pane-layout::after, .ui-pane::before, .ui-pane::after, .ui-adaptive-layout::before, .ui-adaptive-layout::after, .ui-adaptive-nav::before, .ui-adaptive-nav::after, .ui-adaptive-nav .ui-adaptive-nav__item::before, .ui-adaptive-nav .ui-adaptive-nav__item::after, .ui-adaptive-nav .ui-adaptive-nav__icon::before, .ui-adaptive-nav .ui-adaptive-nav__icon::after, .ui-icon::before, .ui-icon::after, details.ui-disclosure::before, details.ui-disclosure::after, .ui-snackbar__slot::before, .ui-snackbar__slot::after, .ui-card__media::before, .ui-card__media::after, .ui-card__slot::before, .ui-card__slot::after, .ui-card__actions::before, .ui-card__actions::after, .ui-list-item__slot::before, .ui-list-item__slot::after, .ui-sheet__slot::before, .ui-sheet__slot::after, .ui-toolbar__label::before, .ui-toolbar__label::after, .ui-split-button__label::before, .ui-split-button__label::after, .ui-date-picker__input::before, .ui-date-picker__input::after, .ui-adaptive-nav .ui-adaptive-nav__label::before, .ui-adaptive-nav .ui-adaptive-nav__label::after, details.ui-disclosure > summary::before {
       box-sizing: border-box;
       position: static;
       inset: auto;

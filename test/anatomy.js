@@ -1,5 +1,6 @@
-// Theme anatomy, on every built theme: the geometry a theme's structure file
-// adds must line up with the base markup it decorates.
+// Theme anatomy, on every built theme: the geometry an anatomy variant adds
+// (t.anatomy; docs/theming.md, "Anatomy variants") must line up with the base
+// markup it decorates.
 //
 //   segmented  where a theme draws a sliding thumb behind the selected
 //              segment, the thumb sits exactly under the checked segment, in

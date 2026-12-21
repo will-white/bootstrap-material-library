@@ -15,8 +15,7 @@ split.
 | Layer | Lives in | Contains |
 |---|---|---|
 | **Base** | `src/base/`, `src/components/`, `src/compat/`, `src/utilities/`, `src/_mixins.scss`, `src/_build.scss` | Layout, anatomy, states, accessibility, and the neutral roles it reads |
-| **Theme** | `src/themes/<name>/_theme.scss` (+ `components/_<component>.scss` per component in Material) | Values for the roles, component values, and the theme's feedback and motion choices |
-| **Theme structure** | `src/themes/<name>/_structure.scss` (optional) | Anatomy that variables cannot express |
+| **Theme** | `src/themes/<name>/_theme.scss` (+ `components/_<component>.scss` per component in Material) | Values for the roles, component values, the theme's feedback and motion choices, and which anatomy variant each component draws |
 
 `test/static.js` keeps the base honest: no `--md-*` names, raw colours,
 lengths, durations, curves or font stacks, and no branch on a theme's name.
@@ -115,44 +114,62 @@ that leaves it out ships none of its CSS (`t.has-role`):
 | `press-dim-opacity` | controls dim while pressed | -- |
 | `material-blur`, `material-opacity` | bars (top app bar, navigation bar, bottom app bar) and menus become a translucent material: `m.material($color)` paints the surface at `material-opacity` with `backdrop-filter: material-blur`, solid under `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `[data-contrast="high"]` and without `backdrop-filter`; `m.material-color()` keeps later colour changes (a scrolled bar) translucent | Apple; Fluent 2 (Acrylic, approximated) |
 
-A theme may also define roles of its own for its structure file or its
-motion slots (Apple's `color-control-thumb`, Fluent 2's
+A theme may also define roles of its own for its motion slots (Apple's `color-control-thumb`, Fluent 2's
 `color-stroke-accessible` and `motion-dialog-*`); they are emitted like any
 other value.
 
-### Theme structure
+### Anatomy variants
 
-A theme whose anatomy differs from the base's adds `_structure.scss` with an
-`all` mixin and hands it to the build:
+Where design systems draw a component differently -- not in its values, in
+its shape -- the base implements each shape as a named variant, and the theme
+picks one in its map's `anatomy` key. The component asks once
+(`t.anatomy(slot, default, variants)`) and every selector that draws that
+component follows the answer, so a choice reaches the field classes, the
+select, the date input and Bootstrap's own markup alike. `field-*` slots
+draw labelled fields, whose label floats inside the wrapper; `control-*`
+slots draw bare controls, which need no room for a label. Nothing is patched on
+after the base rules, so no rule is emitted only to be undone, and an unknown
+variant name fails the build.
 
-```scss
-@include build.all(
-  meta.get-mixin("emit", "values"),
-  meta.get-mixin("all", "structure")
-);
-```
+| Slot | Variants (default first) | Draws | Chosen by |
+|---|---|---|---|
+| `field-filled` | `filled`, `outlined`, `layered` | `.<p>-field--filled` | -- |
+| `field-outlined` | `outlined`, `filled`, `layered` | `.<p>-field--outlined` | Fluent 2 `layered`; Carbon `filled` |
+| `control` | `filled`, `outlined`, `layered`, `underlined` | Bootstrap's bare `.form-control` | Neutral, Apple, Bootstrap `outlined`; Fluent 2 `layered`; Carbon `underlined` |
+| `control-outlined` | `outlined`, `filled`, `layered`, `underlined` | `.<p>-select`, `.<p>-datetime`, `.form-select` | Fluent 2 `layered`; Carbon `underlined` |
+| `control-filled` | `filled`, `outlined`, `layered`, `underlined` | `.<p>-select--filled`, `.<p>-datetime--filled` | Carbon `underlined` |
+| `dialog-enter` | `rise`, `scale` | how a dialog enters (full-screen dialogs always rise) | Apple (1.1), Fluent 2 (0.85) `scale`, from `dialog-enter-scale` |
+| `dialog` | `standard`, `alert` | basic dialogs | Apple `alert` |
+| `segmented` | `outlined`, `track` | segmented buttons | Apple `track` |
+| `list` | `standard`, `inset-grouped` | lists | Apple `inset-grouped` |
 
-Its rules land in `@layer components` after the base rules, and read only
-roles and component tokens, so the cascade rules still hold.
-`test/anatomy.js` checks the geometry structure files add. Apple's:
+- **`filled`**: a container fill with a bottom indicator; the label floats
+  inside the top of a taller field (`field-filled-height`). Carbon draws
+  every labelled field this way, its one text-input style
+  (`border-block-end: 1px solid $border-strong`).
+- **`outlined`**: a full outline; the label floats onto it through a notch.
+  Bootstrap's `.form-control` is this box in every system but M3.
+- **`underlined`**: the filled container and bottom border with the value
+  centred, for bare controls only (Carbon's select, date input and
+  `.form-control`).
+- **`layered`**: Fluent 2's input. The outline's bottom edge is the darker
+  accessible stroke, and focus turns it into the 2px brand underline.
+- **`scale`**: the dialog grows about its centre from `dialog-enter-scale`
+  and fades, with no rise.
+- **`alert`**: centred title and message; the actions run edge to edge under
+  a hairline, split by hairlines, and stack from three (Apple HIG, Alerts).
+- **`track`**: equal-width segments on a gray track; for single-select
+  groups of up to 8 a thumb slides (`translate`, the `move` role) behind the
+  checked segment, positioned with `:has()`. It jumps when the arrow keys
+  move the selection, disappears in forced colours (the selected segment
+  outlines itself) and, without `:has()`, the selected segment paints itself.
+- **`inset-grouped`**: rounded cells, no padding around the rows, separators
+  inset to the text.
 
-- **Alerts**: basic dialogs centre their title and message; the actions run
-  edge to edge under a hairline, split by hairlines, and stack from three.
-  The alert settles from scale 1.1 with a fade (modals grow from the centre).
-- **Segmented control**: equal-width segments on a gray track; for
-  single-select groups of up to 8 a thumb slides (`translate`, the `move`
-  role) behind the checked segment, positioned with `:has()`. It jumps when
-  the arrow keys move the selection, disappears in forced colours (the
-  selected segment outlines itself) and, without `:has()`, the selected
-  segment paints itself.
-- **Inset grouped lists**: rounded cells, no padding around the rows,
-  separators inset to the text.
-
-Fluent 2's: outlined fields draw Fluent's layered stroke (a light border
-with a darker accessible bottom edge, which turns into the 2px brand
-underline on focus), and the dialog scales up from 0.85 instead of rising.
-Carbon's: the outlined field draws Carbon's single field, a filled box with
-one bottom border. Bootstrap needs none.
+`test/anatomy.js` checks the geometry the variants add: the thumb under the
+checked segment, the alert's actions edge to edge. A design system whose
+anatomy none of these covers gets a new variant in the component, not an
+override in the theme.
 
 A new theme can start from Neutral's component values
 (`src/themes/neutral/_components.scss`): every size the base leaves `null`
@@ -277,8 +294,8 @@ package: M3's token modules and shape library now live in
 **Writing your own theme.** Copy `src/themes/neutral/` (values in
 `_theme.scss`, component sizes in `_components.scss`), set every role, and
 register it in `scripts/build.js` and `test/lib/themes.js`; `npm test` then
-runs every suite on it. Add `_structure.scss` only for anatomy a value
-cannot express, and record any motion your design system specifies against
+runs every suite on it. Pick anatomy variants in the theme map's `anatomy`
+key (add a variant to the component for a shape the base lacks), and record any motion your design system specifies against
 the rules as an exception in `docs/motion.md`.
 
 ## Decisions

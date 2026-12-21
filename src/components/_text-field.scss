@@ -72,6 +72,7 @@
 // validation) and the .is-invalid / .was-validated interop classes.
 // ============================================================================
 
+@use "sass:map";
 @use "sass:string";
 @use "../config" as c;
 @use "../functions" as fn;
@@ -134,7 +135,7 @@ $tokens: (
 }
 
 // Gives a field the filled variant's height, so a floated label clears the
-// value. A theme whose structure draws another variant as filled uses it too.
+// value. Bootstrap's .form-floating uses it too: its label floats inside.
 @mixin filled-height {
   --_h: #{string.unquote(-filled-height())};
 }
@@ -371,6 +372,100 @@ $tokens: (
   }
 }
 
+// --- anatomy variants -------------------------------------------------------
+//
+// A field can be drawn several ways, and the theme picks one per anatomy slot
+// (t.anatomy). Every selector that draws a field asks here, so a choice
+// reaches the field classes, the select, the date input and Bootstrap's
+// markup alike. Labelled fields (a floating label inside the wrapper) and
+// bare controls (no floating label) are separate slots, because a bare
+// control needs no room for a label:
+//
+//   slot              draws                                         default
+//   field-filled      .<p>-field--filled                            filled
+//   field-outlined    .<p>-field--outlined                          outlined
+//   control           Bootstrap's .form-control                     filled
+//   control-outlined  .<p>-select, .<p>-datetime, .form-select      outlined
+//   control-filled    .<p>-select--filled, .<p>-datetime--filled    filled
+//
+//   filled      a container fill with a bottom indicator; the label floats
+//               inside the top of the container, so the value sits below it
+//   outlined    a full outline; the label floats onto it through a notch
+//   layered     the outline, with its bottom edge drawn as the indicator
+//               (darker at rest, thicker on focus); the outlined label
+//   underlined  the filled container and indicator with the value centred:
+//               bare controls only, since there is no room for a label
+$-field-variants: ("filled", "outlined", "layered");
+$-control-variants: ("filled", "outlined", "layered", "underlined");
+$-defaults: (
+  "field-filled": "filled",
+  "field-outlined": "outlined",
+  "control": "filled",
+  "control-outlined": "outlined",
+  "control-filled": "filled",
+);
+
+@function variant($slot) {
+  $variants: $-control-variants;
+  @if string.index($slot, "field-") == 1 {
+    $variants: $-field-variants;
+  }
+  @return t.anatomy($slot, map.get($-defaults, $slot), $variants);
+}
+
+// The wrapper: a filled field is taller, so its floated label clears the value.
+@mixin box($variant) {
+  @if $variant == "filled" {
+    @include filled-height;
+  }
+}
+
+@mixin input($variant) {
+  @if $variant == "filled" {
+    @include input-filled;
+  } @else if $variant == "underlined" {
+    @include input-filled;
+    padding-block: #{v("field-padding-block")};
+  } @else {
+    @include input-outlined;
+    @if $variant == "layered" {
+      @include -input-layered;
+    }
+  }
+}
+
+// Layered: the outline's bottom edge is the field's indicator, and focus
+// thickens it on an inset shadow at the bottom only. Hover, focus and
+// validation re-point --_indicator exactly as they do for the outline.
+@mixin -input-layered {
+  border-color: #{v("field-outline-color")};
+  border-block-end-color: var(--_indicator);
+  box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
+  --_indicator: #{v("field-indicator-color")};
+}
+
+@mixin label($variant) {
+  @if $variant != "filled" {
+    @include label-outlined;
+  }
+}
+
+@mixin label-float($variant) {
+  @if $variant == "filled" {
+    @include label-float-filled;
+  } @else {
+    @include label-float-outlined;
+  }
+}
+
+@mixin affix-variant($variant) {
+  @if $variant == "filled" {
+    @include affix-filled;
+  } @else {
+    @include affix-outlined;
+  }
+}
+
 // --- floating label ---------------------------------------------------------
 
 // The label floats with transforms, not by animating its inset and type
@@ -554,8 +649,10 @@ $tokens: (
     @include wrapper;
   }
 
-  .#{$p}-field--filled {
-    @include filled-height;
+  @each $mod in ("filled", "outlined") {
+    .#{$p}-field--#{$mod} {
+      @include box(variant("field-#{$mod}"));
+    }
   }
 
   .#{$p}-field__input {
@@ -595,12 +692,10 @@ $tokens: (
     --_affix-end: #{v("field-affix-size")};
   }
 
-  .#{$p}-field--filled .#{$p}-field__input {
-    @include input-filled;
-  }
-
-  .#{$p}-field--outlined .#{$p}-field__input {
-    @include input-outlined;
+  @each $mod in ("filled", "outlined") {
+    .#{$p}-field--#{$mod} .#{$p}-field__input {
+      @include input(variant("field-#{$mod}"));
+    }
   }
 
   textarea.#{$p}-field__input {
@@ -621,23 +716,20 @@ $tokens: (
     @include m.inline-sign;
   }
 
-  .#{$p}-field--outlined .#{$p}-field__label {
-    @include label-outlined;
+  @each $mod in ("filled", "outlined") {
+    .#{$p}-field--#{$mod} .#{$p}-field__label {
+      @include label(variant("field-#{$mod}"));
+    }
   }
 
   // Float: focused, or holding a value (placeholder hidden).
-  .#{$p}-field--filled .#{$p}-field__input:focus + .#{$p}-field__label,
-  .#{$p}-field--filled
-    .#{$p}-field__input:not(:placeholder-shown)
-    + .#{$p}-field__label {
-    @include label-float-filled;
-  }
-
-  .#{$p}-field--outlined .#{$p}-field__input:focus + .#{$p}-field__label,
-  .#{$p}-field--outlined
-    .#{$p}-field__input:not(:placeholder-shown)
-    + .#{$p}-field__label {
-    @include label-float-outlined;
+  @each $mod in ("filled", "outlined") {
+    .#{$p}-field--#{$mod} .#{$p}-field__input:focus + .#{$p}-field__label,
+    .#{$p}-field--#{$mod}
+      .#{$p}-field__input:not(:placeholder-shown)
+      + .#{$p}-field__label {
+      @include label-float(variant("field-#{$mod}"));
+    }
   }
 
   .#{$p}-field__input:focus + .#{$p}-field__label {
@@ -690,14 +782,11 @@ $tokens: (
     @include affix-suffix;
   }
 
-  .#{$p}-field--filled .#{$p}-field__prefix,
-  .#{$p}-field--filled .#{$p}-field__suffix {
-    @include affix-filled;
-  }
-
-  .#{$p}-field--outlined .#{$p}-field__prefix,
-  .#{$p}-field--outlined .#{$p}-field__suffix {
-    @include affix-outlined;
+  @each $mod in ("filled", "outlined") {
+    .#{$p}-field--#{$mod} .#{$p}-field__prefix,
+    .#{$p}-field--#{$mod} .#{$p}-field__suffix {
+      @include affix-variant(variant("field-#{$mod}"));
+    }
   }
 
   // --- character counter ----------------------------------------------------

@@ -33,10 +33,16 @@
 //               that token (component-specific geometry and choices).
 //   motion      motion role or component slot -> (duration-role easing-role).
 //               Lets a theme decide which curve each property uses.
+//   anatomy     anatomy slot -> variant name, where the base can draw a
+//               component more than one way ("field-outlined": "layered",
+//               "segmented": "thumb"). A slot the theme leaves out takes the
+//               base's default. Each component lists its slots and variants
+//               where it reads them (see t.anatomy below), so a theme picks
+//               a shape and every selector that draws it follows.
 //   emit        map of first-class mixins the build calls:
-//                 tokens     inside @layer tokens
-//                 structure  inside @layer components, after the base
-//                            component rules (optional anatomy overrides)
+//                 utilities  inside @layer utilities, after the base's
+//               (the token mixin and the optional structure mixin are passed
+//               to build.all by the theme's entry point, not through here)
 //
 // Roles a theme does not define are an error at the read site, so a theme
 // that forgets one fails the build rather than emitting an empty var().
@@ -225,6 +231,18 @@ $-missing: "__missing-role__";
     $spec: ("motion-#{$role}-duration", "motion-#{$role}-easing");
   }
   @return (role(list.nth($spec, 1)), role(list.nth($spec, 2)));
+}
+
+// Anatomy: which of a component's variants the theme draws for a slot.
+// $variants lists every variant the base implements, so a misspelt or
+// unknown choice fails the build instead of silently drawing the default.
+@function anatomy($slot, $default, $variants) {
+  $table: map.get(-theme(), "anatomy") or ();
+  $choice: map.get($table, $slot) or $default;
+  @if list.index($variants, $choice) == null {
+    @error "Theme \"#{name()}\" draws \"#{$slot}\" as \"#{$choice}\"; the base has #{$variants}";
+  }
+  @return $choice;
 }
 
 // Theme values (non-Material themes): every role the theme declares.

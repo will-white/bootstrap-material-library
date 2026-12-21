@@ -639,6 +639,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -836,6 +838,8 @@
       --bs-link-hover-color-rgb: var(--bs-primary-rgb);
       --bs-heading-color: var(--ui-color-text);
       --bs-code-color: var(--ui-color-tertiary);
+      --bs-highlight-bg: var(--ui-color-warning-container);
+      --bs-highlight-color: var(--ui-color-on-warning-container);
       --bs-progress-bg: var(--ui-color-secondary-container);
       --bs-progress-bar-color: var(--ui-color-on-accent);
       --bs-progress-bar-bg: var(--ui-color-accent);
@@ -903,6 +907,7 @@
     :where(mark[class]) {
       padding: 0.1875em;
       background-color: var(--bs-highlight-bg);
+      color: var(--bs-highlight-color);
     }
     :where(hr[class]) {
       margin-block: var(--ui-space-4);
@@ -4165,30 +4170,25 @@
       cursor: not-allowed;
     }
     .form-control {
-      --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
+      --_indicator: var(--ui-field-outline-color, var(--ui-color-border));
       --_indicator-grow: 0px;
-      background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
-      border: none;
-      border-block-end: var(--ui-field-indicator-width, var(--ui-stroke-hairline)) solid var(--_indicator);
-      box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
-      border-start-start-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      border-start-end-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      border-end-start-radius: var(--ui-radius-none);
-      border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      background-color: transparent;
+      border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
+      border-radius: var(--ui-field-shape, var(--ui-radius-xs));
+      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
       .form-control:hover {
-        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--ui-field-container-color, var(--ui-color-surface-highest)));
+        --_indicator: var(--ui-color-text);
       }
     }
     .form-control:focus, .form-control:focus-visible {
       outline: none;
       --_indicator: var(--ui-field-focus-color, var(--ui-color-accent));
       --_indicator-grow: calc(
-        var(--ui-field-indicator-width-focus, var(--ui-stroke-heavy)) -
-          var(--ui-field-indicator-width, var(--ui-stroke-hairline))
+        var(--ui-field-outline-width-focus, var(--ui-stroke-heavy)) -
+          var(--ui-field-outline-width, var(--ui-stroke-hairline))
       );
     }
     .form-control:user-invalid {

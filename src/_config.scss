@@ -14,8 +14,10 @@ $prefix: "m3" !default;
 
 // Emit the pre-1.0 names of the library globals (--m3-space-4 rather than
 // --m3-sys-space-4) alongside the current ones. The sys token READS the old
-// name, so a subtree that sets the old one still moves the new one and
-// nothing that overrode a global breaks. Turn off to drop them.
+// name where both are declared, at :root, so a page that sets the old name
+// on :root (or html) still moves the new one. On a subtree only the new name
+// works: the alias resolves once, at :root, and descendants inherit that
+// result, so set --m3-sys-* there. Turn off to drop them.
 $legacy-global-aliases: true !default;
 
 // Prefix of the M3 system tier: --md-ref-palette-*, --md-sys-*,

@@ -43,13 +43,43 @@ const RULES = [
   [/name\(\)\s*==|==\s*"(material|neutral|apple|fluent|bootstrap|carbon)"/, 'theme-name branch'],
 ];
 
+// Every .scss under the scope, nested directories included, so a partial
+// added in a subfolder is checked too.
 function files() {
   const out = [];
-  for (const entry of SCOPE) {
+  const walk = (entry) => {
     const p = path.join(ROOT, entry);
     if (fs.statSync(p).isDirectory()) {
-      for (const f of fs.readdirSync(p)) if (f.endsWith('.scss')) out.push(path.join(entry, f));
+      for (const f of fs.readdirSync(p).sort()) {
+        const child = path.join(entry, f);
+        if (fs.statSync(path.join(ROOT, child)).isDirectory()) walk(child);
+        else if (f.endsWith('.scss')) out.push(child);
+      }
     } else out.push(entry);
+  };
+  SCOPE.forEach(walk);
+  return out;
+}
+
+// Custom properties the consumer supplies, read without a fallback on
+// purpose: an anchor name a menu attaches to.
+const CONSUMER_SUPPLIED = /^--[a-z0-9]+-menu-anchor$/;
+
+// Built CSS: a var() with no fallback must name a property the stylesheet
+// declares. One that nothing declares is dead -- a misspelt role in a theme
+// map, a generated name that went wrong -- and computes to its initial value
+// without any error at build time.
+function undeclared() {
+  const { built, css } = require('./lib/themes');
+  const out = [];
+  for (const theme of built()) {
+    const text = css(theme);
+    const declared = new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    const dead = new Set();
+    for (const m of text.matchAll(/var\((--[\w-]+)\)/g)) {
+      if (!declared.has(m[1]) && !CONSUMER_SUPPLIED.test(m[1])) dead.add(m[1]);
+    }
+    for (const name of dead) out.push(`${theme.file}: var(${name}) has no fallback and nothing declares ${name}`);
   }
   return out;
 }
@@ -97,6 +127,9 @@ async function run() {
     checked++;
     failures.push(...hits);
   }
+  const dead = undeclared();
+  if (!dead.length) console.log('[static] every var() without a fallback in every built theme names a declared property: ok');
+  failures.push(...dead);
   if (pending.length) console.log(`[static] not yet split from Material (reported only): ${pending.join(', ')}`);
   if (!failures.length) console.log(`[static] ${checked} base/component partials carry no M3 names, raw colours or theme values: ok`);
   if (process.env.STATIC_ALL) return failures;

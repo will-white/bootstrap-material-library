@@ -283,6 +283,20 @@ $values: map.merge($values, $motion);
   @return $out;
 }
 
+// Anatomy (react-input useInputStyles; react-dialog DialogSurfaceMotion):
+// inputs draw the layered stroke, a light outline whose bottom edge is the
+// darker accessible stroke and turns into a 2px brand underline on focus;
+// dialogs scale up from 0.85 and fade, with no rise.
+$anatomy: map.merge(
+  neutral.$anatomy,
+  (
+    "field-outlined": "layered",
+    "control": "layered",
+    "control-outlined": "layered",
+    "dialog-enter": "scale",
+  )
+);
+
 $theme: (
   "name": "fluent",
   "lists": (
@@ -292,5 +306,6 @@ $theme: (
   "values": $values,
   "slots": neutral.$slots,
   "motion": $motion-slots,
+  "anatomy": $anatomy,
   "components": components.$tokens,
 );

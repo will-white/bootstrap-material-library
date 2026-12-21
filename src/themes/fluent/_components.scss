@@ -51,7 +51,7 @@ $tokens: map.merge(neutral.$tokens, (
 
   // Input (medium): 32px, $borderRadiusMedium, a 1px $colorNeutralStroke1
   // border whose bottom edge is $colorNeutralStrokeAccessible (the layered
-  // stroke; see _structure.scss), and a 2px brand underline on focus.
+  // stroke; the "layered" anatomy), and a 2px brand underline on focus.
   "field-height": fn.rem(32),
   "field-filled-height": fn.rem(52), // ~ Fluent has no floating label; room above the value for it
   "field-shape": $-rounded,
@@ -105,4 +105,5 @@ $tokens: map.merge(neutral.$tokens, (
   // Fluent's label sits above the field in caption1 (12px) over body1
   // (14px) text; a floating label settles at that ratio (~).
   "field-label-float-scale": 0.8571,
+  "dialog-enter-scale": 0.85, // DialogSurfaceMotion outScale 0.85
 ));

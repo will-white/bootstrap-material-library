@@ -11,6 +11,18 @@
 //   --m3-dialog-icon-color       secondary   hero icon slot
 //   --m3-dialog-enter-offset     space-3 (the dialog enters from this far
 //                                below; a negative length enters from above)
+//   --m3-dialog-enter-scale      none     the scale a "scale" entry starts at;
+//                                a theme that draws one must supply it
+//
+// ANATOMY (t.anatomy; the theme picks, the base draws)
+//   dialog-enter  rise (default)  fades in rising from dialog-enter-offset
+//                 scale           fades in from dialog-enter-scale, about the
+//                                 centre; full-screen dialogs still rise
+//   dialog        standard (default)
+//                 alert           centred title and message, the actions a
+//                                 full-width row of equal cells split by
+//                                 hairlines, stacked from three actions on
+//                                 (full-screen dialogs stay standard)
 //
 // Markup:
 //   <dialog class="m3-dialog">
@@ -51,6 +63,7 @@ $tokens: (
   "dialog-max-width": null,
   "dialog-icon-color": #{t.ref("color-secondary")},
   "dialog-enter-offset": #{t.ref("space-3")},
+  "dialog-enter-scale": null,
 );
 
 @function v($name) {
@@ -104,13 +117,24 @@ $tokens: (
     @include backdrop-fill;
   }
 
-  // Enters rising (or, with a negative offset, dropping) and fading in; leaves the same way, faster; the scrim
-  // fades with it.
-  @include m.surface-motion(
-    "dialog",
-    (opacity: #{t.role("opacity-hidden")}, translate: 0 #{v("dialog-enter-offset")}),
-    $scrim: true
-  );
+  @if -enter() == "rise" {
+    @include entry("rise");
+  }
+}
+
+@function -enter() {
+  @return t.anatomy("dialog-enter", "rise", ("rise", "scale"));
+}
+
+// Enters rising (or, with a negative offset, dropping) and fading in, or
+// scaling about the centre and fading in; leaves the same way, faster; the
+// scrim fades with it.
+@mixin entry($kind) {
+  $hidden: (opacity: #{t.role("opacity-hidden")}, translate: 0 #{v("dialog-enter-offset")});
+  @if $kind == "scale" {
+    $hidden: (opacity: #{t.role("opacity-hidden")}, scale: #{v("dialog-enter-scale")});
+  }
+  @include m.surface-motion("dialog", $hidden, $scrim: true);
 }
 
 // The M3 scrim, reused by Bootstrap's .modal-backdrop and .offcanvas-backdrop.
@@ -237,5 +261,81 @@ $tokens: (
     @include fullscreen;
   }
 
+  // A scale entry grows a dialog about its centre; a full-screen dialog has
+  // no visible centre to grow from, so it keeps the rise.
+  @if -enter() != "rise" {
+    .#{$p}-dialog:not(.#{$p}-dialog--fullscreen) {
+      @include entry(-enter());
+    }
+
+    .#{$p}-dialog--fullscreen {
+      @include entry("rise");
+    }
+  }
+
+  @if t.anatomy("dialog", "standard", ("standard", "alert")) == "alert" {
+    @include -alert($p);
+  }
+
   @include internals;
 }
+
+@mixin -alert($p) {
+  .#{$p}-dialog:not(.#{$p}-dialog--fullscreen) {
+    // The actions run to the alert's edges, so the alert pads only its text.
+    padding: #{t.role("space-5")} #{t.role("space-4")} #{t.role("space-none")};
+  }
+
+  .#{$p}-dialog:not(.#{$p}-dialog--fullscreen) .#{$p}-dialog__title {
+    @include m.typescale("title-medium");
+    text-align: center;
+    margin-block-end: #{t.role("space-1")};
+  }
+
+  .#{$p}-dialog:not(.#{$p}-dialog--fullscreen) .#{$p}-dialog__content {
+    @include m.typescale("body-small");
+    text-align: center;
+    color: #{v("dialog-content-color")};
+  }
+
+  // Actions: a full-bleed row under a hairline, each button an equal cell
+  // with a hairline between; three or more stack.
+  .#{$p}-dialog:not(.#{$p}-dialog--fullscreen) .#{$p}-dialog__actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: #{t.role("stroke-hairline")};
+    margin-block-start: #{t.role("space-5")};
+    margin-inline: calc(-1 * #{t.role("space-4")});
+    border-block-start: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+    background-color: #{t.role("color-border-subtle")};
+
+    &:has(> :nth-child(3)) {
+      grid-auto-flow: row;
+    }
+
+    > .#{$p}-btn {
+      min-block-size: #{t.role("target-size")};
+      border-radius: #{t.role("radius-none")};
+      background-color: #{v("dialog-container-color")};
+    }
+
+    // The last action closes the alert's bottom corners.
+    > .#{$p}-btn:last-child {
+      border-end-end-radius: #{v("dialog-shape")};
+    }
+
+    > .#{$p}-btn:first-child {
+      border-end-start-radius: #{v("dialog-shape")};
+    }
+
+    &:has(> :nth-child(3)) > .#{$p}-btn:first-child {
+      border-end-start-radius: #{t.role("radius-none")};
+    }
+
+    &:has(> :nth-child(3)) > .#{$p}-btn:last-child {
+      border-end-start-radius: #{v("dialog-shape")};
+    }
+  }
+}
+

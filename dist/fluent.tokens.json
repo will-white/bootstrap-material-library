@@ -3465,21 +3465,25 @@
           "$type": "dimension",
           "$value": "37.5rem"
         },
-        "enter-offset": {
-          "$value": "{ui.sys.space-3}",
-          "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-space-3)"
-            }
-          }
-        },
         "icon-color": {
           "$value": "{ui.sys.color-secondary}",
           "$type": "color",
           "$extensions": {
             "m3x": {
               "css": "var(--ui-color-secondary)"
+            }
+          }
+        },
+        "enter-scale": {
+          "$type": "number",
+          "$value": 0.85
+        },
+        "enter-offset": {
+          "$value": "{ui.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-space-3)"
             }
           }
         }
@@ -3817,6 +3821,64 @@
             }
           }
         },
+        "outline-color": {
+          "$value": "{ui.sys.color-border}",
+          "$type": "color",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-color-border)"
+            }
+          }
+        },
+        "outline-width": {
+          "$value": "{ui.sys.stroke-hairline}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-stroke-hairline)"
+            }
+          }
+        },
+        "shape": {
+          "$value": "{ui.sys.radius-md}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-radius-md)"
+            }
+          }
+        },
+        "padding-block": {
+          "$type": "dimension",
+          "$value": "0.3125rem"
+        },
+        "outline-width-focus": {
+          "$value": "{ui.sys.stroke-thick}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-stroke-thick)"
+            }
+          }
+        },
+        "error-color": {
+          "$value": "{ui.sys.color-danger}",
+          "$type": "color",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-color-danger)"
+            }
+          }
+        },
+        "valid-color": {
+          "$value": "{ui.sys.color-success}",
+          "$type": "color",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-color-success)"
+            }
+          }
+        },
         "indicator-color": {
           "$value": "{ui.sys.color-stroke-accessible}",
           "$type": "color",
@@ -3844,14 +3906,9 @@
             }
           }
         },
-        "shape": {
-          "$value": "{ui.sys.radius-md}",
+        "filled-height": {
           "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-radius-md)"
-            }
-          }
+          "$value": "3.25rem"
         },
         "indicator-width-focus": {
           "$value": "{ui.sys.stroke-thick}",
@@ -3861,59 +3918,6 @@
               "css": "var(--ui-stroke-thick)"
             }
           }
-        },
-        "error-color": {
-          "$value": "{ui.sys.color-danger}",
-          "$type": "color",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-color-danger)"
-            }
-          }
-        },
-        "valid-color": {
-          "$value": "{ui.sys.color-success}",
-          "$type": "color",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-color-success)"
-            }
-          }
-        },
-        "outline-color": {
-          "$value": "{ui.sys.color-border}",
-          "$type": "color",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-color-border)"
-            }
-          }
-        },
-        "outline-width": {
-          "$value": "{ui.sys.stroke-hairline}",
-          "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-stroke-hairline)"
-            }
-          }
-        },
-        "padding-block": {
-          "$type": "dimension",
-          "$value": "0.3125rem"
-        },
-        "outline-width-focus": {
-          "$value": "{ui.sys.stroke-thick}",
-          "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-stroke-thick)"
-            }
-          }
-        },
-        "filled-height": {
-          "$type": "dimension",
-          "$value": "3.25rem"
         },
         "icon-slot": {
           "$type": "dimension",

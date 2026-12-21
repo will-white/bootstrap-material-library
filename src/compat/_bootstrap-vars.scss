@@ -159,6 +159,9 @@ $-extra-triplets: (
   --bs-link-hover-color-rgb: var(--bs-primary-rgb);
   --bs-heading-color: #{t.role("color-text")};
   --bs-code-color: #{t.role("color-tertiary")};
+  // <mark>: Bootstrap paints it in its subtle warning pair.
+  --bs-highlight-bg: #{t.role("color-warning-container")};
+  --bs-highlight-color: #{t.role("color-on-warning-container")};
 
   // Progress paint (its box is a dimension token, in -static-aliases).
   --bs-progress-bg: #{t.role("color-secondary-container")};

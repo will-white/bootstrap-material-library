@@ -44,6 +44,11 @@
 // (label-small text aligned to the headline's baseline), or a control
 // (.m3-checkbox / .m3-radio / .m3-switch), which is vertically centered.
 // Arbitrary consumer content goes in .m3-list-item__slot (donut boundary).
+//
+// ANATOMY (t.anatomy; the theme picks, the base draws)
+//   list  standard (default)
+//         inset-grouped  rounded cells, no block padding, separators inset to
+//                        the text
 // ============================================================================
 
 @use "sass:map";
@@ -444,5 +449,38 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
     min-inline-size: 0;
   }
 
+  @if t.anatomy("list", "standard", ("standard", "inset-grouped")) == "inset-grouped" {
+    @include -inset-grouped($p);
+  }
+
   @include internals;
+}
+
+// Inset-grouped anatomy: rounded cells and separators inset to the text.
+@mixin -inset-grouped($p) {
+  // Inset grouped: rounded cells, no vertical padding around the rows.
+  .#{$p}-list {
+    padding-block: #{t.role("space-none")};
+    border-radius: #{t.role("radius-lg")};
+    // Separators start at the text, as in every iOS table.
+    --_divider-inset: #{v("list-item-padding-inline")};
+  }
+
+  .#{$p}-list--inset {
+    --_divider-inset: #{v("list-divider-inset")};
+  }
+
+  .#{$p}-list > :first-child {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  .#{$p}-list > :last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  .#{$p}-list__subheader {
+    @include m.typescale("body-small");
+  }
 }

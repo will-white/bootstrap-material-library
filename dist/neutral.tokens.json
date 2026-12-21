@@ -3750,25 +3750,16 @@
             }
           }
         },
-        "indicator-color": {
-          "$value": "{ui.sys.color-text-muted}",
+        "outline-color": {
+          "$value": "{ui.sys.color-border}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-text-muted)"
+              "css": "var(--ui-color-border)"
             }
           }
         },
-        "container-color": {
-          "$value": "{ui.sys.color-surface-highest}",
-          "$type": "color",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-color-surface-highest)"
-            }
-          }
-        },
-        "indicator-width": {
+        "outline-width": {
           "$value": "{ui.sys.stroke-hairline}",
           "$type": "dimension",
           "$extensions": {
@@ -3786,7 +3777,16 @@
             }
           }
         },
-        "indicator-width-focus": {
+        "padding-block": {
+          "$value": "{ui.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-space-3)"
+            }
+          }
+        },
+        "outline-width-focus": {
           "$value": "{ui.sys.stroke-heavy}",
           "$type": "dimension",
           "$extensions": {
@@ -3813,16 +3813,16 @@
             }
           }
         },
-        "outline-color": {
-          "$value": "{ui.sys.color-border}",
+        "container-color": {
+          "$value": "{ui.sys.color-surface-highest}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-border)"
+              "css": "var(--ui-color-surface-highest)"
             }
           }
         },
-        "outline-width": {
+        "indicator-width": {
           "$value": "{ui.sys.stroke-hairline}",
           "$type": "dimension",
           "$extensions": {
@@ -3831,16 +3831,20 @@
             }
           }
         },
-        "padding-block": {
-          "$value": "{ui.sys.space-3}",
-          "$type": "dimension",
+        "indicator-color": {
+          "$value": "{ui.sys.color-text-muted}",
+          "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-space-3)"
+              "css": "var(--ui-color-text-muted)"
             }
           }
         },
-        "outline-width-focus": {
+        "filled-height": {
+          "$type": "dimension",
+          "$value": "3.25rem"
+        },
+        "indicator-width-focus": {
           "$value": "{ui.sys.stroke-heavy}",
           "$type": "dimension",
           "$extensions": {
@@ -3848,10 +3852,6 @@
               "css": "var(--ui-stroke-heavy)"
             }
           }
-        },
-        "filled-height": {
-          "$type": "dimension",
-          "$value": "3.25rem"
         },
         "icon-slot": {
           "$type": "dimension",

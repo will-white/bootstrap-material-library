@@ -73,15 +73,15 @@ all six. Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip |
 |---|---|---|
-| Material | 830 KB | 90 KB |
+| Material | 830 KB | 91 KB |
 | Neutral | 643 KB | 68 KB |
-| Apple | 664 KB | 71 KB |
-| Fluent 2 | 650 KB | 69 KB |
+| Apple | 664 KB | 70 KB |
+| Fluent 2 | 652 KB | 69 KB |
 | Bootstrap | 646 KB | 68 KB |
-| Carbon | 645 KB | 69 KB |
+| Carbon | 646 KB | 68 KB |
 
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
-theme structure), how a theme supplies values, migration from Material to
+anatomy variants), how a theme supplies values, migration from Material to
 another theme, and writing your own; [docs/motion.md](docs/motion.md) covers
 the motion rules and each theme's recorded exceptions.
 
@@ -455,8 +455,10 @@ global) sat beside `--m3-icon-weight` (the icon component) and
 `--m3-icon-btn-size` (a different component) with nothing in the name to tell
 them apart, and the token export could not group them either. The pre-1.0
 global names are still emitted while `$legacy-global-aliases` is on, and the
-current token reads the old one, so a project that set `--m3-space-4` keeps
-working; set `--m3-sys-space-4` in new code.
+current token reads the old one, so a project that set `--m3-space-4` on
+`:root` keeps working. On part of a page only the new name reaches the
+components inside it (the alias resolves once, at `:root`), so set
+`--m3-sys-space-4` there and in new code.
 
 Both prefixes are build-time settings. `$prefix` renames the library's own
 tiers and its classes; `$sys-prefix` renames the M3 tier, which you only need
