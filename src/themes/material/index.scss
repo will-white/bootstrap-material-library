@@ -1,0 +1,7 @@
+// ============================================================================
+// m3x Material theme -- the same build as src/index.scss (dist/m3x.css, also
+// dist/material.css), so every theme can be reached the same way:
+//   @use "pkg:m3x/themes/material" with ($seed: #00695c);
+// ============================================================================
+
+@forward "../../index";

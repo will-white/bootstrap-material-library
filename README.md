@@ -66,6 +66,25 @@ npm run build              # all six
 npm run build -- carbon    # one
 ```
 
+From the package, each theme is one import. CSS:
+
+```css
+@import url("m3x/carbon.css");        /* or carbon.min.css; m3x/m3x.css is Material */
+```
+
+or Sass, configured through Sass's Node package importer
+(`--pkg-importer=node` on the command line, `new NodePackageImporter()` in
+the API):
+
+```scss
+@use "pkg:m3x/themes/carbon" with ($prefix: "acme");
+@use "pkg:m3x" with ($seed: #00695c);  // Material, as before
+```
+
+`m3x/themes/<name>` resolves to the built CSS for bundlers and to the
+theme's Sass entry under the `sass` condition. Token exports are at
+`m3x/<name>.tokens.json` (Material's is `m3x/m3x.tokens.json`).
+
 Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`);
 Bootstrap class names work in every theme. Scheme (`[data-theme]`),
 contrast (`[data-contrast]`) and density are settings that work the same in
@@ -1813,14 +1832,16 @@ npm i
 npm run build    # every theme: dist/<theme>.css, .min.css, source maps, .tokens.json (Material also as dist/m3x.*)
 npm run build -- carbon   # one theme
 npm run shapes   # regenerate src/_shape-library.scss (build runs this first)
-npm run watch    # rebuilds the Material build on change
+npm run watch    # rebuilds every theme on change (npm run watch -- carbon: one)
+npm run pages    # static site of the theme demo in site/ (deployed from main)
 npm run tokens   # regenerate the token export from dist/m3x.css
 npm test         # contrast assertions, box-ownership + stock-parity audits, hit areas
 ```
 
 ### Tests
 
-`npm test` runs ten suites against the built CSS:
+`npm test` runs sixteen suites against the built CSS. The ones below check
+Material; the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
   sRGB tier out of the built CSS and asserts M3's minimum ratios for every
@@ -1916,6 +1937,31 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
   geometry; the linear progress stop indicator and active-to-track gap; tab
   heights; rich tooltip padding; the list subheader colour and video frame;
   and the navigation rail width.
+
+Across the themes:
+
+- **static** (`test/static.js`, no browser): the base names no design
+  system's tokens or values and branches on no theme name, and every custom
+  property a built stylesheet uses without a fallback is declared somewhere.
+- **motion** (`test/motion.js`): the animation rules in `CLAUDE.md` on every
+  built theme; each finding must be fixed or listed as an exception in
+  `docs/motion.md`.
+- **a11y** (`test/a11y.js`): every focusable control shows a visible focus
+  change (also under forced colours), and every pointer target meets WCAG
+  2.2's 24px, or the design system's own minimum where it asks for more.
+- **anatomy** (`test/anatomy.js`): the geometry an anatomy variant adds lines
+  up with the markup it decorates: a sliding segmented thumb sits under the
+  checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span
+  the dialog, and round slider handles are clipped to a circle.
+- **likeness** (`test/likeness.js`): the Bootstrap theme against stock
+  Bootstrap 5.3, element by element, within 1px.
+- **package** (`test/package.js`): every theme resolves through the package
+  `exports` from a simulated install, every export target is in the tarball,
+  and `@use "pkg:m3x/themes/<name>" with (...)` configures a theme.
+
+CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
+were recorded with (`test/fixtures/fonts/`), checks that the committed
+`dist/` matches a fresh build, and runs `npm test`.
 
 Chromium comes from `CHROME_PATH`, `npx playwright-core install chromium`, or
 a `PLAYWRIGHT_BROWSERS_PATH` directory, in that order. Stock `bootstrap.css`

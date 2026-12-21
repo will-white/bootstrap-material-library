@@ -1,0 +1,79 @@
+# Changelog
+
+All notable changes to m3x. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[semantic versioning](https://semver.org/).
+
+## 1.1.0
+
+m3x is now a design-neutral base library themed at build time. Material 3 is
+still the default build and keeps its whole public API; five more themes build
+from the same components.
+
+### Added
+
+- **Five themes** besides Material: Neutral (`dist/neutral.css`), Apple
+  (`dist/apple.css`), Fluent 2 (`dist/fluent.css`), Bootstrap
+  (`dist/bootstrap.css`) and Carbon (`dist/carbon.css`). Apple, Fluent 2,
+  Bootstrap and Carbon are unofficial interpretations of public guidance;
+  their sources are listed in each `src/themes/<name>/_theme.scss`. Non-Material
+  themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`); Bootstrap class
+  names work in all six.
+- **Theme contract** (`src/base/_theme.scss`): components ask the theme for
+  roles, reference values, motion and component tokens, and never name a
+  design system's values. See [docs/theming.md](docs/theming.md).
+- **Anatomy variants**: a theme picks how a slot is drawn (filled, outlined,
+  layered or underlined fields; rising or scaling dialogs; standard or alert
+  dialogs; outlined or track segmented buttons; standard or inset-grouped
+  lists). The build stops with an error on an unknown variant.
+- `neutral.extend()`: a theme can inherit Neutral's slots, anatomy and
+  component tokens and override only what differs.
+- **Package exports**: `m3x/<theme>.css`, `m3x/<theme>.min.css`,
+  `m3x/<theme>.tokens.json`, and `m3x/themes/<theme>` (CSS by default, the
+  theme's Sass entry under the `sass` condition, so
+  `@use "pkg:m3x/themes/carbon" with ($prefix: "acme")` works with Sass's
+  Node package importer). `src/themes/material/index.scss` makes Material
+  reachable the same way.
+- A W3C design-token export for every theme (`dist/<theme>.tokens.json`).
+- `demo/themes.html`: every component in each theme, with scheme, contrast
+  and density switches. The settings live in the URL hash
+  (`#carbon-dark-high-density2`), so a view can be linked.
+- `npm run pages` builds a static site of the demo into `site/`, and a Pages
+  workflow deploys it from `main`.
+- `npm run watch` now rebuilds every theme (or the ones named:
+  `npm run watch -- carbon`) on any change under `src/`.
+- Test suites: `static` (the base names no design system's values, and every
+  custom property used without a fallback is declared), `motion` (the
+  animation rules, on every theme), `a11y`, `anatomy`, `likeness` (the
+  Bootstrap theme against stock Bootstrap 5.3) and `package` (the exports).
+- A CI workflow builds, checks that the committed `dist/` is current, and
+  runs `npm test` with the fonts the geometry suites expect
+  (`test/fixtures/fonts/`).
+- `--bs-highlight-bg` and `--bs-highlight-color`, so `<mark>` and `.mark`
+  follow the theme.
+- `docs/motion.md` (the motion rules and each theme's recorded exceptions)
+  and `docs/motion-reviews/` (each motion review's verdict).
+
+### Changed
+
+- Motion across the library follows the animation ruleset in `CLAUDE.md`:
+  named properties instead of `transition: all`, transitions instead of
+  keyframes where an animation can be interrupted, exits faster than entries,
+  and hover motion only on devices that hover.
+- Component defaults are `var()` fallbacks at the point of use, never `:root`
+  aliases, so re-pointing a role on an ancestor reaches the components inside
+  it.
+- `.form-floating` takes the filled field's height.
+
+### Fixed
+
+- The broken `.m3-bg-*-container-container` utility classes are no longer
+  emitted.
+- The date-range field's layout.
+- Invalid font stacks in the Bootstrap, Carbon and Fluent 2 themes.
+
+## 1.0.0
+
+The first release: Material 3 Expressive on modern CSS with a complete
+Bootstrap 5.3 interop surface and no runtime JavaScript.
+

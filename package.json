@@ -1,11 +1,31 @@
 {
   "name": "m3x",
-  "version": "1.0.0",
-  "description": "Material 3 (Material You) design system on modern CSS primitives, with a complete Bootstrap 5.3 interop surface. Zero runtime JavaScript.",
+  "version": "1.1.0",
+  "description": "A design-neutral CSS component library themed at build time: Material 3 (the default), Neutral, Apple, Fluent 2, Bootstrap and Carbon, with a complete Bootstrap 5.3 interop surface. Zero runtime JavaScript.",
   "license": "MIT",
   "author": "claude@willwhite.dev",
   "style": "dist/m3x.css",
   "sass": "src/index.scss",
+  "exports": {
+    ".": {
+      "sass": "./src/index.scss",
+      "style": "./dist/m3x.css",
+      "default": "./dist/m3x.css"
+    },
+    "./src": {
+      "sass": "./src/index.scss"
+    },
+    "./themes/*": {
+      "sass": "./src/themes/*/index.scss",
+      "style": "./dist/*.css",
+      "default": "./dist/*.css"
+    },
+    "./*.css": "./dist/*.css",
+    "./*.tokens.json": "./dist/*.tokens.json",
+    "./src/*": "./src/*",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "src",
     "dist",
@@ -14,7 +34,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.js",
-    "watch": "sass --watch src/index.scss dist/m3x.css --style=expanded --source-map",
+    "watch": "node scripts/watch.js",
     "tokens": "node scripts/tokens.js",
     "test": "node test/run.js",
     "baseline": "node test/equivalence.js --record",

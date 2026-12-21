@@ -1,0 +1,81 @@
+// Package surface: what a consumer reaches through `exports`, from a
+// simulated install (a temporary node_modules/m3x linked to this checkout).
+//
+//   - every built theme resolves as m3x/<name>.css, m3x/<name>.min.css and
+//     m3x/themes/<name>, to a file that exists;
+//   - every file an export points at is in the published tarball (`files`);
+//   - `@use "pkg:m3x/themes/<name>" with (...)` configures a theme through
+//     Sass's Node package importer, as the README shows;
+//   - the token exports carry the package version.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const sass = require('sass');
+const { THEMES } = require('../scripts/build');
+
+const ROOT = path.resolve(__dirname, '..');
+const pkg = require('../package.json');
+
+async function run() {
+  const failures = [];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm3x-consumer-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'node_modules'));
+    fs.symlinkSync(ROOT, path.join(dir, 'node_modules', 'm3x'), 'dir');
+    fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"consumer","private":true}\n');
+    const resolve = (id) => require.resolve(id, { paths: [dir] });
+
+    const packed = new Set(JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))[0].files.map((f) => f.path));
+    const check = (id, sassToo) => {
+      let file;
+      try {
+        file = resolve(id);
+      } catch (e) {
+        failures.push(`${id} does not resolve (${e.code})`);
+        return;
+      }
+      const rel = path.relative(ROOT, fs.realpathSync(file)).split(path.sep).join('/');
+      if (!fs.existsSync(file)) failures.push(`${id} resolves to missing ${rel}`);
+      else if (!packed.has(rel)) failures.push(`${id} resolves to ${rel}, which npm pack leaves out`);
+      if (sassToo) {
+        const entry = path.join(ROOT, sassToo);
+        if (!fs.existsSync(entry)) failures.push(`${id}: Sass entry ${sassToo} is missing`);
+        else if (!packed.has(sassToo)) failures.push(`${id}: Sass entry ${sassToo} is left out of the tarball`);
+      }
+    };
+
+    check('m3x');
+    for (const [name, theme] of Object.entries(THEMES)) {
+      if (!fs.existsSync(path.join(ROOT, 'dist', `${theme.out[0]}.css`))) continue;
+      for (const out of theme.out) {
+        check(`m3x/${out}.css`);
+        check(`m3x/${out}.min.css`);
+      }
+      check(`m3x/themes/${name}`, `src/themes/${name}/index.scss`);
+      if (name !== 'material') {
+        check(`m3x/${name}.tokens.json`);
+        const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', `${name}.tokens.json`), 'utf8'));
+        if (tokens.$extensions.m3x.version !== pkg.version) failures.push(`dist/${name}.tokens.json says ${tokens.$extensions.m3x.version}, package.json ${pkg.version}; run npm run build`);
+      }
+    }
+    check('m3x/m3x.tokens.json');
+
+    // One compile is enough to prove the importer path; Carbon is quick.
+    const importer = new sass.NodePackageImporter(dir);
+    try {
+      const out = sass.compileString('@use "pkg:m3x/themes/carbon" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
+      if (!/\.acme-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") emits no .acme-btn');
+      if (/\.ui-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") still emits .ui-btn');
+    } catch (e) {
+      failures.push(`pkg:m3x/themes/carbon: ${e.message.split('\n')[0]}`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log(`package: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${Object.keys(THEMES).length} themes through exports, pkg: importer)`);
+  return failures;
+}
+
+module.exports = { run };
+if (require.main === module) run().then((f) => { f.forEach((x) => console.error(x)); process.exit(f.length ? 1 : 0); });

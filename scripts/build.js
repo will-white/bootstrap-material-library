@@ -65,4 +65,4 @@ if (require.main === module) {
   for (const name of names.length ? names : Object.keys(THEMES)) build(name);
 }
 
-module.exports = { THEMES, compile };
+module.exports = { THEMES, compile, build };
