@@ -48,6 +48,11 @@ const PROPS = [
 // The fixture's popovers and dialogs are opened so their surfaces render.
 const OPEN = `<script>addEventListener('DOMContentLoaded',()=>{for(const p of document.querySelectorAll('[popover]')){try{p.showPopover()}catch{}}for(const d of document.querySelectorAll('dialog[data-modal]')){try{d.showModal()}catch{}}})<\/script>`;
 
+// The browser the last capture ran in. Computed values are serialised by the
+// browser, and that changes between Chromium releases (flex-end once came
+// back as flow-end), so the baseline records which one it was taken with.
+let browserVersion = null;
+
 async function capture() {
   const fixture = fs.readFileSync(path.join(FIX, 'sink.html'), 'utf8');
   if (!fixture.includes('<!--HEAD-->')) throw new Error('sink.html lost its <!--HEAD--> placeholder');
@@ -56,6 +61,7 @@ async function capture() {
     '/page.html': fixture.replace('<!--HEAD-->', `<style>@import url("/m3x.css");</style>${OPEN}`),
   });
   const browser = await launch();
+  browserVersion = browser.version();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     // Nothing external: a font request that hangs would change metrics.
@@ -108,7 +114,7 @@ function decode(baseline) {
 async function record() {
   const rows = await capture();
   assertStyled(rows);
-  fs.writeFileSync(BASELINE, JSON.stringify(encode(rows)));
+  fs.writeFileSync(BASELINE, JSON.stringify({ browser: browserVersion, ...encode(rows) }));
   const kb = Math.round(fs.statSync(BASELINE).size / 1024);
   console.log(`recorded ${rows.length} elements x ${PROPS.length} properties -> test/fixtures/baseline.json (${kb} KB)`);
 }
@@ -142,6 +148,9 @@ async function run() {
   if (diffs.length) {
     failures.push(`${diffs.length} computed declaration(s) differ from the baseline across ${new Set(diffs.map((d) => d.split(' ')[0])).size} element(s); review, then re-record with \`npm run baseline\``);
     if (process.env.EQUIV_ALL) require('fs').writeFileSync(process.env.EQUIV_ALL, diffs.join('\n'));
+    if (baseline.browser && baseline.browser !== browserVersion) {
+      failures.push(`    the baseline was recorded in Chromium ${baseline.browser}, this run used ${browserVersion}: install the one the pinned playwright-core brings (npx playwright-core install chromium) before reading these as regressions`);
+    }
     for (const d of diffs.slice(0, 12)) failures.push(`    ${d}`);
     if (diffs.length > 12) failures.push(`    ... and ${diffs.length - 12} more`);
   }

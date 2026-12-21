@@ -1964,7 +1964,11 @@ were recorded with (`test/fixtures/fonts/`), checks that the committed
 `dist/` matches a fresh build, and runs `npm test`.
 
 Chromium comes from `CHROME_PATH`, `npx playwright-core install chromium`, or
-a `PLAYWRIGHT_BROWSERS_PATH` directory, in that order. Stock `bootstrap.css`
+a `PLAYWRIGHT_BROWSERS_PATH` directory, in that order.
+`playwright-core` is pinned to an exact version so that local runs and CI
+render with the same Chromium: browsers change how they serialise computed
+values between releases, and the equivalence baseline records the Chromium it
+was taken with (`npx playwright-core install chromium` fetches that one). Stock `bootstrap.css`
 for the audits comes from the `bootstrap` devDependency.
 
 ### Token export
