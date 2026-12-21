@@ -94,6 +94,22 @@ $-themes: (
 );
 
 
+// A .link-<name> on hover or focus, at stock's importance.
+@mixin -link-shade-important($name) {
+  color: color-mix(
+    in srgb,
+    #{t.role("color-text")}
+      #{t.role("state-hover-opacity")},
+    var(--bs-#{$name})
+  ) !important;
+  text-decoration-color: color-mix(
+    in srgb,
+    #{t.role("color-text")}
+      #{t.role("state-hover-opacity")},
+    var(--bs-#{$name})
+  ) !important;
+}
+
 @mixin reskin {
   @if c.$bootstrap-reskin-scope {
     @scope (#{c.$bootstrap-reskin-scope}) {
@@ -201,7 +217,7 @@ $-themes: (
     color: var(--bs-link-color);
     text-decoration: underline;
 
-    &:hover {
+    @include m.hover {
       color: var(--bs-link-hover-color);
     }
   }
@@ -1685,7 +1701,7 @@ $-themes: (
     );
   }
 
-  .table-hover > tbody > tr:hover > * {
+  @include m.hover-selector(".table-hover > tbody > tr:hover > *") {
     background-color: color-mix(
       in srgb,
       #{t.role("color-text")}
@@ -1912,6 +1928,15 @@ $-themes: (
     > .form-control,
     > .form-select {
       padding-block-start: #{t.role("space-5")};
+    }
+
+    // A filled control drawn centred when bare keeps the filled field's
+    // small bottom space here, below the label that floats inside it.
+    $control: field.variant("control");
+    @if $control == "filled" or $control == "underlined" {
+      > .form-control {
+        padding-block-end: #{t.role("space-1")};
+      }
     }
 
     > label {
@@ -2193,21 +2218,13 @@ $-themes: (
       ) !important;
 
       // Stock hardcodes a shaded hex here, so this one is literal-valued in
-      // every context, island or not.
-      &:hover,
+      // every context, island or not. Focus always; hover where the pointer
+      // can hover.
       &:focus {
-        color: color-mix(
-          in srgb,
-          #{t.role("color-text")}
-            #{t.role("state-hover-opacity")},
-          var(--bs-#{$name})
-        ) !important;
-        text-decoration-color: color-mix(
-          in srgb,
-          #{t.role("color-text")}
-            #{t.role("state-hover-opacity")},
-          var(--bs-#{$name})
-        ) !important;
+        @include -link-shade-important($name);
+      }
+      @include m.hover {
+        @include -link-shade-important($name);
       }
     }
   }

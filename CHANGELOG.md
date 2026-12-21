@@ -93,6 +93,17 @@ from the same components.
   scheme now follow `[data-theme]`/`[data-bs-theme]` by selector, since
   `light-dark()` takes only colours.
 - Source comments in the Carbon theme now name the tokens its values are.
+- A bare filled control (Material's `.form-control`, every theme's
+  `--filled` select and date input) centres its value: the `control` and
+  `control-filled` anatomy slots default to `underlined`, whose padding is
+  derived from the field height, the line and the indicator. Inside
+  `.form-floating` the control keeps the filled field's bottom space under
+  its label. (Material's equivalence baseline re-recorded for these
+  paddings only.)
+- Every `:hover` rule sits inside `@media (hover: hover)`, Bootstrap's link
+  colours, `.table-hover` and the `link-*-hover` utilities included, so a
+  tap on a touch screen leaves no hover state behind; `:focus` keeps its
+  shade everywhere. `test/static.js` checks every built theme.
 
 - The broken `.m3-bg-*-container-container` utility classes are no longer
   emitted.

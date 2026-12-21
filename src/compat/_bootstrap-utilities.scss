@@ -17,6 +17,7 @@
 @use "sass:map";
 @use "../config" as c;
 @use "../base/theme" as t;
+@use "../mixins" as m;
 
 // bootstrap step -> spacing token (0/.25/.5/1/1.5/3rem)
 $-space: (
@@ -93,6 +94,16 @@ $-font-weights: (
 );
 $-line-heights: (1: 1, sm: 1.25, base: 1.5, lg: 2);
 $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
+
+// A .link-<name> on hover or focus: the link colour shaded toward the text.
+@mixin -link-shade($name) {
+  color: color-mix(
+    in srgb,
+    #{t.role("color-text")}
+      #{t.role("state-hover-opacity")},
+    var(--bs-#{$name})
+  );
+}
 
 @mixin -media-up($bp) {
   $w: map.get(c.$grid-breakpoints, $bp);
@@ -573,14 +584,13 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
         transparent
       );
 
-      &:hover,
+      // Focus always; hover only where the pointer can hover, so a tap on
+      // a touch screen does not leave the link shaded.
       &:focus {
-        color: color-mix(
-          in srgb,
-          #{t.role("color-text")}
-            #{t.role("state-hover-opacity")},
-          var(--bs-#{$name})
-        );
+        @include -link-shade($name);
+      }
+      @include m.hover {
+        @include -link-shade($name);
       }
     }
     .link-underline-#{$name} {
@@ -604,13 +614,13 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
     .link-opacity-#{$k} {
       --bs-link-opacity: #{$v};
     }
-    .link-opacity-#{$k}-hover:hover {
+    @include m.hover-selector(".link-opacity-#{$k}-hover:hover") {
       --bs-link-opacity: #{$v};
     }
     .link-underline-opacity-#{$k} {
       --bs-link-underline-opacity: #{$v};
     }
-    .link-underline-opacity-#{$k}-hover:hover {
+    @include m.hover-selector(".link-underline-opacity-#{$k}-hover:hover") {
       --bs-link-underline-opacity: #{$v};
     }
   }

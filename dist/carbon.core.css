@@ -5433,7 +5433,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block: var(--ui-field-padding-block, 0.65625rem);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       input[type=date].ui-datetime:hover,
@@ -5528,7 +5528,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block: var(--ui-field-padding-block, 0.65625rem);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       input[type=date].ui-datetime--filled:hover,
@@ -6167,7 +6167,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block: var(--ui-field-padding-block, 0.65625rem);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       select.ui-select:hover {
@@ -6364,7 +6364,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-none));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block: var(--ui-field-padding-block, 0.65625rem);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       select.ui-select--filled:hover {

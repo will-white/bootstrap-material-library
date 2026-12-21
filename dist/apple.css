@@ -972,8 +972,10 @@
       color: var(--bs-link-color);
       text-decoration: underline;
     }
-    :where(a[class]):hover {
-      color: var(--bs-link-hover-color);
+    @media (hover: hover) {
+      :where(a[class]):hover {
+        color: var(--bs-link-hover-color);
+      }
     }
     :where(img[class], svg[class]) {
       vertical-align: middle;
@@ -4169,8 +4171,10 @@
     .table-striped > tbody > tr:nth-of-type(odd) > * {
       background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), transparent);
     }
-    .table-hover > tbody > tr:hover > * {
-      background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-pressed-opacity), transparent);
+    @media (hover: hover) {
+      .table-hover > tbody > tr:hover > * {
+        background-color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-pressed-opacity), transparent);
+      }
     }
     .table-primary {
       color: var(--ui-color-on-accent-container);
@@ -12817,7 +12821,6 @@
     input[type=datetime-local].ui-datetime--filled,
     input[type=month].ui-datetime--filled,
     input[type=week].ui-datetime--filled {
-      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
@@ -12828,8 +12831,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-md));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.25rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       input[type=date].ui-datetime--filled:hover,
@@ -13646,7 +13648,6 @@
       padding-block: var(--ui-space-1);
     }
     select.ui-select--filled {
-      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
@@ -13657,8 +13658,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-md));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.25rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       select.ui-select--filled:hover {
@@ -22189,8 +22189,13 @@
       color: color-mix(in srgb, var(--bs-primary) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-primary) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-primary:hover, .link-primary:focus {
+    .link-primary:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-primary));
+    }
+    @media (hover: hover) {
+      .link-primary:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-primary));
+      }
     }
     .link-underline-primary {
       --bs-link-underline-opacity: 1;
@@ -22201,8 +22206,13 @@
       color: color-mix(in srgb, var(--bs-secondary) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-secondary) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-secondary:hover, .link-secondary:focus {
+    .link-secondary:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-secondary));
+    }
+    @media (hover: hover) {
+      .link-secondary:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-secondary));
+      }
     }
     .link-underline-secondary {
       --bs-link-underline-opacity: 1;
@@ -22213,8 +22223,13 @@
       color: color-mix(in srgb, var(--bs-success) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-success) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-success:hover, .link-success:focus {
+    .link-success:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-success));
+    }
+    @media (hover: hover) {
+      .link-success:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-success));
+      }
     }
     .link-underline-success {
       --bs-link-underline-opacity: 1;
@@ -22225,8 +22240,13 @@
       color: color-mix(in srgb, var(--bs-danger) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-danger) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-danger:hover, .link-danger:focus {
+    .link-danger:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-danger));
+    }
+    @media (hover: hover) {
+      .link-danger:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-danger));
+      }
     }
     .link-underline-danger {
       --bs-link-underline-opacity: 1;
@@ -22237,8 +22257,13 @@
       color: color-mix(in srgb, var(--bs-warning) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-warning) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-warning:hover, .link-warning:focus {
+    .link-warning:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-warning));
+    }
+    @media (hover: hover) {
+      .link-warning:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-warning));
+      }
     }
     .link-underline-warning {
       --bs-link-underline-opacity: 1;
@@ -22249,8 +22274,13 @@
       color: color-mix(in srgb, var(--bs-info) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-info) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-info:hover, .link-info:focus {
+    .link-info:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-info));
+    }
+    @media (hover: hover) {
+      .link-info:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-info));
+      }
     }
     .link-underline-info {
       --bs-link-underline-opacity: 1;
@@ -22261,8 +22291,13 @@
       color: color-mix(in srgb, var(--bs-light) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-light) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-light:hover, .link-light:focus {
+    .link-light:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-light));
+    }
+    @media (hover: hover) {
+      .link-light:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-light));
+      }
     }
     .link-underline-light {
       --bs-link-underline-opacity: 1;
@@ -22273,8 +22308,13 @@
       color: color-mix(in srgb, var(--bs-dark) calc(var(--bs-link-opacity) * 100%), transparent);
       text-decoration-color: color-mix(in srgb, var(--bs-dark) calc(var(--bs-link-underline-opacity) * 100%), transparent);
     }
-    .link-dark:hover, .link-dark:focus {
+    .link-dark:focus {
       color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-dark));
+    }
+    @media (hover: hover) {
+      .link-dark:hover {
+        color: color-mix(in srgb, var(--ui-color-text) var(--ui-state-hover-opacity), var(--bs-dark));
+      }
     }
     .link-underline-dark {
       --bs-link-underline-opacity: 1;
@@ -22287,62 +22327,82 @@
     .link-opacity-10 {
       --bs-link-opacity: 0.1;
     }
-    .link-opacity-10-hover:hover {
-      --bs-link-opacity: 0.1;
+    @media (hover: hover) {
+      .link-opacity-10-hover:hover {
+        --bs-link-opacity: 0.1;
+      }
     }
     .link-underline-opacity-10 {
       --bs-link-underline-opacity: 0.1;
     }
-    .link-underline-opacity-10-hover:hover {
-      --bs-link-underline-opacity: 0.1;
+    @media (hover: hover) {
+      .link-underline-opacity-10-hover:hover {
+        --bs-link-underline-opacity: 0.1;
+      }
     }
     .link-opacity-25 {
       --bs-link-opacity: 0.25;
     }
-    .link-opacity-25-hover:hover {
-      --bs-link-opacity: 0.25;
+    @media (hover: hover) {
+      .link-opacity-25-hover:hover {
+        --bs-link-opacity: 0.25;
+      }
     }
     .link-underline-opacity-25 {
       --bs-link-underline-opacity: 0.25;
     }
-    .link-underline-opacity-25-hover:hover {
-      --bs-link-underline-opacity: 0.25;
+    @media (hover: hover) {
+      .link-underline-opacity-25-hover:hover {
+        --bs-link-underline-opacity: 0.25;
+      }
     }
     .link-opacity-50 {
       --bs-link-opacity: 0.5;
     }
-    .link-opacity-50-hover:hover {
-      --bs-link-opacity: 0.5;
+    @media (hover: hover) {
+      .link-opacity-50-hover:hover {
+        --bs-link-opacity: 0.5;
+      }
     }
     .link-underline-opacity-50 {
       --bs-link-underline-opacity: 0.5;
     }
-    .link-underline-opacity-50-hover:hover {
-      --bs-link-underline-opacity: 0.5;
+    @media (hover: hover) {
+      .link-underline-opacity-50-hover:hover {
+        --bs-link-underline-opacity: 0.5;
+      }
     }
     .link-opacity-75 {
       --bs-link-opacity: 0.75;
     }
-    .link-opacity-75-hover:hover {
-      --bs-link-opacity: 0.75;
+    @media (hover: hover) {
+      .link-opacity-75-hover:hover {
+        --bs-link-opacity: 0.75;
+      }
     }
     .link-underline-opacity-75 {
       --bs-link-underline-opacity: 0.75;
     }
-    .link-underline-opacity-75-hover:hover {
-      --bs-link-underline-opacity: 0.75;
+    @media (hover: hover) {
+      .link-underline-opacity-75-hover:hover {
+        --bs-link-underline-opacity: 0.75;
+      }
     }
     .link-opacity-100 {
       --bs-link-opacity: 1;
     }
-    .link-opacity-100-hover:hover {
-      --bs-link-opacity: 1;
+    @media (hover: hover) {
+      .link-opacity-100-hover:hover {
+        --bs-link-opacity: 1;
+      }
     }
     .link-underline-opacity-100 {
       --bs-link-underline-opacity: 1;
     }
-    .link-underline-opacity-100-hover:hover {
-      --bs-link-underline-opacity: 1;
+    @media (hover: hover) {
+      .link-underline-opacity-100-hover:hover {
+        --bs-link-underline-opacity: 1;
+      }
     }
     .link-underline {
       --bs-link-underline-opacity: 1;

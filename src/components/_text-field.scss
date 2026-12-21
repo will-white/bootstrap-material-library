@@ -297,7 +297,16 @@ $tokens: (
   border-end-start-radius: #{t.role("radius-none")};
   border-end-end-radius: #{t.role("radius-none")};
   @if $centred {
-    padding-block: #{v("field-padding-block")};
+    // Centred by construction: half of what the line and the indicator
+    // leave of the field's height (a select draws its value from the top of
+    // its content box, so the padding has to add up).
+    padding-block: calc(
+      (
+          #{-height()} + #{t.role("density")} * #{t.role("density-step")} -
+            #{t.role("type-body-large-line-height")} -
+            #{v("field-indicator-width")}
+        ) / 2
+    );
   } @else {
     padding-block-start: #{t.role("space-4")};
     padding-block-end: #{t.role("space-1")};
@@ -412,12 +421,15 @@ $tokens: (
 //               bare controls only, since there is no room for a label
 $-field-variants: ("filled", "outlined", "layered");
 $-control-variants: ("filled", "outlined", "layered", "underlined");
+// A bare control has no label inside it, so its filled form is the
+// underlined variant: the filled container with the value centred, not
+// pushed down below the room a label would take.
 $-defaults: (
   "field-filled": "filled",
   "field-outlined": "outlined",
-  "control": "filled",
+  "control": "underlined",
   "control-outlined": "outlined",
-  "control-filled": "filled",
+  "control-filled": "underlined",
 );
 
 @function variant($slot) {

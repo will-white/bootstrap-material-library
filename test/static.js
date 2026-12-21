@@ -90,6 +90,34 @@ function undeclared() {
   return out;
 }
 
+// Every :hover rule in every built theme sits inside @media (hover: hover),
+// so a tap on a touch screen never leaves a hover state behind (m.hover,
+// m.hover-selector). Hover that moves something is held to
+// (pointer: fine) as well by the motion suite (R9).
+function ungatedHover() {
+  const { built, css } = require('./lib/themes');
+  const out = [];
+  for (const theme of built()) {
+    const text = css(theme).replace(/\/\*[\s\S]*?\*\//g, '');
+    const stack = [];
+    let start = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '{') {
+        stack.push(text.slice(start, i).trim());
+        start = i + 1;
+      } else if (ch === '}') {
+        const prelude = stack.pop();
+        if (prelude && !prelude.startsWith('@') && prelude.includes(':hover') && !stack.some((c) => /\(hover:\s*hover\)/.test(c))) {
+          out.push(`${theme.file}: ${prelude.replace(/\s+/g, ' ').slice(0, 100)} is not inside @media (hover: hover)`);
+        }
+        start = i + 1;
+      } else if (ch === ';' && !stack.length) start = i + 1;
+    }
+  }
+  return out;
+}
+
 // Strip // and /* */ comments, keeping line numbers.
 function code(src) {
   return src
@@ -133,6 +161,9 @@ async function run() {
     checked++;
     failures.push(...hits);
   }
+  const hover = ungatedHover();
+  if (!hover.length) console.log('[static] every :hover rule in every built theme is inside @media (hover: hover): ok');
+  failures.push(...hover);
   const dead = undeclared();
   if (!dead.length) console.log('[static] every var() without a fallback in every built theme names a declared property: ok');
   failures.push(...dead);

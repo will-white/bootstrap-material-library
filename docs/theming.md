@@ -157,9 +157,9 @@ variant name fails the build.
 |---|---|---|---|
 | `field-filled` | `filled`, `outlined`, `layered` | `.<p>-field--filled` | -- |
 | `field-outlined` | `outlined`, `filled`, `layered` | `.<p>-field--outlined` | Fluent 2 `layered`; Carbon `filled` |
-| `control` | `filled`, `outlined`, `layered`, `underlined` | Bootstrap's bare `.form-control` | Neutral, Apple, Bootstrap `outlined`; Fluent 2 `layered`; Carbon `underlined` |
+| `control` | `underlined`, `filled`, `outlined`, `layered` | Bootstrap's bare `.form-control` (inside `.form-floating` it keeps the filled field's bottom space) | Neutral, Apple, Bootstrap `outlined`; Fluent 2 `layered`; Carbon `underlined` |
 | `control-outlined` | `outlined`, `filled`, `layered`, `underlined` | `.<p>-select`, `.<p>-datetime`, `.form-select` | Fluent 2 `layered`; Carbon `underlined` |
-| `control-filled` | `filled`, `outlined`, `layered`, `underlined` | `.<p>-select--filled`, `.<p>-datetime--filled` | Carbon `underlined` |
+| `control-filled` | `underlined`, `filled`, `outlined`, `layered` | `.<p>-select--filled`, `.<p>-datetime--filled` | Carbon `underlined` |
 | `dialog-enter` | `rise`, `scale` | how a dialog enters (full-screen dialogs always rise) | Apple (1.1), Fluent 2 (0.85) `scale`, from `dialog-enter-scale` |
 | `dialog` | `standard`, `alert` | basic dialogs | Apple `alert` |
 | `segmented` | `outlined`, `track` | segmented buttons | Apple `track` |
@@ -172,8 +172,9 @@ variant name fails the build.
 - **`outlined`**: a full outline; the label floats onto it through a notch.
   Bootstrap's `.form-control` is this box in every system but M3.
 - **`underlined`**: the filled container and bottom border with the value
-  centred, for bare controls only (Carbon's select, date input and
-  `.form-control`).
+  centred, for bare controls only: the default for a bare filled control
+  (Material's `.form-control`, every theme's `--filled` select and date
+  input), and Carbon's select, date input and `.form-control`.
 - **`layered`**: Fluent 2's input. The outline's bottom edge is the darker
   accessible stroke, and focus turns it into the 2px brand underline.
 - **`scale`**: the dialog grows about its centre from `dialog-enter-scale`

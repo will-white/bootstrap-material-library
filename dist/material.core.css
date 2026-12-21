@@ -7160,7 +7160,6 @@
     input[type=datetime-local].m3-datetime--filled,
     input[type=month].m3-datetime--filled,
     input[type=week].m3-datetime--filled {
-      --_h: var(--m3-field-filled-height, var(--m3-field-height, 3.5rem));
       --_indicator: var(--m3-field-indicator-color, var(--md-sys-color-on-surface-variant));
       --_indicator-grow: 0px;
       background-color: var(--m3-field-container-color, var(--md-sys-color-surface-container-highest));
@@ -7171,8 +7170,7 @@
       border-start-end-radius: var(--m3-field-shape, var(--md-sys-shape-corner-extra-small));
       border-end-start-radius: var(--md-sys-shape-corner-none);
       border-end-end-radius: var(--md-sys-shape-corner-none);
-      padding-block-start: var(--m3-sys-space-4);
-      padding-block-end: var(--m3-sys-space-1);
+      padding-block: calc((var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step) - var(--md-sys-typescale-body-large-line-height) - var(--m3-field-indicator-width, var(--m3-sys-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       input[type=date].m3-datetime--filled:hover,
@@ -7989,7 +7987,6 @@
       padding-block: var(--m3-sys-space-1);
     }
     select.m3-select--filled {
-      --_h: var(--m3-field-filled-height, var(--m3-field-height, 3.5rem));
       --_indicator: var(--m3-field-indicator-color, var(--md-sys-color-on-surface-variant));
       --_indicator-grow: 0px;
       background-color: var(--m3-field-container-color, var(--md-sys-color-surface-container-highest));
@@ -8000,8 +7997,7 @@
       border-start-end-radius: var(--m3-field-shape, var(--md-sys-shape-corner-extra-small));
       border-end-start-radius: var(--md-sys-shape-corner-none);
       border-end-end-radius: var(--md-sys-shape-corner-none);
-      padding-block-start: var(--m3-sys-space-4);
-      padding-block-end: var(--m3-sys-space-1);
+      padding-block: calc((var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step) - var(--md-sys-typescale-body-large-line-height) - var(--m3-field-indicator-width, var(--m3-sys-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       select.m3-select--filled:hover {

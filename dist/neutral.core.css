@@ -5492,7 +5492,6 @@
     input[type=datetime-local].ui-datetime--filled,
     input[type=month].ui-datetime--filled,
     input[type=week].ui-datetime--filled {
-      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
@@ -5503,8 +5502,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-xs));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       input[type=date].ui-datetime--filled:hover,
@@ -6321,7 +6319,6 @@
       padding-block: var(--ui-space-1);
     }
     select.ui-select--filled {
-      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
@@ -6332,8 +6329,7 @@
       border-start-end-radius: var(--ui-field-shape, var(--ui-radius-xs));
       border-end-start-radius: var(--ui-radius-none);
       border-end-end-radius: var(--ui-radius-none);
-      padding-block-start: var(--ui-space-4);
-      padding-block-end: var(--ui-space-1);
+      padding-block: calc((var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step) - var(--ui-type-body-large-line-height) - var(--ui-field-indicator-width, var(--ui-stroke-hairline))) / 2);
     }
     @media (hover: hover) {
       select.ui-select--filled:hover {

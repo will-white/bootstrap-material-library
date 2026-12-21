@@ -65,8 +65,6 @@ $tokens: (
   // $border-strong-01 bottom border, square corners (the outlined variant
   // draws the same field; the "filled" anatomy).
   "field-height": fn.rem(40),
-  // .cds--text-input centres a 18px line in 40px over a 1px bottom border.
-  "field-padding-block": fn.rem(10.5), // (40 - 18 line - 1 border) / 2
   "field-filled-height": fn.rem(48), // $size-large (text input lg); the floated label fits above the value
   "field-shape": $-square,
   "field-padding-inline": -r("space-4"),
