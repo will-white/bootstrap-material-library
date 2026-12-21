@@ -1,0 +1,9 @@
+// ============================================================================
+// m3x Material theme, core -- dist/m3x.core.css (also dist/material.core.css)
+//   @use "pkg:m3x/themes/material/core" with ($seed: #00695c);
+// Material without its Bootstrap layer: no --bs-* variables, no Bootstrap
+// class names (.btn, .form-control, the grid, the utility API, helpers).
+// Everything else is the same as src/index.scss, and still configurable.
+// ============================================================================
+
+@forward "../../index" with ($enable-bootstrap-compat: false);

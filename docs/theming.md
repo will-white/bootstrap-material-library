@@ -265,6 +265,14 @@ npm run build -- neutral # one theme
 Each build also writes `.min.css`, source maps and a W3C design-token
 export (`dist/<name>.tokens.json`; Material's is `dist/m3x.tokens.json`).
 
+Each theme also has a core entry, `src/themes/<name>/core.scss`, which
+forwards `index.scss` with `$enable-bootstrap-compat: false`. It builds to
+`dist/<name>.core.css` (Material: `dist/m3x.core.css`): the same theme
+without the `bootstrap-compat` layer, the `--bs-*` variables, the Bootstrap
+utility API or helpers. `test/core.js` checks that a core build paints the
+library's own components exactly as the full build does. A new theme needs
+the same two-line `core.scss`.
+
 ## Migration
 
 **From m3x before the split.** Nothing changes. `@use "m3x/src"`,

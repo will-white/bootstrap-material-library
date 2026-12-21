@@ -34,6 +34,11 @@ from the same components.
   `@use "pkg:m3x/themes/carbon" with ($prefix: "acme")` works with Sass's
   Node package importer). `src/themes/material/index.scss` makes Material
   reachable the same way.
+- **Core builds** without the Bootstrap layer: `dist/<theme>.core.css`
+  (`dist/m3x.core.css` for Material), from `src/themes/<theme>/core.scss`,
+  and `m3x/themes/<theme>/core` in the package. 34-41% smaller minified;
+  `test/core.js` checks they carry nothing of Bootstrap's and paint the
+  library's components exactly as the full builds do.
 - A W3C design-token export for every theme (`dist/<theme>.tokens.json`).
 - `demo/themes.html`: every component in each theme, with scheme, contrast
   and density switches. The settings live in the URL hash
@@ -45,7 +50,8 @@ from the same components.
 - Test suites: `static` (the base names no design system's values, and every
   custom property used without a fallback is declared), `motion` (the
   animation rules, on every theme), `a11y`, `anatomy`, `likeness` (the
-  Bootstrap theme against stock Bootstrap 5.3) and `package` (the exports).
+  Bootstrap theme against stock Bootstrap 5.3), `package` (the exports)
+  and `core` (the core builds).
 - A CI workflow builds, checks that the committed `dist/` is current, and
   runs `npm test` with the fonts the geometry suites expect
   (`test/fixtures/fonts/`).

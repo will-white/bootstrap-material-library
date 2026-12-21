@@ -72,14 +72,20 @@ const CONSUMER_SUPPLIED = /^--[a-z0-9]+-menu-anchor$/;
 function undeclared() {
   const { built, css } = require('./lib/themes');
   const out = [];
+  const fs = require('fs');
+  const path = require('path');
   for (const theme of built()) {
-    const text = css(theme);
+    // The core build too: without the Bootstrap layer nothing may lean on a
+    // property only that layer declares.
+    const core = path.join(__dirname, '..', 'dist', theme.file.replace(/\.css$/, '.core.css'));
+    for (const [file, text] of [[theme.file, css(theme)], ...(fs.existsSync(core) ? [[path.basename(core), fs.readFileSync(core, 'utf8')]] : [])]) {
     const declared = new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
     const dead = new Set();
     for (const m of text.matchAll(/var\((--[\w-]+)\)/g)) {
       if (!declared.has(m[1]) && !CONSUMER_SUPPLIED.test(m[1])) dead.add(m[1]);
     }
-    for (const name of dead) out.push(`${theme.file}: var(${name}) has no fallback and nothing declares ${name}`);
+    for (const name of dead) out.push(`${file}: var(${name}) has no fallback and nothing declares ${name}`);
+    }
   }
   return out;
 }

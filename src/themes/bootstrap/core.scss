@@ -1,0 +1,9 @@
+// ============================================================================
+// m3x Bootstrap theme, core -- dist/bootstrap.core.css
+//   @use "pkg:m3x/themes/bootstrap/core" with ($prefix: "acme");
+// The theme without its Bootstrap layer: no --bs-* variables, no Bootstrap
+// class names (.btn, .form-control, the grid, the utility API, helpers).
+// Everything else is the same as index.scss, and still configurable.
+// ============================================================================
+
+@forward "index" with ($enable-bootstrap-compat: false);

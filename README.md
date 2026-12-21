@@ -88,16 +88,24 @@ theme's Sass entry under the `sass` condition. Token exports are at
 Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`);
 Bootstrap class names work in every theme. Scheme (`[data-theme]`),
 contrast (`[data-contrast]`) and density are settings that work the same in
-all six. Sizes, minified and gzipped:
+all six.
 
-| Theme | `.min.css` | gzip |
-|---|---|---|
-| Material | 830 KB | 91 KB |
-| Neutral | 643 KB | 68 KB |
-| Apple | 664 KB | 70 KB |
-| Fluent 2 | 652 KB | 69 KB |
-| Bootstrap | 646 KB | 68 KB |
-| Carbon | 646 KB | 68 KB |
+Every theme also ships a **core** build without the Bootstrap layer --
+no `--bs-*` variables, no `.btn`/`.form-control`, grid, utility API or
+helpers -- for projects that use only the library's own classes:
+`dist/<name>.core.css` (`dist/m3x.core.css` for Material), from
+`src/themes/<name>/core.scss`, also reachable as `m3x/themes/<name>/core`.
+Everything else, settings and Sass configuration included, is the same.
+Sizes, minified and gzipped:
+
+| Theme | `.min.css` | gzip | `.core.min.css` | gzip |
+|---|---|---|---|---|
+| Material | 830 KB | 91 KB | 548 KB | 60 KB |
+| Neutral | 643 KB | 68 KB | 380 KB | 38 KB |
+| Apple | 664 KB | 70 KB | 400 KB | 40 KB |
+| Fluent 2 | 652 KB | 69 KB | 387 KB | 39 KB |
+| Bootstrap | 646 KB | 68 KB | 383 KB | 38 KB |
+| Carbon | 646 KB | 68 KB | 382 KB | 38 KB |
 
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
 anatomy variants), how a theme supplies values, migration from Material to
@@ -1170,9 +1178,9 @@ Three pieces:
 
 Together these cover what a typical Bootstrap app consumes from
 `bootstrap.css`; the components table below lists what still needs
-Bootstrap's *JavaScript*. Size: the full default build is about 470 KB
-expanded / 385 KB minified (about 42 KB gzipped); turn off the grid,
-utilities, or helpers flags to trim it.
+Bootstrap's *JavaScript*. Sizes are in the *Themes* table: turn off the
+grid, utilities, or helpers flags to trim a build, or use a theme's core
+build (`dist/<name>.core.css`), which leaves the whole Bootstrap layer out.
 
 ### Running alongside real Bootstrap (optional)
 
@@ -1840,7 +1848,7 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 
 ### Tests
 
-`npm test` runs sixteen suites against the built CSS. The ones below check
+`npm test` runs seventeen suites against the built CSS. The ones below check
 Material; the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
@@ -1955,9 +1963,14 @@ Across the themes:
   the dialog, and round slider handles are clipped to a circle.
 - **likeness** (`test/likeness.js`): the Bootstrap theme against stock
   Bootstrap 5.3, element by element, within 1px.
-- **package** (`test/package.js`): every theme resolves through the package
-  `exports` from a simulated install, every export target is in the tarball,
-  and `@use "pkg:m3x/themes/<name>" with (...)` configures a theme.
+- **package** (`test/package.js`): every theme and its core build resolve
+  through the package `exports` from a simulated install, every export
+  target is in the tarball, and `@use "pkg:m3x/themes/<name>" with (...)`
+  configures a theme.
+- **core** (`test/core.js`): each core build carries no `--bs-*` property and
+  no class name stock Bootstrap defines (bar the state classes components
+  read), keeps the layer order, and paints every library element of the
+  fixture exactly as the full build does, in light and dark.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`), checks that the committed

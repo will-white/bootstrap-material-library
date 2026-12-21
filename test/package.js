@@ -1,8 +1,9 @@
 // Package surface: what a consumer reaches through `exports`, from a
 // simulated install (a temporary node_modules/m3x linked to this checkout).
 //
-//   - every built theme resolves as m3x/<name>.css, m3x/<name>.min.css and
-//     m3x/themes/<name>, to a file that exists;
+//   - every built theme resolves as m3x/<name>.css, m3x/<name>.min.css,
+//     m3x/themes/<name> and their core builds (m3x/<name>.core.css,
+//     m3x/themes/<name>/core), to a file that exists;
 //   - every file an export points at is in the published tarball (`files`);
 //   - `@use "pkg:m3x/themes/<name>" with (...)` configures a theme through
 //     Sass's Node package importer, as the README shows;
@@ -51,8 +52,15 @@ async function run() {
       for (const out of theme.out) {
         check(`m3x/${out}.css`);
         check(`m3x/${out}.min.css`);
+        check(`m3x/${out}.core.css`);
+        check(`m3x/${out}.core.min.css`);
       }
       check(`m3x/themes/${name}`, `src/themes/${name}/index.scss`);
+      check(`m3x/themes/${name}/core`, `src/themes/${name}/core.scss`);
+      // "./themes/*/core" must win over "./themes/*" (which would read it as
+      // a theme called "<name>/core").
+      const coreFiles = theme.out.map((o) => path.join(ROOT, 'dist', `${o}.core.css`));
+      if (!coreFiles.includes(fs.realpathSync(resolve(`m3x/themes/${name}/core`)))) failures.push(`m3x/themes/${name}/core does not resolve to dist/${theme.out[0]}.core.css`);
       if (name !== 'material') {
         check(`m3x/${name}.tokens.json`);
         const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', `${name}.tokens.json`), 'utf8'));
@@ -67,6 +75,8 @@ async function run() {
       const out = sass.compileString('@use "pkg:m3x/themes/carbon" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
       if (!/\.acme-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") emits no .acme-btn');
       if (/\.ui-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") still emits .ui-btn');
+      const core = sass.compileString('@use "pkg:m3x/themes/carbon/core" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
+      if (!/\.acme-btn\b/.test(core) || /--bs-|\.form-control\b/.test(core)) failures.push('pkg:m3x/themes/carbon/core with ($prefix: "acme") is not a configured core build');
     } catch (e) {
       failures.push(`pkg:m3x/themes/carbon: ${e.message.split('\n')[0]}`);
     }

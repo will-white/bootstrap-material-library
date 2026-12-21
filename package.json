@@ -20,6 +20,11 @@
       "style": "./dist/*.css",
       "default": "./dist/*.css"
     },
+    "./themes/*/core": {
+      "sass": "./src/themes/*/core.scss",
+      "style": "./dist/*.core.css",
+      "default": "./dist/*.core.css"
+    },
     "./*.css": "./dist/*.css",
     "./*.tokens.json": "./dist/*.tokens.json",
     "./src/*": "./src/*",

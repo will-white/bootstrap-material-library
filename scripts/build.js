@@ -4,6 +4,10 @@
 //   material  src/index.scss                -> dist/m3x.css (+ dist/material.css)
 //   <name>    src/themes/<name>/index.scss  -> dist/<name>.css
 //
+// and, from src/themes/<name>/core.scss, a core build without the Bootstrap
+// layer: dist/<name>.core.css (Material's as dist/m3x.core.css and
+// dist/material.core.css).
+//
 // Each theme gets an expanded and a minified file, both with source maps,
 // and a W3C design-token export (dist/<name>.tokens.json; Material's is
 // dist/m3x.tokens.json). The Material build also regenerates the shape
@@ -48,15 +52,19 @@ function build(name) {
   if (!theme) throw new Error(`unknown theme "${name}"; one of ${Object.keys(THEMES).join(', ')}`);
   if (name === 'material') execFileSync('node', [path.join(__dirname, 'shapes.js')], { stdio: 'inherit' });
   const t0 = Date.now();
-  const expanded = compile(theme.entry, 'expanded');
-  const min = compile(theme.entry, 'compressed');
-  for (const out of theme.out) {
-    write(out, expanded, false);
-    write(out, min, true);
+  const kb = (n) => `${Math.round(n / 1024)} KB`;
+  const sizes = [];
+  for (const [entry, suffix] of [[theme.entry, ''], [`src/themes/${name}/core.scss`, '.core']]) {
+    const expanded = compile(entry, 'expanded');
+    const min = compile(entry, 'compressed');
+    for (const out of theme.out) {
+      write(`${out}${suffix}`, expanded, false);
+      write(`${out}${suffix}`, min, true);
+    }
+    sizes.push(kb(min.css.length));
   }
   execFileSync('node', [path.join(__dirname, 'tokens.js'), name], { stdio: 'inherit' });
-  const kb = (n) => `${Math.round(n / 1024)} KB`;
-  console.log(`${name}: ${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${kb(min.css.length)} min) in ${Date.now() - t0}ms`);
+  console.log(`${name}: ${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${sizes[0]} min; core ${sizes[1]}) in ${Date.now() - t0}ms`);
 }
 
 if (require.main === module) {
