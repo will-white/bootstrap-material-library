@@ -16,13 +16,12 @@
 @use "sass:map";
 @use "../../config" as c;
 @use "../../functions" as fn;
-@use "../neutral/components" as neutral;
 
 @function -r($role) {
   @return var(--#{c.$prefix}-#{$role});
 }
 
-$tokens: map.merge(neutral.$tokens, (
+$tokens: (
   // Buttons: rounded rectangles; the large ("prominent") size is 50pt.
   "btn-shape": -r("radius-md"),
   "btn-shape-square": -r("radius-md"),
@@ -115,4 +114,4 @@ $tokens: map.merge(neutral.$tokens, (
   "progress-circle-size": fn.rem(20), // ~ the activity indicator
   "progress-circle-thickness": fn.rem(2),
   "loading-indicator-cycle": 1s, // one turn, the loop role's rate
-));
+);

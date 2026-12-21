@@ -12,8 +12,6 @@
 //   slider     a theme with round handles ("slider-thumb-round") clips the
 //              handle to a circle: the corners of its box are not painted
 //              with the active colour
-const fs = require('fs');
-const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
 
@@ -33,15 +31,14 @@ ${groups.map((g) => `<div style="margin:8px 0">${g}</div>`).join('')}
 </body></html>`;
 }
 
-// Does the theme declare round slider handles?
+// Does the built theme draw round slider handles? Read from the stylesheet,
+// not the Sass: a round handle is clipped by the circle traced in many
+// points (slider "-round-clip"), a bar handle by a short polygon.
 function roundHandle(theme) {
-  const file = path.join(themes.ROOT, 'src/themes', theme.name, '_components.scss');
-  if (!fs.existsSync(file)) return false;
-  // Apple merges Neutral's map, so follow one @use of another theme.
-  const src = fs.readFileSync(file, 'utf8');
-  if (/"slider-thumb-round":\s*true/.test(src)) return true;
-  const base = /@use "\.\.\/(\w+)\/components"/.exec(src);
-  return base ? roundHandle({ name: base[1] }) : false;
+  const css = themes.css(theme);
+  const points = [...css.matchAll(/clip-path:\s*polygon\(([^;]*?var\(--_reach\)[^;]*)\);/g)]
+    .map((m) => m[1].split(',').length);
+  return points.some((n) => n > 40);
 }
 
 async function run() {

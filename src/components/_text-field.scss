@@ -268,8 +268,10 @@ $tokens: (
 }
 
 // Filled variant: container + active indicator drawn on the input itself so
-// every state works from the input's own pseudo-classes.
-@mixin input-filled {
+// every state works from the input's own pseudo-classes. $centred drops the
+// room a floating label needs and centres the value (the underlined variant,
+// for bare controls).
+@mixin input-filled($centred: false) {
   // Resting indicator on the border, the focused growth on an inset shadow
   // drawn inside it: 1px border + (3px - 1px) shadow = the 3px M3 asks for
   // when focused, with the border box -- and so the text -- never moving.
@@ -285,8 +287,12 @@ $tokens: (
   border-start-end-radius: #{v("field-shape")};
   border-end-start-radius: #{t.role("radius-none")};
   border-end-end-radius: #{t.role("radius-none")};
-  padding-block-start: #{t.role("space-4")};
-  padding-block-end: #{t.role("space-1")};
+  @if $centred {
+    padding-block: #{v("field-padding-block")};
+  } @else {
+    padding-block-start: #{t.role("space-4")};
+    padding-block-end: #{t.role("space-1")};
+  }
 
   @include m.hover {
     background-color: color-mix(
@@ -424,8 +430,7 @@ $-defaults: (
   @if $variant == "filled" {
     @include input-filled;
   } @else if $variant == "underlined" {
-    @include input-filled;
-    padding-block: #{v("field-padding-block")};
+    @include input-filled($centred: true);
   } @else {
     @include input-outlined;
     @if $variant == "layered" {

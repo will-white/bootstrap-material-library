@@ -267,25 +267,21 @@ $values: map.merge($values, $motion);
 // bottom border, so every field, select and .form-control draws it, the
 // outlined variant included. A labelled field floats its label inside the
 // fill; a bare control (select, date, .form-control) centres its value.
-$anatomy: map.merge(
-  neutral.$anatomy,
-  (
-    "field-outlined": "filled",
-    "control": "underlined",
-    "control-outlined": "underlined",
-    "control-filled": "underlined",
-  )
+$anatomy: (
+  "field-outlined": "filled",
+  "control": "underlined",
+  "control-outlined": "underlined",
+  "control-filled": "underlined",
 );
 
-$theme: (
+$theme: neutral.extend((
   "name": "carbon",
   "lists": (
     "type-scales": -type-scales(),
     "status-colors": ("success", "warning", "info"),
   ),
   "values": $values,
-  "slots": neutral.$slots,
   "motion": $motion-slots,
   "anatomy": $anatomy,
   "components": components.$tokens,
-);
+));

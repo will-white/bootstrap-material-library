@@ -8,7 +8,6 @@
 @use "sass:map";
 @use "../../config" as c;
 @use "../../functions" as fn;
-@use "../neutral/components" as neutral;
 
 @function -r($role) {
   @return var(--#{c.$prefix}-#{$role});
@@ -16,7 +15,7 @@
 
 $-rounded: -r("radius-md"); // $borderRadiusMedium, Fluent's default control corner
 
-$tokens: map.merge(neutral.$tokens, (
+$tokens: (
   // Button (medium): 32px, padding 5px $spacingHorizontalM, min-width 96px,
   // $borderRadiusMedium; icon-only 32px.
   "btn-padding-inline": -r("space-3"),
@@ -106,4 +105,4 @@ $tokens: map.merge(neutral.$tokens, (
   // (14px) text; a floating label settles at that ratio (~).
   "field-label-float-scale": 0.8571,
   "dialog-enter-scale": 0.85, // DialogSurfaceMotion outScale 0.85
-));
+);

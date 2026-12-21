@@ -247,15 +247,13 @@ $values: map.merge($values, $motion);
   @return $out;
 }
 
-$theme: (
+$theme: neutral.extend((
   "name": "bootstrap",
   "lists": (
     "type-scales": -type-scales(),
     "status-colors": ("success", "warning", "info"),
   ),
   "values": $values,
-  "slots": neutral.$slots,
-  "anatomy": neutral.$anatomy,
   "motion": $motion-slots,
   "components": components.$tokens,
-);
+));

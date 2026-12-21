@@ -281,3 +281,21 @@ $theme: (
   "anatomy": $anatomy,
   "components": $components,
 );
+
+// Inheritance for a theme built on Neutral: hand its map to extend() and it
+// takes Neutral's slots, anatomy choices and component values for whatever
+// it leaves out, listing only its own differences.
+//
+// Role VALUES are never inherited. A theme declares every role it answers,
+// so an opt-in feedback role such as press-scale stays off unless the theme
+// names it; to reuse a Neutral group, merge it explicitly
+// (map.merge(neutral.$layout, ...)).
+$-inherited: ("slots", "anatomy", "components");
+
+@function extend($child) {
+  @each $key in $-inherited {
+    $merged: map.merge(map.get($theme, $key) or (), map.get($child, $key) or ());
+    $child: map.set($child, $key, $merged);
+  }
+  @return $child;
+}

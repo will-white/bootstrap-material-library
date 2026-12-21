@@ -8,7 +8,6 @@
 @use "sass:map";
 @use "../../config" as c;
 @use "../../functions" as fn;
-@use "../neutral/components" as neutral;
 
 @function -r($role) {
   @return var(--#{c.$prefix}-#{$role});
@@ -16,7 +15,7 @@
 
 $-square: -r("radius-none");
 
-$tokens: map.merge(neutral.$tokens, (
+$tokens: (
   // Buttons: .cds--btn is $size-large (48px) by default, padded 15px at the
   // start (Carbon leaves 63px at the end for an icon; the base pads both
   // sides alike, ~).
@@ -106,4 +105,4 @@ $tokens: map.merge(neutral.$tokens, (
   // Carbon's label sits above the field in label-01 (12px) over
   // body-compact-01 (14px) text; a floating label settles at that ratio.
   "field-label-float-scale": 0.8571,
-));
+);

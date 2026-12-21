@@ -3834,6 +3834,15 @@
             }
           }
         },
+        "padding-block": {
+          "$value": "{ui.sys.space-3}",
+          "$type": "dimension",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--ui-space-3)"
+            }
+          }
+        },
         "indicator-width-focus": {
           "$value": "{ui.sys.stroke-thick}",
           "$type": "dimension",
@@ -3858,15 +3867,6 @@
           "$extensions": {
             "m3x": {
               "css": "var(--ui-color-success)"
-            }
-          }
-        },
-        "padding-block": {
-          "$value": "{ui.sys.space-3}",
-          "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-space-3)"
             }
           }
         },

@@ -173,7 +173,14 @@ override in the theme.
 
 A new theme can start from Neutral's component values
 (`src/themes/neutral/_components.scss`): every size the base leaves `null`
-has a compact answer there on a 4px grid.
+has a compact answer there on a 4px grid. Apple, Fluent 2, Bootstrap and
+Carbon inherit them through `neutral.extend(...)`, which fills in Neutral's
+`slots`, `anatomy` and `components` for whatever the theme map leaves out,
+so each theme lists only its own differences. Role `values` are never
+inherited: a theme declares every role it answers, so an opt-in feedback
+role such as `press-scale` stays off unless the theme names it (Apple does;
+Fluent 2, Bootstrap and Carbon do not). A theme that wants one of Neutral's
+role groups merges it explicitly, as they do with `neutral.$layout`.
 
 ### Motion roles and slots
 
@@ -291,12 +298,14 @@ package: M3's token modules and shape library now live in
 5. `[data-theme]`, `[data-contrast]` and the density role work the same way
    (see *Settings, not themes*).
 
-**Writing your own theme.** Copy `src/themes/neutral/` (values in
-`_theme.scss`, component sizes in `_components.scss`), set every role, and
-register it in `scripts/build.js` and `test/lib/themes.js`; `npm test` then
-runs every suite on it. Pick anatomy variants in the theme map's `anatomy`
-key (add a variant to the component for a shape the base lacks), and record any motion your design system specifies against
-the rules as an exception in `docs/motion.md`.
+**Writing your own theme.** Start from one of the themes built on Neutral
+(Bootstrap's is the shortest): set every role in `_theme.scss`, list only the
+component values that differ in `_components.scss`, and hand the map to
+`neutral.extend(...)`. Register the theme in `scripts/build.js` and
+`test/lib/themes.js`; `npm test` then runs every suite on it. Pick anatomy
+variants in the theme map's `anatomy` key (add a variant to the component
+for a shape the base lacks), and record any motion your design system
+specifies against the rules as an exception in `docs/motion.md`.
 
 ## Decisions
 
