@@ -154,7 +154,8 @@
     ["theme", "scheme", "contrast", "density"].forEach(function (k) { document.getElementById(k).value = state[k]; });
     var q = new URLSearchParams();
     Object.keys(state).forEach(function (k) { if (state[k] && !(k === "density" && state[k] === "0") && !(k === "theme" && state[k] === "material")) q.set(k, state[k]); });
-    history.replaceState(null, "", q.toString() ? "?" + q : location.pathname);
+    // A sandboxed host may refuse to change the address; the demo still works.
+    try { history.replaceState(null, "", q.toString() ? "?" + q : location.pathname); } catch (e) {}
   }
 
   ["theme", "scheme", "contrast", "density"].forEach(function (k) {
