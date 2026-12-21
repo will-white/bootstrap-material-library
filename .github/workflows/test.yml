@@ -30,8 +30,17 @@ jobs:
           fc-cache -f
           fc-match sans-serif
       - run: npm ci
-      - name: Chromium
-        run: npx playwright-core install --with-deps chromium
+      # Browsers serialise computed values differently between releases, so
+      # the suites run in the exact Chrome the equivalence baseline was
+      # recorded with (Chrome for Testing; the version is in the baseline).
+      - name: Chrome
+        run: |
+          npx playwright-core install-deps chromium
+          version=$(node -p "require('./test/fixtures/baseline.json').browser")
+          curl -fsSL -o /tmp/chrome.zip "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chrome-linux64.zip"
+          unzip -q /tmp/chrome.zip -d "$RUNNER_TEMP"
+          echo "CHROME_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/chrome-linux64/chrome" --version
       - run: npm run build
       - name: Committed build is current
         run: git diff --exit-code --stat -- dist ':!dist/*.map'

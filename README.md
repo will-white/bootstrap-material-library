@@ -1987,10 +1987,11 @@ were recorded with (`test/fixtures/fonts/`), checks that the committed
 
 Chromium comes from `CHROME_PATH`, `npx playwright-core install chromium`, or
 a `PLAYWRIGHT_BROWSERS_PATH` directory, in that order.
-`playwright-core` is pinned to an exact version so that local runs and CI
-render with the same Chromium: browsers change how they serialise computed
-values between releases, and the equivalence baseline records the Chromium it
-was taken with (`npx playwright-core install chromium` fetches that one). Stock `bootstrap.css`
+Browsers change how they serialise computed values between releases, so the
+equivalence baseline records the Chrome it was taken with
+(`test/fixtures/baseline.json`, `browser`), and CI downloads exactly that
+Chrome for Testing build and runs every suite in it. Locally, point
+`CHROME_PATH` at the same version if the suite names a mismatch. Stock `bootstrap.css`
 for the audits comes from the `bootstrap` devDependency.
 
 ### Token export

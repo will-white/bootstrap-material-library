@@ -149,7 +149,7 @@ async function run() {
     failures.push(`${diffs.length} computed declaration(s) differ from the baseline across ${new Set(diffs.map((d) => d.split(' ')[0])).size} element(s); review, then re-record with \`npm run baseline\``);
     if (process.env.EQUIV_ALL) require('fs').writeFileSync(process.env.EQUIV_ALL, diffs.join('\n'));
     if (baseline.browser && baseline.browser !== browserVersion) {
-      failures.push(`    the baseline was recorded in Chromium ${baseline.browser}, this run used ${browserVersion}: install the one the pinned playwright-core brings (npx playwright-core install chromium) before reading these as regressions`);
+      failures.push(`    the baseline was recorded in Chromium ${baseline.browser}, this run used ${browserVersion}: run in that Chrome (Chrome for Testing ${baseline.browser}, via CHROME_PATH) before reading these as regressions`);
     }
     for (const d of diffs.slice(0, 12)) failures.push(`    ${d}`);
     if (diffs.length > 12) failures.push(`    ... and ${diffs.length - 12} more`);
