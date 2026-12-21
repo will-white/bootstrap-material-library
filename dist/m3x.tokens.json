@@ -5037,6 +5037,15 @@
             }
           }
         },
+        "filled-height": {
+          "$type": "dimension",
+          "$value": "var(--m3-field-height, 3.5rem)",
+          "$extensions": {
+            "m3x": {
+              "css": "var(--m3-field-height, 3.5rem)"
+            }
+          }
+        },
         "indicator-color": {
           "$value": "{md.sys.color.on-surface-variant}",
           "$type": "color",
@@ -5133,15 +5142,6 @@
           "$extensions": {
             "m3x": {
               "css": "var(--m3-sys-stroke-heavy)"
-            }
-          }
-        },
-        "filled-height": {
-          "$type": "dimension",
-          "$value": "var(--m3-field-height, 3.5rem)",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--m3-field-height, 3.5rem)"
             }
           }
         },

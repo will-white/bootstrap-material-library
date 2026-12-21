@@ -1755,18 +1755,14 @@ $-themes: (
     padding-inline: #{t.role("space-none")};
   }
 
+  // The sizes re-point the field height the control reads, so its minimum
+  // and its single-line height move together.
   .form-control-sm {
-    min-block-size: calc(
-      #{field.v("field-height")} + #{t.role("density")} *
-        #{t.role("density-step")} - #{t.role("space-2")}
-    );
+    --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
   }
 
   .form-control-lg {
-    min-block-size: calc(
-      #{field.v("field-height")} + #{t.role("density")} *
-        #{t.role("density-step")} + #{t.role("space-2")}
-    );
+    --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
   }
 
   .form-control[type="file"] {
@@ -1809,17 +1805,11 @@ $-themes: (
   }
 
   .form-select-sm {
-    min-block-size: calc(
-      #{field.v("field-height")} + #{t.role("density")} *
-        #{t.role("density-step")} - #{t.role("space-2")}
-    );
+    --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
   }
 
   .form-select-lg {
-    min-block-size: calc(
-      #{field.v("field-height")} + #{t.role("density")} *
-        #{t.role("density-step")} + #{t.role("space-2")}
-    );
+    --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
   }
 
   .form-check {

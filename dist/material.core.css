@@ -6975,6 +6975,19 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step));
+    }
+    input[type=date].m3-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=time].m3-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=datetime-local].m3-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=month].m3-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=week].m3-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step));
+    }
+    input[type=date].m3-datetime,
+    input[type=time].m3-datetime,
+    input[type=datetime-local].m3-datetime,
+    input[type=month].m3-datetime,
+    input[type=week].m3-datetime {
       padding-inline-start: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -7147,6 +7160,7 @@
     input[type=datetime-local].m3-datetime--filled,
     input[type=month].m3-datetime--filled,
     input[type=week].m3-datetime--filled {
+      --_h: var(--m3-field-filled-height, var(--m3-field-height, 3.5rem));
       --_indicator: var(--m3-field-indicator-color, var(--md-sys-color-on-surface-variant));
       --_indicator-grow: 0px;
       background-color: var(--m3-field-container-color, var(--md-sys-color-surface-container-highest));
@@ -7238,6 +7252,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step));
+    }
+    .m3-field__input:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step));
+    }
+    .m3-field__input {
       padding-inline-start: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -7314,6 +7333,7 @@
       --_affix-end: var(--m3-field-affix-size, var(--m3-sys-space-5));
     }
     .m3-field--filled .m3-field__input {
+      --_h: var(--m3-field-filled-height, var(--m3-field-height, 3.5rem));
       --_indicator: var(--m3-field-indicator-color, var(--md-sys-color-on-surface-variant));
       --_indicator-grow: 0px;
       background-color: var(--m3-field-container-color, var(--md-sys-color-surface-container-highest));
@@ -7722,6 +7742,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step));
+    }
+    select.m3-select:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--m3-field-height, 3.5rem)) + var(--m3-sys-density) * var(--m3-sys-density-step));
+    }
+    select.m3-select {
       padding-inline-start: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--m3-field-padding-inline, var(--m3-sys-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -7964,6 +7989,7 @@
       padding-block: var(--m3-sys-space-1);
     }
     select.m3-select--filled {
+      --_h: var(--m3-field-filled-height, var(--m3-field-height, 3.5rem));
       --_indicator: var(--m3-field-indicator-color, var(--md-sys-color-on-surface-variant));
       --_indicator-grow: 0px;
       background-color: var(--m3-field-container-color, var(--md-sys-color-surface-container-highest));

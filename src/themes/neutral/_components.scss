@@ -41,6 +41,7 @@ $tokens: (
 
   // Fields and lists.
   "field-height": fn.rem(40),
+  "field-padding-block": fn.rem(7), // (40 - 24 line - 2 border) / 2
   "field-filled-height": fn.rem(52), // room above the value for the floated label
   "select-chevron-size": fn.rem(6),
   "list-item-height": fn.rem(44),

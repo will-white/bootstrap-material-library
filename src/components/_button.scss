@@ -154,6 +154,17 @@ $tokens: (
   @include m.control-height(v("btn-height"));
   @include m.pill-radius(v("btn-height"));
   padding-inline: #{v("btn-padding-inline")};
+  // Theme choices: a label set at the start with room kept at the end for a
+  // trailing icon (Carbon), instead of a centred label.
+  $label-align: m.choice("btn-label-align");
+  @if $label-align {
+    justify-content: $label-align;
+    text-align: $label-align;
+  }
+  $padding-end: m.choice("btn-padding-inline-end");
+  @if $padding-end {
+    padding-inline-end: $padding-end;
+  }
   border: none;
   border-radius: m.pill(#{v("btn-shape")});
   cursor: pointer;
@@ -281,7 +292,7 @@ $tokens: (
 @mixin text-variant {
   --_container: transparent;
   --_content: #{v("btn-text-label-color")};
-  padding-inline: #{t.role("space-3")};
+  padding-inline: #{m.choice("btn-text-padding-inline") or t.role("space-3")};
 
   &:disabled,
   &.disabled {

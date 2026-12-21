@@ -1895,20 +1895,20 @@
           }
         },
         "tonal-container-color": {
-          "$value": "{ui.sys.color-secondary-container}",
+          "$value": "{ui.sys.color-secondary}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-secondary-container)"
+              "css": "var(--ui-color-secondary)"
             }
           }
         },
         "tonal-label-color": {
-          "$value": "{ui.sys.color-on-secondary-container}",
+          "$value": "{ui.sys.color-on-secondary}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-on-secondary-container)"
+              "css": "var(--ui-color-on-secondary)"
             }
           }
         },
@@ -1931,11 +1931,11 @@
           }
         },
         "outlined-outline-color": {
-          "$value": "{ui.sys.color-border}",
+          "$value": "{ui.sys.color-accent}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-border)"
+              "css": "var(--ui-color-accent)"
             }
           }
         },
@@ -2074,20 +2074,15 @@
           }
         },
         "height-xs": {
-          "$value": "{ui.sys.control-height-sm}",
           "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-control-height-sm)"
-            }
-          }
+          "$value": "2rem"
         },
         "padding-inline-xs": {
-          "$value": "{ui.sys.space-3}",
+          "$value": "{ui.sys.space-4}",
           "$type": "dimension",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-space-3)"
+              "css": "var(--ui-space-4)"
             }
           }
         },
@@ -3147,11 +3142,11 @@
           "$value": "1rem"
         },
         "filled-container-color": {
-          "$value": "{ui.sys.color-surface-highest}",
+          "$value": "{ui.sys.color-surface-low}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-surface-highest)"
+              "css": "var(--ui-color-surface-low)"
             }
           }
         }
@@ -3835,13 +3830,8 @@
           }
         },
         "padding-block": {
-          "$value": "{ui.sys.space-3}",
           "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-space-3)"
-            }
-          }
+          "$value": "0.65625rem"
         },
         "indicator-width-focus": {
           "$value": "{ui.sys.stroke-thick}",
@@ -4857,11 +4847,11 @@
           }
         },
         "padding-inline": {
-          "$value": "{ui.sys.space-4}",
+          "$value": "{ui.sys.space-2}",
           "$type": "dimension",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-space-4)"
+              "css": "var(--ui-space-2)"
             }
           }
         },
@@ -4879,11 +4869,11 @@
           "$value": "1.25rem"
         },
         "label-color": {
-          "$value": "{ui.sys.color-text}",
+          "$value": "{ui.sys.color-on-secondary-container}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-text)"
+              "css": "var(--ui-color-on-secondary-container)"
             }
           }
         },
@@ -4897,20 +4887,20 @@
           }
         },
         "selected-container-color": {
-          "$value": "{ui.sys.color-secondary-container}",
+          "$value": "{ui.sys.color-text}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-secondary-container)"
+              "css": "var(--ui-color-text)"
             }
           }
         },
         "selected-label-color": {
-          "$value": "{ui.sys.color-on-secondary-container}",
+          "$value": "{ui.sys.color-on-inverse-surface}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-on-secondary-container)"
+              "css": "var(--ui-color-on-inverse-surface)"
             }
           }
         },

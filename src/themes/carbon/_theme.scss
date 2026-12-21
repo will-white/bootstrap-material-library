@@ -52,7 +52,7 @@ $colors: (
   // Light: $notification-background-info (blue-10), where the accent reads
   // at 4.5:1; $highlight blue-20 holds it to 3.8:1 (AA).
   "color-accent-container": -s(#edf5ff, #001d6c), // / g100 $highlight
-  "color-on-accent-container": -s(#002d9c, #d0e2ff), // blue-80 / blue-20 (~)
+  "color-on-accent-container": -s(#002d9c, #d0e2ff), // blue-80 (~) / g100 $tag-color-blue
   "color-secondary": -hc(#393939, #c6c6c6, #262626, #e0e0e0), // $button-secondary; dark AA $text-secondary
   "color-on-secondary": -s(#ffffff, #161616),
   "color-secondary-container": -s(#e0e0e0, #393939), // $layer-accent-01, $layer-selected-01
@@ -76,14 +76,14 @@ $colors: (
   "color-on-success-container": -s(#0e6027, #a7f0ba), // $tag-color-green
   "color-warning": -s(#8e6a00, #f1c21b), // AA yellow-60 / $support-warning
   "color-on-warning": -s(#ffffff, #161616),
-  "color-warning-container": -s(#fcf4d6, #483700), // yellow-10 / yellow-80 (~)
+  "color-warning-container": -s(#fcf4d6, #483700), // $notification-background-warning / yellow-80 (~)
   "color-on-warning-container": -s(#483700, #fddc69), // yellow-80 / yellow-20 (~)
   "color-info": -s(#0043ce, #4589ff), // $support-info
   "color-on-info": -s(#ffffff, #161616),
   "color-info-container": -s(#bae6ff, #00539a), // $tag-background-cyan
   "color-on-info-container": -s(#00539a, #bae6ff), // $tag-color-cyan
   // Surfaces: $background, $layer-01, $layer-hover-01, $layer-accent-01
-  // (white); $background, $layer-01, $layer-02, $layer-03 (g100).
+  // (white); $background, $layer-01, $layer-02, $layer-accent-01 (g100).
   "color-surface": -s(#ffffff, #161616),
   "color-surface-dim": -s(#f4f4f4, #161616),
   "color-surface-bright": -s(#ffffff, #393939),

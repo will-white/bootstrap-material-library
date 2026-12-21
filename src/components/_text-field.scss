@@ -197,6 +197,15 @@ $tokens: (
   display: block;
   inline-size: 100%;
   @include m.control-min-height(-height());
+  // A single-line control is exactly the field's height, which the browser
+  // centres its value in: a theme's padding and line height set the least
+  // room around the value, never a taller box than the field-height token
+  // says. Textareas and list boxes keep growing with their content.
+  &:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+    block-size: calc(
+      #{-height()} + #{t.role("density")} * #{t.role("density-step")}
+    );
+  }
   padding-inline-start: #{-slot-start()};
   padding-inline-end: #{-slot-end()};
   color: var(--_content);
@@ -428,6 +437,9 @@ $-defaults: (
 
 @mixin input($variant) {
   @if $variant == "filled" {
+    // Its value sits below the room a label takes, so a bare filled control
+    // is as tall as a filled field.
+    @include filled-height;
     @include input-filled;
   } @else if $variant == "underlined" {
     @include input-filled($centred: true);

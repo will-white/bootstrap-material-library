@@ -170,17 +170,24 @@ $layout: map.merge(neutral.$layout, (
   "control-height-lg": 2.5rem, // large: 40px
   "icon-size": 1.25rem, // Fluent System Icons, 20 regular
   "icon-size-small": 1rem,
-  "opacity-scrim": 40%, // $colorBackgroundOverlay (dark .5, ~)
+  "opacity-scrim": (light: 40%, dark: 50%), // $colorBackgroundOverlay
 ));
 
-// $shadow2 ... $shadow64 (light alphas; the dark theme doubles them, ~).
+// $shadow2 ... $shadow64, light and dark (webDarkTheme doubles the alphas).
+@function -shadow($ambient, $y, $blur) {
+  @return (
+    light: (0 0 $ambient rgb(0 0 0 / 0.12), 0 $y $blur rgb(0 0 0 / 0.14)),
+    dark: (0 0 $ambient rgb(0 0 0 / 0.24), 0 $y $blur rgb(0 0 0 / 0.28)),
+  );
+}
+
 $elevation: (
   "elevation-0": none,
-  "elevation-1": (0 0 2px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.14)), // $shadow2
-  "elevation-2": (0 0 2px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.14)), // $shadow4: cards
-  "elevation-3": (0 0 2px rgb(0 0 0 / 0.12), 0 8px 16px rgb(0 0 0 / 0.14)), // $shadow16: menus, popovers
-  "elevation-4": (0 0 8px rgb(0 0 0 / 0.12), 0 14px 28px rgb(0 0 0 / 0.14)), // $shadow28
-  "elevation-5": (0 0 8px rgb(0 0 0 / 0.12), 0 32px 64px rgb(0 0 0 / 0.14)), // $shadow64: dialogs
+  "elevation-1": -shadow(2px, 1px, 2px), // $shadow2
+  "elevation-2": -shadow(2px, 2px, 4px), // $shadow4: cards
+  "elevation-3": -shadow(2px, 8px, 16px), // $shadow16: menus, popovers
+  "elevation-4": -shadow(8px, 14px, 28px), // $shadow28
+  "elevation-5": -shadow(8px, 32px, 64px), // $shadow64: dialogs
   "elevation-tint-1": 0%,
   "elevation-tint-2": 0%,
   "elevation-tint-3": 0%,

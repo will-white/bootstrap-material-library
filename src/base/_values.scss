@@ -13,6 +13,9 @@
 //     under prefers-color-scheme: dark unless [data-theme="light"] is set;
 //   - tier 2: light-dark() pairs, so color-scheme -- and with it
 //     [data-theme="light" | "dark"] on any subtree -- picks the side;
+//     light-dark() takes colours only, so a role whose scheme values are
+//     not colours (a shadow, an opacity) follows [data-theme] and
+//     [data-bs-theme] by selector instead;
 //   - contrast: the -high variants under prefers-contrast: more, and
 //     [data-contrast="standard" | "medium" | "high"] on any subtree forces a
 //     level. A theme without a -high variant for a role keeps its standard
@@ -47,6 +50,24 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
   @return map.get($value, $scheme);
 }
 
+// light-dark() takes colours only. A role whose scheme values are something
+// else (a shadow list, an opacity) cannot be paired that way.
+@function -colour-pair($value, $level) {
+  @return meta.type-of(-pick($value, "light", $level)) == "color" and
+    meta.type-of(-pick($value, "dark", $level)) == "color";
+}
+
+// Schemed roles light-dark() cannot carry, and whose sides differ.
+@function -uncoloured($roles) {
+  $out: ();
+  @each $name, $value in $roles {
+    @if not -colour-pair($value, "standard") and -pick($value, "light") != -pick($value, "dark") {
+      $out: map.set($out, $name, $value);
+    }
+  }
+  @return $out;
+}
+
 @function -varies($value, $level) {
   @return -is-variants($value) and
     (map.has-key($value, "light-#{$level}") or map.has-key($value, "dark-#{$level}"));
@@ -62,7 +83,7 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
 
 @mixin -declare-paired($roles, $level, $only-varying: false) {
   @each $name, $value in $roles {
-    @if -is-variants($value) and (not $only-varying or -varies($value, $level)) {
+    @if -is-variants($value) and -colour-pair($value, $level) and (not $only-varying or -varies($value, $level)) {
       $l: -pick($value, "light", $level);
       $d: -pick($value, "dark", $level);
       @if $l != $d {
@@ -148,6 +169,19 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
   @supports (color: light-dark(#000, #fff)) {
     :root {
       @include -declare-paired($schemed, "standard");
+    }
+  }
+  // Roles light-dark() cannot carry follow a forced scheme by selector, in
+  // every browser, on the root or any subtree.
+  $uncoloured: -uncoloured($schemed);
+  @if list.length(map.keys($uncoloured)) > 0 {
+    [data-theme="light"],
+    [data-bs-theme="light"] {
+      @include -declare($uncoloured, "light", "standard");
+    }
+    [data-theme="dark"],
+    [data-bs-theme="dark"] {
+      @include -declare($uncoloured, "dark", "standard");
     }
   }
 

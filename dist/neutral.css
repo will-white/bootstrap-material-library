@@ -4121,6 +4121,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .form-control:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .form-control {
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -4175,7 +4180,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block: var(--ui-field-padding-block, 0.4375rem);
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -4224,6 +4229,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .form-control-plaintext:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .form-control-plaintext {
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -4278,10 +4288,10 @@
       padding-inline: var(--ui-space-none);
     }
     .form-control-sm {
-      min-block-size: calc(var(--ui-field-height, 2.5rem) + var(--ui-density) * var(--ui-density-step) - var(--ui-space-2));
+      --_h: calc(var(--ui-field-height, 2.5rem) - var(--ui-space-2));
     }
     .form-control-lg {
-      min-block-size: calc(var(--ui-field-height, 2.5rem) + var(--ui-density) * var(--ui-density-step) + var(--ui-space-2));
+      --_h: calc(var(--ui-field-height, 2.5rem) + var(--ui-space-2));
     }
     .form-control[type=file] {
       overflow: hidden;
@@ -4323,6 +4333,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .form-select:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .form-select {
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -4377,7 +4392,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block: var(--ui-field-padding-block, 0.4375rem);
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -4565,10 +4580,10 @@
       padding-block: var(--ui-space-1);
     }
     .form-select-sm {
-      min-block-size: calc(var(--ui-field-height, 2.5rem) + var(--ui-density) * var(--ui-density-step) - var(--ui-space-2));
+      --_h: calc(var(--ui-field-height, 2.5rem) - var(--ui-space-2));
     }
     .form-select-lg {
-      min-block-size: calc(var(--ui-field-height, 2.5rem) + var(--ui-density) * var(--ui-density-step) + var(--ui-space-2));
+      --_h: calc(var(--ui-field-height, 2.5rem) + var(--ui-space-2));
     }
     .form-check {
       display: flex;
@@ -12106,6 +12121,19 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    input[type=date].ui-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=time].ui-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=datetime-local].ui-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=month].ui-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))),
+    input[type=week].ui-datetime:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    input[type=date].ui-datetime,
+    input[type=time].ui-datetime,
+    input[type=datetime-local].ui-datetime,
+    input[type=month].ui-datetime,
+    input[type=week].ui-datetime {
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -12192,7 +12220,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block: var(--ui-field-padding-block, 0.4375rem);
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -12278,6 +12306,7 @@
     input[type=datetime-local].ui-datetime--filled,
     input[type=month].ui-datetime--filled,
     input[type=week].ui-datetime--filled {
+      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
@@ -12369,6 +12398,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .ui-field__input:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    .ui-field__input {
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -12445,6 +12479,7 @@
       --_affix-end: var(--ui-field-affix-size, var(--ui-space-5));
     }
     .ui-field--filled .ui-field__input {
+      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));
@@ -12495,7 +12530,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block: var(--ui-field-padding-block, 0.4375rem);
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -12672,7 +12707,7 @@
     }
     .ui-field--outlined .ui-field__prefix,
     .ui-field--outlined .ui-field__suffix {
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block: var(--ui-field-padding-block, 0.4375rem);
     }
     .ui-field__counter {
       display: block;
@@ -12853,6 +12888,11 @@
       display: block;
       inline-size: 100%;
       min-height: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    select.ui-select:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
+      block-size: calc(var(--_h, var(--ui-field-height, 2.5rem)) + var(--ui-density) * var(--ui-density-step));
+    }
+    select.ui-select {
       padding-inline-start: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-start, 0px)) + var(--_affix-start, 0px));
       padding-inline-end: calc(max(var(--ui-field-padding-inline, var(--ui-space-4)), var(--_icon-end, 0px)) + var(--_affix-end, 0px));
       color: var(--_content);
@@ -12907,7 +12947,7 @@
       background-color: transparent;
       border: var(--ui-field-outline-width, var(--ui-stroke-hairline)) solid var(--_indicator);
       border-radius: var(--ui-field-shape, var(--ui-radius-xs));
-      padding-block: var(--ui-field-padding-block, var(--ui-space-3));
+      padding-block: var(--ui-field-padding-block, 0.4375rem);
       box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
     }
     @media (hover: hover) {
@@ -13095,6 +13135,7 @@
       padding-block: var(--ui-space-1);
     }
     select.ui-select--filled {
+      --_h: var(--ui-field-filled-height, 3.25rem);
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-text-muted));
       --_indicator-grow: 0px;
       background-color: var(--ui-field-container-color, var(--ui-color-surface-highest));

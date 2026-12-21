@@ -16,11 +16,22 @@
 $-square: -r("radius-none");
 
 $tokens: (
-  // Buttons: .cds--btn is $size-large (48px) by default, padded 15px at the
-  // start (Carbon leaves 63px at the end for an icon; the base pads both
-  // sides alike, ~).
+  // Buttons: .cds--btn is $size-large (48px) by default, its label at the
+  // start, 16px in, with 64px left at the end for an icon (15px and 63px
+  // padding inside a 1px border). Ghost buttons pad 16px both sides.
+  // Primary, secondary, tertiary and ghost are the filled, tonal, outlined
+  // and text variants: $button-secondary fills the tonal one and
+  // $button-tertiary outlines the outlined one.
   "btn-height": fn.rem(48),
   "btn-padding-inline": -r("space-4"),
+  "btn-padding-inline-end": fn.rem(64),
+  "btn-height-xs": fn.rem(32), // size="sm": $size-small, the same 16px start
+  "btn-padding-inline-xs": -r("space-4"),
+  "btn-label-align": start,
+  "btn-text-padding-inline": -r("space-4"),
+  "btn-tonal-container-color": -r("color-secondary"),
+  "btn-tonal-label-color": -r("color-on-secondary"),
+  "btn-outlined-outline-color": -r("color-accent"),
   "icon-btn-size": fn.rem(40), // icon-only button, md
   "icon-btn-shape": $-square,
   "button-group-shape": $-square,
@@ -54,6 +65,8 @@ $tokens: (
   // $border-strong-01 bottom border, square corners (the outlined variant
   // draws the same field; the "filled" anatomy).
   "field-height": fn.rem(40),
+  // .cds--text-input centres a 18px line in 40px over a 1px bottom border.
+  "field-padding-block": fn.rem(10.5), // (40 - 18 line - 1 border) / 2
   "field-filled-height": fn.rem(48), // $size-large (text input lg); the floated label fits above the value
   "field-shape": $-square,
   "field-padding-inline": -r("space-4"),
@@ -80,9 +93,20 @@ $tokens: (
   "loading-indicator-container-shape": $-square,
   "progress-bootstrap-shape": $-square,
   "card-padding": fn.rem(16), // .cds--tile padding: $spacing-05
-  // Tags are Carbon's chips: pill-shaped, 24px ($size-xs ~).
+  "card-filled-container-color": -r("color-surface-low"), // .cds--tile: $layer-01
+  // Tags are Carbon's chips: 24px pills ($size-xs ~) filled with
+  // $tag-background-gray (dark ~: the secondary container #393939, g100
+  // has #525252), no border, label-01 text 8px from each end. A
+  // selected tag is $layer-selected-inverse with $text-inverse.
   "chip-shape": -r("radius-full"),
   "chip-height": fn.rem(24),
+  "chip-padding-inline": -r("space-2"),
+  "chip-outline-width": 0px,
+  "chip-container-color": -r("color-secondary-container"),
+  "chip-label-color": -r("color-on-secondary-container"), // $tag-color-gray, paired with its fill
+  "chip-label-typescale": "label-medium",
+  "chip-selected-container-color": -r("color-text"),
+  "chip-selected-label-color": -r("color-on-inverse-surface"),
 
   // Overlays: the modal is $layer-01 with $spacing-05 padding, 48rem wide
   // at most (~ md modal); tooltips 18rem wide, shown after 100ms

@@ -64,6 +64,7 @@ $tokens: (
 
   // Fields and lists.
   "field-height": fn.rem(36), // ~ rounded text field
+  "field-padding-block": fn.rem(6), // (36 - 22 line - 2 border) / 2
   "field-filled-height": fn.rem(52), // ~ iOS has no floating label; room above the value for it
   "dialog-enter-scale": 1.1, // ~ alerts settle from a slightly larger size [HIG-alerts]
   "field-shape": -r("radius-md"),

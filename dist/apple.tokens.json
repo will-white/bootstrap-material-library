@@ -3712,13 +3712,8 @@
           }
         },
         "padding-block": {
-          "$value": "{ui.sys.space-3}",
           "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-space-3)"
-            }
-          }
+          "$value": "0.375rem"
         },
         "outline-width-focus": {
           "$value": "{ui.sys.stroke-heavy}",

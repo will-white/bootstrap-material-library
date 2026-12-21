@@ -85,7 +85,29 @@ minimum and maximum, the motion patterns' travel and scales):
 `components` map; there is no base default.
 
 Theme choices that are not public API -- the elevation a filled button lifts
-to on hover -- are read with `m.choice(name)` and emitted as-is.
+to on hover -- are read with `m.choice(name)` and emitted as-is. A theme that
+makes no choice gets the base's own rule, and ships nothing extra:
+
+| Choice | Effect | Used by |
+|---|---|---|
+| `btn-label-align` | the button's label alignment (`start`), instead of centred | Carbon |
+| `btn-padding-inline-end` | room kept at a button's end for a trailing icon | Carbon (64px) |
+| `btn-text-padding-inline` | the text button's inline padding, instead of `space-3` | Carbon |
+| `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
+| `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
+| `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
+
+### Field heights
+
+`field-height` is the height of every single-line control -- `.form-control`,
+`.form-select`, `.<p>-select`, `.<p>-datetime`, an outlined field -- whatever
+its padding and line height add up to: the browser centres the value in it.
+A filled field and a bare filled control take `field-filled-height`, so the
+value clears the room a label takes. Textareas and list boxes grow with their
+content from the same minimum. Give `field-padding-block` as
+`(field-height - line height - borders) / 2` all the same: a select draws
+its value from the top of its content box, so a padding that leaves less
+room than the line sets it low.
 
 Design-system flourishes are constants too, and a theme that does not give
 them gets a plainer form of the same component rather than Material's:

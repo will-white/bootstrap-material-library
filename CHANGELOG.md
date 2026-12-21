@@ -50,8 +50,10 @@ from the same components.
 - Test suites: `static` (the base names no design system's values, and every
   custom property used without a fallback is declared), `motion` (the
   animation rules, on every theme), `a11y`, `anatomy`, `likeness` (the
-  Bootstrap theme against stock Bootstrap 5.3), `package` (the exports)
-  and `core` (the core builds).
+  Bootstrap theme against stock Bootstrap 5.3, and the Carbon theme against
+  `@carbon/styles` in white and g100), `sources` (the Fluent 2 and Carbon
+  themes' values against their published token packages), `package` (the
+  exports) and `core` (the core builds).
 - A CI workflow builds, checks that the committed `dist/` is current, and
   runs `npm test` with the fonts the geometry suites expect
   (`test/fixtures/fonts/`).
@@ -72,6 +74,25 @@ from the same components.
 - `.form-floating` takes the filled field's height.
 
 ### Fixed
+
+- Single-line controls are exactly their theme's `field-height`. Padding
+  and line height used to push them taller: Neutral's 40px controls drew
+  50px, Apple's 36px 48px, Carbon's 40px 43px, and date inputs and bare
+  filled selects overshot in every theme. Neutral, Apple and Carbon now give
+  `field-padding-block` to match, so selects centre their value.
+- Bootstrap's `.form-control-sm`/`-lg` and `.form-select-sm`/`-lg` re-point
+  the field height, so their minimum and their single-line height agree.
+- The Carbon theme follows `@carbon/styles` where it did not: buttons set
+  their label at the start with 64px kept at the end, ghost and small
+  buttons pad 16px, secondary buttons fill with `$button-secondary`,
+  tertiary buttons outline in `$button-tertiary`, chips draw as Carbon's
+  gray tags, and filled cards are tiles on `$layer-01`.
+- Fluent 2's dark shadows and scrim are its published dark values
+  (`$shadow*` at doubled alphas, `$colorBackgroundOverlay` 50%), where the
+  light ones were used in both schemes. Non-colour roles that differ by
+  scheme now follow `[data-theme]`/`[data-bs-theme]` by selector, since
+  `light-dark()` takes only colours.
+- Source comments in the Carbon theme now name the tokens its values are.
 
 - The broken `.m3-bg-*-container-container` utility classes are no longer
   emitted.

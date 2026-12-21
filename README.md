@@ -1848,7 +1848,7 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 
 ### Tests
 
-`npm test` runs seventeen suites against the built CSS. The ones below check
+`npm test` runs eighteen suites against the built CSS. The ones below check
 Material; the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
@@ -1961,8 +1961,17 @@ Across the themes:
   up with the markup it decorates: a sliding segmented thumb sits under the
   checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span
   the dialog, and round slider handles are clipped to a circle.
-- **likeness** (`test/likeness.js`): the Bootstrap theme against stock
-  Bootstrap 5.3, element by element, within 1px.
+- **likeness** (`test/likeness.js`): a theme against its design system's own
+  published CSS, element by element, within 1px and a small colour distance:
+  the Bootstrap theme against stock Bootstrap 5.3, and the Carbon theme
+  against `@carbon/styles` (compiled from its Sass) in white and g100.
+  Deviations (AA, or no equivalent) are listed with their reason.
+- **sources** (`test/sources.js`, no browser): the Fluent 2 and Carbon
+  themes' values against `@fluentui/tokens` and `@carbon/themes`,
+  `@carbon/colors`, `@carbon/type`, `@carbon/motion` and `@carbon/layout`:
+  each colour role names its token per scheme (or the palette step an `AA`
+  or `~` value uses), and the type ramp, motion, spacing, sizes, radii and
+  shadows are checked against theirs.
 - **package** (`test/package.js`): every theme and its core build resolve
   through the package `exports` from a simulated install, every export
   target is in the tarball, and `@use "pkg:m3x/themes/<name>" with (...)`
