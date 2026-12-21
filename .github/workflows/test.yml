@@ -1,0 +1,38 @@
+# Builds every theme and runs every suite on each push and pull request.
+#
+# The suites compare rendered geometry with recorded baselines, so the runner
+# gets the same fonts as the machine that recorded them: Inter, preferred for
+# sans-serif and the system-font names (test/fixtures/fonts), and Liberation
+# for Helvetica and Arial.
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-inter fonts-liberation fonts-dejavu-core
+          sudo cp test/fixtures/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
+          fc-cache -f
+          fc-match sans-serif
+      - run: npm ci
+      - name: Chromium
+        run: npx playwright-core install --with-deps chromium
+      - run: npm run build
+      - name: Committed build is current
+        run: git diff --exit-code --stat -- dist ':!dist/*.map'
+      - run: npm test
