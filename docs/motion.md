@@ -49,7 +49,7 @@ Each theme's values, with their sources in its `_theme.scss`:
 | `loop` | 1.2s linear | 1s linear | 1.5s linear | 0.75s linear | 690ms linear |
 
 Fluent 2's dialog scales from 0.85 over 250ms (decelerateMid in,
-accelerateMin out) and its menus and popovers fade and slide in over 400ms
+accelerateMin out; full-screen dialogs rise) and its menus and popovers fade and slide in over 400ms
 with no exit; a select's listbox, which has no motion in Fluent, takes the
 plain enter and exit roles. Bootstrap's tooltips and popovers fade on `$transition-fade`
 both ways, its switch knob moves on `$form-switch-transition`, its floating
