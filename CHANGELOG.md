@@ -53,7 +53,12 @@ from the same components.
   Bootstrap theme against stock Bootstrap 5.3, and the Carbon theme against
   `@carbon/styles` in white and g100), `sources` (the Fluent 2 and Carbon
   themes' values against their published token packages), `package` (the
-  exports) and `core` (the core builds).
+  exports), `core` (the core builds) and `checklist` (every theme is
+  registered, built, sourced, labelled and documented).
+- `node scripts/new-theme.js <name> ["Title"]` scaffolds a theme built on
+  Neutral that compiles straight away, registers it with the build and the
+  tests, and lists the remaining steps; `test/checklist.js` names any it
+  misses.
 - A CI workflow builds, checks that the committed `dist/` is current, and
   runs `npm test` with the fonts the geometry suites expect
   (`test/fixtures/fonts/`).

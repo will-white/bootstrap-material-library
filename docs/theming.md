@@ -329,14 +329,26 @@ package: M3's token modules and shape library now live in
 5. `[data-theme]`, `[data-contrast]` and the density role work the same way
    (see *Settings, not themes*).
 
-**Writing your own theme.** Start from one of the themes built on Neutral
-(Bootstrap's is the shortest): set every role in `_theme.scss`, list only the
-component values that differ in `_components.scss`, and hand the map to
-`neutral.extend(...)`. Register the theme in `scripts/build.js` and
-`test/lib/themes.js`; `npm test` then runs every suite on it. Pick anatomy
-variants in the theme map's `anatomy` key (add a variant to the component
-for a shape the base lacks), and record any motion your design system
-specifies against the rules as an exception in `docs/motion.md`.
+**Writing your own theme.**
+
+```bash
+node scripts/new-theme.js acme "Acme"
+```
+
+This writes `src/themes/acme/` (`_theme.scss`, `_components.scss`,
+`_select.scss`, `index.scss`, `core.scss`), a theme built on Neutral that
+compiles at once with a copy of Neutral's values, and registers it in
+`scripts/build.js` and `test/lib/themes.js` (add `unofficial: true` there
+for an interpretation of someone else's design system). Then set every role
+in `_theme.scss` with its source, list only the component values that
+differ in `_components.scss`, pick anatomy variants in the `anatomy` map (add
+a variant to the component for a shape the base lacks), and record any
+motion your design system specifies against the rules as an exception in
+`docs/motion.md`. `npm test` runs every suite on the new theme, and
+`test/checklist.js` names whatever it still lacks: a Sources header, the
+demo option and THEMES entry, the README entries, a mention in
+`docs/motion.md`, the light and dark screenshots (`node
+scripts/screenshots.js`) and its builds in `dist/`.
 
 ## Decisions
 

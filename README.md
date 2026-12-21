@@ -109,7 +109,8 @@ Sizes, minified and gzipped:
 
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
 anatomy variants), how a theme supplies values, migration from Material to
-another theme, and writing your own; [docs/motion.md](docs/motion.md) covers
+another theme, and writing your own (`node scripts/new-theme.js <name>`
+scaffolds one); [docs/motion.md](docs/motion.md) covers
 the motion rules and each theme's recorded exceptions.
 
 ---
@@ -1980,6 +1981,12 @@ Across the themes:
   no class name stock Bootstrap defines (bar the state classes components
   read), keeps the layer order, and paints every library element of the
   fixture exactly as the full build does, in light and dark.
+- **checklist** (`test/checklist.js`, no browser): every directory in
+  `src/themes` is built and tested, and each theme has its core entry, its
+  `dist/` files, a Sources header (and an UNOFFICIAL notice where it is
+  one), a demo option and entry, README and `docs/motion.md` mentions and
+  light and dark screenshots. It also compiles a theme from
+  `scripts/new-theme.js`.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`), checks that the committed

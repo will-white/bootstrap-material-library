@@ -7,18 +7,21 @@
 //   material  true for the theme that speaks M3's own token vocabulary
 //   target    the design system's minimum touch target in CSS px, where it
 //             asks for more than WCAG's 24 (test/a11y.js)
+//   title     the name the README, the demo and docs/motion.md use
+//   unofficial  an interpretation of someone else's design system: its
+//             _theme.scss, the demo and the README say so (test/checklist.js)
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '../..');
 
 const THEMES = [
-  { name: 'material', file: 'm3x.css', prefix: 'm3', material: true },
-  { name: 'neutral', file: 'neutral.css', prefix: 'ui' },
-  { name: 'apple', file: 'apple.css', prefix: 'ui', target: 44 }, // HIG: 44x44pt
-  { name: 'bootstrap', file: 'bootstrap.css', prefix: 'ui' },
-  { name: 'carbon', file: 'carbon.css', prefix: 'ui' },
-  { name: 'fluent', file: 'fluent.css', prefix: 'ui' },
+  { name: 'material', title: 'Material', file: 'm3x.css', prefix: 'm3', material: true },
+  { name: 'neutral', title: 'Neutral', file: 'neutral.css', prefix: 'ui' },
+  { name: 'apple', title: 'Apple', file: 'apple.css', prefix: 'ui', target: 44, unofficial: true }, // HIG: 44x44pt
+  { name: 'bootstrap', title: 'Bootstrap', file: 'bootstrap.css', prefix: 'ui', unofficial: true },
+  { name: 'carbon', title: 'Carbon', file: 'carbon.css', prefix: 'ui', unofficial: true },
+  { name: 'fluent', title: 'Fluent 2', file: 'fluent.css', prefix: 'ui', unofficial: true },
 ];
 
 // Only themes whose stylesheet has been built (npm run build).
