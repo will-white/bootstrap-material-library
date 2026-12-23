@@ -1,4 +1,7 @@
 # Builds every theme and runs every suite on each push and pull request.
+# When a push to main passes, the tag job tags it with package.json's
+# version (v1.1.0) and makes a GitHub release from that version's CHANGELOG
+# section, unless the tag already exists: bump the version to release.
 #
 # The suites compare rendered geometry with recorded baselines, so the runner
 # gets the same fonts as the machine that recorded them: Inter, preferred for
@@ -45,3 +48,35 @@ jobs:
       - name: Committed build is current
         run: git diff --exit-code --stat -- dist ':!dist/*.map'
       - run: npm test
+
+  tag:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag and release the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists; nothing to release"
+            exit 0
+          fi
+          # The release notes are the CHANGELOG section headed "## <version>".
+          awk -v v="## $version" '$0 == v {on=1; next} on && /^## / {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::CHANGELOG.md has no '## $version' section"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "m3x $version" "$GITHUB_SHA"
+          git push origin "$tag"
+          gh release create "$tag" --verify-tag --title "$version" --notes-file "$RUNNER_TEMP/notes.md"

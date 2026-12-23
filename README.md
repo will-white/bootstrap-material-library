@@ -1990,7 +1990,10 @@ Across the themes:
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`), checks that the committed
-`dist/` matches a fresh build, and runs `npm test`.
+`dist/` matches a fresh build, and runs `npm test`. When a push to `main`
+passes, it tags the commit `v<version>` from `package.json` and makes a
+GitHub release from that version's CHANGELOG section, unless the tag
+exists; bumping the version is the release step.
 
 Chromium comes from `CHROME_PATH`, `npx playwright-core install chromium`, or
 a `PLAYWRIGHT_BROWSERS_PATH` directory, in that order.
