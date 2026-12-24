@@ -132,9 +132,19 @@ $-all-roles: list.join(map.keys($sys-roles), map.keys($extended-roles));
 
 // --- tier 2: light-dark() ---------------------------------------------------
 
+// The roles are registered <color>, so a light-dark() value is resolved to
+// one colour where it is DECLARED and inherited resolved: declared on :root
+// alone, a [data-theme] or [data-bs-theme] subtree would inherit the page's
+// scheme. The same declarations are therefore applied on every element that
+// forces a scheme, where they resolve against that element's color-scheme.
+// The registration stays (theme transitions interpolate the typed roles);
+// only the selector grows.
+$-scopes: fn.scheme-scopes();
+
 @mixin tier2 {
   @supports (color: light-dark(#000, #fff)) {
-    :root {
+    :root,
+    #{$-scopes} {
       @include -paired($-all-roles, config.$contrast);
     }
   }
@@ -208,13 +218,19 @@ $-all-roles: list.join(map.keys($sys-roles), map.keys($extended-roles));
     @include -static-level('[data-contrast="#{$level}"]', $varying, $level);
   }
 
-  // tier 2
+  // tier 2. A forced scheme restates the roles at the build's level (tier2
+  // above), so the level an ancestor asks for is restated on it too: the OS
+  // preference on every scope, a forced level on the scopes inside it (one
+  // attribute more specific than the scope's own restatement and the OS
+  // block). The level's own selector stays last in its list, where
+  // test/contrast.js finds the block.
   @supports (color: light-dark(#000, #fff)) {
     @media (prefers-contrast: more) {
-      @include -paired-level(":root", $high, "high");
+      @include -paired-level(":root, #{$-scopes}", $high, "high");
     }
     @each $level in map.keys(contrast.$levels) {
-      @include -paired-level('[data-contrast="#{$level}"]', $varying, $level);
+      $at: '[data-contrast="#{$level}"]';
+      @include -paired-level("#{$at} :is(#{$-scopes}), #{$at}", $varying, $level);
     }
   }
 }

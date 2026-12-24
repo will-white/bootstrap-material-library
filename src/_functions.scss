@@ -21,6 +21,30 @@
   @return string.unquote($str);
 }
 
+// The selectors that force a colour scheme on an element and everything
+// inside it: [data-theme], Bootstrap 5.3's [data-bs-theme], and -- with the
+// Bootstrap layer -- the navbar classes it deprecated in their favour:
+// .navbar-dark, which 5.3 still ships as `.navbar-dark,
+// .navbar[data-bs-theme="dark"]`, and .navbar-light ("for light background
+// colors", a no-op since 5.2 because the light scheme was the only one).
+// $scheme is light, dark, or null for both. Every rule that has to follow a
+// forced scheme on a subtree, not only on the root, is emitted for these.
+@function scheme-scopes($scheme: null) {
+  $light: '[data-theme="light"], [data-bs-theme="light"]';
+  $dark: '[data-theme="dark"], [data-bs-theme="dark"]';
+  @if config.$enable-bootstrap-compat {
+    $light: "#{$light}, .navbar-light";
+    $dark: "#{$dark}, .navbar-dark";
+  }
+  @if $scheme == light {
+    @return $light;
+  }
+  @if $scheme == dark {
+    @return $dark;
+  }
+  @return "#{$light}, #{$dark}";
+}
+
 // px number -> rem, using the configured root font size.
 @function rem($px) {
   @return math.div($px, config.$root-font-size) * 1rem;

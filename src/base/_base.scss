@@ -6,8 +6,38 @@
 // ============================================================================
 
 @use "../config" as c;
+@use "../functions" as fn;
 @use "../mixins" as m;
 @use "theme" as t;
+
+// A forced scheme on a subtree ([data-theme], [data-bs-theme]): the element
+// paints what the root gives the page in that scheme -- its surface, text
+// colour, accent and scrollbars -- since those are set on the root and
+// inherited already resolved to the page's scheme. Emitted in the tokens
+// layer (the build includes it after the theme's tokens), so every library
+// layer above still owns its components' paint; the root itself is left to
+// the rules below.
+@mixin scheme-scopes {
+  :where(#{fn.scheme-scopes()}):where(:not(:root)) {
+    background-color: #{t.role("color-surface")};
+    color: #{t.role("color-text")};
+    accent-color: #{t.role("color-accent")};
+    scrollbar-color: #{t.role("color-border")}
+      #{t.role("color-surface-container")};
+  }
+}
+
+// The switch itself, again in the utilities layer: component chrome owns its
+// box with `color-scheme: inherit` (mixins: own-box), which a tokens-layer
+// switch on the same element would lose to. Nothing else sets color-scheme.
+@mixin scheme-switch {
+  #{fn.scheme-scopes(light)} {
+    color-scheme: light;
+  }
+  #{fn.scheme-scopes(dark)} {
+    color-scheme: dark;
+  }
+}
 
 @mixin styles {
   :root {

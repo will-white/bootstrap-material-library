@@ -280,7 +280,14 @@ theme:
   preference. `[data-theme]` always means the colour scheme, never the design
   theme. Non-Material themes emit their colour roles as `light-dark()` pairs
   with a static light/dark fallback for older browsers, mirroring Material's
-  tiers.
+  tiers. On a subtree (and with Bootstrap's `[data-bs-theme]`), everything
+  inside paints as it does on a page in that scheme: the element takes the
+  page's surface, text colour and accent (`base.scheme-scopes`, in the
+  tokens layer), Material restates its `<color>`-registered roles there so
+  they resolve against the subtree's scheme, and a contrast level asked for
+  above it still applies. `fn.scheme-scopes()` is the selector list every
+  such rule is emitted for; `test/cascade.js` compares each fixture element
+  with the page in that scheme.
 - **Contrast**: `prefers-contrast: more`, or `[data-contrast="standard" |
   "medium" | "high"]` on any subtree. A theme gives `-high` variants for the
   roles that move; `medium` uses `-medium` variants where given.

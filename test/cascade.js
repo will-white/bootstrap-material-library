@@ -61,6 +61,10 @@ const page = (theme) => {
 
 <!-- a forced contrast subtree re-points the same roles -->
 <div data-contrast="high" id="hc"><button class="m3-btn m3-btn--filled" id="hcBtn">A</button></div>
+
+<!-- a forced scheme on a component's own root, and on its parent -->
+<div data-theme="dark"><div class="m3-card" id="schemeIn">c</div></div>
+<div class="m3-card" data-theme="dark" id="schemeOwn">c</div>
 ${ICON}
 </body></html>`, theme);
 };
@@ -68,8 +72,119 @@ ${ICON}
 async function run() {
   const failures = [];
   for (const theme of built()) {
-    const f = await runTheme(theme);
+    const f = [...(await runTheme(theme)), ...(await schemeSubtrees(theme))];
     failures.push(...f.map((x) => `${theme.name}: ${x}`));
+  }
+  return failures;
+}
+
+// --- a forced scheme on a subtree --------------------------------------------
+//
+// [data-theme="light" | "dark"] and Bootstrap's [data-bs-theme] work on any
+// element: everything inside one must paint exactly as it does when the page
+// itself is in that scheme. Two ways this broke while the root path stayed
+// correct: a role registered as <color> resolves its light-dark() where it
+// is declared, so a :root-only declaration reached the subtree already
+// resolved to the page's scheme (Material); and colour, accent-color and the
+// page background are set on the root and inherited as resolved colours, so
+// plain text kept the page's scheme on the subtree's surface (every theme).
+//
+// The one-of-everything fixture renders four ways and every element is
+// compared with the page whose own scheme matches: a light page with a dark
+// #sink (both attributes), and a dark page with a light one. The scoped
+// element itself must take the colour, accent and background the page's
+// root gives the body.
+const SCHEME_PROPS = [
+  'color', 'background-color', 'background-image', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'outline-color', 'box-shadow', 'text-decoration-color', 'caret-color', 'accent-color', 'fill', 'stroke',
+];
+
+function schemeSnapshot(PROPS) {
+  const read = (el, pseudo) => {
+    const cs = getComputedStyle(el, pseudo);
+    return PROPS.map((p) => cs.getPropertyValue(p));
+  };
+  const rows = [];
+  const sink = document.getElementById('sink');
+  let i = 0;
+  for (const el of sink.querySelectorAll('*')) {
+    const key = `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.') : ''}#${i++}`;
+    rows.push([key, read(el, null)]);
+    for (const ps of ['::before', '::after']) {
+      if (getComputedStyle(el, ps).content !== 'none') rows.push([key + ps, read(el, ps)]);
+    }
+  }
+  const body = getComputedStyle(document.body);
+  const own = getComputedStyle(sink);
+  return {
+    rows,
+    page: { color: body.color, accent: getComputedStyle(document.documentElement).accentColor, background: body.backgroundColor },
+    scope: { color: own.color, accent: own.accentColor, background: own.backgroundColor },
+  };
+}
+
+async function schemeSubtrees(theme) {
+  const fixture = require('fs').readFileSync(require('path').join(ROOT, 'test/fixtures/sink.html'), 'utf8');
+  const html = (attr) => adapt(fixture, theme)
+    .replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>')
+    .replace('<div id="sink">', `<div id="sink"${attr ? ' ' + attr : ''}>`);
+  const cases = [
+    { name: 'light page, [data-theme="dark"] subtree', os: 'light', attr: 'data-theme="dark"', like: 'dark' },
+    { name: 'light page, [data-bs-theme="dark"] subtree', os: 'light', attr: 'data-bs-theme="dark"', like: 'dark' },
+    { name: 'dark page, [data-theme="light"] subtree', os: 'dark', attr: 'data-theme="light"', like: 'light' },
+    { name: 'dark page, [data-bs-theme="light"] subtree', os: 'dark', attr: 'data-bs-theme="light"', like: 'light' },
+    // The OS asking for more contrast reaches into a forced scheme too.
+    { name: 'light page at prefers-contrast: more, [data-theme="dark"] subtree', os: 'light', contrast: 'more', attr: 'data-theme="dark"', like: 'dark-more' },
+  ];
+  const memory = { '/theme.css': css(theme), '/plain.html': html('') };
+  cases.forEach((c, i) => { memory[`/case${i}.html`] = html(c.attr); });
+  const server = await serve(ROOT, memory);
+  const browser = await launch();
+  const shots = {};
+  const snap = async (file, colorScheme, contrast = 'no-preference') => {
+    const tab = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme, contrast, reducedMotion: 'reduce' });
+    await tab.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
+    await tab.goto(`http://127.0.0.1:${server.port}${file}`, { waitUntil: 'load' });
+    await settle(tab);
+    const s = await tab.evaluate(schemeSnapshot, SCHEME_PROPS);
+    await tab.close();
+    return s;
+  };
+  try {
+    shots.light = await snap('/plain.html', 'light');
+    shots.dark = await snap('/plain.html', 'dark');
+    shots['dark-more'] = await snap('/plain.html', 'dark', 'more');
+    for (let i = 0; i < cases.length; i++) cases[i].shot = await snap(`/case${i}.html`, cases[i].os, cases[i].contrast);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  const failures = [];
+  for (const c of cases) {
+    const ref = shots[c.like];
+    const like = c.like.replace('-more', ' (more contrast)');
+    const got = c.shot;
+    const diffs = [];
+    if (got.scope.color !== ref.page.color) diffs.push(`the subtree's own color: ${got.scope.color}, the ${like} page's ${ref.page.color}`);
+    if (got.scope.accent !== ref.page.accent) diffs.push(`the subtree's own accent-color: ${got.scope.accent}, the ${like} page's ${ref.page.accent}`);
+    if (got.scope.background !== ref.page.background) diffs.push(`the subtree's own background: ${got.scope.background}, the ${like} page's ${ref.page.background}`);
+    const want = new Map(ref.rows);
+    for (const [key, values] of got.rows) {
+      const w = want.get(key);
+      if (!w) { diffs.push(`${key}: not in the ${like} page`); continue; }
+      SCHEME_PROPS.forEach((p, i) => {
+        if (values[i] !== w[i]) diffs.push(`${key} ${p}: ${values[i].slice(0, 80)}, the ${like} page's ${w[i].slice(0, 80)}`);
+      });
+    }
+    if (diffs.length) {
+      failures.push(`${c.name}: ${diffs.length} value(s) differ from the ${like} page`);
+      for (const d of diffs.slice(0, 8)) failures.push(`    ${d}`);
+      if (diffs.length > 8) failures.push(`    ... and ${diffs.length - 8} more`);
+    }
+  }
+  if (!failures.length) {
+    console.log(`[cascade ${theme.name}] [data-theme] and [data-bs-theme] on a subtree paint ${shots.light.rows.length} fixture elements as the page in that scheme does, both ways: ok`);
   }
   return failures;
 }
@@ -105,6 +220,8 @@ async function runTheme(theme) {
         outside: cs('outsideBtn').backgroundColor,
         islandRole: cs('islandBtn').getPropertyValue(accent).trim(),
         hc: cs('hcBtn').backgroundColor,
+        schemeIn: `${cs('schemeIn').backgroundColor} ${cs('schemeIn').color}`,
+        schemeOwn: `${cs('schemeOwn').backgroundColor} ${cs('schemeOwn').color}`,
       };
     }, n.accent);
     await tab.close();
@@ -142,6 +259,10 @@ async function runTheme(theme) {
 
   // A forced high-contrast subtree moves the same roles.
   expect(r.hc !== r.base, `high-contrast subtree button ${r.hc} should differ from the standard one (${r.base})`);
+
+  // Component chrome owns its box with color-scheme: inherit; a forced
+  // scheme on the component's own root must still win over that.
+  if (has('card')) expect(r.schemeOwn === r.schemeIn, `[data-theme="dark"] on a card's own root paints ${r.schemeOwn}, inside a dark parent ${r.schemeIn}`);
 
   if (!failures.length) {
     console.log(`[cascade ${theme.name}] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; islands and forced contrast re-tint: ok`);

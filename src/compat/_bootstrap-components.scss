@@ -26,6 +26,7 @@
 @use "../functions" as fn;
 @use "../mixins" as m;
 @use "../base/theme" as t;
+@use "bootstrap-vars" as vars;
 @use "../components/button";
 @use "../components/button-group";
 @use "../components/icon-button";
@@ -88,15 +89,18 @@ $-themes: (
     #{t.prop("color-info-container")},
     #{t.prop("color-on-info-container")},
   ),
+  // light and dark keep their light-scheme colours in both schemes, as
+  // Bootstrap's do (see $-fixed in bootstrap-vars); their alerts are
+  // scheme-aware, like Bootstrap's subtle colours.
   "light": (
-    #{t.prop("color-surface-low")},
-    #{t.prop("color-text")},
+    --bs-light,
+    --_bs-on-light,
     #{t.prop("color-surface-low")},
     #{t.prop("color-text")},
   ),
   "dark": (
-    #{t.prop("color-inverse-surface")},
-    #{t.prop("color-on-inverse-surface")},
+    --bs-dark,
+    --_bs-on-dark,
     #{t.prop("color-inverse-surface")},
     #{t.prop("color-on-inverse-surface")},
   ),
@@ -2293,6 +2297,17 @@ $-themes: (
         var(--bs-#{$name}) calc(var(--bs-bg-opacity, 1) * 100%),
         transparent
       ) !important;
+    }
+    @if map.has-key(vars.$accent-roles, $name) {
+      @supports (color: light-dark(#000, #fff)) {
+        .bg-#{$name} {
+          background-color: color-mix(
+            in srgb,
+            #{vars.fixed-accent($name)} calc(var(--bs-bg-opacity, 1) * 100%),
+            transparent
+          ) !important;
+        }
+      }
     }
     .border-#{$name} {
       border-color: color-mix(
