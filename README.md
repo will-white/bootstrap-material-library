@@ -410,7 +410,12 @@ defined once with `light-dark()`; forcing a theme is just:
 ```
 
 `[data-bs-theme]` is aliased to the same mechanism, so existing Bootstrap theme
-togglers keep working. Elevation container fills come from the
+togglers keep working. Either attribute works on any element, not only the
+root: a `[data-theme="dark"]` section of a light page paints exactly as a dark
+page does -- its own surface, text colour and accent included -- and a
+`[data-contrast]` level above it still applies. (The roles are registered
+`<color>`, which resolves `light-dark()` where a role is declared, so the
+roles are restated on every forcing element as well as on `:root`.) Elevation container fills come from the
 surface-container roles (current M3), never tonal-overlay hacks; shadows derive
 from the `shadow` role via `color-mix()`.
 
@@ -1194,6 +1199,17 @@ Three pieces:
   (light on `:root`, dark under `[data-theme="dark"]`/`[data-bs-theme="dark"]`
   and a `prefers-color-scheme` block), because `light-dark()` returns a color,
   not a channel list.
+- **Theme colours keep their colour in both schemes**, as Bootstrap 5.3's
+  do: `.bg-*` backgrounds, and `--bs-light` / `--bs-dark` with everything
+  drawn from them (`.btn-light`, `.text-bg-dark`, their triplets), hold the
+  theme's light-scheme colour in the dark scheme too, so
+  `<nav class="navbar bg-dark" data-bs-theme="dark">` is a dark bar on a
+  light page and on a dark one, and `data-bs-theme` picks the text on it.
+  The deprecated `.navbar-dark` is the same switch as
+  `.navbar[data-bs-theme="dark"]` (and `.navbar-light` the light one). An
+  accent `.bg-*` is a coloured surface: muted text and the focus ring on it
+  take its text colour. Text and border utilities (`.text-primary`) follow
+  the scheme, so they stay readable on its surface.
 - **Component re-skin (9b).** Every Bootstrap 5.3 component renders in M3
   visuals from the same mixins as the `.m3-*` classes (see the table below).
   The re-skin styles Bootstrap's existing class + state contract and never

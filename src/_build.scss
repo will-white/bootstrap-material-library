@@ -108,6 +108,7 @@
   // --- 3. tokens ---------------------------------------------------------------
   @layer tokens {
     @include meta.apply($tokens, $icon: -tokens-on("icon"));
+    @include base.scheme-scopes;
   }
 
   // Layers that carry component chrome split into two sub-layers:
@@ -165,6 +166,7 @@
     @layer own, rules;
 
     @layer rules {
+      @include base.scheme-switch;
       @include utilities.styles;
       // M3's transition patterns, on the theme's motion slots; a theme opts in
       // with the "motion-patterns" feature once it supplies their values.

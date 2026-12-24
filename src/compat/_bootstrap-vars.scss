@@ -45,13 +45,48 @@ $-extra-triplets: (
   "tertiary-bg": "color-surface-high",
 );
 
+// Bootstrap 5.3 keeps its theme colours out of colour modes: $light and
+// $dark are the same in both (scss/_root.scss restates only the body,
+// emphasis, subtle and link colours under data-bs-theme="dark"), so
+// `.navbar.bg-dark[data-bs-theme="dark"]` is a dark bar in a light page and
+// in a dark one. --bs-light and --bs-dark, their triplets and the text that
+// sits on them (.btn-light, .text-bg-dark, ...) therefore keep the theme's
+// LIGHT-scheme colour in either scheme. With light-dark() the light side is
+// the live role (so the light scheme renders exactly as before, seed and
+// contrast included) and the dark side is that role's build-time light
+// colour; a browser without light-dark() follows the role in both.
+//   name -> (container role, content role)
+$-fixed: (
+  "light": ("color-surface-low", "color-text"),
+  "dark": ("color-inverse-surface", "color-on-inverse-surface"),
+);
+
+// A role held at its light-scheme colour in both schemes (tier 2 only: the
+// caller supplies the tier-1 declaration).
+@function fixed($role) {
+  @return fn.raw("light-dark(#{t.role($role)}, #{fn.hex(t.color-value($role, light))})");
+}
+
+// The other theme colours, whose backgrounds alone are held (.bg-primary in
+// compat/bootstrap-utilities): --bs-primary itself follows the scheme.
+$accent-roles: map.remove($-theme-map, "light", "dark");
+
+@function fixed-accent($name) {
+  $role: map.get($accent-roles, $name);
+  @return fn.raw("light-dark(var(--bs-#{$name}), #{fn.hex(t.color-value($role, light))})");
+}
+
 // --bs-*-rgb triplets cannot be expressed with light-dark(): it returns a
 // <color>, never a raw channel list. This is the ONE place scheme values are
 // duplicated -- build-time R,G,B for both schemes, dark under [data-theme]/
 // [data-bs-theme] and the prefers-color-scheme media block.
 @mixin -triplets($scheme) {
   @each $name, $def in $-theme-map {
-    --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($def, $scheme))};
+    $side: $scheme;
+    @if map.has-key($-fixed, $name) {
+      $side: light;
+    }
+    --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($def, $side))};
   }
   @each $name, $role in $-extra-triplets {
     --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($role, $scheme))};
@@ -116,6 +151,11 @@ $-extra-triplets: (
   @each $name, $def in $-theme-map {
     --bs-#{$name}: #{t.role($def)};
   }
+  // The text on the fixed ones (see $-fixed): library-private, Bootstrap has
+  // none (it writes #000 / #fff).
+  @each $name, $pair in $-fixed {
+    --_bs-on-#{$name}: #{t.role(list.nth($pair, 2))};
+  }
 
   // Subtle backgrounds, borders, and text emphasis (alerts, list groups,
   // tables lean on these).
@@ -166,10 +206,25 @@ $-extra-triplets: (
   --bs-progress-bg: #{t.role("color-secondary-container")};
   --bs-progress-bar-color: #{t.role("color-on-accent")};
   --bs-progress-bar-bg: #{t.role("color-accent")};
+
+  // Shadows -> elevation tokens. A theme may scheme its shadows (deeper in
+  // the dark), so they re-resolve with the colours.
+  --bs-box-shadow-sm: #{t.role("elevation-1")};
+  --bs-box-shadow: #{t.role("elevation-2")};
+  --bs-box-shadow-lg: #{t.role("elevation-4")};
+  --bs-box-shadow-inset: #{t.role("elevation-0")};
+
+  // Last, so the rule splits once around it.
+  @supports (color: light-dark(#000, #fff)) {
+    @each $name, $pair in $-fixed {
+      --bs-#{$name}: #{fixed(list.nth($pair, 1))};
+      --_bs-on-#{$name}: #{fixed(list.nth($pair, 2))};
+    }
+  }
 }
 
-// The rest of the remap: type, shape, elevation and stroke widths. Nothing
-// here resolves a color role, so :root is the whole story.
+// The rest of the remap: type and stroke widths. Nothing here follows the
+// scheme or a colour role, so :root is the whole story.
 @mixin -static-aliases {
   --bs-border-width: #{t.role("stroke-hairline")};
   --bs-border-style: solid;
@@ -182,11 +237,6 @@ $-extra-triplets: (
   --bs-body-font-weight: #{t.role("type-body-medium-weight")};
   --bs-body-line-height: 1.5;
 
-  // Shadows -> elevation tokens.
-  --bs-box-shadow-sm: #{t.role("elevation-1")};
-  --bs-box-shadow: #{t.role("elevation-2")};
-  --bs-box-shadow-lg: #{t.role("elevation-4")};
-  --bs-box-shadow-inset: #{t.role("elevation-0")};
 }
 
 // The radius scale, split out of the static aliases for the same reason the
@@ -218,9 +268,13 @@ $-extra-triplets: (
     @include -triplets(light);
   }
 
-  // Dark-scheme triplets (see the header comment for why these duplicate).
-  [data-theme="dark"],
-  [data-bs-theme="dark"] {
+  // Forced-scheme triplets (see the header comment for why these
+  // duplicate), on the root or any subtree, light as well as dark so a
+  // light subtree of a dark page is light.
+  #{fn.scheme-scopes(light)} {
+    @include -triplets(light);
+  }
+  #{fn.scheme-scopes(dark)} {
     @include -triplets(dark);
   }
 
@@ -232,7 +286,11 @@ $-extra-triplets: (
 
   // Contexts that re-point the M3 roles on a subtree: forced contrast levels
   // and the token islands. Same declarations, re-resolved where they apply.
+  // A forced scheme belongs here too: a theme whose roles are registered
+  // <color> resolves them where they are declared, so an alias declared on
+  // :root alone reaches a [data-theme] subtree in the page's scheme.
   [data-contrast],
+  #{fn.scheme-scopes()},
   .#{c.$prefix}-island--inverse,
   .#{c.$prefix}-island--primary,
   .#{c.$prefix}-island--tertiary {
@@ -241,11 +299,12 @@ $-extra-triplets: (
 
 
   // Bootstrap 5.3's own theme switch keeps working: it simply drives
-  // color-scheme, exactly like [data-theme].
-  [data-bs-theme="light"] {
+  // color-scheme, exactly like [data-theme]. So do the navbar classes it
+  // deprecated in its favour (fn.scheme-scopes).
+  #{fn.scheme-scopes(light)} {
     color-scheme: light;
   }
-  [data-bs-theme="dark"] {
+  #{fn.scheme-scopes(dark)} {
     color-scheme: dark;
   }
 }

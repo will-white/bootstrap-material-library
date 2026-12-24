@@ -18,6 +18,7 @@
 @use "../config" as c;
 @use "../base/theme" as t;
 @use "../mixins" as m;
+@use "bootstrap-vars" as vars;
 
 // bootstrap step -> spacing token (0/.25/.5/1/1.5/3rem)
 $-space: (
@@ -664,6 +665,41 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
     }
     .bg-#{$name}-subtle {
       background-color: var(--bs-#{$name}-bg-subtle);
+    }
+  }
+  // Bootstrap's .bg-* keep their colour in both schemes (its $theme-colors
+  // stay out of colour modes), and data-bs-theme chooses the text on them:
+  // `.navbar.bg-primary[data-bs-theme="dark"]` is light text on the primary
+  // colour. --bs-light and --bs-dark are fixed themselves; the accents keep
+  // following the scheme as text (.text-primary stays readable on a dark
+  // page), so only their backgrounds hold the light-scheme colour here.
+  //
+  // An accent background is a coloured surface (like a token island): the
+  // text on it is whatever its scheme makes it, muted text included, and
+  // the focus ring takes that colour, since the theme's ring is often the
+  // accent itself.
+  @each $name in $-theme-colors {
+    @if map.has-key(vars.$accent-roles, $name) {
+      .bg-#{$name} {
+        #{t.prop("color-text-muted")}: #{t.role("color-text")};
+        @include m.surface-focus-ring(t.role("color-text"), var(--bs-#{$name}));
+      }
+    }
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    @each $name in $-theme-colors {
+      @if map.has-key(vars.$accent-roles, $name) {
+        .bg-#{$name} {
+          background-color: color-mix(
+            in srgb,
+            #{vars.fixed-accent($name)} calc(var(--bs-bg-opacity) * 100%),
+            transparent
+          );
+          @if t.has-role("focus-ring-inner-color") {
+            --_focus-ring-inner-color: #{vars.fixed-accent($name)};
+          }
+        }
+      }
     }
   }
   .bg-black {

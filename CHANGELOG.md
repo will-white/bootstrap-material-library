@@ -34,6 +34,16 @@ All notable changes to m3x. The format follows
 - `test/anatomy.js` measures Bootstrap's documentation markup (the new
   `#bs-docs` section of `test/fixtures/sink.html`), in ltr and rtl, wide and
   narrow.
+- `.navbar-dark` (deprecated in Bootstrap 5.3, still shipped by it) is the
+  same switch as `.navbar[data-bs-theme="dark"]`, and `.navbar-light` (a
+  no-op since 5.2) the light one, so legacy `navbar-light bg-light` markup
+  stays dark-on-light on a dark page.
+- `test/cascade.js` renders the one-of-everything fixture with a dark
+  subtree on a light page (`[data-theme]` and `[data-bs-theme]`), a light one
+  on a dark page, and a dark one under `prefers-contrast: more`, and fails
+  on any colour, background, border, shadow or accent that differs from the
+  page in that scheme, in every theme. The fixture gains Bootstrap 5.3's
+  navbar colour-scheme markup, which the contrast suite measures.
 
 ### Fixed
 
@@ -78,6 +88,33 @@ All notable changes to m3x. The format follows
 - A `.carousel-caption`'s bare headings and text take the caption's colour.
 - A bare `<fieldset>` in a `.row` takes the gutter: the UA fieldset reset moved
   from the base layer to the reset layer.
+- `[data-theme="light" | "dark"]` and `[data-bs-theme]` on a subtree now
+  re-scheme everything inside it in every theme, as a forced root does. In
+  Material the subtree did not change at all: the `--md-sys-color-*` roles
+  are registered `<color>`, so their `light-dark()` resolved once on `:root`
+  and was inherited resolved. The roles (and the `--bs-*` aliases) are now
+  restated on every forcing element, at the contrast level the OS or a
+  `[data-contrast]` ancestor asks for; the registrations stay. In the other
+  themes the components recoloured but inherited text, `accent-color` and
+  the background stayed the page's (about 1.03:1 text on a dark subtree):
+  the forcing element now takes the page's surface, text colour, accent and
+  scrollbar colours. A light subtree of a dark page gets the light
+  `--bs-*-rgb` triplets, and Bootstrap's `.shadow` follows a theme's schemed
+  shadows there.
+- A forced scheme on a component's own root (`.m3-card[data-theme="dark"]`)
+  is no longer undone by the chrome's `color-scheme: inherit`.
+- Bootstrap's theme colours keep their colour in both schemes, as in
+  Bootstrap 5.3: `.bg-dark`, `.bg-light` and `--bs-light` / `--bs-dark`
+  (with `.btn-light`, `.btn-dark`, `.btn-outline-light`, `.text-bg-light`,
+  `.text-bg-dark` and their triplets) hold the light-scheme colour, and the
+  `.bg-primary` ... `.bg-info` backgrounds too. `<nav class="navbar bg-dark"
+  data-bs-theme="dark">` was a light grey bar with near-white text (about
+  1.1:1), and `.navbar.bg-primary[data-bs-theme="dark"]` light text on a
+  light blue. The light scheme renders as before; text and border
+  utilities still follow the scheme. An accent `.bg-*` is treated as a
+  coloured surface, like a token island: muted text on it takes the text
+  colour and the focus ring takes that colour too (a navbar's inactive links
+  were about 2.4-3:1 on `.bg-primary`, and an accent ring vanished on it).
 
 
 ## 1.2.0

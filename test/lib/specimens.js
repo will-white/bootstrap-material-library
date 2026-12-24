@@ -104,8 +104,9 @@ const HOLDS = {
   'card': ['button'],
   'dialog': ['date-picker'],
   'sheet': ['button'],
-  // Trailing actions; (Bootstrap) a navbar's .offcanvas.
-  'top-app-bar': ['button', 'select', 'sheet'],
+  // Trailing actions; (Bootstrap) a navbar's .offcanvas and its search form
+  // (.form-control beside a .btn, the navbar docs' colour-scheme markup).
+  'top-app-bar': ['button', 'select', 'sheet', 'text-field'],
   // An item takes leading content; a divider between groups is the divider
   // component (the menu itself only spaces a bare <hr>); (Bootstrap) a
   // dropdown opens from a .btn it does not draw.
