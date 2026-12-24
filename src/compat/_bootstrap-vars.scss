@@ -141,11 +141,10 @@ $-extra-triplets: (
   // Border and focus-ring colors (their widths are static, below).
   --bs-border-color: #{t.role("color-border-subtle")};
   --bs-border-color-translucent: #{t.role("color-border-subtle")};
-  --bs-focus-ring-color: color-mix(
-    in srgb,
-    #{t.role("color-accent")} 25%,
-    transparent
-  );
+  // The theme's own focus ring, so `.focus-ring` draws what every other
+  // control does (Bootstrap's own: $primary at 25%, the Bootstrap theme's
+  // ring).
+  --bs-focus-ring-color: #{t.role("focus-ring-color")};
 
   // Links, headings, code.
   --bs-link-color: #{t.role("color-accent")};

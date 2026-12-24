@@ -8,6 +8,20 @@ All notable changes to m3x. The format follows
 
 ### Added
 
+- `test/a11y.js` checks that focus is painted, not only styled: each control
+  is shot focused and blurred (with a margin for an outset ring, and the
+  element that rings it), in every theme and mode, and a 1px line half as
+  long as its shorter side must change by 3:1 in contrast (WCAG 2.4.13,
+  1.4.11). Controls under a cover are uncovered and controls in a clipping
+  scroller scrolled to; Bootstrap's translucent ring is held to its own
+  ~1.2-1.4:1 at standard contrast (`focusRatio` in `test/lib/themes.js`).
+  `test/a11y.js` takes about 2.5-3 minutes, up from about 20 seconds.
+- Optional roles `focus-ring-inner-color` and `focus-ring-inner-width`: a
+  contrasting line inside the focus ring. Carbon defines them.
+- Mixins `m.focus-ring-color()`, `m.focus-ring-inner`,
+  `m.surface-focus-ring($content, $container)` and
+  `m.forced-colors-focus-ring`.
+
 - `test/static.js`: every `linear()` spring in every built theme is first
   set, outside `@supports`, to a cubic-bezier stand-in that is not ease-in.
 - `npm test` runs its suites in parallel (`node test/run.js --jobs N`, or
@@ -74,6 +88,28 @@ All notable changes to m3x. The format follows
   `switch-outline-width`.
 
 ### Fixed
+
+- **Carbon focus is visible on filled surfaces.** The ring (2px `$focus`,
+  inset 2px) was drawn in the colour of a primary button, a filled icon
+  button or a selected date; it now has Carbon's 1px `$focus-inset` /
+  `$background` line inside it (`button-base` in `@carbon/styles`), in
+  light, dark and high contrast.
+- Carbon checkbox, radio, switch and Bootstrap form checks show a ring: the
+  selection layer collapsed it when the theme's offset was negative. An
+  inset offset now draws the ring on the edge, in every theme.
+- Focus is visible on inverse and accent surfaces in every theme: the
+  snackbar, the vibrant toolbar, inverse/primary/tertiary islands and
+  tinted Bootstrap alerts ring their controls in the surface's content
+  colour (Material's high-contrast alert links were invisible).
+- A ring driven by a hidden input (`m.focus-ring-within`: chips and the
+  other components that use it) is drawn on or outside the edge, so the
+  component's own children no longer paint over an inset ring (Carbon
+  dark chips).
+- Under forced colours, text fields, selects, switches and selection
+  controls draw an outline outside their border, where it was lost on it.
+- A one-item flush accordion and Apple's alert actions draw their ring
+  inside their clipped edges, where it was cut away; `--bs-focus-ring-color`
+  (the `.focus-ring` utility) and links use the theme's ring colour.
 
 - A text field with no variant modifier (`.m3-field`, `.ui-field`) drew no
   container, indicator or focus change: its input was unstyled. It is now

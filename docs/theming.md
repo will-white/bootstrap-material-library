@@ -141,6 +141,18 @@ that leaves it out ships none of its CSS (`t.has-role`):
 | `press-scale` | buttons shrink while pressed (motion allowed only) | Neutral, Apple (0.97) |
 | `press-dim-opacity` | controls dim while pressed | -- |
 | `material-blur`, `material-opacity` | bars (top app bar, navigation bar, bottom app bar) and menus become a translucent material: `m.material($color)` paints the surface at `material-opacity` with `backdrop-filter: material-blur`, solid under `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `[data-contrast="high"]` and without `backdrop-filter`; `m.material-color()` keeps later colour changes (a scrolled bar) translucent | Apple; Fluent 2 (Acrylic, approximated) |
+| `focus-ring-inner-color`, `focus-ring-inner-width` | the focus ring gains a contrasting line just inside it (an inset `box-shadow`, inside the ring when its offset is negative), so it reads on a fill of its own colour | Carbon (`$focus-inset` / `$background`, 1px) |
+
+The ring is `focus-ring-color` on the page. A component or scope whose
+surface is not the page's -- an inverse snackbar, a vibrant toolbar, an
+island, a tinted Bootstrap alert -- re-points it for what it holds with
+`m.surface-focus-ring($content, $container)`: the ring takes the surface's
+content colour and the inner line its container colour, so a ring never
+sits in the colour it is drawn on. A component that draws its own ring
+calls `m.focus-ring-color()` and `m.focus-ring-inner` to follow both.
+Under forced colours a control whose indicator is a shadow or a border
+colour (a text field) draws `m.forced-colors-focus-ring` instead, outside
+its border.
 
 A theme may also define roles of its own for its motion slots (Apple's `color-control-thumb`, Fluent 2's
 `color-stroke-accessible` and `motion-dialog-*`); they are emitted like any

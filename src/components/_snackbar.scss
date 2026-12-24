@@ -64,6 +64,7 @@ $tokens: (
   background-color: #{v("snackbar-container-color")};
   #{t.prop("container-color")}: #{v("snackbar-container-color")};
   color: #{v("snackbar-content-color")};
+  @include m.surface-focus-ring(v("snackbar-content-color"), v("snackbar-container-color"));
   border-radius: #{v("snackbar-shape")};
   @include m.elevation(3);
   @include m.typescale("body-medium");

@@ -80,9 +80,10 @@
       );
     }
 
+    // The theme's ring (Material's is its secondary), re-pointed on a
+    // coloured surface like every control's.
     &:focus-visible {
-      outline: #{t.role("focus-ring-width")} solid
-        #{t.role("color-secondary")};
+      outline: #{t.role("focus-ring-width")} solid #{m.focus-ring-color()};
       outline-offset: #{t.role("focus-ring-offset")};
       border-radius: #{t.role("radius-xs")};
     }

@@ -494,6 +494,9 @@ $-themes: (
     .alert-#{$name} {
       background-color: var(#{list.nth($def, 3)});
       color: var(#{list.nth($def, 4)});
+      // A tinted surface: its links and close button ring in its own
+      // content colour.
+      @include m.surface-focus-ring(var(#{list.nth($def, 4)}), var(#{list.nth($def, 3)}));
       border-color: color-mix(
         in srgb,
         var(#{list.nth($def, 4)}) 25%,
@@ -701,6 +704,13 @@ $-themes: (
     @include m.state-layer;
     @include m.focus-ring;
     @include m.motion((background-color, color) "color");
+
+    // The first and last items clip their corners (overflow: clip), so a
+    // ring outside the button is cut away -- all of it in a one-item
+    // accordion. Draw it just inside the button's edge.
+    &:focus-visible {
+      outline-offset: calc(-1 * #{t.role("focus-ring-width")});
+    }
 
     &::after {
       @include m.own-pseudo;

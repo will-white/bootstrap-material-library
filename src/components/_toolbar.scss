@@ -294,6 +294,8 @@ $tokens: (
 @mixin vibrant {
   --_container: #{v("toolbar-vibrant-container-color")};
   --_content: #{v("toolbar-vibrant-content-color")};
+  // An accent-tinted bar: an accent ring can sit near 2:1 on it.
+  @include m.surface-focus-ring(v("toolbar-vibrant-content-color"), v("toolbar-vibrant-container-color"));
 }
 
 // Vertical pill: the height token becomes the width, padding moves to the
