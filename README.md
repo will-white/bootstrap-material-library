@@ -1987,6 +1987,12 @@ Across the themes:
   one), a demo option and entry, README and `docs/motion.md` mentions and
   light and dark screenshots. It also compiles a theme from
   `scripts/new-theme.js`.
+- **visual** (`test/visual.js`): pixel snapshots of the theme demo's
+  component sections for every theme, light and dark, against PNG baselines
+  in `test/fixtures/visual/`; any changed pixel fails, naming the section and
+  catalog items, with actual and diff images in `test/.visual-out/` (a CI
+  artifact on failure). Re-record an intended change with
+  `node test/visual.js --record <theme>` (`npm run visual:record` for all).
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`), checks that the committed

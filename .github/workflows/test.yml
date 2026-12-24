@@ -48,6 +48,15 @@ jobs:
       - name: Committed build is current
         run: git diff --exit-code --stat -- dist ':!dist/*.map'
       - run: npm test
+      # test/visual.js writes the actual and diff image of every snapshot
+      # that differs from its baseline here.
+      - name: Visual diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: test/.visual-out/
+          if-no-files-found: ignore
 
   tag:
     needs: test

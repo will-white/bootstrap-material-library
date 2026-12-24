@@ -27,9 +27,9 @@ function executablePath() {
   return undefined;
 }
 
-async function launch() {
+async function launch(options = {}) {
   const p = executablePath();
-  return chromium.launch(p ? { executablePath: p } : {});
+  return chromium.launch(p ? { ...options, executablePath: p } : options);
 }
 
 // Static server over the repo root plus in-memory files ({ '/x.css': text }).

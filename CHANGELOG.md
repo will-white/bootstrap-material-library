@@ -4,6 +4,16 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Visual regression suite** (`test/visual.js`): every theme, light and dark,
+  is snapshotted per component section of the theme demo and compared pixel
+  for pixel with baselines in `test/fixtures/visual/`. Re-record with
+  `npm run visual:record` (or `node test/visual.js --record <theme>`); CI
+  uploads the actual and diff images when it fails.
+
 ## 1.1.0
 
 m3x is now a design-neutral base library themed at build time. Material 3 is
