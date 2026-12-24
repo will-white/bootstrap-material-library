@@ -103,6 +103,24 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
 
+### Field states
+
+A disabled field draws its own container, indicator or outline, value and
+label from component tokens, so a design system that keeps one of them as
+enabled says so in its `components` map. Hover belongs to a field that can
+be edited: a disabled or `readonly` input gives none, in every theme.
+
+| Token | Base default | Themes |
+|---|---|---|
+| `field-disabled-container-color` | text at `disabled-container-opacity` | Material 4%; Carbon `$field`; Bootstrap `$input-disabled-bg`; Fluent 2 transparent |
+| `field-disabled-outlined-container-color` | transparent | Bootstrap `$input-disabled-bg` |
+| `field-disabled-indicator-color` | text at `disabled-content-opacity` | Carbon `$border-strong` (kept); Bootstrap the enabled border; Fluent 2 `$colorNeutralStrokeDisabled` |
+| `field-disabled-outline-color` | text at `disabled-container-opacity` | Bootstrap the enabled border; Fluent 2 `$colorNeutralStrokeDisabled` |
+| `field-disabled-content-color`, `field-disabled-label-color` | text at `disabled-content-opacity` | Bootstrap the enabled value, `$gray-600` label; Fluent 2 `$colorNeutralForegroundDisabled` |
+| `select-disabled-indicator-color` | -- (the field's) | Carbon transparent |
+| `field-read-only-container-color`, `field-read-only-indicator-color` | -- (off: a read-only input looks enabled) | Carbon transparent over `$border-subtle` |
+| `field-invalid-outline-width` | -- (off: the indicator alone turns the error colour) | Carbon 2px, inset |
+
 ### Field heights
 
 `field-height` is the height of every single-line control -- `.form-control`,

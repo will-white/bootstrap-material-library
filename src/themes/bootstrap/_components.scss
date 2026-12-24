@@ -42,6 +42,18 @@ $tokens: (
   "field-shape": -r("radius-md"),
   "field-padding-inline": -r("space-3"), // $input-padding-x .75rem
   "select-padding-end": fn.rem(36), // $form-select-indicator-padding: $form-select-padding-x * 3
+  // Disabled (.form-control:disabled, .form-select:disabled): the
+  // $input-disabled-bg fill, var(--bs-secondary-bg); $input-disabled-color and
+  // $input-disabled-border-color are null, so the value and the border stay
+  // as enabled; a floating label takes $form-floating-label-disabled-color,
+  // $gray-600 in both schemes. Bootstrap has no filled field: ~ the same
+  // fill, under the enabled border.
+  "field-disabled-container-color": -r("color-surface-high"),
+  "field-disabled-outlined-container-color": -r("color-surface-high"),
+  "field-disabled-indicator-color": var(--#{c.$prefix}-field-outline-color, -r("color-border")),
+  "field-disabled-outline-color": var(--#{c.$prefix}-field-outline-color, -r("color-border")),
+  "field-disabled-content-color": var(--#{c.$prefix}-field-content-color, -r("color-text")),
+  "field-disabled-label-color": #6c757d,
   "field-padding-block": fn.rem(6), // $input-padding-y .375rem
   "menu-item-padding-inline": -r("space-4"), // $dropdown-item-padding-x 1rem
 

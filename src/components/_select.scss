@@ -7,6 +7,9 @@
 //   --m3-select-chevron-color  on-surface-variant   the chevron's ink
 //   --m3-select-padding-end    space-7  inline-end padding reserving room for
 //                                       the chevron
+//   --m3-select-disabled-indicator-color  (optional) a disabled select's
+//                                       indicator, where it differs from a
+//                                       disabled text field's (Carbon)
 //
 // The select also consumes the full text-field API (--m3-field-*): height,
 // container, outline, focus, error and valid colors all retheme here too.
@@ -51,12 +54,26 @@ $tokens: (
   "select-chevron-color":
     #{t.ref("color-text-muted")},
   "select-padding-end": #{t.ref("space-7")},
+  // Optional; null: a disabled select draws the disabled field's indicator.
+  "select-disabled-indicator-color": null,
 );
 
 @function v($name) {
   @return m.token($tokens, $name);
 }
 
+
+@mixin -disabled-indicator {
+  @if m.provided($tokens, "select-disabled-indicator-color") {
+    --_indicator: #{v("select-disabled-indicator-color")};
+  }
+}
+
+// The chevron: two right triangles.
+@function -chevron-down($color) {
+  @return linear-gradient(45deg, transparent 50%, #{$color} 50%),
+    linear-gradient(135deg, #{$color} 50%, transparent 50%);
+}
 
 // Single-line select: outlined field look plus a CSS-drawn chevron made of
 // two right-triangle gradients in currentColor (no images, no fonts).
@@ -69,12 +86,7 @@ $tokens: (
   appearance: none;
   cursor: pointer;
   padding-inline-end: #{v("select-padding-end")};
-  background-image: linear-gradient(
-      45deg,
-      transparent 50%,
-      #{v("select-chevron-color")} 50%
-    ),
-    linear-gradient(135deg, #{v("select-chevron-color")} 50%, transparent 50%);
+  background-image: -chevron-down(v("select-chevron-color"));
   background-position: calc(100% - #{t.role("space-5")}) 50%,
     calc(
         100% - #{t.role("space-5")} + #{v("select-chevron-size")}
@@ -103,6 +115,14 @@ $tokens: (
         #{v("select-chevron-color")} 50%
       ),
       linear-gradient(45deg, #{v("select-chevron-color")} 50%, transparent 50%);
+  }
+
+  // Disabled, the chevron takes the disabled field's text colour (M3: the
+  // trailing icon at 38%), and the indicator the select's own where a theme
+  // gives one.
+  &:disabled {
+    background-image: -chevron-down(field.v("field-disabled-label-color"));
+    @include -disabled-indicator;
   }
 
   @include base-select;
@@ -221,6 +241,10 @@ $tokens: (
 // background shorthand), so the chevron gradients from control survive.
 @mixin filled {
   @include field.input(field.variant("control-filled"));
+
+  &:disabled {
+    @include -disabled-indicator;
+  }
 }
 
 @mixin classes {

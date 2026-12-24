@@ -44,6 +44,25 @@ All notable changes to m3x. The format follows
   on any colour, background, border, shadow or accent that differs from the
   page in that scheme, in every theme. The fixture gains Bootstrap 5.3's
   navbar colour-scheme markup, which the contrast suite measures.
+- **states** test suite (`test/states.js`): in every theme, light and dark,
+  every disabled control in `test/fixtures/sink.html` and in the suite's own
+  specimens (`test/fixtures/states.html`: disabled controls of every kind,
+  read-only fields, interactive cards holding buttons) is hovered and
+  pressed and every read-only text input hovered, and any change of computed
+  paint or pixels fails; a button pressed inside an interactive card must
+  leave the card's background alone; a disabled field, select and
+  `.form-control` must not look enabled.
+- Field state tokens: `field-disabled-container-color`,
+  `field-disabled-outlined-container-color`, `field-disabled-indicator-color`,
+  `field-disabled-outline-color`, `field-disabled-content-color`,
+  `field-disabled-label-color`, `select-disabled-indicator-color`, and the
+  optional `field-read-only-container-color` /
+  `field-read-only-indicator-color` and `field-invalid-outline-width`
+  (`docs/theming.md`, Field states).
+- Mixin `m.state-layer-yields`: a container's hover and press tints stand
+  down while a control inside it is hovered or pressed (`:has()`; without it
+  the container keeps its states).
+- Fluent 2 roles `color-stroke-disabled` and `color-text-disabled`.
 
 ### Fixed
 
@@ -123,6 +142,29 @@ All notable changes to m3x. The format follows
   coloured surface, like a token island: muted text on it takes the text
   colour and the focus ring takes that colour too (a navbar's inactive links
   were about 2.4-3:1 on `.bg-primary`, and an accent ring vanished on it).
+- Pressing or hovering a button inside an interactive card no longer tints
+  the card under it (every theme; Carbon light's "Dismiss" fell from 5.0:1 to
+  2.55:1 on the pressed card).
+- Disabled text fields, selects, date inputs, `.form-control` and
+  `.form-select` no longer react to hover or press, and no longer look
+  enabled at rest: the label, supporting text and icons take the disabled
+  colour, and the outline or indicator and container the theme's disabled
+  values. Material follows M3 (outline on-surface 12%, filled indicator 38%,
+  filled container 4%, label and value 38%): the disabled outlined select
+  loses the 12% fill the text field never had, and the filled field gains its
+  4% container. Carbon keeps `$field` and the text input's `$border-strong`
+  under `$text-disabled`, and a disabled select drops its bottom border;
+  Bootstrap fills `$input-disabled-bg` and keeps the border and value, with a
+  `$gray-600` floating label; Fluent 2 draws a transparent field in
+  `$colorNeutralStrokeDisabled` with `$colorNeutralForegroundDisabled` text.
+- Read-only text inputs no longer show hover, in every theme. Carbon draws
+  its read-only field: a transparent background over a `$border-subtle`
+  bottom border.
+- Carbon: an invalid text input draws Carbon's 2px inset `$support-error`
+  outline, not only a red bottom border.
+- A search bar holding a disabled input no longer shows hover.
+- Material: a disabled checked switch no longer grows its handle while
+  pressed.
 
 
 ## 1.2.0

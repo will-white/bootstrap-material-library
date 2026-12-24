@@ -72,6 +72,21 @@ $tokens: (
   "field-indicator-color": -r("color-border"), // $border-strong-01
   "field-indicator-width-focus": -r("stroke-thick"), // 2px $focus
   "field-outline-color": -r("color-border"),
+  // Disabled (@carbon/styles text-input `:disabled`): the $field fill and
+  // the $border-strong bottom border stay, the value and label turn
+  // $text-disabled (the disabled-content-opacity default). A disabled
+  // select drops its bottom border (select `:disabled`:
+  // border-block-end-color: transparent).
+  "field-disabled-container-color": -r("color-surface-low"),
+  "field-disabled-indicator-color": -r("color-border"),
+  "select-disabled-indicator-color": transparent,
+  // Read-only (text-input-wrapper--readonly, select--readonly): a
+  // transparent background over a $border-subtle bottom border.
+  "field-read-only-container-color": transparent,
+  "field-read-only-indicator-color": -r("color-border-subtle"),
+  // Invalid (text-input--invalid: focus-outline('invalid')): a 2px
+  // $support-error outline at -2px.
+  "field-invalid-outline-width": -r("stroke-thick"),
   "search-shape": $-square,
   "search-height": fn.rem(40),
 

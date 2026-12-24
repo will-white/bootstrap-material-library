@@ -2047,6 +2047,17 @@ Across the themes:
   downwards), no element's own text runs out of its box, and a static
   dialog never scrolls its own content. Out-of-flow parts (badges,
   popovers, offscreen sheets) and hidden elements are not judged.
+- **states** (`test/states.js`): interaction feedback lands where the
+  pointer is. On `test/fixtures/sink.html` with the suite's own specimens
+  (`test/fixtures/states.html`), in light and dark, every disabled control is
+  hovered and pressed and every read-only text input hovered, and any change
+  to the computed paint of the control and its parts or to the pixels around
+  it fails; a button inside an interactive card is hovered and pressed and
+  the card's background must not change, while the card's own surface still
+  answers; and a disabled text field, select and `.form-control` must not
+  look enabled -- its border or indicator, value and label differ from the
+  enabled one's, except where the design system keeps them (Bootstrap's
+  border and value, Carbon's text-input indicator).
 - **likeness** (`test/likeness.js`): a theme against its design system's own
   published CSS, element by element, within 1px and a small colour distance:
   the Bootstrap theme against stock Bootstrap 5.3, the Carbon theme

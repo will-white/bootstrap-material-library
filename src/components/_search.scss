@@ -92,6 +92,12 @@ $tokens: (
       #{v("search-container-color")}
     );
   }
+  // A disabled search field answers no hover. Own rule: a browser without
+  // :has() drops only this.
+  &:has(> .#{c.$prefix}-search__input:disabled) {
+    background-color: #{v("search-container-color")};
+    cursor: not-allowed;
+  }
 }
 
 // The real input[type="search"]; the bar carries the focus ring.

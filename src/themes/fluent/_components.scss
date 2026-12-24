@@ -93,6 +93,19 @@ $tokens: (
   "field-indicator-color": -r("color-stroke-accessible"),
   "field-indicator-width-focus": -r("stroke-thick"),
   "field-outline-width-focus": -r("stroke-thick"),
+  // Disabled (web-components text-input.styles.js, textarea.styles.js
+  // :disabled): a transparent background, a 1px $colorNeutralStrokeDisabled
+  // border on every side, the bottom included, and
+  // $colorNeutralForegroundDisabled text. The filled appearances take the
+  // same (the rule is not scoped to an appearance). A select follows the
+  // text input (~: the web-components dropdown fills
+  // $colorNeutralBackgroundDisabled).
+  "field-disabled-container-color": transparent,
+  "field-disabled-outlined-container-color": transparent,
+  "field-disabled-indicator-color": -r("color-stroke-disabled"),
+  "field-disabled-outline-color": -r("color-stroke-disabled"),
+  "field-disabled-content-color": -r("color-text-disabled"),
+  "field-disabled-label-color": -r("color-text-disabled"),
   // Dropdown (medium): the value ends before a 20px chevron, a
   // $spacingHorizontalXXS gap and $spacingHorizontalMNudge padding
   // (react-combobox useDropdownStyles; web-components dropdown.styles.js).

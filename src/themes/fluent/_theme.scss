@@ -106,6 +106,11 @@ $colors: (
   // The layered stroke Fluent draws under inputs and around unchecked
   // controls: $colorNeutralStrokeAccessible (3:1 against the surface).
   "color-stroke-accessible": -s(#616161, #adadad),
+  // Disabled inputs: $colorNeutralStrokeDisabled (their whole border) and
+  // $colorNeutralForegroundDisabled (value, label, icons), webLightTheme /
+  // webDarkTheme (@fluentui/tokens; web-components text-input.styles.js).
+  "color-stroke-disabled": -s(#e0e0e0, #424242),
+  "color-text-disabled": -s(#bdbdbd, #5c5c5c),
   "color-inverse-surface": -s(#292929, #ffffff), // $colorNeutralBackgroundInverted
   "color-on-inverse-surface": -s(#ffffff, #242424), // $colorNeutralForegroundInverted
   "color-inverse-accent": -s(#479ef5, #0f6cbd), // the other scheme's brand foreground
