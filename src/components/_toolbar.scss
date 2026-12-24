@@ -261,6 +261,17 @@ $tokens: (
   vertical-align: middle;
   @include m.elevation(3);
   @include m.motion((background-color, color, box-shadow) "color");
+
+  // A control keeps its content's width: a label never runs out of a
+  // squeezed button or under its neighbour, and the bar is never narrower
+  // than its controls, so none sticks out of it. A bar with more than its
+  // container holds overflows the container; the dense bar instead clips
+  // and collapses its priority groups.
+  min-inline-size: min-content;
+
+  > :where(*) {
+    flex-shrink: 0;
+  }
 }
 
 // Floating: the default look, re-asserted (pill + elevation 3).
@@ -362,6 +373,8 @@ $tokens: (
 
   container-type: inline-size;
   container-name: #{c.$prefix}-toolbar;
+  // The bar takes its container's width and clips what does not fit.
+  min-inline-size: #{t.role("space-none")};
   // The bar owns the face of anything inside it that carries no typescale of
   // its own (group separators, stray labels).
   @include m.typescale("label-large");

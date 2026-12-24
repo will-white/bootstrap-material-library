@@ -109,6 +109,9 @@ $tokens: (
   #{$root}__actions {
     @include m.own-region;
     display: flex;
+    // Actions that do not fit side by side wrap, end-aligned, rather than
+    // running out of the card.
+    flex-wrap: wrap;
     gap: #{t.role("space-2")};
     justify-content: flex-end;
     padding: #{v("card-padding")};

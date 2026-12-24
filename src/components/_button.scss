@@ -356,6 +356,20 @@ $tokens: (
   }
 }
 
+// Gives back the room a theme keeps at a label button's end for a trailing
+// icon (btn-padding-inline-end), for a button that is a member of a group: a
+// segment of a set, padded alike at both ends (Carbon's content switcher,
+// $spacing-05 each side). A text member keeps its own variant padding.
+// Nothing without the choice.
+@mixin no-padding-inline-end($item: ".#{c.$prefix}-btn") {
+  @if m.choice("btn-padding-inline-end") {
+    $text: if($item == ".btn", ".btn-link", ".#{c.$prefix}-btn--text");
+    &:not(#{$text}) {
+      padding-inline-end: #{v("btn-padding-inline")};
+    }
+  }
+}
+
 // --- M3 Expressive size ramp ------------------------------------------------
 // Five sizes, the same ramp .m3-icon-btn and .m3-split-button carry:
 //   xs 32 / (default) 40 / medium 56 / large 96 / xl 136
@@ -524,6 +538,7 @@ $tokens: (
   > #{$item} {
     @include m.focus-ring;
     @include no-min-inline-size;
+    @include no-padding-inline-end($item);
 
     &:not(:first-child) {
       border-start-start-radius: #{t.role("radius-xs")};

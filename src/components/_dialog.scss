@@ -181,6 +181,9 @@ $tokens: (
 @mixin actions {
   @include m.own-box;
   display: flex;
+  // Actions that do not fit side by side wrap, end-aligned, rather than
+  // running out of the surface (M3: dialog buttons stack when they do not fit).
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: #{t.role("space-2")};
   margin-block-start: #{t.role("space-5")};
@@ -217,10 +220,17 @@ $tokens: (
 
 // In-flow variant: renders the dialog surface where it sits in the markup
 // (demos, docs, embedded confirmations). Still needs the open attribute.
+// In flow it is sized by its container, not the viewport: it grows with its
+// content (the modal's viewport cap, resolved against a grid or flex parent,
+// would scroll its own actions out of sight) and never outgrows a column
+// narrower than its minimum width.
 @mixin static-variant {
   position: static;
   inline-size: auto;
   block-size: auto;
+  min-inline-size: min(#{v("dialog-min-width")}, 100%);
+  max-inline-size: min(#{v("dialog-max-width")}, 100%);
+  max-block-size: none;
   margin: #{t.role("space-none")};
 }
 

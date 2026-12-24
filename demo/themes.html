@@ -38,10 +38,19 @@
     .cat-specimen--tall { min-block-size: 13rem; align-items: start; }
     .cat-specimen--center { justify-content: center; overflow-x: auto; }
     .cat-specimen--plain { padding: 0; background: none; }
-    .cat-labelled { display: grid; gap: 0.5rem; justify-items: center; }
+    .cat-labelled { display: grid; grid-template-columns: max-content; gap: 0.5rem; justify-items: center; }
     .cat-ext, .cat-badge { display: none; }
     pre, code { font-size: 0.8125rem; overflow-x: auto; }
     .demo-error { padding: 1rem; color: var(--ui-color-danger, var(--md-sys-color-error)); }
+    @media (max-width: 36rem) {
+      .demo-main { padding-inline: 0.75rem; }
+      .cat-item, .cat-specimen:not(.cat-specimen--plain) { padding: 0.75rem; }
+      /* A component wider than a phone's column (an extra-large button, a
+         five-action toolbar) scrolls in its specimen instead of widening the page. */
+      .cat-specimen--scroll { overflow-x: auto; }
+      /* Tooltips centre on their triggers: on a phone, triggers in the middle. */
+      .cat-specimen--middle { flex-direction: column; align-items: center; }
+    }
   </style>
 </head>
 <body class="m3-body-medium">

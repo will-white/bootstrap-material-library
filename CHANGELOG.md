@@ -8,6 +8,12 @@ All notable changes to m3x. The format follows
 
 ### Added
 
+- **overflow** test suite (`test/overflow.js`): `demo/index.html`, the theme
+  demo's component sections in every theme and `demo/catalog.html`, at 320,
+  768 and 1200px, fail if the page scrolls sideways, an element sticks out of
+  a parent that neither scrolls nor clips it (or out of its demo specimen
+  downwards), an element's own text runs out of its box, or a static dialog
+  scrolls its own content.
 - `test/static.js`: every `linear()` spring in every built theme is first
   set, outside `@supports`, to a cubic-bezier stand-in that is not ease-in.
 - `npm test` runs its suites in parallel (`node test/run.js --jobs N`, or
@@ -75,6 +81,46 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Layout overflow, every theme:
+  - `.<p>-dialog--static` no longer keeps the modal's viewport caps: in a
+    grid or flex parent `max-block-size: calc(100% - 32px)` scrolled its own
+    actions out of sight (Apple's alert actions entirely). In flow it grows
+    with its content, and its minimum and maximum widths are capped at its
+    container, so it fits a 240px column.
+  - Date picker: the seven columns share the grid and may shrink below the
+    day size; a narrower column takes a smaller day circle (the grid is a
+    size container; days read `100cqi / 7`), the hit area stops at the
+    column, and the range band spans each column exactly (it fell 2px
+    short of the column edges where a column was wider than the cell, as in
+    Bootstrap's and Fluent 2's docked pickers). The year grid's columns
+    shrink too. A docked picker at 320px no longer widens the page.
+  - Time picker: the hour and minute boxes narrow to their digits in a
+    narrow container, the period selector wraps under them only when even
+    that does not fit, and the surface is never narrower than what it holds
+    (the AM/PM selector ended past the surface and the viewport at 320px,
+    and past the surface in a 340px card).
+  - Toolbar: controls keep their content's width (a squeezed "Share" ran
+    under the next button, and Fluent 2's last button stuck out of the pill)
+    and the bar is never narrower than its controls; a bar wider than its
+    container overflows it. The dense bar keeps clipping and collapsing its
+    priority groups.
+  - Button group: members keep their content's width and the group is never
+    narrower than its members. In Carbon a member no longer keeps the label
+    button's 64px trailing-icon room: members pad both ends alike, as
+    Carbon's content switcher does, so a group fits a 1200px card (it ran
+    5px past it and widened the page) and a 320px phone.
+  - Dialog, card, date and time picker actions wrap, end-aligned, when they
+    do not fit side by side (M3: dialog buttons stack), instead of running
+    out of the surface.
+  - A label badge and a top app bar's buttons keep their content's width
+    (the title truncates instead).
+- Demo pages: the catalog's expanded navigation rail has its own specimen (in
+  a wrapping row its `block-size: 100%` resolved against both rows, 728px,
+  and it painted over the note and the next card); `demo/index.html`,
+  `demo/themes.html` and `demo/catalog.html` lay out in a 320px window
+  without scrolling sideways (grid tracks that cannot be narrower than their
+  content, narrower page padding on phones, specimens of components wider
+  than a phone's column scroll on their own).
 - A text field with no variant modifier (`.m3-field`, `.ui-field`) drew no
   container, indicator or focus change: its input was unstyled. It is now
   the filled field, M3's default. Wrappers round a select or a date input

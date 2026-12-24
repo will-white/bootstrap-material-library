@@ -154,6 +154,11 @@ $tokens: (
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
+  // As wide as its container allows, and never narrower than what it holds:
+  // the hour and minute boxes give up width first (down to their digits),
+  // and a dial that still does not fit takes the surface with it rather than
+  // spilling out of it.
+  min-inline-size: min-content;
   max-inline-size: 100%;
   padding: #{v("time-picker-padding")};
   background-color: #{v("time-picker-container-color")};
@@ -182,11 +187,15 @@ $tokens: (
 // --- time selector -----------------------------------------------------------
 
 // Hour, separator, minute, period in one row, top-aligned so the hints hang
-// below the boxes without moving them.
+// below the boxes without moving them. In a container too narrow for the row
+// even once the fields have narrowed to their digits, the period selector
+// wraps under them rather than running out of the surface.
 @mixin fields {
   @include m.own-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
+  row-gap: #{t.role("space-3")};
 }
 
 // One field: the <label> wrapping the input and its hint.
@@ -194,9 +203,13 @@ $tokens: (
   @include m.own-box;
   display: flex;
   flex-direction: column;
-  flex: none;
+  // The field's width where there is room, narrowing in a narrow container
+  // to what its digits need. Sized from a zero basis so the row narrows its
+  // fields before it wraps the period selector under them.
+  flex: 1 1 0;
   gap: #{t.role("space-2")};
-  inline-size: #{v("time-picker-field-width")};
+  min-inline-size: min-content;
+  max-inline-size: #{v("time-picker-field-width")};
   cursor: text;
 }
 
@@ -214,6 +227,8 @@ $tokens: (
 
   display: block;
   inline-size: 100%;
+  // Two digits, in the box's own type: what a narrowed field keeps.
+  min-inline-size: 2ch;
   block-size: #{v("time-picker-field-height")};
   padding: #{t.role("space-none")};
   border: none;
@@ -397,6 +412,9 @@ $tokens: (
 @mixin actions {
   @include m.own-box;
   display: flex;
+  // Actions that do not fit side by side wrap, end-aligned, rather than
+  // running out of the surface (M3: dialog buttons stack when they do not fit).
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: #{t.role("space-2")};
   margin-block-start: #{t.role("space-5")};
