@@ -306,6 +306,7 @@ $-themes: (
   @if selection.on("button") {
     .btn {
       @include button.base($check: ".btn-check");
+      @include button.min-inline-size;
     }
 
     .btn-primary {
@@ -338,6 +339,7 @@ $-themes: (
 
     .btn-sm {
       @include button.bootstrap-small;
+      @include button.min-inline-size("xs");
     }
 
     .btn-lg {
@@ -356,7 +358,7 @@ $-themes: (
     // seam, small inner corners, selected member primary); vertical groups
     // keep the stacked layout.
     .btn-group {
-      @include button-group.base(".btn", ".btn-check");
+      @include button-group.base(".btn", ".btn-check", ".btn");
       @include button-group.connected(".btn", ".btn-check");
       position: relative;
     }
@@ -414,6 +416,12 @@ $-themes: (
     // re-points; .form-select takes the bar's compact select look.
     .#{c.$prefix}-toolbar--dense select.form-select {
       @include toolbar.dense-select;
+    }
+
+    // A .btn in the bar is a compact control: no theme minimum width (as
+    // the bar's own buttons; a split toggle's (0,3,0) width still wins).
+    .#{c.$prefix}-toolbar--dense :where(.btn) {
+      @include button.no-min-inline-size;
     }
   }
 

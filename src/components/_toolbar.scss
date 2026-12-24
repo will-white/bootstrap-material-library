@@ -441,6 +441,13 @@ $tokens: (
       position-anchor: --#{c.$prefix}-toolbar-split;
     }
   }
+
+  // Text buttons in the bar are compact controls, not label buttons: they
+  // drop a theme's minimum width (button.min-inline-size). :where() keeps the
+  // bar's own specificity, so a split control's halves keep theirs.
+  :where(.#{c.$prefix}-btn) {
+    @include button.no-min-inline-size;
+  }
 }
 
 // A cluster of controls. Adjacent groups draw a hairline between them.

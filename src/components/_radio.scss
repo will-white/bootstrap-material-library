@@ -38,6 +38,13 @@ $tokens: (
   @return m.token($tokens, $name);
 }
 
+// The outline's width: the thick stroke, or a theme's choice (Fluent 2:
+// $strokeWidthThin). A choice, not a token, so other themes ship the same
+// CSS.
+@function -outline-width() {
+  @return m.choice("radio-outline-width") or t.role("stroke-thick");
+}
+
 
 // The whole control: ring on the input's own border, dot on ::after,
 // touch target + circular hover state layer on ::before.
@@ -53,7 +60,7 @@ $tokens: (
   appearance: none;
   inline-size: #{v("radio-size")};
   block-size: #{v("radio-size")};
-  border: #{t.role("stroke-thick")} solid #{v("radio-outline-color")};
+  border: #{-outline-width()} solid #{v("radio-outline-color")};
   border-radius: #{t.role("radius-pill")};
   @include m.typescale("body-medium");
   color: #{v("radio-outline-color")};

@@ -45,6 +45,13 @@ $tokens: (
   @return m.token($tokens, $name);
 }
 
+// The outline's width: the thick stroke, or a theme's choice (Fluent 2:
+// $strokeWidthThin). A choice, not a token, so other themes ship the same
+// CSS.
+@function -outline-width() {
+  @return m.choice("checkbox-outline-width") or t.role("stroke-thick");
+}
+
 
 // The whole control, applied to the real input (reused by the Bootstrap
 // compat layer for .form-check-input[type="checkbox"]).
@@ -56,7 +63,7 @@ $tokens: (
   appearance: none;
   inline-size: #{v("checkbox-size")};
   block-size: #{v("checkbox-size")};
-  border: #{t.role("stroke-thick")} solid #{v("checkbox-outline-color")};
+  border: #{-outline-width()} solid #{v("checkbox-outline-color")};
   border-radius: #{v("checkbox-shape")};
   background-color: transparent;
   @include m.typescale("body-medium");

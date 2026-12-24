@@ -44,6 +44,15 @@ All notable changes to m3x. The format follows
   for pixel with baselines in `test/fixtures/visual/`. Re-record with
   `npm run visual:record` (or `node test/visual.js --record <theme>`); CI
   uploads the actual and diff images when it fails.
+- Theme choices (`docs/theming.md`) a design system can set without
+  changing any other theme's CSS: `btn-min-inline-size` and
+  `btn-min-inline-size-<size>` (a minimum width for label buttons, not for
+  icon buttons, FABs, segmented buttons, group members, split-button halves
+  or a dense toolbar's buttons), `btn-shape-<size>` and
+  `btn-label-typescale-<size>` (a corner and label type scale per rung of
+  the size ramp), `badge-label-typescale` and `badge-label-weight`, and
+  `checkbox-outline-width`, `radio-outline-width` and
+  `switch-outline-width`.
 
 ### Fixed
 
@@ -65,6 +74,17 @@ All notable changes to m3x. The format follows
   `$colorPaletteRedBackground3` #D13438 with white (new roles
   `color-danger-fill` / `color-on-danger-fill`), instead of 16px on the
   danger text colour.
+- Fluent 2: label buttons are at least 96px wide (64px small, `--xs`), the
+  label centred, as Fluent's `min-width`; icon buttons, group members and
+  split-button halves keep their width.
+- Fluent 2: small (`--xs`) buttons take `$borderRadiusSmall` (2px) and
+  caption1 (12/16 regular), and large (`--medium`) buttons
+  `$borderRadiusLarge` (6px), instead of every size at 4px in body1
+  semibold.
+- Fluent 2: the counter badge labels in caption1 semibold (12/16, 600),
+  not caption2 (10px) on a line of 1.
+- Fluent 2: checkboxes, radios and switches outline in `$strokeWidthThin`
+  (1px), not 2px.
 
 ### Changed
 

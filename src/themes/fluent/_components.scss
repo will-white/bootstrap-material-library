@@ -19,12 +19,25 @@ $tokens: (
   // Button (medium): 32px, padding 5px $spacingHorizontalM, min-width 96px,
   // $borderRadiusMedium; icon-only 32px.
   "btn-padding-inline": -r("space-3"),
-  // Small: padding 0 $spacingHorizontalS (web-components button.styles.js
+  // A label button is at least 96px wide, its label centred (min-width;
+  // web-components 3.3.0 button.styles.js :host, and :host([size='large'])
+  // inherits it). Theme choices: icon buttons, group members, a split
+  // button's halves and a dense toolbar's controls keep their own width.
+  "btn-min-inline-size": fn.rem(96),
+  // Small: padding 0 $spacingHorizontalS, min-width 64px,
+  // $borderRadiusSmall, caption1 12/16 regular (fontSizeBase200,
+  // lineHeightBase200, fontWeightRegular) (web-components button.styles.js
   // :host([size='small']); react-button useButtonStyles small).
   "btn-padding-inline-xs": -r("space-2"),
-  // Large (40px, the base's --medium): padding 0 $spacingHorizontalL
-  // (web-components button.styles.js :host([size='large'])).
+  "btn-min-inline-size-xs": fn.rem(64),
+  "btn-shape-xs": -r("radius-xs"),
+  "btn-label-typescale-xs": "label-medium",
+  // Large (40px, the base's --medium): padding 0 $spacingHorizontalL,
+  // $borderRadiusLarge; its subtitle2 16/22 semibold is the base's
+  // title-medium already (web-components button.styles.js
+  // :host([size='large'])).
   "btn-padding-inline-medium": -r("space-4"),
+  "btn-shape-medium": -r("radius-lg"),
   // Secondary (default) and outline buttons label in
   // $colorNeutralForeground1 (button.styles.js; react-button
   // useButtonStyles): only primary is brand. Subtle buttons label in
@@ -43,6 +56,12 @@ $tokens: (
   // Switch: 40x20 track, $colorNeutralStrokeAccessible outline and thumb
   // when off, brand fill when on; the thumb is an 18px circle glyph that
   // draws about 14px (~). Checkbox 16px at $borderRadiusSmall; radio 16px.
+  // All three outline in $strokeWidthThin 1px (web-components 3.3.0
+  // checkbox.styles.js, radio.styles.js .control; switch.styles.js :host
+  // border: 1px).
+  "checkbox-outline-width": -r("stroke-hairline"),
+  "radio-outline-width": -r("stroke-hairline"),
+  "switch-outline-width": -r("stroke-hairline"),
   "switch-width": fn.rem(40),
   "switch-height": fn.rem(20),
   "switch-handle-size": fn.rem(14),
@@ -117,6 +136,10 @@ $tokens: (
   // $colorPaletteRedBackground3 with $colorNeutralForegroundOnBrand
   // (web-components badge.partials.js badgeBaseStyles, badgeFilledStyles).
   "badge-size": fn.rem(20),
+  // caption1 semibold: fontSizeBase200 12px on lineHeightBase200 16px at
+  // fontWeightSemibold (badge.partials.js badgeBaseStyles).
+  "badge-label-typescale": "label-medium",
+  "badge-label-weight": 600,
   "badge-container-color": -r("color-danger-fill"),
   "badge-label-color": -r("color-on-danger-fill"),
 

@@ -67,6 +67,10 @@
 //   --m3-btn-outlined-outline-color   outline
 //   --m3-btn-text-label-color         primary
 //
+// Theme choices (not public API; docs/theming.md): a minimum inline size
+// for label buttons (btn-min-inline-size, -<size>), and a corner and label
+// type scale per rung (btn-shape-<size>, btn-label-typescale-<size>).
+//
 // Retheme every button below any ancestor (including Bootstrap .btn-*):
 //   .brand-cta { --m3-btn-container-color: var(--md-sys-color-tertiary); }
 // ============================================================================
@@ -300,6 +304,57 @@ $tokens: (
   }
 }
 
+// Theme choices per rung of the ramp: its own corner and label type scale
+// (Fluent 2's small button is $borderRadiusSmall, caption1). Each re-points
+// what base already reads, so --square and the morphs still compose; a
+// theme without them ships nothing. $scale is the rung's own type scale.
+@mixin -size-choices($size, $scale: null) {
+  $shape: m.choice("btn-shape-#{$size}");
+  @if $shape {
+    --#{c.$prefix}-btn-shape: #{$shape};
+  }
+  $scale: m.choice("btn-label-typescale-#{$size}") or $scale;
+  @if $scale {
+    @include m.typescale($scale);
+  }
+}
+
+// A minimum inline size for LABEL buttons (Fluent 2: 96px, 64px small), so a
+// short label centres in a wider button. A theme choice, emitted only on the
+// classes a label button wears -- .<p>-btn and its size rungs, Bootstrap's
+// .btn -- never through base, so the parts other components draw with the
+// button mixins (a toolbar's dropdown, a date picker's month menu) keep
+// their own width. Members of a group take it back (no-min-inline-size);
+// a split button's halves set their own minimum. $size: null for the
+// default rung.
+@function -min-inline-size-choice($size: null) {
+  @if $size {
+    @return m.choice("btn-min-inline-size-#{$size}");
+  }
+  @return m.choice("btn-min-inline-size");
+}
+
+@mixin min-inline-size($size: null) {
+  $min: -min-inline-size-choice($size);
+  @if $min {
+    min-inline-size: $min;
+  }
+}
+
+// Gives the minimum back, for a button that is a part, not a label button:
+// a group's member, a compact toolbar's control. Nothing without the choice.
+@mixin no-min-inline-size {
+  $any: false;
+  @each $size in (null, "xs", "small", "medium", "large", "xl") {
+    @if -min-inline-size-choice($size) {
+      $any: true;
+    }
+  }
+  @if $any {
+    min-inline-size: #{t.role("space-none")};
+  }
+}
+
 // --- M3 Expressive size ramp ------------------------------------------------
 // Five sizes, the same ramp .m3-icon-btn and .m3-split-button carry:
 //   xs 32 / (default) 40 / medium 56 / large 96 / xl 136
@@ -310,6 +365,7 @@ $tokens: (
   --#{c.$prefix}-btn-height: #{v("btn-height-xs")};
   --#{c.$prefix}-btn-padding-inline: #{v("btn-padding-inline-xs")};
   --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-xs")};
+  @include -size-choices("xs");
 }
 
 @mixin medium {
@@ -326,7 +382,7 @@ $tokens: (
   @if m.provided($tokens, "btn-shape-selected-medium") {
     --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
   }
-  @include m.typescale("title-medium");
+  @include -size-choices("medium", "title-medium");
 }
 
 @mixin large {
@@ -343,7 +399,7 @@ $tokens: (
   @if m.provided($tokens, "btn-shape-selected-large") {
     --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-large")};
   }
-  @include m.typescale("headline-small");
+  @include -size-choices("large", "headline-small");
 }
 
 @mixin xl {
@@ -360,7 +416,7 @@ $tokens: (
   @if m.provided($tokens, "btn-shape-selected-large") {
     --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-large")};
   }
-  @include m.typescale("headline-large");
+  @include -size-choices("xl", "headline-large");
 }
 
 // M3's small rung, 40px. It is the same metrics the base already carries --
@@ -371,6 +427,7 @@ $tokens: (
   --#{c.$prefix}-btn-height: #{v("btn-height-small")};
   --#{c.$prefix}-btn-padding-inline: #{v("btn-padding-inline-small")};
   --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-small")};
+  @include -size-choices("small");
 }
 
 // --- Bootstrap parity sizes -------------------------------------------------
@@ -421,6 +478,7 @@ $tokens: (
 
   > #{$item} {
     @include m.focus-ring;
+    @include no-min-inline-size;
 
     &:not(:first-child) {
       border-start-start-radius: #{t.role("radius-xs")};
@@ -438,6 +496,7 @@ $tokens: (
 @mixin classes {
   .#{c.$prefix}-btn {
     @include base;
+    @include min-inline-size;
   }
 
   .#{c.$prefix}-btn--filled {
@@ -463,22 +522,27 @@ $tokens: (
 
   .#{c.$prefix}-btn--small {
     @include small;
+    @include min-inline-size("small");
   }
 
   .#{c.$prefix}-btn--large {
     @include large;
+    @include min-inline-size("large");
   }
 
   .#{c.$prefix}-btn--xs {
     @include xs;
+    @include min-inline-size("xs");
   }
 
   .#{c.$prefix}-btn--medium {
     @include medium;
+    @include min-inline-size("medium");
   }
 
   .#{c.$prefix}-btn--xl {
     @include xl;
+    @include min-inline-size("xl");
   }
 
   .#{c.$prefix}-btn--square {
