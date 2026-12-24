@@ -155,6 +155,26 @@
   }
 }
 
+// A container with a state layer that holds interactive controls of its own
+// (an interactive card's action buttons). While one of them is hovered or
+// pressed, the pointer is on that control, and the container's hover and
+// press tints stand down so the two layers never stack; its own surface
+// still answers. Include after state-layer. Own rules: a browser without
+// :has() drops only these and keeps the container's states as before.
+$nested-controls: 'a[href], button, input, select, textarea, summary, label, [role="button"], [tabindex]:not([tabindex="-1"])';
+
+@mixin state-layer-yields($controls: $nested-controls) {
+  @include hover-selector("&:has(:is(#{$controls}):hover)") {
+    --_state-opacity: #{t.role("state-none")};
+  }
+  @include hover-selector("&:focus-visible:has(:is(#{$controls}):hover)") {
+    --_state-opacity: #{t.role("state-focus-opacity")};
+  }
+  &:has(:is(#{$controls}):active) {
+    --_state-opacity: #{t.role("state-none")};
+  }
+}
+
 // Keyboard-driven changes do not animate (motion rule 2): include this on
 // the element whose transition should be instant while keyboard focus is
 // what changed it (the focus tint arriving, a tooltip revealed by Tab). It

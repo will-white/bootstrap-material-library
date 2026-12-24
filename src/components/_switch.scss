@@ -184,7 +184,11 @@ $tokens: (
   }
   &:active {
     @include m.pressed-opacity("--_layer-opacity");
-    @if m.provided($tokens, "switch-pressed-handle-size") {
+  }
+  // A disabled switch does not press: its handle keeps its size. :where()
+  // keeps the old specificity.
+  @if m.provided($tokens, "switch-pressed-handle-size") {
+    &:active:where(:not(:disabled)) {
       --_handle: #{v("switch-pressed-handle-size")};
     }
   }
@@ -205,7 +209,7 @@ $tokens: (
     border-color: #{v("switch-selected-track-color")};
 
     @if m.provided($tokens, "switch-pressed-handle-size") {
-      &:active {
+      &:active:where(:not(:disabled)) {
         --_handle: #{v("switch-pressed-handle-size")};
       }
     }

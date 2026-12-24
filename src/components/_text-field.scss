@@ -30,6 +30,20 @@
 //   --m3-field-affix-color         on-surface-variant (prefix / suffix)
 //   --m3-field-affix-size          space-5, the inline space an affix reserves
 //   --m3-field-counter-color       on-surface-variant
+//   --m3-field-disabled-container-color   filled container while disabled
+//   --m3-field-disabled-outlined-container-color  outlined container while
+//                                  disabled (transparent)
+//   --m3-field-disabled-indicator-color   filled indicator while disabled
+//                                  (on-surface at disabled content opacity)
+//   --m3-field-disabled-outline-color     outline while disabled (on-surface
+//                                  at disabled container opacity)
+//   --m3-field-disabled-content-color     the value while disabled
+//   --m3-field-disabled-label-color       label, supporting text, counter,
+//                                  icons and affixes while disabled
+//   --m3-field-read-only-container-color  (optional) container of a
+//   --m3-field-read-only-indicator-color  read-only input, and its indicator
+//   --m3-field-invalid-outline-width      (optional) an invalid field also
+//                                  draws an inset outline this wide
 //
 // Markup (input first, so every state is reachable with sibling selectors --
 // no :has() dependency; `placeholder=" "` drives the floating label):
@@ -114,6 +128,23 @@ $tokens: (
   "field-affix-color": #{t.ref("color-text-muted")},
   "field-affix-size": #{t.ref("space-5")},
   "field-counter-color": #{t.ref("color-text-muted")},
+  // Disabled (M3 text fields, Disabled: the filled container at 4% of
+  // on-surface -- a theme value, there is no role for it -- the filled
+  // indicator and every text at 38%, the outline at 12%, the outlined
+  // container empty).
+  "field-disabled-container-color": color-mix( in srgb, #{t.ref("color-text")} #{t.ref("disabled-container-opacity")}, transparent ),
+  "field-disabled-outlined-container-color": transparent,
+  "field-disabled-indicator-color": color-mix( in srgb, #{t.ref("color-text")} #{t.ref("disabled-content-opacity")}, transparent ),
+  "field-disabled-outline-color": color-mix( in srgb, #{t.ref("color-text")} #{t.ref("disabled-container-opacity")}, transparent ),
+  "field-disabled-content-color": color-mix( in srgb, #{t.ref("color-text")} #{t.ref("disabled-content-opacity")}, transparent ),
+  "field-disabled-label-color": color-mix( in srgb, #{t.ref("color-text")} #{t.ref("disabled-content-opacity")}, transparent ),
+  // Optional: a distinct read-only look (Carbon). null: a read-only input
+  // looks enabled and only gives up hover.
+  "field-read-only-container-color": null,
+  "field-read-only-indicator-color": null,
+  // Optional: an invalid field's inset outline (Carbon). null: the
+  // indicator alone turns the error colour.
+  "field-invalid-outline-width": null,
 );
 
 @function v($name) {
@@ -234,20 +265,48 @@ $tokens: (
     opacity: #{t.role("opacity-full")};
   }
 
+  // The container and indicator a disabled field draws are the variant's
+  // (input-filled, input-outlined); the value is the same in all of them.
   &:disabled {
-    background-color: color-mix(
-      in srgb,
-      #{t.role("color-text")}
-        #{t.role("disabled-container-opacity")},
-      transparent
-    );
-    color: color-mix(
-      in srgb,
-      #{t.role("color-text")}
-        #{t.role("disabled-content-opacity")},
-      transparent
-    );
+    color: #{v("field-disabled-content-color")};
     cursor: not-allowed;
+  }
+}
+
+// Hover belongs to a field that can be edited: a disabled or read-only
+// input gives none (Bootstrap's own rules say `:not(:disabled):not([readonly])`).
+// :where() keeps the hover at its old specificity, so focus and validation,
+// later in source, still win over it.
+@mixin -hover {
+  @include m.hover-selector("&:hover:where(:not(:disabled, [readonly]))") {
+    @content;
+  }
+}
+
+// An invalid field's optional inset outline (Carbon: focus-outline('invalid'),
+// 2px $support-error at -2px). Focus takes over from it, as Carbon's
+// `.cds--text-input:focus` outranks `.cds--text-input--invalid`. Not under
+// forced colours, where it could only be drawn in the system's text colour
+// and would read as a focus ring.
+@mixin -invalid-outline {
+  @if m.provided($tokens, "field-invalid-outline-width") {
+    @media (forced-colors: none) {
+      &:not(:focus) {
+        outline: #{v("field-invalid-outline-width")} solid #{v("field-error-color")};
+        outline-offset: calc(-1 * #{v("field-invalid-outline-width")});
+      }
+    }
+  }
+}
+
+// The optional read-only look: before focus and validation in source, which
+// win over it at equal specificity.
+@mixin -read-only {
+  @if m.provided($tokens, "field-read-only-container-color") {
+    &:where([readonly]) {
+      background-color: #{v("field-read-only-container-color")};
+      --_indicator: #{v("field-read-only-indicator-color")};
+    }
   }
 }
 
@@ -261,6 +320,7 @@ $tokens: (
 @mixin filled-invalid-state {
   --_indicator: #{v("field-error-color")};
   caret-color: #{v("field-error-color")};
+  @include -invalid-outline;
 }
 
 @mixin filled-valid-state {
@@ -270,6 +330,7 @@ $tokens: (
 @mixin outlined-invalid-state {
   --_indicator: #{v("field-error-color")};
   caret-color: #{v("field-error-color")};
+  @include -invalid-outline;
 }
 
 @mixin outlined-valid-state {
@@ -312,7 +373,9 @@ $tokens: (
     padding-block-end: #{t.role("space-1")};
   }
 
-  @include m.hover {
+  @include -read-only;
+
+  @include -hover {
     background-color: color-mix(
       in srgb,
       #{t.role("color-text")}
@@ -349,6 +412,11 @@ $tokens: (
   .was-validated &:valid {
     @include filled-valid-state;
   }
+  // Last, so it wins over the validation colours at equal specificity.
+  &:disabled {
+    background-color: #{v("field-disabled-container-color")};
+    --_indicator: #{v("field-disabled-indicator-color")};
+  }
 }
 
 // Outlined variant: full border, focus thickens visually via an inset shadow
@@ -366,7 +434,9 @@ $tokens: (
   padding-block: #{v("field-padding-block")};
   box-shadow: inset 0 0 0 var(--_indicator-grow) var(--_indicator);
 
-  @include m.hover {
+  @include -read-only;
+
+  @include -hover {
     --_indicator: #{t.role("color-text")};
   }
 
@@ -395,6 +465,10 @@ $tokens: (
   }
   .was-validated &:valid {
     @include outlined-valid-state;
+  }
+  &:disabled {
+    background-color: #{v("field-disabled-outlined-container-color")};
+    --_indicator: #{v("field-disabled-outline-color")};
   }
 }
 
@@ -483,6 +557,11 @@ $-defaults: (
   border-block-end-color: var(--_indicator);
   box-shadow: inset 0 calc(-1 * var(--_indicator-grow)) 0 0 var(--_indicator);
   --_indicator: #{v("field-indicator-color")};
+
+  // Disabled, the whole outline is the disabled stroke, its bottom edge too.
+  &:disabled {
+    border-color: #{v("field-disabled-outline-color")};
+  }
 }
 
 @mixin label($variant) {
@@ -583,6 +662,11 @@ $-defaults: (
 
 @mixin label-invalid {
   color: #{v("field-error-color")};
+}
+
+// A disabled field's label, and the text and icons around it.
+@mixin label-disabled {
+  color: #{v("field-disabled-label-color")};
 }
 
 // --- anatomy slots ----------------------------------------------------------
@@ -896,6 +980,12 @@ $-defaults: (
 
   .was-validated .#{$p}-field__input:valid ~ .#{$p}-field__supporting {
     @include supporting-valid;
+  }
+
+  // Disabled: the label and everything around the value, after the
+  // validation colours so a disabled invalid field reads disabled.
+  .#{$p}-field__input:disabled ~ :is(.#{$p}-field__label, .#{$p}-field__supporting, .#{$p}-field__counter, .#{$p}-field__leading, .#{$p}-field__trailing, .#{$p}-field__prefix, .#{$p}-field__suffix) {
+    @include label-disabled;
   }
 
   // Date/time inputs pick up field styling when classed as field inputs;

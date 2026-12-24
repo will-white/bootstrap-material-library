@@ -16,6 +16,10 @@ $tokens: (
   "field-affix-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
   "field-affix-size": var(--#{c.$prefix}-sys-space-5),
   "field-counter-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
+  // Disabled filled container: on-surface at 4%
+  // (md.comp.filled-text-field.disabled.container.opacity 0.04). The
+  // indicator (38%), outline (12%) and text (38%) are the base defaults.
+  "field-disabled-container-color": color-mix(in srgb, var(--#{c.$sys-prefix}-sys-color-on-surface) 4%, transparent),
 );
 
 // Motion slots: slot -> (duration role, easing role).

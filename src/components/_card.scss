@@ -76,11 +76,14 @@ $tokens: (
 }
 
 // Interactive cards (<a class="m3-card m3-card--interactive">): full state
-// system on top of the container.
+// system on top of the container. The card's tint gives way to a control
+// inside it (its actions) while that control is hovered or pressed.
 @mixin interactive {
   cursor: pointer;
   text-decoration: none;
   @include m.state-layer;
+  // Pressing a button in the card presses the button, not the card too.
+  @include m.state-layer-yields;
   @include m.focus-ring;
   @include m.motion((background-color, box-shadow) "color");
 

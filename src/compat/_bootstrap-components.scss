@@ -2047,6 +2047,10 @@ $-themes: (
       > .form-select + label {
         @include field.label-float-filled;
       }
+      // Bootstrap: `> :disabled ~ label` takes $form-floating-label-disabled-color.
+      > :disabled ~ label {
+        @include field.label-disabled;
+      }
     }
   }
 
