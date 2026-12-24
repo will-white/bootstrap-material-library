@@ -129,6 +129,16 @@ async function probe(page, item, kinds, label, failures) {
     return !at || at === f || f.contains(at) || at.contains(f) ? null : at.outerHTML.slice(0, 80);
   }, [item.n, bb.x + bb.width / 2, bb.y + bb.height / 2]);
   if (hit) { failures.push(`${label} ${item.name}: covered by ${hit}`); return; }
+  // Hover once and leave before the resting shots: the first repaint of a
+  // control can re-rasterise an ancestor's anti-aliased rounded edge for
+  // good (a search bar's pill, measured: 3 px that stay changed after the
+  // pointer leaves and never change again). A real hover style goes away
+  // when the pointer does, so it is still caught below.
+  // (A shot in each position makes sure the frame is painted.)
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  await shot(page, clip);
+  await page.mouse.move(0, 0);
+  await shot(page, clip);
   const rest = await page.evaluate(paint, [item.n, PAINT]);
   const restPx = [];
   for (let k = 0; k < 3; k++) restPx.push(await shot(page, clip));
