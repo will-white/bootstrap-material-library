@@ -4,6 +4,33 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Fluent 2 likeness** (`test/likeness.js`): the Fluent 2 theme is compared
+  with Microsoft's Fluent 2 web components (`@fluentui/web-components` 3.3.0,
+  a new devDependency, themed with `setTheme(webLightTheme | webDarkTheme)`)
+  in light and dark: primary, default, outline, subtle, small and short
+  buttons, text input, dropdown (as `.ui-select` and `.form-select`),
+  checkbox, switch, radio and counter badge. The suite now reads shadow-root
+  parts (`host >> part`), text through slots, the control that shows a
+  value, and strokes drawn as inset box-shadows or bottom lines.
+
+### Fixed
+
+- Fluent 2: default and outline buttons label in `$colorNeutralForeground1`
+  and subtle (text) buttons in the same role (Fluent's subtle Foreground2
+  is a recorded deviation: islands re-point only the text role), not the
+  brand colour; only primary buttons are brand.
+- Fluent 2: small (`--xs`) buttons pad `$spacingHorizontalS` (8px), not 12px.
+- Fluent 2: the select keeps 32px at its end for the chevron (20px icon,
+  `$spacingHorizontalXXS` gap, `$spacingHorizontalMNudge` padding), not 48px.
+- Fluent 2: the badge is Fluent's counter badge: 20px, on
+  `$colorPaletteRedBackground3` #D13438 with white (new roles
+  `color-danger-fill` / `color-on-danger-fill`), instead of 16px on the
+  danger text colour.
+
 ## 1.1.0
 
 m3x is now a design-neutral base library themed at build time. Material 3 is

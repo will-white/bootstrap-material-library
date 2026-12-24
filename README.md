@@ -1964,9 +1964,13 @@ Across the themes:
   the dialog, and round slider handles are clipped to a circle.
 - **likeness** (`test/likeness.js`): a theme against its design system's own
   published CSS, element by element, within 1px and a small colour distance:
-  the Bootstrap theme against stock Bootstrap 5.3, and the Carbon theme
-  against `@carbon/styles` (compiled from its Sass) in white and g100.
-  Deviations (AA, or no equivalent) are listed with their reason.
+  the Bootstrap theme against stock Bootstrap 5.3, the Carbon theme
+  against `@carbon/styles` (compiled from its Sass) in white and g100, and
+  the Fluent 2 theme against Microsoft's `@fluentui/web-components` (v3,
+  themed with `setTheme()` and `@fluentui/tokens`' web light and dark
+  themes), measuring the box inside each web component's shadow root where
+  it draws one. Deviations (AA, or no equivalent) are listed with their
+  reason.
 - **sources** (`test/sources.js`, no browser): the Fluent 2 and Carbon
   themes' values against `@fluentui/tokens` and `@carbon/themes`,
   `@carbon/colors`, `@carbon/type`, `@carbon/motion` and `@carbon/layout`:
