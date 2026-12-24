@@ -333,7 +333,27 @@ async function system(sys, b) {
         const pg = await b.newPage({ colorScheme: scheme, reducedMotion: 'reduce' });
         await pg.goto(url);
         await pg.waitForFunction(() => window.likenessReady !== false);
-        const out = await pg.evaluate(measure, { pairs: sys.pairs, props: [...sys.geometry.filter((k) => !k.startsWith('inset')), ...colours], side });
+        // A reference that styles itself late (CI has caught Fluent's buttons
+        // half-styled) is read only once two reads 200ms apart agree.
+        const args = { pairs: sys.pairs, props: [...sys.geometry.filter((k) => !k.startsWith('inset')), ...colours], side };
+        let out = await pg.evaluate(measure, args);
+        for (let tries = 0; ; tries++) {
+          await pg.waitForTimeout(200);
+          const again = await pg.evaluate(measure, args);
+          if (JSON.stringify(again) === JSON.stringify(out)) break;
+          if (tries === 50) throw new Error(`${url}: still changing after 10s`);
+          out = again;
+        }
+        if (side === 1 && sys.script) {
+          // What each reference element had when read, printed with any
+          // failure so a CI-only miss can be diagnosed from the log.
+          out.diag = await pg.evaluate(() => [...document.body.children].map((d) => {
+            const e = d.firstElementChild;
+            const cs = getComputedStyle(e);
+            const sr = e.shadowRoot;
+            return `${e.localName}[${[...e.attributes].map((a) => a.name).join(' ')}] sheets ${sr ? sr.adoptedStyleSheets.length : '-'} padding ${cs.paddingInlineStart} color ${cs.color} display ${cs.display}`;
+          }));
+        }
         await pg.close();
         return out;
       };
@@ -341,6 +361,7 @@ async function system(sys, b) {
       const th = await read(`http://127.0.0.1:${server.port}/theme-${scheme}.html`, 2);
       const deviates = (pair, k) => sys.deviations.some(([p, prop, , sch]) => p === pair && prop === k && (!sch || sch === scheme));
       const label = (p) => `${sys.name} likeness${Object.keys(sys.schemes).length > 1 ? ` (${scheme})` : ''}: ${p}`;
+      const before = failures.length;
       sys.pairs.forEach((p, i) => {
         for (const k of sys.geometry) {
           if (k === 'font-size' && sys.noText.includes(p[0])) continue;
@@ -354,6 +375,7 @@ async function system(sys, b) {
           if (far(st[i][k], th[i][k], hex(s.bg))) failures.push(`${label(p[0])} ${k} ${th[i][k]}, ${sys.title} ${st[i][k]}`);
         }
       });
+      if (failures.length > before && st.diag) console.log(`[likeness] ${label('reference as read')}:\n${st.diag.map((d) => `    ${d}`).join('\n')}`);
     }
   } finally {
     server.close();
