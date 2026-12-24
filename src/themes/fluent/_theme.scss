@@ -163,8 +163,12 @@ $fonts: (
 );
 
 $layout: map.merge(neutral.$layout, (
-  // $spacingHorizontalXS 4, S 8, M 12, L 16, XXL 24, XXXL 32; 48 and 64
-  // are ~ (Fluent's scale stops at 32).
+  // $spacingHorizontalXS 4, S 8, M 12, L 16, XXL 24, XXXL 32. Fluent's
+  // spacing ramp stops at 32 (@fluentui/tokens global/spacings), so 48 and
+  // 64 are ~: the next steps of its 4px grid, for the library's spacing
+  // utilities and grid gutters (which need eight steps) and the sizes
+  // Fluent has no equivalent for (the --large button above Fluent's
+  // largest). Where Fluent has a value, the component token uses it.
   "space-1": 0.25rem,
   "space-2": 0.5rem,
   "space-3": 0.75rem,

@@ -29,6 +29,8 @@ All notable changes to m3x. The format follows
   is a recorded deviation: islands re-point only the text role), not the
   brand colour; only primary buttons are brand.
 - Fluent 2: small (`--xs`) buttons pad `$spacingHorizontalS` (8px), not 12px.
+- Fluent 2: large (40px, `--medium`) buttons pad `$spacingHorizontalL`
+  (16px), not 24px.
 - Fluent 2: the select keeps 32px at its end for the chevron (20px icon,
   `$spacingHorizontalXXS` gap, `$spacingHorizontalMNudge` padding), not 48px.
 - Fluent 2: the badge is Fluent's counter badge: 20px, on

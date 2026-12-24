@@ -22,6 +22,9 @@ $tokens: (
   // Small: padding 0 $spacingHorizontalS (web-components button.styles.js
   // :host([size='small']); react-button useButtonStyles small).
   "btn-padding-inline-xs": -r("space-2"),
+  // Large (40px, the base's --medium): padding 0 $spacingHorizontalL
+  // (web-components button.styles.js :host([size='large'])).
+  "btn-padding-inline-medium": -r("space-4"),
   // Secondary (default) and outline buttons label in
   // $colorNeutralForeground1 (button.styles.js; react-button
   // useButtonStyles): only primary is brand. Subtle buttons label in
