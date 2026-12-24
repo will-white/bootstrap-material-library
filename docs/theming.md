@@ -93,6 +93,12 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `btn-label-align` | the button's label alignment (`start`), instead of centred | Carbon |
 | `btn-padding-inline-end` | room kept at a button's end for a trailing icon | Carbon (64px) |
 | `btn-text-padding-inline` | the text button's inline padding, instead of `space-3` | Carbon |
+| `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
+| `btn-shape-<size>` | a size rung's corner (`xs`, `small`, `medium`, `large`, `xl`), instead of `btn-shape` | Fluent 2 (`-xs` `radius-xs`, `-medium` `radius-lg`) |
+| `btn-label-typescale-<size>` | a size rung's label type scale, instead of `label-large` (`xs`, `small`) or the rung's own (`medium` `title-medium`, `large` `headline-small`, `xl` `headline-large`) | Fluent 2 (`-xs` `label-medium`) |
+| `badge-label-typescale` | the numbered badge's type scale, on its own line height, instead of `label-small` on a line of 1 | Fluent 2 (`label-medium`) |
+| `badge-label-weight` | the numbered badge label's weight, instead of its type scale's | Fluent 2 (600) |
+| `checkbox-outline-width`, `radio-outline-width`, `switch-outline-width` | the control's outline (the switch's track border), instead of `stroke-thick` | Fluent 2 (`stroke-hairline`) |
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |

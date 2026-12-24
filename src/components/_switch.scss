@@ -58,6 +58,13 @@ $tokens: (
   @return m.token($tokens, $name);
 }
 
+// The outline's width: the thick stroke, or a theme's choice (Fluent 2:
+// $strokeWidthThin). A choice, not a token, so other themes ship the same
+// CSS.
+@function -outline-width() {
+  @return m.choice("switch-outline-width") or t.role("stroke-thick");
+}
+
 
 // The whole control: the checkbox itself is the track, ::before is the
 // handle, ::after is the touch target. Fixed geometry -- the handle offsets
@@ -106,7 +113,7 @@ $tokens: (
   flex: none;
   position: relative;
   margin: #{t.role("space-none")};
-  border: #{t.role("stroke-thick")} solid #{v("switch-outline-color")};
+  border: #{-outline-width()} solid #{v("switch-outline-color")};
   border-radius: #{t.role("radius-pill")};
   background-color: #{v("switch-track-color")};
   @include m.typescale("body-medium");
@@ -144,7 +151,7 @@ $tokens: (
     // --_travel. The -50% centres it whatever its size; both flip in
     // right-to-left text.
     inset-block-start: 50%;
-    inset-inline-start: calc(#{v("switch-height")} / 2 - #{t.role("stroke-thick")});
+    inset-inline-start: calc(#{v("switch-height")} / 2 - #{-outline-width()});
     translate: calc((var(--_travel) - 50%) * #{m.$inline-sign}) -50%;
     @if -handle-morphs() {
       // A handle that changes size (Material: 16 -> 24 -> 28dp) animates its

@@ -190,14 +190,12 @@ window.likenessReady = true;`;
       ['small button', 'color', 'as the primary button', 'dark'],
       ['short button', 'background-color', 'as the primary button', 'dark'],
       ['short button', 'color', 'as the primary button', 'dark'],
-      // Anatomy the base does not have.
-      ['short button', 'inset-start', 'the base has no minimum button width: Fluent centres a short label in 96px (min-width, button.styles.js)'],
-      ['short button', 'inset-end', 'as above'],
-      ['small button', 'border-top-left-radius', 'the size ramp re-points height, padding and icon size only: every size keeps btn-shape ($borderRadiusMedium 4px); Fluent\'s small is $borderRadiusSmall 2px'],
-      ['small button', 'font-size', 'as above, every size keeps label-large (body1 semibold 14/20); Fluent\'s small is caption1 12/16 regular'],
-      ['small button', 'line-height', 'as above'],
-      ['counter badge', 'font-size', 'the badge sets label-small (caption2 10px) in the base; Fluent\'s counter badge is caption1 12px semibold'],
-      ['counter badge', 'line-height', 'the base badge sets line-height 1 in its fixed 20px height; Fluent\'s is caption1\'s 16px'],
+      // Read without text, a control's insets are its border and padding.
+      // Fluent pads its switch 2px ($spacingHorizontalXXS) inside a 1px
+      // border around a flex thumb; the base positions its handle inside the
+      // 1px border with no padding. Both thumbs sit 3px in, either state.
+      ['switch', 'inset-start', 'border and padding: Fluent pads 2px around its thumb, the base places its handle; both thumbs sit 3px in'],
+      ['switch', 'inset-end', 'as above'],
       ['subtle button', 'color', '~ $colorNeutralForeground1 #242424 (color-text), not Foreground2 #424242: the role token islands re-point, so a subtle button stays legible on an inverse island'],
       // One field-height and field-padding-inline for every single-line
       // control (docs/theming.md, Field heights): the theme takes them from

@@ -54,8 +54,18 @@ $tokens: (
   border-radius: #{v("badge-shape")};
   background-color: #{v("badge-container-color")};
   color: #{v("badge-label-color")};
-  @include m.typescale("label-small");
-  line-height: 1;
+  // Theme choices: the label's type scale (Fluent 2: caption1) and weight.
+  // A chosen scale keeps its own line height, which the fixed block size
+  // centres; the base's label-small sets the line to the glyphs (1).
+  $scale: m.choice("badge-label-typescale");
+  @include m.typescale($scale or "label-small");
+  @if not $scale {
+    line-height: 1;
+  }
+  $weight: m.choice("badge-label-weight");
+  @if $weight {
+    font-weight: $weight;
+  }
   white-space: nowrap;
   @include m.forced-colors-border;
 }

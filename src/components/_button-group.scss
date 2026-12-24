@@ -76,12 +76,18 @@ $tokens: (
 
 
 // Standard group: a row of members that keep their own shapes.
-@mixin base($members: $members, $check: ".#{c.$prefix}-btn-check") {
+@mixin base($members: $members, $check: ".#{c.$prefix}-btn-check", $button: ".#{c.$prefix}-btn") {
   @include m.own-box;
   display: inline-flex;
   align-items: center;
   gap: #{v("button-group-gap")};
   vertical-align: middle;
+
+  // A member is a part of the group, not a label button on its own: it
+  // keeps its own width under a theme's minimum (button.min-inline-size).
+  > #{$button} {
+    @include button.no-min-inline-size;
+  }
 
   // Selected member (either kind of group): primary container. Outlined
   // members drop their outline color so the fill reads as one shape.

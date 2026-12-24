@@ -108,7 +108,7 @@ Sizes, minified and gzipped:
 | Material | 833 KB | 92 KB | 549 KB | 60 KB |
 | Neutral | 647 KB | 70 KB | 382 KB | 40 KB |
 | Apple | 668 KB | 72 KB | 402 KB | 41 KB |
-| Fluent 2 | 656 KB | 71 KB | 391 KB | 40 KB |
+| Fluent 2 | 657 KB | 71 KB | 391 KB | 40 KB |
 | Bootstrap | 649 KB | 70 KB | 385 KB | 39 KB |
 | Carbon | 649 KB | 70 KB | 384 KB | 39 KB |
 
@@ -138,7 +138,7 @@ builds use the core entry. A button-only build, minified and gzipped:
 | Material | 341 KB | 45 KB | 187 KB | 27 KB |
 | Neutral | 199 KB | 25 KB | 56 KB | 8 KB |
 | Apple | 203 KB | 25 KB | 60 KB | 8 KB |
-| Fluent 2 | 200 KB | 25 KB | 58 KB | 8 KB |
+| Fluent 2 | 200 KB | 25 KB | 59 KB | 8 KB |
 | Bootstrap | 202 KB | 25 KB | 60 KB | 8 KB |
 | Carbon | 200 KB | 25 KB | 57 KB | 7 KB |
 
