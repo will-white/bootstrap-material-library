@@ -47,6 +47,14 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Apple: the light focus ring was 2.8:1 on systemGray5 and 2.3:1 on
+  systemGray4, where filled controls and Bootstrap's `bg-body-tertiary`
+  navbar sit. It is Blue mixed with 15% black (#0074D9), 3.1:1 or more on
+  every light surface, as the theme's other system colours are mixed for AA.
+- Bootstrap compat: the theme colours' `--bs-*-rgb` triplets stay at their
+  light-scheme channels in dark mode and dark subtrees, as Bootstrap 5.3's
+  do, so stock `!important` `.bg-*` utilities agree with the re-skinned
+  ones; `--bs-link-color-rgb` follows the scheme on its own triplet.
 - Bootstrap `.icon-link-hover`: in right-to-left text the icon nudged
   backward; it now moves toward the inline end, as `bootstrap.rtl.css` does.
 - Right to left: a tooltip in a tooltip anchor sat one full tooltip width

@@ -310,7 +310,7 @@ const APPLE_COLOURS = {
   'color-accent-container': ['tint(hig.Blue.light, #ffffff, 14)', 'tint(hig.Blue.dark, #000000, 24)'],
   'color-on-accent-container': ['aa(hig.Blue.light-high, 24)'],
   'color-inverse-accent': ['hig.Blue.dark-high', 'aa(hig.Blue.light-high, 12)'],
-  'focus-ring-color': ['hig.Blue.light', 'hig.Blue.dark', 'hig.Blue.light-high', 'hig.Blue.dark-high'],
+  'focus-ring-color': ['aa(hig.Blue.light, 15)', 'hig.Blue.dark', 'hig.Blue.light-high', 'hig.Blue.dark-high'],
   'color-tertiary': ['hig.Indigo.light-high', 'hig.Indigo.dark-high', 'aa(hig.Indigo.light-high, 24)', 'hig.Indigo.dark-high'],
   'color-tertiary-container': ['tint(hig.Indigo.light, #ffffff, 14)', 'tint(hig.Indigo.dark, #000000, 28)'],
   'color-on-tertiary-container': ['aa(hig.Indigo.light-high, 24)'],

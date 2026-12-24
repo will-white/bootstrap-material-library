@@ -43,6 +43,9 @@ $-extra-triplets: (
   "emphasis-color": "color-text",
   "secondary-bg": "color-surface-container",
   "tertiary-bg": "color-surface-high",
+  // Links do follow the scheme (Bootstrap's dark mode lightens them).
+  "link-color": "color-accent",
+  "link-hover-color": "color-accent",
 );
 
 // Bootstrap 5.3 keeps its theme colours out of colour modes: $light and
@@ -82,11 +85,12 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
 // [data-bs-theme] and the prefers-color-scheme media block.
 @mixin -triplets($scheme) {
   @each $name, $def in $-theme-map {
-    $side: $scheme;
-    @if map.has-key($-fixed, $name) {
-      $side: light;
-    }
-    --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($def, $side))};
+    // Bootstrap 5.3 keeps every theme colour's triplet out of colour modes
+    // (its dark mode re-points only body, emphasis, link and border
+    // values), and stock's !important .bg-* / .text-* / .link-* utilities
+    // read these, so they hold the light-scheme channels in both schemes
+    // -- as .bg-* does here (see fixed-accent).
+    --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($def, light))};
   }
   @each $name, $role in $-extra-triplets {
     --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($role, $scheme))};
@@ -194,8 +198,6 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
       #{t.role("state-hover-opacity")},
     #{t.role("color-accent")}
   );
-  --bs-link-color-rgb: var(--bs-primary-rgb);
-  --bs-link-hover-color-rgb: var(--bs-primary-rgb);
   --bs-heading-color: #{t.role("color-text")};
   --bs-code-color: #{t.role("color-tertiary")};
   // <mark>: Bootstrap paints it in its subtle warning pair.

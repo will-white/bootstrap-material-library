@@ -218,9 +218,13 @@ $colors: (
   "color-scrim": #000000,
   "color-shadow": #000000,
   "color-surface-tint": -s($-blue-l, $-blue-d),
-  // Focus ring: Blue, Default; high contrast: Increased contrast [HIG-color]
-  // (3.5:1 on white, 3.2:1 on #F2F2F7; 5.3:1 and more in dark mode).
-  "focus-ring-color": -hc(#0088ff, #0091ff, #1e6ef4, #5cb8ff),
+  // Focus ring: Blue, Default; high contrast: Increased contrast [HIG-color].
+  // ~ Light: Blue mixed with 15% black, as the theme's other system colours
+  // are mixed for AA (above): Blue itself is 3.5:1 on white but 2.8:1 on
+  // systemGray5 and 2.3:1 on systemGray4, where filled controls and grouped
+  // cells sit; the mix is 3.1:1 on systemGray4 and 4.7:1 on white. Dark mode
+  // keeps Blue (5.3:1 and more). Literal, like the AA shades.
+  "focus-ring-color": -hc(#0074d9, #0091ff, #1e6ef4, #5cb8ff),
 );
 
 $radii: (
