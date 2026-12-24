@@ -168,7 +168,7 @@ A hover or press paints the state layer: the control's content colour (or a
 theme's `state-layer-color` choice) at `state-hover-opacity` /
 `press-tint-opacity` over its container. Over an accent fill that tints the
 fill toward its own label, and an accent label toward a lighter surface, so
-a pair that meets 4.5:1 at rest can drop under it. `test/states.js` hovers
+a pair that meets 4.5:1 at rest can drop under it. `test/feedback.js` hovers
 and presses every control in the fixture in every theme and scheme and
 measures each label against what is painted behind it.
 

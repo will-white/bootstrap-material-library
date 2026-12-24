@@ -1,4 +1,4 @@
-// States: every interactive control on the one-of-everything fixture,
+// Feedback: every interactive control on the one-of-everything fixture,
 // hovered and pressed, keeps its label readable on what it paints in that
 // state.
 //
@@ -254,7 +254,7 @@ async function run() {
     await browser.close();
     for (const s of servers) s.close();
   }
-  console.log(`[states] controls hovered and pressed: ${counts.join(', ')}: ${failures.length ? failures.length + ' failures' : 'ok'}`);
+  console.log(`[feedback] controls hovered and pressed: ${counts.join(', ')}: ${failures.length ? failures.length + ' failures' : 'ok'}`);
   // Where the fixture lays one control entirely under another, the pointer
   // cannot reach it; the same control is measured wherever else it appears.
   if (covered.size) console.log(`  (not reachable by the pointer in the fixture, any theme: ${[...covered].join('; ')})`);

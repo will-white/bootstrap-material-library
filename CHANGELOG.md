@@ -8,7 +8,7 @@ All notable changes to m3x. The format follows
 
 ### Added
 
-- **states** test suite (`test/states.js`): hovers and presses every
+- **feedback** test suite (`test/feedback.js`): hovers and presses every
   control in the fixture in every theme, light and dark, and measures each
   label against what the state paints behind it (4.5:1 text, 3:1 large text
   and icon-only glyphs; Material's M3 state layer at least 3:1). Before the

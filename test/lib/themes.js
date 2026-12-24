@@ -12,7 +12,7 @@
 //             and asks less than 3:1 (test/a11y.js); prefers-contrast: more
 //             and forced colours still ask 3:1
 //   stateFloor  the contrast a label must keep while hovered or pressed
-//             (test/states.js), where the design system's own state layer
+//             (test/feedback.js), where the design system's own state layer
 //             asks less than WCAG's 4.5:1 (docs/theming.md, "State
 //             contrast")
 //   title     the name the README, the demo and docs/motion.md use

@@ -1907,7 +1907,7 @@ the last group runs on every theme:
   sound; only pass two catches a component reaching for the *wrong* pair --
   which is how a filled button inside `.m3-island--inverse` was found painting
   a 1.6:1 label while every role pair involved was individually fine.
-- **states** (`test/states.js`): what contrast's second pass measures at
+- **feedback** (`test/feedback.js`): what contrast's second pass measures at
   rest, measured while hovered and while pressed. Every control in the
   fixture, in every theme and both schemes, gets a real pointer over it and
   then a held button, and each label is measured against what the state
