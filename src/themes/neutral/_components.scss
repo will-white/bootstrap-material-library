@@ -61,7 +61,10 @@ $tokens: (
   "badge-size": fn.rem(16),
   "progress-circle-size": fn.rem(32),
   "progress-circle-thickness": fn.rem(3),
-  "progress-bootstrap-height": fn.rem(8),
+  // Bootstrap's .progress keeps Bootstrap's own box ($progress-height 1rem,
+  // scss/_variables.scss), as the compat layer promises: its bar can carry a
+  // centred label, which an 8px bar clipped.
+  "progress-bootstrap-height": fn.rem(16),
   "snackbar-min-height": fn.rem(44),
   "snackbar-max-width": fn.rem(480),
   "snackbar-action-height": fn.rem(32),

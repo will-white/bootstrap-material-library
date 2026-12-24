@@ -2158,11 +2158,11 @@
         <span class="m3-chip m3-chip--assist">Assist</span>
         <span class="m3-chip m3-chip--assist"><span class="m3-icon">calendar_today</span>Add to calendar</span>
         <span class="m3-chip m3-chip--suggestion">Suggestion</span>
-        <span class="m3-chip m3-chip--elevated">Elevated</span>
+        <span class="m3-chip m3-chip--assist m3-chip--elevated">Elevated</span>
         <label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox" checked><span class="m3-chip__label">Unread</span></label>
         <label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox"><span class="m3-chip__label">Has attachment</span></label>
-        <span class="m3-chip m3-chip--input">Riley Chen<button class="m3-chip__remove" type="button" aria-label="Remove"></button></span>
-        <span class="m3-chip m3-chip--assist" aria-disabled="true">Disabled</span>
+        <label class="m3-chip m3-chip--input"><input class="m3-chip__input" type="checkbox"><span class="m3-chip__label">Riley Chen</span><button class="m3-chip__remove" type="button" aria-label="Remove"></button></label>
+        <button class="m3-chip m3-chip--assist" type="button" disabled>Disabled</button>
       </div>
     </div>
 
@@ -2318,12 +2318,12 @@
       </div>
       <div class="cat-specimen cat-specimen--center">
         <div class="m3-date-picker m3-date-picker--docked">
-          <div class="m3-date-picker__header">
-            <button class="m3-date-picker__menu" type="button">August 2026</button>
-            <div class="m3-date-picker__arrows">
-              <button class="m3-date-picker__nav" type="button" aria-label="Previous month"></button>
-              <button class="m3-date-picker__nav" type="button" aria-label="Next month"></button>
-            </div>
+          <div class="m3-date-picker__nav">
+            <button class="m3-date-picker__menu" type="button" aria-haspopup="menu" aria-expanded="false">August 2026</button>
+            <span class="m3-date-picker__arrows">
+              <button class="m3-icon-btn" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+              <button class="m3-icon-btn" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+            </span>
           </div>
           <div class="m3-date-picker__grid">
             <span class="m3-date-picker__weekday">S</span><span class="m3-date-picker__weekday">M</span><span class="m3-date-picker__weekday">T</span><span class="m3-date-picker__weekday">W</span><span class="m3-date-picker__weekday">T</span><span class="m3-date-picker__weekday">F</span><span class="m3-date-picker__weekday">S</span>

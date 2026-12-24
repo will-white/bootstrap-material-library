@@ -75,6 +75,14 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Neutral, Apple, Fluent 2, Bootstrap and Carbon: a Bootstrap `.progress`
+  was 8px tall and clipped its label. It keeps Bootstrap's own 1rem box, as
+  the compat layer promises (`progress-bootstrap-height`).
+- Catalog: the docked date picker's month arrows used markup the component
+  does not document (`__header`, bare `__nav` buttons) and drew no glyph;
+  the elevated chip had no variant and drew no container; the input chip
+  had no `__label`; the disabled chip used `aria-disabled`, which the
+  library does not style. Each now uses the documented markup.
 - A text field with no variant modifier (`.m3-field`, `.ui-field`) drew no
   container, indicator or focus change: its input was unstyled. It is now
   the filled field, M3's default. Wrappers round a select or a date input
