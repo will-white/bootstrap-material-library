@@ -4,6 +4,8 @@
 //   @use "m3x/src" with ($seed: #00695c, $prefix: "md");
 // ============================================================================
 
+@use "catalog";
+
 // Class + custom-property prefix for the library's own tokens and component
 // classes. ".m3-btn" and "--m3-btn-height" become ".md-btn" / "--md-btn-height"
 // etc. It covers both library tiers:
@@ -233,48 +235,15 @@ $icon-blank-fallback: true !default;
 // Root font size used by the rem() helper to convert M3's px spec values.
 $root-font-size: 16 !default;
 
-// The full catalog. Remove names to shrink the build:
+// Components to build. The default is every component; name the ones you
+// use and the build emits only those, plus the components they need (the
+// list and its dependencies are in src/_catalog.scss):
 //   @use "m3x/src" with ($components: ("button", "card", "text-field"));
-$components: (
-  "button",
-  "icon-button",
-  "fab",
-  "segmented-button",
-  "badge",
-  "progress",
-  "snackbar",
-  "tooltip",
-  "card",
-  "carousel",
-  "dialog",
-  "divider",
-  "list",
-  "sheet",
-  "navigation-bar",
-  "navigation-drawer",
-  "navigation-rail",
-  "tabs",
-  "top-app-bar",
-  "bottom-app-bar",
-  "checkbox",
-  "radio",
-  "switch",
-  "chip",
-  "menu",
-  "slider",
-  "datetime",
-  "text-field",
-  "search",
-  "select",
-  "toolbar",
-  "button-group",
-  "split-button",
-  "fab-menu",
-  "loading-indicator",
-  "date-picker",
-  "time-picker",
-  "color-palette",
-  "layout",
-  "icon",
-  "disclosure"
-) !default;
+//   @use "pkg:m3x/themes/carbon" with ($components: ("button", "checkbox"));
+// The shared foundations (layer order, tokens, element base, utilities)
+// always emit. An unknown name fails the build with the list of valid ones.
+// With $enable-bootstrap-compat on, the Bootstrap re-skin follows the
+// selection where a Bootstrap component renders through one of these (.btn
+// with "button", .modal with "dialog"); the rest of the Bootstrap layer
+// emits in full. See docs/theming.md, "Building only some components".
+$components: catalog.names() !default;

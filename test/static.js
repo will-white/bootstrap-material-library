@@ -18,7 +18,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-const SCOPE = ['src/_mixins.scss', 'src/_build.scss', 'src/base', 'src/components', 'src/compat', 'src/utilities'];
+const SCOPE = ['src/_mixins.scss', 'src/_build.scss', 'src/_catalog.scss', 'src/_selection.scss', 'src/base', 'src/components', 'src/compat', 'src/utilities'];
 
 // Partials not yet moved onto theme roles. The full split (phase 2) empties
 // this list; anything here is reported, not failed.
@@ -65,6 +65,17 @@ function files() {
 // purpose: an anchor name a menu attaches to.
 const CONSUMER_SUPPLIED = /^--[a-z0-9]+-menu-anchor$/;
 
+// The custom properties a stylesheet reads with var() and no fallback that
+// it never declares (test/components.js runs it on single-component builds).
+function deadVars(text) {
+  const declared = new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  const dead = new Set();
+  for (const m of text.matchAll(/var\((--[\w-]+)\)/g)) {
+    if (!declared.has(m[1]) && !CONSUMER_SUPPLIED.test(m[1])) dead.add(m[1]);
+  }
+  return dead;
+}
+
 // Built CSS: a var() with no fallback must name a property the stylesheet
 // declares. One that nothing declares is dead -- a misspelt role in a theme
 // map, a generated name that went wrong -- and computes to its initial value
@@ -79,12 +90,7 @@ function undeclared() {
     // property only that layer declares.
     const core = path.join(__dirname, '..', 'dist', theme.file.replace(/\.css$/, '.core.css'));
     for (const [file, text] of [[theme.file, css(theme)], ...(fs.existsSync(core) ? [[path.basename(core), fs.readFileSync(core, 'utf8')]] : [])]) {
-    const declared = new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
-    const dead = new Set();
-    for (const m of text.matchAll(/var\((--[\w-]+)\)/g)) {
-      if (!declared.has(m[1]) && !CONSUMER_SUPPLIED.test(m[1])) dead.add(m[1]);
-    }
-    for (const name of dead) out.push(`${file}: var(${name}) has no fallback and nothing declares ${name}`);
+    for (const name of deadVars(text)) out.push(`${file}: var(${name}) has no fallback and nothing declares ${name}`);
     }
   }
   return out;
@@ -173,7 +179,7 @@ async function run() {
   return failures.length > 40 ? [...failures.slice(0, 40), `... and ${failures.length - 40} more`] : failures;
 }
 
-module.exports = { run };
+module.exports = { run, deadVars };
 if (require.main === module) {
   run().then((f) => { f.forEach((x) => console.log('  ' + x)); process.exit(f.length ? 1 : 0); });
 }

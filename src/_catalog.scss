@@ -1,0 +1,126 @@
+// ============================================================================
+// The component catalog: every component the build can emit, in emission
+// order, with the components it needs. This map is the single source of
+// truth for $components (src/_config.scss), the build (src/_build.scss), the
+// Bootstrap compat layer and the tests (test/lib/catalog.js reads it).
+//
+//   name: (dependencies...)
+//
+// A dependency is a component whose classes the component's own documented
+// markup uses for one of its parts -- a dialog's action buttons, a split
+// button's menu, the FAB a FAB menu opens from, the .<prefix>-icon a button,
+// chip or navigation item draws its icon with. Selecting a component pulls
+// in its dependencies, and theirs. Content a component merely can hold (a
+// badge on an icon button, a button that anchors a tooltip) is not a
+// dependency: select it yourself.
+//
+// The shared foundations are not components and always emit: the @layer
+// order statement, the theme's tokens (roles, type scale, shape, motion),
+// the element base, the utility classes, and the state-layer, focus-ring,
+// touch-target and elevation mixins, which every component includes into
+// its own rules.
+//
+// Adding a component: add it here, write its `classes` mixin, and @use its
+// module in src/_build.scss under the namespace -namespace() returns.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+
+$catalog: (
+  "button": ("icon",),
+  "icon-button": ("icon",),
+  "fab": ("icon",),
+  "segmented-button": ("icon",),
+  "badge": (),
+  "progress": (),
+  "snackbar": (),
+  "tooltip": (),
+  "card": (),
+  "carousel": (),
+  "dialog": ("button", "icon"),
+  "divider": (),
+  "list": (),
+  "sheet": (),
+  "navigation-bar": ("icon",),
+  "navigation-drawer": ("icon",),
+  "navigation-rail": ("icon", "icon-button", "fab"),
+  "tabs": ("icon",),
+  "top-app-bar": ("icon-button",),
+  "bottom-app-bar": ("icon-button", "fab"),
+  "checkbox": (),
+  "radio": (),
+  "switch": (),
+  "chip": ("icon",),
+  "menu": (),
+  "slider": (),
+  "datetime": (),
+  "text-field": ("icon",),
+  "search": ("icon",),
+  "select": (),
+  "toolbar": ("button", "icon-button"),
+  "button-group": ("button", "icon-button"),
+  "split-button": ("button", "menu"),
+  "fab-menu": ("fab",),
+  "loading-indicator": (),
+  "date-picker": ("button", "icon-button", "dialog", "text-field"),
+  "time-picker": ("button", "dialog"),
+  "color-palette": (),
+  "layout": ("navigation-bar", "navigation-rail", "navigation-drawer"),
+  "icon": (),
+  "disclosure": (),
+);
+
+// Every component name, in emission order.
+@function names() {
+  @return map.keys($catalog);
+}
+
+@function -names-text() {
+  $text: "";
+  @each $name in names() {
+    @if $text == "" {
+      $text: "#{$name}";
+    } @else {
+      $text: "#{$text}, #{$name}";
+    }
+  }
+  @return $text;
+}
+
+// The selection with every dependency added, in catalog order. Errors on a
+// name the catalog does not have.
+@function resolve($selection) {
+  $wanted: ();
+  @each $name in $selection {
+    @if not map.has-key($catalog, $name) {
+      @error "m3x: unknown component \"#{$name}\" in $components. Valid names: #{-names-text()}.";
+    }
+    $wanted: map.set($wanted, $name, true);
+  }
+
+  // Add dependencies until nothing new appears.
+  $changed: true;
+  @while $changed {
+    $changed: false;
+    @each $name, $_ in $wanted {
+      @each $dep in map.get($catalog, $name) {
+        @if not map.has-key($catalog, $dep) {
+          @error "m3x: the catalog lists \"#{$dep}\" as a dependency of \"#{$name}\", but has no such component.";
+        }
+        @if not map.has-key($wanted, $dep) {
+          $wanted: map.set($wanted, $dep, true);
+          $changed: true;
+        }
+      }
+    }
+  }
+
+  $out: ();
+  @each $name in names() {
+    @if map.has-key($wanted, $name) {
+      $out: list.append($out, $name, $separator: comma);
+    }
+  }
+  @return $out;
+}

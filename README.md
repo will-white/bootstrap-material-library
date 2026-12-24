@@ -107,6 +107,41 @@ Sizes, minified and gzipped:
 | Bootstrap | 646 KB | 68 KB | 383 KB | 38 KB |
 | Carbon | 646 KB | 68 KB | 382 KB | 38 KB |
 
+**Building only the components you use.** `$components` names them; the
+build adds what they depend on (a dialog's buttons, a split button's menu,
+the icon class) and always keeps the shared foundations -- the `@layer`
+statement, the theme's tokens, the element base and the utility classes:
+
+```scss
+@use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field", "checkbox"));
+@use "pkg:m3x/themes/carbon/core" with ($components: ("button"));  // smallest: no Bootstrap layer
+@use "pkg:m3x" with ($components: ("button", "card"));             // Material
+```
+
+The default is every component, and builds exactly the files in `dist/`. An
+unknown name fails the build with the list of valid ones
+(`src/_catalog.scss` holds the list and each component's dependencies). With
+the Bootstrap layer on, Bootstrap's components follow the selection where
+they render through one of the library's (`.btn` with `"button"`, `.modal`
+with `"dialog"`, `.form-check-input[type="radio"]` with `"radio"`); the
+`--bs-*` variables, grid, utility API, helpers and the Bootstrap-only
+components (alerts, tables, pagination, ...) emit in full, so the smallest
+builds use the core entry. A button-only build, minified and gzipped:
+
+| Theme | `$components: ("button")` | gzip | core | gzip |
+|---|---|---|---|---|
+| Material | 341 KB | 45 KB | 187 KB | 27 KB |
+| Neutral | 199 KB | 25 KB | 56 KB | 8 KB |
+| Apple | 203 KB | 25 KB | 60 KB | 8 KB |
+| Fluent 2 | 200 KB | 25 KB | 58 KB | 8 KB |
+| Bootstrap | 202 KB | 25 KB | 60 KB | 8 KB |
+| Carbon | 200 KB | 25 KB | 57 KB | 7 KB |
+
+Material's floor is its token tiers -- tonal palettes, three contrast levels,
+the type, shape and motion scales -- plus the shape library;
+`$enable-shape-library: false` takes its core button build to 159 KB. See
+[docs/theming.md](docs/theming.md#building-only-some-components).
+
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
 anatomy variants), how a theme supplies values, migration from Material to
 another theme, and writing your own (`node scripts/new-theme.js <name>`
@@ -1810,7 +1845,7 @@ no `@import`).
   $color-palette: ("theme": (...), "standard": (...)), // palette swatches by position
   $bootstrap-reskin-scope: null,   // e.g. "[data-m3]" for migration zones
   $emit-layer-statement: true,     // suppress if you own the layer order
-  $components: (...)               // prune the catalog; default: all
+  $components: (...)               // only these components and what they need (src/_catalog.scss); default: all
 );
 ```
 
@@ -1985,6 +2020,13 @@ Across the themes:
   no class name stock Bootstrap defines (bar the state classes components
   read), keeps the layer order, and paints every library element of the
   fixture exactly as the full build does, in light and dark.
+- **components** (`test/components.js`): `$components` in every theme. The
+  default selection builds byte-identical to `dist/`; a button-only build is
+  much smaller, carries the button's classes and no other component's, and
+  paints a page of buttons exactly as the full build does; every catalog
+  component builds alone, keeps the layer order and reads no undeclared
+  custom property without a fallback; an unknown name fails with the list
+  of valid ones.
 - **checklist** (`test/checklist.js`, no browser): every directory in
   `src/themes` is built and tested, and each theme has its core entry, its
   `dist/` files, a Sources header (and an UNOFFICIAL notice where it is
