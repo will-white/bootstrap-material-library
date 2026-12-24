@@ -81,7 +81,9 @@ $tokens: (
 @mixin interactive {
   cursor: pointer;
   text-decoration: none;
-  @include m.state-layer;
+  // $accent: false -- hovering the card must not re-point the accent its
+  // buttons inherit (they would look hovered).
+  @include m.state-layer($accent: false);
   // Pressing a button in the card presses the button, not the card too.
   @include m.state-layer-yields;
   @include m.focus-ring;

@@ -80,6 +80,10 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Hovering or pressing an interactive card no longer shows the filled
+  buttons inside it as hovered or pressed (Neutral, Bootstrap, Carbon,
+  Fluent): a card keeps its own state tint but leaves the accent its
+  controls inherit alone (`m.state-layer($accent: false)`).
 - Apple: the light focus ring was 2.8:1 on systemGray5 and 2.3:1 on
   systemGray4, where filled controls and Bootstrap's `bg-body-tertiary`
   navbar sit. It is Blue mixed with 15% black (#0074D9), 3.1:1 or more on

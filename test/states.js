@@ -15,7 +15,8 @@
 //              a change to the card's background fails. The state layer
 //              belongs to the control under the pointer, not to every
 //              interactive ancestor it sits in. Hovering and pressing the
-//              card's own surface must still paint.
+//              card's own surface must still paint, and must not repaint
+//              the buttons inside it.
 //   at rest    a disabled text field, select and .form-control must not
 //              look enabled: its border/indicator and its label (or value)
 //              must differ from the enabled one's.
@@ -239,15 +240,25 @@ async function check(browser, theme, port, scheme) {
         if (hover !== rest) failures.push(`${label} #${id}: hovering "${name}" repaints the card ${rest} -> ${hover}`);
         if (press !== rest) failures.push(`${label} #${id}: pressing "${name}" repaints the card ${rest} -> ${press}`);
       }
-      // The card's own surface still answers.
+      // The card's own surface still answers -- and only the card: the
+      // controls inside it do not take a hover or pressed look of their own.
+      const inner = () => card.evaluate((c) => [...c.querySelectorAll('button')].map((b) => {
+        const cs = getComputedStyle(b);
+        return `${b.textContent.trim()}: ${cs.backgroundColor} ${cs.color} ${cs.borderTopColor}`;
+      }).join(' | '));
+      const innerRest = await inner();
       const s = await card.locator('.m3-card__slot, .ui-card__slot').first().boundingBox();
       await page.mouse.move(s.x + 4, s.y + 4);
       const hover = await bg();
+      const innerHover = await inner();
       await page.mouse.down();
       const press = await bg();
+      const innerPress = await inner();
       await page.mouse.up();
       await page.mouse.move(0, 0);
       if (hover === rest && press === rest) failures.push(`${label} #${id}: hovering and pressing the card itself paint nothing`);
+      if (innerHover !== innerRest) failures.push(`${label} #${id}: hovering the card repaints the buttons in it: ${innerRest} -> ${innerHover}`);
+      if (innerPress !== innerRest) failures.push(`${label} #${id}: pressing the card repaints the buttons in it: ${innerRest} -> ${innerPress}`);
     }
 
     // At rest, a disabled field does not look enabled.

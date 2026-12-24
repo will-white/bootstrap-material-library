@@ -128,7 +128,12 @@
 //   --_content   : content/label color (also the default state-layer tint)
 // and this mixin composites hover/focus/pressed layers with color-mix(),
 // exactly matching M3's srgb alpha compositing.
-@mixin state-layer {
+//
+// $accent: false on a container of other controls (an interactive card):
+// the accent's hover and pressed steps re-point color-accent, which every
+// descendant inherits, so on a container they would show the controls
+// inside it as hovered while only the container is. Its own tint stays.
+@mixin state-layer($accent: true) {
   --_state-color: var(--_content);
   --_state-opacity: #{t.role("state-none")};
   @include emphasis-layer;
@@ -145,14 +150,14 @@
 
   @include accent-fill-reset;
   @include hover {
-    @include hover-opacity;
+    @include hover-opacity($accent: $accent);
   }
   &:focus-visible {
     --_state-opacity: #{t.role("state-focus-opacity")};
     @include keyboard-instant;
   }
   &:active {
-    @include pressed-opacity;
+    @include pressed-opacity($accent: $accent);
   }
 }
 
@@ -207,10 +212,12 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // step where the theme has one. $states: false for a layer of its own (a
 // switch's handle halo) that the accent states and the fill tint do not
 // reach.
-@mixin hover-opacity($var: "--_state-opacity", $states: true) {
+@mixin hover-opacity($var: "--_state-opacity", $states: true, $accent: true) {
   #{$var}: #{t.role("state-hover-opacity")};
   @if $states {
-    @include accent-state("hover");
+    @if $accent {
+      @include accent-state("hover");
+    }
     @include fill-state;
   }
 }
@@ -311,10 +318,12 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // channel's where a shape family has opened it (a square button cannot press
 // squarer). Which one is the theme's answer to "press-tint-opacity". With
 // $states, the accent's pressed step and the fill tint, as hover-opacity.
-@mixin pressed-opacity($var: "--_state-opacity", $states: true) {
+@mixin pressed-opacity($var: "--_state-opacity", $states: true, $accent: true) {
   #{$var}: #{t.role("press-tint-opacity")};
   @if $states {
-    @include accent-state("pressed");
+    @if $accent {
+      @include accent-state("pressed");
+    }
     @include fill-state;
   }
 }
