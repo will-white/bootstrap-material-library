@@ -67,10 +67,44 @@ function build(name) {
   console.log(`${name}: ${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${sizes[0]} min; core ${sizes[1]}) in ${Date.now() - t0}ms`);
 }
 
+// Newest modification time of the build's inputs: the Sass sources, the
+// build scripts and package.json (the token exports carry its version).
+function newestInput() {
+  let newest = 0;
+  const walk = (p) => {
+    const st = fs.statSync(p);
+    if (st.isDirectory()) for (const f of fs.readdirSync(p)) walk(path.join(p, f));
+    else if (!p.endsWith('_shape-library.scss')) newest = Math.max(newest, st.mtimeMs);
+  };
+  for (const p of ['src', 'scripts/build.js', 'scripts/tokens.js', 'scripts/shapes.js', 'package.json']) walk(path.join(ROOT, p));
+  return newest;
+}
+
+// A theme is stale when any of its outputs is missing or older than an input.
+function stale(name) {
+  const outs = [];
+  for (const out of THEMES[name].out) for (const s of ['', '.min', '.core', '.core.min']) outs.push(`${out}${s}.css`);
+  outs.push(`${name === 'material' ? 'm3x' : name}.tokens.json`);
+  const input = newestInput();
+  return outs.some((f) => {
+    try {
+      return fs.statSync(path.join(DIST, f)).mtimeMs < input;
+    } catch {
+      return true;
+    }
+  });
+}
+
+// node scripts/build.js [theme ...]   build the named themes (default: all)
+// node scripts/build.js --stale       build only themes whose dist/ outputs
+//                                     are missing or older than a source
+//                                     (npm's prepare and pretest use this)
 if (require.main === module) {
   fs.mkdirSync(DIST, { recursive: true });
   const names = process.argv.slice(2).filter((a) => !a.startsWith('-'));
-  for (const name of names.length ? names : Object.keys(THEMES)) build(name);
+  let list = names.length ? names : Object.keys(THEMES);
+  if (process.argv.includes('--stale')) list = list.filter(stale);
+  for (const name of list) build(name);
 }
 
 module.exports = { THEMES, compile, build };

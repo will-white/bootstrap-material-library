@@ -48,9 +48,7 @@ jobs:
       # Firefox and WebKit for the cross-browser suite (test/browsers.js).
       - name: Firefox and WebKit
         run: npx playwright-core install --with-deps firefox webkit
-      - run: npm run build
-      - name: Committed build is current
-        run: git diff --exit-code --stat -- dist ':!dist/*.map'
+      # npm ci built dist/ (the prepare script); npm test rebuilds it first.
       - run: npm test
       # test/visual.js writes the actual and diff image of every snapshot
       # that differs from its baseline here.
@@ -115,6 +113,5 @@ jobs:
             echo "$name@$version is already on npm"
             exit 0
           fi
-          npm ci
-          npm run build
+          npm ci # builds dist/ (prepare), as npm publish does again
           npm publish --provenance --access public

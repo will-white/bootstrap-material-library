@@ -27,7 +27,10 @@ async function run() {
     fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"consumer","private":true}\n');
     const resolve = (id) => require.resolve(id, { paths: [dir] });
 
-    const packed = new Set(JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))[0].files.map((f) => f.path));
+    // npm pack runs the prepare script (a build when dist/ is stale) even with
+    // --ignore-scripts, so its JSON can follow the build's output.
+    const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const packed = new Set(JSON.parse(out.slice(out.search(/^\[/m)))[0].files.map((f) => f.path));
     const check = (id, sassToo) => {
       let file;
       try {

@@ -68,6 +68,11 @@ All notable changes to m3x. The format follows
 
 ### Changed
 
+- **`dist/` is no longer committed.** The npm package still ships it
+  (`npm publish` builds it through the `prepare` script). A clone builds it
+  on `npm install`, and `npm test` rebuilds it before testing. Anyone who
+  loaded `dist/*.css` straight from the GitHub repository should install
+  the package or build locally.
 - **Apple: approximations re-sourced.** Every value that was marked `~` in
   `src/themes/apple/` now names its primary source -- WebKit at a pinned
   commit (`c2fa372`) or the Human Interface Guidelines page and section --

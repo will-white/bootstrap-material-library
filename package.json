@@ -43,6 +43,8 @@
   ],
   "scripts": {
     "build": "node scripts/build.js",
+    "prepare": "node scripts/build.js --stale",
+    "pretest": "node scripts/build.js --stale",
     "watch": "node scripts/watch.js",
     "tokens": "node scripts/tokens.js",
     "test": "node test/run.js",

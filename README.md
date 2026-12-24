@@ -24,8 +24,13 @@ primitives, with a complete Bootstrap 5.3 interop surface.**
   or a media query, and every gate has a documented "without it" (see
   *Browser support*).
 
+The built stylesheets (`dist/`) ship in the npm package and are not kept in
+the repository: `npm install m3x` gets them, and in a clone `npm install`
+builds them (the `prepare` script; `npm run build` rebuilds, `npm test`
+rebuilds whatever is out of date before testing).
+
 ```bash
-npm i && npm run build
+npm i
 # then serve the repo root statically and open:
 #   demo/catalog.html   every component, every foundation, every modern-CSS
 #                       gate -- with live @supports badges reporting what your
@@ -2047,8 +2052,8 @@ Across the themes:
   `node test/visual.js --record <theme>` (`npm run visual:record` for all).
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
-were recorded with (`test/fixtures/fonts/`), checks that the committed
-`dist/` matches a fresh build, and runs `npm test`. When a push to `main`
+were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds
+and runs `npm test`. When a push to `main`
 passes, it tags the commit `v<version>` from `package.json` and makes a
 GitHub release from that version's CHANGELOG section, unless the tag
 exists, and publishes the version to npm when the repository has an
