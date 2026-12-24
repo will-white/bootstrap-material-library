@@ -77,6 +77,11 @@ async function run() {
       if (/\.ui-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") still emits .ui-btn');
       const core = sass.compileString('@use "pkg:m3x/themes/carbon/core" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
       if (!/\.acme-btn\b/.test(core) || /--bs-|\.form-control\b/.test(core)) failures.push('pkg:m3x/themes/carbon/core with ($prefix: "acme") is not a configured core build');
+      // Building only some components through the package (test/components.js
+      // checks the selection itself).
+      const button = sass.compileString('@use "pkg:m3x/themes/carbon" with ($components: ("button"));', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
+      if (!/\.ui-btn\b/.test(button) || /\.ui-slider\b|\.ui-chip\b/.test(button)) failures.push('pkg:m3x/themes/carbon with ($components: ("button")) is not a button-only build');
+      if (button.length >= out.length / 2) failures.push(`pkg:m3x/themes/carbon with ($components: ("button")) is ${button.length} bytes, not much smaller than the full ${out.length}`);
     } catch (e) {
       failures.push(`pkg:m3x/themes/carbon: ${e.message.split('\n')[0]}`);
     }

@@ -16,6 +16,7 @@
 @use "sass:list";
 @use "base/theme" as t;
 @use "config" as c;
+@use "selection";
 @use "functions" as fn;
 @use "mixins" as m;
 @use "layers/order";
@@ -71,15 +72,19 @@
 @use "components/icon";
 @use "components/disclosure";
 
-@function -on($name) {
-  @return list.index(c.$components, $name) != null;
+// The module namespace each catalog name is loaded under above.
+@function -namespace($name) {
+  @if $name == "list" {
+    @return "list-component";
+  }
+  @return $name;
 }
 
 // The Bootstrap re-skin consumes every component's tier-3 tokens, so while
 // it is enabled the tokens of pruned components must still be emitted
 // (tokens are cheap; the pruned components' CLASS rules stay pruned).
 @function -tokens-on($name) {
-  @return -on($name) or
+  @return selection.on($name) or
     (c.$enable-bootstrap-compat and c.$enable-bootstrap-reskin);
 }
 
@@ -144,129 +149,10 @@
     @layer own, rules;
 
     @layer rules {
-    @if -on("button") {
-      @include button.classes;
-    }
-    @if -on("icon-button") {
-      @include icon-button.classes;
-    }
-    @if -on("fab") {
-      @include fab.classes;
-    }
-    @if -on("segmented-button") {
-      @include segmented-button.classes;
-    }
-    @if -on("badge") {
-      @include badge.classes;
-    }
-    @if -on("progress") {
-      @include progress.classes;
-    }
-    @if -on("snackbar") {
-      @include snackbar.classes;
-    }
-    @if -on("tooltip") {
-      @include tooltip.classes;
-    }
-    @if -on("card") {
-      @include card.classes;
-    }
-    @if -on("carousel") {
-      @include carousel.classes;
-    }
-    @if -on("dialog") {
-      @include dialog.classes;
-    }
-    @if -on("divider") {
-      @include divider.classes;
-    }
-    @if -on("list") {
-      @include list-component.classes;
-    }
-    @if -on("sheet") {
-      @include sheet.classes;
-    }
-    @if -on("navigation-bar") {
-      @include navigation-bar.classes;
-    }
-    @if -on("navigation-drawer") {
-      @include navigation-drawer.classes;
-    }
-    @if -on("navigation-rail") {
-      @include navigation-rail.classes;
-    }
-    @if -on("tabs") {
-      @include tabs.classes;
-    }
-    @if -on("top-app-bar") {
-      @include top-app-bar.classes;
-    }
-    @if -on("bottom-app-bar") {
-      @include bottom-app-bar.classes;
-    }
-    @if -on("checkbox") {
-      @include checkbox.classes;
-    }
-    @if -on("radio") {
-      @include radio.classes;
-    }
-    @if -on("switch") {
-      @include switch.classes;
-    }
-    @if -on("chip") {
-      @include chip.classes;
-    }
-    @if -on("menu") {
-      @include menu.classes;
-    }
-    @if -on("slider") {
-      @include slider.classes;
-    }
-    @if -on("datetime") {
-      @include datetime.classes;
-    }
-    @if -on("text-field") {
-      @include text-field.classes;
-    }
-    @if -on("search") {
-      @include search.classes;
-    }
-    @if -on("select") {
-      @include select.classes;
-    }
-    @if -on("toolbar") {
-      @include toolbar.classes;
-    }
-    @if -on("button-group") {
-      @include button-group.classes;
-    }
-    @if -on("split-button") {
-      @include split-button.classes;
-    }
-    @if -on("fab-menu") {
-      @include fab-menu.classes;
-    }
-    @if -on("loading-indicator") {
-      @include loading-indicator.classes;
-    }
-    @if -on("date-picker") {
-      @include date-picker.classes;
-    }
-    @if -on("time-picker") {
-      @include time-picker.classes;
-    }
-    @if -on("color-palette") {
-      @include color-palette.classes;
-    }
-    @if -on("layout") {
-      @include layout.classes;
-    }
-    @if -on("icon") {
-      @include icon.classes;
-    }
-    @if -on("disclosure") {
-      @include disclosure.classes;
-    }
+      // Every selected component, with its dependencies, in catalog order.
+      @each $name in selection.$components {
+        @include meta.apply(meta.get-mixin("classes", -namespace($name)));
+      }
     }
 
     @layer own {

@@ -4,6 +4,36 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Build only the components you use**, in every theme:
+  `@use "pkg:m3x/themes/carbon" with ($components: ("button", "checkbox"));`
+  (also `pkg:m3x/themes/<name>/core` and `m3x/src`). One list,
+  `src/_catalog.scss`, names every component and what it depends on, and a
+  selection pulls its dependencies in. A button-only core build is 56-60 KB
+  minified in the non-Material themes (about 380-400 KB with everything). The
+  default is still every component, and builds byte-identical CSS. See
+  `docs/theming.md`, "Building only some components".
+- `test/components.js`: in every theme the default selection matches `dist/`,
+  a button-only build paints buttons exactly as the full build does, every
+  component builds alone with no undeclared custom property, and an unknown
+  name fails.
+
+### Changed
+
+- `$components` resolves dependencies: selecting a component also builds the
+  components its markup uses (a dialog's buttons, a split button's menu, the
+  icon class). Before, only the names given were built.
+- An unknown name in `$components` fails the build, listing the valid names;
+  before, it was ignored.
+- With the Bootstrap layer on, Bootstrap's components follow `$components`
+  where they render through one of the library's (`.btn` with `"button"`,
+  `.modal` with `"dialog"`, ...); before, the whole re-skin emitted whatever
+  the selection. The `--bs-*` variables, grid, utilities, helpers and the
+  Bootstrap-only components still emit in full.
+
 ## 1.1.0
 
 m3x is now a design-neutral base library themed at build time. Material 3 is

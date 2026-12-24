@@ -1,0 +1,20 @@
+// ============================================================================
+// The components this build emits: $components (src/_config.scss) with
+// every dependency the catalog (src/_catalog.scss) declares, resolved once.
+// ============================================================================
+
+@use "sass:list";
+@use "config" as c;
+@use "catalog";
+
+$components: catalog.resolve(c.$components);
+
+// True when any of the named components is built.
+@function on($names...) {
+  @each $name in $names {
+    @if list.index($components, $name) != null {
+      @return true;
+    }
+  }
+  @return false;
+}

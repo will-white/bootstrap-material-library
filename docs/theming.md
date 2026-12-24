@@ -296,6 +296,109 @@ utility API or helpers. `test/core.js` checks that a core build paints the
 library's own components exactly as the full build does. A new theme needs
 the same two-line `core.scss`.
 
+## Building only some components
+
+Every entry -- `m3x/src` (`pkg:m3x`), each theme's `index.scss` and its
+`core.scss` -- takes `$components`, the components to build:
+
+```scss
+@use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field", "checkbox"));
+@use "pkg:m3x/themes/neutral/core" with ($components: ("button"));
+@use "pkg:m3x" with ($components: ("dialog", "card"));
+```
+
+The default is every component, and that build is byte-identical to the one
+without the setting (`test/components.js` compares it to `dist/`).
+
+**The catalog.** `src/_catalog.scss` is the one list: every component, in
+the order the build emits it, with the components it depends on. The
+config's default (`catalog.names()`), the build, the Bootstrap layer and
+the tests all read it. A component's dependencies are the components whose
+classes its own markup uses for one of its parts, and they are added with
+theirs:
+
+| Component | Pulls in |
+|---|---|
+| `button`, `icon-button`, `fab`, `segmented-button`, `chip`, `tabs`, `text-field`, `search`, `navigation-bar`, `navigation-drawer` | `icon` |
+| `dialog` | `button`, `icon` |
+| `navigation-rail` | `icon`, `icon-button`, `fab` |
+| `top-app-bar` | `icon-button` |
+| `bottom-app-bar` | `icon-button`, `fab` |
+| `toolbar`, `button-group` | `button`, `icon-button` |
+| `split-button` | `button`, `menu` |
+| `fab-menu` | `fab` |
+| `date-picker` | `button`, `icon-button`, `dialog`, `text-field` |
+| `time-picker` | `button`, `dialog` |
+| `layout` | `navigation-bar`, `navigation-rail`, `navigation-drawer` |
+| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure` | nothing |
+
+Content a component can hold is not a dependency: a badge on an icon button,
+the button a tooltip or menu is anchored to, a select inside a dense
+toolbar. Name those yourself. Components that reuse another's *mixins* (a
+select drawn with the text field's and the menu's rules) need nothing: the
+mixins are included into their own selectors.
+
+An unknown name fails the build:
+
+```
+Error: m3x: unknown component "buton" in $components. Valid names: button, icon-button, fab, ...
+```
+
+**What always emits.** The shared foundations are not components: the
+`@layer` order statement (identical in every build), the theme's tokens
+(Material: the tonal palettes, contrast tiers, type, shape and motion
+scales), the element base, the utility classes and the motion patterns. The
+state layer, focus ring, touch target and elevation are mixins each
+component includes into its own rules, so they come with the component.
+
+**The Bootstrap layer.** With `$enable-bootstrap-compat` on, the re-skin
+follows the selection wherever a Bootstrap component renders through one of
+the library's:
+
+| Bootstrap | Emits with |
+|---|---|
+| `.btn` and its variants, `.btn-check` | `button` |
+| `.btn-group`, `.btn-group-vertical`, `.btn-toolbar` | `button-group` or `split-button` |
+| split dropdown (`.dropdown-toggle-split`) | `split-button` |
+| `.badge` | `badge` |
+| `.card` | `card` |
+| `.list-group` | `list` |
+| `.dropdown-menu` and the dropdown wrappers | `menu` |
+| `.nav`, `.nav-tabs`, `.nav-pills`, `.tab-content` | `tabs` |
+| `.navbar` | `top-app-bar` |
+| `.modal` | `dialog` |
+| `.offcanvas` | `sheet` |
+| `.tooltip`, `.popover` | `tooltip` |
+| `.progress`, `.spinner-*` | `progress` |
+| `.toast` | `snackbar` |
+| `.form-control` and its sizes | `text-field` |
+| `.form-select` and its sizes | `select` |
+| `.input-group`, `.form-floating` | `text-field` or `select` |
+| `.form-check`, its label, inline and reverse, and its validation colours | `checkbox`, `radio` or `switch` |
+| `.form-check-input[type="checkbox"]` | `checkbox` or `switch` (a Bootstrap switch is a checkbox) |
+| `.form-check-input[type="radio"]` | `radio` |
+| `.form-switch` | `switch` |
+| `.form-range` | `slider` |
+| `.carousel` | `carousel` |
+| a dense `.<p>-toolbar`'s `.form-select` | `toolbar` |
+
+Everything else in the Bootstrap layer emits in full whatever the
+selection: the `--bs-*` variables, reboot parity for classed elements,
+`.fade`/`.collapse`, `.btn-close` (alerts, modals, toasts and offcanvas all
+use it), the Bootstrap-only components (alerts, breadcrumb, accordion,
+pagination, placeholders, tables), `.text-bg-*`, `.form-label`, `.form-text`,
+validation feedback, the grid, the utility API and the helpers. A small
+build that needs no Bootstrap markup should use the core entry with
+`$components`; `$enable-bootstrap-grid`, `-utilities` and `-helpers` trim a
+build that keeps it.
+
+**Adding a component** means an entry in `src/_catalog.scss` (with its
+dependencies), its partial in `src/components/` with a `classes` mixin, and
+an `@use` of that partial in `src/_build.scss`. `test/components.js` fails
+on a partial the catalog does not list, and builds every component alone in
+every theme, failing on a Sass error or a custom property read without a
+fallback that the single-component build does not declare.
+
 ## Migration
 
 **From m3x before the split.** Nothing changes. `@use "m3x/src"`,

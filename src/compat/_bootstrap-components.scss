@@ -7,6 +7,14 @@
 // Where a Bootstrap component has no M3 equivalent (breadcrumb, pagination,
 // placeholders, accordion, tables), it is styled natively from system tokens.
 //
+// Follows $components: a Bootstrap component that renders through one of the
+// library's components emits only when that component is built (.btn with
+// "button", .btn-group with "button-group" or "split-button", .modal with
+// "dialog", .form-check-input[type="radio"] with "radio", ...). What has no
+// library counterpart -- reboot parity, the transition classes, .btn-close,
+// alerts, breadcrumb, accordion, pagination, placeholders, tables, .text-bg-*,
+// form labels, help text and validation feedback -- always emits.
+//
 // Honors $bootstrap-reskin-scope: when set, everything here is wrapped in
 // @scope (<selector>) so legacy pages migrate region by region.
 // ============================================================================
@@ -14,6 +22,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "../config" as c;
+@use "../selection";
 @use "../functions" as fn;
 @use "../mixins" as m;
 @use "../base/theme" as t;
@@ -294,124 +303,134 @@ $-themes: (
   // ==========================================================================
   // Buttons (.btn renders through the same mixins as .m3-btn)
   // ==========================================================================
-  .btn {
-    @include button.base($check: ".btn-check");
-  }
+  @if selection.on("button") {
+    .btn {
+      @include button.base($check: ".btn-check");
+    }
 
-  .btn-primary {
-    @include button.filled;
-  }
+    .btn-primary {
+      @include button.filled;
+    }
 
-  .btn-secondary {
-    @include button.tonal;
-  }
+    .btn-secondary {
+      @include button.tonal;
+    }
 
-  @each $name, $def in $-themes {
-    @if $name != "primary" and $name != "secondary" {
-      .btn-#{$name} {
-        @include button.filled;
-        --#{c.$prefix}-btn-container-color: var(#{list.nth($def, 1)});
-        --#{c.$prefix}-btn-label-color: var(#{list.nth($def, 2)});
+    @each $name, $def in $-themes {
+      @if $name != "primary" and $name != "secondary" {
+        .btn-#{$name} {
+          @include button.filled;
+          --#{c.$prefix}-btn-container-color: var(#{list.nth($def, 1)});
+          --#{c.$prefix}-btn-label-color: var(#{list.nth($def, 2)});
+        }
+      }
+
+      .btn-outline-#{$name} {
+        @include button.outlined;
+        --#{c.$prefix}-btn-outlined-label-color: var(#{list.nth($def, 1)});
+        --#{c.$prefix}-btn-outlined-outline-color: var(#{list.nth($def, 1)});
       }
     }
 
-    .btn-outline-#{$name} {
-      @include button.outlined;
-      --#{c.$prefix}-btn-outlined-label-color: var(#{list.nth($def, 1)});
-      --#{c.$prefix}-btn-outlined-outline-color: var(#{list.nth($def, 1)});
+    .btn-link {
+      @include button.text-variant;
+    }
+
+    .btn-sm {
+      @include button.bootstrap-small;
+    }
+
+    .btn-lg {
+      @include button.bootstrap-large;
+    }
+
+    .btn.active,
+    .btn.show {
+      --_container: #{button.v("btn-tonal-container-color")};
+      --_content: #{button.v("btn-tonal-label-color")};
     }
   }
 
-  .btn-link {
-    @include button.text-variant;
-  }
+  @if selection.on("button-group", "split-button") {
+    // Horizontal groups render as M3 Expressive connected button groups (2px
+    // seam, small inner corners, selected member primary); vertical groups
+    // keep the stacked layout.
+    .btn-group {
+      @include button-group.base(".btn", ".btn-check");
+      @include button-group.connected(".btn", ".btn-check");
+      position: relative;
+    }
 
-  .btn-sm {
-    @include button.bootstrap-small;
-  }
+    .btn-group-vertical {
+      @include button.group(".btn");
+      position: relative;
+    }
 
-  .btn-lg {
-    @include button.bootstrap-large;
-  }
+    .btn-group-vertical {
+      flex-direction: column;
+      align-items: stretch;
 
-  .btn.active,
-  .btn.show {
-    --_container: #{button.v("btn-tonal-container-color")};
-    --_content: #{button.v("btn-tonal-label-color")};
-  }
+      > .btn:not(:first-child) {
+        margin-inline-start: #{t.role("space-none")};
+        margin-block-start: #{t.role("stroke-hairline")};
+      }
+    }
 
-  // Horizontal groups render as M3 Expressive connected button groups (2px
-  // seam, small inner corners, selected member primary); vertical groups
-  // keep the stacked layout.
-  .btn-group {
-    @include button-group.base(".btn", ".btn-check");
-    @include button-group.connected(".btn", ".btn-check");
-    position: relative;
-  }
+    .btn-group-sm > .btn {
+      @include button.small;
+    }
 
-  .btn-group-vertical {
-    @include button.group(".btn");
-    position: relative;
-  }
+    .btn-group-lg > .btn {
+      @include button.bootstrap-large;
+    }
 
-  .btn-group-vertical {
-    flex-direction: column;
-    align-items: stretch;
-
-    > .btn:not(:first-child) {
-      margin-inline-start: #{t.role("space-none")};
-      margin-block-start: #{t.role("stroke-hairline")};
+    .btn-toolbar {
+      @include m.own-box;
+      display: flex;
+      flex-wrap: wrap;
+      gap: #{t.role("space-2")};
     }
   }
 
-  .btn-group-sm > .btn {
-    @include button.small;
+  @if selection.on("split-button") {
+    // Bootstrap's split dropdown (.btn + .dropdown-toggle-split inside a
+    // .btn-group) is the M3 split button: the leading half's spec paddings and
+    // seam corners, the trailing half's width, chevron, and open morph
+    // (Bootstrap's JS sets aria-expanded on the toggle).
+    .btn-group > .btn:has(+ .dropdown-toggle-split) {
+      @include split-button.action;
+    }
+
+    .btn-group > .btn.dropdown-toggle-split {
+      @include split-button.toggle;
+      border-start-end-radius: #{button.v("btn-shape")};
+      border-end-end-radius: #{button.v("btn-shape")};
+    }
   }
 
-  .btn-group-lg > .btn {
-    @include button.bootstrap-large;
+  @if selection.on("toolbar") {
+    // Bootstrap controls inside a dense m3x toolbar: .btn / .btn-group /
+    // .btn-check / .dropdown-toggle compact through the tokens the bar
+    // re-points; .form-select takes the bar's compact select look.
+    .#{c.$prefix}-toolbar--dense select.form-select {
+      @include toolbar.dense-select;
+    }
   }
 
-  .btn-toolbar {
-    @include m.own-box;
-    display: flex;
-    flex-wrap: wrap;
-    gap: #{t.role("space-2")};
-  }
+  @if selection.on("button") {
+    // Hidden-input button contract (.btn-check + label.btn): the group's
+    // check mixin (invisible, focus ring and disabled state on the label).
+    .btn-check {
+      @include button-group.check(".btn");
+    }
 
-  // Bootstrap's split dropdown (.btn + .dropdown-toggle-split inside a
-  // .btn-group) is the M3 split button: the leading half's spec paddings and
-  // seam corners, the trailing half's width, chevron, and open morph
-  // (Bootstrap's JS sets aria-expanded on the toggle).
-  .btn-group > .btn:has(+ .dropdown-toggle-split) {
-    @include split-button.action;
-  }
-
-  .btn-group > .btn.dropdown-toggle-split {
-    @include split-button.toggle;
-    border-start-end-radius: #{button.v("btn-shape")};
-    border-end-end-radius: #{button.v("btn-shape")};
-  }
-
-  // Bootstrap controls inside a dense m3x toolbar: .btn / .btn-group /
-  // .btn-check / .dropdown-toggle compact through the tokens the bar
-  // re-points; .form-select takes the bar's compact select look.
-  .#{c.$prefix}-toolbar--dense select.form-select {
-    @include toolbar.dense-select;
-  }
-
-  // Hidden-input button contract (.btn-check + label.btn): the group's
-  // check mixin (invisible, focus ring and disabled state on the label).
-  .btn-check {
-    @include button-group.check(".btn");
-  }
-
-  // A standalone toggle (outside a group) reads as tonal when checked; inside
-  // a .btn-group the group's selected rule (primary) wins on specificity.
-  .btn-check:checked + .btn,
-  .btn-check:active + .btn {
-    --_container: #{button.v("btn-tonal-container-color")};
-    --_content: #{button.v("btn-tonal-label-color")};
+    // A standalone toggle (outside a group) reads as tonal when checked; inside
+    // a .btn-group the group's selected rule (primary) wins on specificity.
+    .btn-check:checked + .btn,
+    .btn-check:active + .btn {
+      --_container: #{button.v("btn-tonal-container-color")};
+      --_content: #{button.v("btn-tonal-label-color")};
+    }
   }
 
   // ==========================================================================
@@ -434,8 +453,10 @@ $-themes: (
   // ==========================================================================
   // Badges (+ the .text-bg-* pairing utilities badges rely on)
   // ==========================================================================
-  .badge {
-    @include badge.numbered;
+  @if selection.on("badge") {
+    .badge {
+      @include badge.numbered;
+    }
   }
 
   @each $name, $def in $-themes {
@@ -536,84 +557,86 @@ $-themes: (
   // ==========================================================================
   // Cards
   // ==========================================================================
-  .card {
-    @include card.container;
-    @include card.outlined;
-  }
-
-  .card-body {
-    @include m.own-box;
-    display: block;
-    padding: #{card.v("card-padding")};
-    flex: 1 1 auto;
-  }
-
-  .card-title {
-    @include m.own-box;
-    display: block;
-    @include m.typescale("title-large");
-    margin-block-end: #{t.role("space-1")};
-  }
-
-  .card-subtitle {
-    @include m.own-box;
-    display: block;
-    @include m.typescale("title-small");
-    color: #{t.role("color-text-muted")};
-    margin-block-end: #{t.role("space-2")};
-  }
-
-  .card-text {
-    @include m.own-box;
-    display: block;
-    @include m.typescale("body-medium");
-    color: #{t.role("color-text-muted")};
-
-    &:last-child {
-      margin-block-end: #{t.role("space-none")};
+  @if selection.on("card") {
+    .card {
+      @include card.container;
+      @include card.outlined;
     }
-  }
 
-  .card-header {
-    @include m.own-box;
-    display: block;
-    padding: #{t.role("space-3")} #{card.v("card-padding")};
-    background-color: #{t.role("color-surface-low")};
-    border-block-end: #{card.v("card-outline-width")} solid
-      #{card.v("card-outline-color")};
-    @include m.typescale("title-medium");
-  }
+    .card-body {
+      @include m.own-box;
+      display: block;
+      padding: #{card.v("card-padding")};
+      flex: 1 1 auto;
+    }
 
-  .card-footer {
-    @include m.own-box;
-    display: block;
-    padding: #{t.role("space-3")} #{card.v("card-padding")};
-    background-color: #{t.role("color-surface-low")};
-    border-block-start: #{card.v("card-outline-width")} solid
-      #{card.v("card-outline-color")};
-  }
+    .card-title {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("title-large");
+      margin-block-end: #{t.role("space-1")};
+    }
 
-  .card-img-top,
-  .card-img {
-    @include m.own-box;
-    display: block;
-    inline-size: 100%;
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
-  }
+    .card-subtitle {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("title-small");
+      color: #{t.role("color-text-muted")};
+      margin-block-end: #{t.role("space-2")};
+    }
 
-  .card-img-bottom {
-    @include m.own-box;
-    inline-size: 100%;
-    border-end-start-radius: inherit;
-    border-end-end-radius: inherit;
-  }
+    .card-text {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("body-medium");
+      color: #{t.role("color-text-muted")};
 
-  .card-link + .card-link {
-    margin-inline-start: #{t.role("space-3")};
-  }
+      &:last-child {
+        margin-block-end: #{t.role("space-none")};
+      }
+    }
 
-  @include card.internals(".card", ".card-body");
+    .card-header {
+      @include m.own-box;
+      display: block;
+      padding: #{t.role("space-3")} #{card.v("card-padding")};
+      background-color: #{t.role("color-surface-low")};
+      border-block-end: #{card.v("card-outline-width")} solid
+        #{card.v("card-outline-color")};
+      @include m.typescale("title-medium");
+    }
+
+    .card-footer {
+      @include m.own-box;
+      display: block;
+      padding: #{t.role("space-3")} #{card.v("card-padding")};
+      background-color: #{t.role("color-surface-low")};
+      border-block-start: #{card.v("card-outline-width")} solid
+        #{card.v("card-outline-color")};
+    }
+
+    .card-img-top,
+    .card-img {
+      @include m.own-box;
+      display: block;
+      inline-size: 100%;
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+
+    .card-img-bottom {
+      @include m.own-box;
+      inline-size: 100%;
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+
+    .card-link + .card-link {
+      margin-inline-start: #{t.role("space-3")};
+    }
+
+    @include card.internals(".card", ".card-body");
+  }
 
   // ==========================================================================
   // Accordion (Bootstrap JS toggles .collapse/.collapsing; visuals here)
@@ -710,356 +733,364 @@ $-themes: (
   // ==========================================================================
   // List group (renders through the list component mixins)
   // ==========================================================================
-  .list-group {
-    @include m.own-box;
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-    margin-block: #{t.role("space-none")};
-    padding-inline: #{t.role("space-none")};
-    border-radius: #{t.role("radius-md")};
-  }
-
-  .list-group-item {
-    @include list-component.item;
-    --_container: #{list-component.v("list-container-color")};
-    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
-
-    + .list-group-item {
-      border-block-start: none;
+  @if selection.on("list") {
+    .list-group {
+      @include m.own-box;
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin-block: #{t.role("space-none")};
+      padding-inline: #{t.role("space-none")};
+      border-radius: #{t.role("radius-md")};
     }
-
-    &:first-child {
-      border-start-start-radius: inherit;
-      border-start-end-radius: inherit;
-    }
-
-    &:last-child {
-      border-end-start-radius: inherit;
-      border-end-end-radius: inherit;
-    }
-
-    &.disabled,
-    &:disabled {
-      @include m.disabled-bare;
-      --_container: #{list-component.v("list-container-color")};
-    }
-  }
-
-  .list-group-item-action {
-    @include list-component.item-interactive;
-    --_container: #{list-component.v("list-container-color")};
-  }
-
-  .list-group-item.active {
-    @include list-component.item-selected;
-    border-color: #{t.role("color-border-subtle")};
-  }
-
-  .list-group-flush {
-    border-radius: #{t.role("radius-none")};
 
     .list-group-item {
-      border-inline: none;
+      @include list-component.item;
+      --_container: #{list-component.v("list-container-color")};
+      border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+
+      + .list-group-item {
+        border-block-start: none;
+      }
+
+      &:first-child {
+        border-start-start-radius: inherit;
+        border-start-end-radius: inherit;
+      }
+
+      &:last-child {
+        border-end-start-radius: inherit;
+        border-end-end-radius: inherit;
+      }
+
+      &.disabled,
+      &:disabled {
+        @include m.disabled-bare;
+        --_container: #{list-component.v("list-container-color")};
+      }
+    }
+
+    .list-group-item-action {
+      @include list-component.item-interactive;
+      --_container: #{list-component.v("list-container-color")};
+    }
+
+    .list-group-item.active {
+      @include list-component.item-selected;
+      border-color: #{t.role("color-border-subtle")};
+    }
+
+    .list-group-flush {
       border-radius: #{t.role("radius-none")};
-    }
-  }
 
-  @each $name, $def in $-themes {
-    .list-group-item-#{$name} {
-      --_container: var(#{list.nth($def, 3)});
-      --_content: var(#{list.nth($def, 4)});
-      color: var(#{list.nth($def, 4)});
+      .list-group-item {
+        border-inline: none;
+        border-radius: #{t.role("radius-none")};
+      }
     }
-  }
 
-  @include list-component.internals(".list-group-item", ".list-group-item__slot");
+    @each $name, $def in $-themes {
+      .list-group-item-#{$name} {
+        --_container: var(#{list.nth($def, 3)});
+        --_content: var(#{list.nth($def, 4)});
+        color: var(#{list.nth($def, 4)});
+      }
+    }
+
+    @include list-component.internals(".list-group-item", ".list-group-item__slot");
+  }
 
   // ==========================================================================
   // Dropdowns (Bootstrap JS positions the menu; visuals from menu mixins)
   // ==========================================================================
-  .dropdown,
-  .dropdown-center,
-  .dropup,
-  .dropup-center,
-  .dropend,
-  .dropstart {
-    @include m.own-box;
-    position: relative;
-  }
+  @if selection.on("menu") {
+    .dropdown,
+    .dropdown-center,
+    .dropup,
+    .dropup-center,
+    .dropend,
+    .dropstart {
+      @include m.own-box;
+      position: relative;
+    }
 
-  .dropdown-menu {
-    @include menu.surface;
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline-start: #{t.role("space-none")};
-    z-index: #{t.role("z-overlay")};
-    display: none;
-    // Stock is `margin: 0` plus the popper spacer; the <ul> reboot above
-    // would otherwise leave a bottom margin on an absolutely positioned menu.
-    margin-block: #{t.role("space-1")} #{t.role("space-none")};
-    list-style: none;
+    .dropdown-menu {
+      @include menu.surface;
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: #{t.role("space-none")};
+      z-index: #{t.role("z-overlay")};
+      display: none;
+      // Stock is `margin: 0` plus the popper spacer; the <ul> reboot above
+      // would otherwise leave a bottom margin on an absolutely positioned menu.
+      margin-block: #{t.role("space-1")} #{t.role("space-none")};
+      list-style: none;
 
-    &.show {
+      &.show {
+        display: block;
+      }
+    }
+
+    .dropdown-menu-start {
+      --bs-position: start;
+      inset-inline-start: #{t.role("space-none")};
+      inset-inline-end: auto;
+    }
+
+    .dropdown-menu-end {
+      --bs-position: end;
+      inset-inline-start: auto;
+      inset-inline-end: #{t.role("space-none")};
+    }
+
+    .dropup .dropdown-menu {
+      inset-block-start: auto;
+      inset-block-end: 100%;
+      margin-block-start: #{t.role("space-none")};
+      margin-block-end: #{t.role("space-1")};
+    }
+
+    .dropend .dropdown-menu {
+      inset-block-start: #{t.role("space-none")};
+      inset-inline-start: 100%;
+      margin-block-start: #{t.role("space-none")};
+      margin-inline-start: #{t.role("space-1")};
+    }
+
+    .dropstart .dropdown-menu {
+      inset-block-start: #{t.role("space-none")};
+      inset-inline-start: auto;
+      inset-inline-end: 100%;
+      margin-block-start: #{t.role("space-none")};
+      margin-inline-end: #{t.role("space-1")};
+    }
+
+    .dropdown-item {
+      @include menu.item;
+
+      &.active {
+        --_container: #{t.role("color-secondary-container")};
+        --_content: #{t.role("color-on-secondary-container")};
+      }
+    }
+
+    .dropdown-header {
+      @include menu.header;
+    }
+
+    .dropdown-item-text {
+      @include m.own-box;
       display: block;
+      padding-inline: #{t.role("space-3")};
+      padding-block: #{t.role("space-2")};
+      color: #{t.role("color-text")};
+      @include m.typescale("body-medium");
     }
-  }
 
-  .dropdown-menu-start {
-    --bs-position: start;
-    inset-inline-start: #{t.role("space-none")};
-    inset-inline-end: auto;
-  }
-
-  .dropdown-menu-end {
-    --bs-position: end;
-    inset-inline-start: auto;
-    inset-inline-end: #{t.role("space-none")};
-  }
-
-  .dropup .dropdown-menu {
-    inset-block-start: auto;
-    inset-block-end: 100%;
-    margin-block-start: #{t.role("space-none")};
-    margin-block-end: #{t.role("space-1")};
-  }
-
-  .dropend .dropdown-menu {
-    inset-block-start: #{t.role("space-none")};
-    inset-inline-start: 100%;
-    margin-block-start: #{t.role("space-none")};
-    margin-inline-start: #{t.role("space-1")};
-  }
-
-  .dropstart .dropdown-menu {
-    inset-block-start: #{t.role("space-none")};
-    inset-inline-start: auto;
-    inset-inline-end: 100%;
-    margin-block-start: #{t.role("space-none")};
-    margin-inline-end: #{t.role("space-1")};
-  }
-
-  .dropdown-item {
-    @include menu.item;
-
-    &.active {
-      --_container: #{t.role("color-secondary-container")};
-      --_content: #{t.role("color-on-secondary-container")};
+    .dropdown-divider {
+      @include m.own-box;
+      display: block;
+      border: none;
+      border-block-start: #{t.role("stroke-hairline")} solid
+        #{t.role("color-border-subtle")};
+      margin-block: #{t.role("space-2")};
+      overflow: hidden;
     }
-  }
 
-  .dropdown-header {
-    @include menu.header;
-  }
-
-  .dropdown-item-text {
-    @include m.own-box;
-    display: block;
-    padding-inline: #{t.role("space-3")};
-    padding-block: #{t.role("space-2")};
-    color: #{t.role("color-text")};
-    @include m.typescale("body-medium");
-  }
-
-  .dropdown-divider {
-    @include m.own-box;
-    display: block;
-    border: none;
-    border-block-start: #{t.role("stroke-hairline")} solid
-      #{t.role("color-border-subtle")};
-    margin-block: #{t.role("space-2")};
-    overflow: hidden;
-  }
-
-  .dropdown-toggle::after {
-    @include m.own-pseudo;
-    content: "";
-    display: inline-block;
-    flex: none;
-    @include m.chevron-icon(calc(#{t.role("chevron-size")} / 2 + #{t.role("stroke-thick")}));
-    margin-inline-start: #{t.role("space-2")};
-    translate: 0 -25%;
+    .dropdown-toggle::after {
+      @include m.own-pseudo;
+      content: "";
+      display: inline-block;
+      flex: none;
+      @include m.chevron-icon(calc(#{t.role("chevron-size")} / 2 + #{t.role("stroke-thick")}));
+      margin-inline-start: #{t.role("space-2")};
+      translate: 0 -25%;
+    }
   }
 
   // ==========================================================================
   // Navs / tabs / pills (render through the tabs mixins)
   // ==========================================================================
-  .nav {
-    @include m.own-box;
-    display: flex;
-    flex-wrap: wrap;
-    list-style: none;
-    margin-block: #{t.role("space-none")};
-    padding-inline: #{t.role("space-none")};
-  }
-
-  .nav-link {
-    @include m.own-box;
-    display: block;
-    padding: #{t.role("space-2")} #{t.role("space-4")};
-    color: #{tabs.v("tabs-label-color")};
-    text-decoration: none;
-    cursor: pointer;
-    border: none;
-    background-color: transparent;
-    @include m.typescale("label-large");
-    @include m.focus-ring;
-    @include m.motion((color, background-color) "color");
-
-    @include m.hover {
-      color: #{t.role("color-text")};
+  @if selection.on("tabs") {
+    .nav {
+      @include m.own-box;
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      margin-block: #{t.role("space-none")};
+      padding-inline: #{t.role("space-none")};
     }
-
-    &.disabled,
-    &:disabled {
-      @include m.disabled-bare;
-    }
-  }
-
-  .nav-tabs {
-    @include tabs.bar;
 
     .nav-link {
-      @include tabs.tab;
+      @include m.own-box;
+      display: block;
+      padding: #{t.role("space-2")} #{t.role("space-4")};
+      color: #{tabs.v("tabs-label-color")};
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background-color: transparent;
+      @include m.typescale("label-large");
+      @include m.focus-ring;
+      @include m.motion((color, background-color) "color");
+
+      @include m.hover {
+        color: #{t.role("color-text")};
+      }
+
+      &.disabled,
+      &:disabled {
+        @include m.disabled-bare;
+      }
     }
 
-    .nav-link.active,
-    .nav-item.show .nav-link {
-      @include tabs.tab-active;
-    }
-  }
+    .nav-tabs {
+      @include tabs.bar;
 
-  .nav-item {
-    @include m.own-box;
-    display: block;
-  }
+      .nav-link {
+        @include tabs.tab;
+      }
 
-  .nav-pills {
-    gap: #{t.role("space-1")};
-
-    .nav-link {
-      @include tabs.pill;
+      .nav-link.active,
+      .nav-item.show .nav-link {
+        @include tabs.tab-active;
+      }
     }
 
-    .nav-link.active,
-    .show > .nav-link {
-      @include tabs.pill-active;
+    .nav-item {
+      @include m.own-box;
+      display: block;
     }
-  }
 
-  .nav-fill > .nav-link,
-  .nav-fill .nav-item {
-    flex: 1 1 auto;
-    text-align: center;
-  }
+    .nav-pills {
+      gap: #{t.role("space-1")};
 
-  .nav-justified > .nav-link,
-  .nav-justified .nav-item {
-    flex: 1 1 0;
-    text-align: center;
-  }
+      .nav-link {
+        @include tabs.pill;
+      }
 
-  .tab-content > .tab-pane {
-    @include m.own-box;
-    display: none;
-  }
+      .nav-link.active,
+      .show > .nav-link {
+        @include tabs.pill-active;
+      }
+    }
 
-  .tab-content > .active {
-    display: block;
+    .nav-fill > .nav-link,
+    .nav-fill .nav-item {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .nav-justified > .nav-link,
+    .nav-justified .nav-item {
+      flex: 1 1 0;
+      text-align: center;
+    }
+
+    .tab-content > .tab-pane {
+      @include m.own-box;
+      display: none;
+    }
+
+    .tab-content > .active {
+      display: block;
+    }
   }
 
   // ==========================================================================
   // Navbar (renders through the top app bar mixins)
   // ==========================================================================
-  .navbar {
-    @include top-app-bar.bar;
-    block-size: auto;
-    @include m.control-min-height(top-app-bar.v("top-app-bar-height"));
-    flex-wrap: wrap;
-    padding-inline: #{t.role("space-4")};
-  }
-
-  // Bootstrap lays the bar out through its container child.
-  .navbar > .container,
-  .navbar > .container-fluid,
-  .navbar > [class*="container-"] {
-    @include m.own-box;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .navbar-brand {
-    @include top-app-bar.title;
-    flex: none;
-    text-decoration: none;
-    cursor: pointer;
-    color: #{top-app-bar.v("top-app-bar-content-color")};
-    @include m.focus-ring;
-  }
-
-  .navbar-nav {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-    margin-block: #{t.role("space-none")};
-    padding-inline: #{t.role("space-none")};
-    gap: #{t.role("space-1")};
-
-    .nav-link.active,
-    .nav-link.show {
-      color: #{t.role("color-text")};
-      font-weight: #{t.role("type-label-large-weight")};
+  @if selection.on("top-app-bar") {
+    .navbar {
+      @include top-app-bar.bar;
+      block-size: auto;
+      @include m.control-min-height(top-app-bar.v("top-app-bar-height"));
+      flex-wrap: wrap;
+      padding-inline: #{t.role("space-4")};
     }
-  }
 
-  .navbar-text {
-    @include m.own-box;
-    display: inline-block;
-    padding-block: #{t.role("space-2")};
-    color: #{t.role("color-text-muted")};
-  }
+    // Bootstrap lays the bar out through its container child.
+    .navbar > .container,
+    .navbar > .container-fluid,
+    .navbar > [class*="container-"] {
+      @include m.own-box;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  .navbar-collapse {
-    flex-basis: 100%;
-    flex-grow: 1;
-    align-items: center;
-  }
+    .navbar-brand {
+      @include top-app-bar.title;
+      flex: none;
+      text-decoration: none;
+      cursor: pointer;
+      color: #{top-app-bar.v("top-app-bar-content-color")};
+      @include m.focus-ring;
+    }
 
-  .navbar-toggler {
-    @include icon-button.base;
-    @include icon-button.standard;
-  }
+    .navbar-nav {
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin-block: #{t.role("space-none")};
+      padding-inline: #{t.role("space-none")};
+      gap: #{t.role("space-1")};
 
-  .navbar-toggler-icon {
-    @include m.own-box;
-    color: inherit;
-    display: block;
-    inline-size: #{t.role("icon-size")};
-    block-size: #{t.role("icon-size")};
-    background-image: repeating-linear-gradient(
-      to bottom,
-      currentColor,
-      currentColor #{t.role("stroke-thick")},
-      transparent #{t.role("stroke-thick")},
-      transparent calc(#{t.role("icon-size")} / 3)
-    );
-    background-position: center;
-    background-size: calc(#{t.role("icon-size")} - #{t.role("space-1")})
-      calc(#{t.role("icon-size")} - #{t.role("space-1")} - #{t.role("stroke-thick")});
-    background-repeat: no-repeat;
-  }
+      .nav-link.active,
+      .nav-link.show {
+        color: #{t.role("color-text")};
+        font-weight: #{t.role("type-label-large-weight")};
+      }
+    }
 
-  .navbar-expand {
-    @include -navbar-expand;
-  }
+    .navbar-text {
+      @include m.own-box;
+      display: inline-block;
+      padding-block: #{t.role("space-2")};
+      color: #{t.role("color-text-muted")};
+    }
 
-  @each $bp, $width in c.$grid-breakpoints {
-    @if $width != 0 {
-      @media (min-width: #{$width}) {
-        .navbar-expand-#{$bp} {
-          @include -navbar-expand;
+    .navbar-collapse {
+      flex-basis: 100%;
+      flex-grow: 1;
+      align-items: center;
+    }
+
+    .navbar-toggler {
+      @include icon-button.base;
+      @include icon-button.standard;
+    }
+
+    .navbar-toggler-icon {
+      @include m.own-box;
+      color: inherit;
+      display: block;
+      inline-size: #{t.role("icon-size")};
+      block-size: #{t.role("icon-size")};
+      background-image: repeating-linear-gradient(
+        to bottom,
+        currentColor,
+        currentColor #{t.role("stroke-thick")},
+        transparent #{t.role("stroke-thick")},
+        transparent calc(#{t.role("icon-size")} / 3)
+      );
+      background-position: center;
+      background-size: calc(#{t.role("icon-size")} - #{t.role("space-1")})
+        calc(#{t.role("icon-size")} - #{t.role("space-1")} - #{t.role("stroke-thick")});
+      background-repeat: no-repeat;
+    }
+
+    .navbar-expand {
+      @include -navbar-expand;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @media (min-width: #{$width}) {
+          .navbar-expand-#{$bp} {
+            @include -navbar-expand;
+          }
         }
       }
     }
@@ -1068,269 +1099,273 @@ $-themes: (
   // ==========================================================================
   // Modal (Bootstrap JS drives .show; surface from the dialog mixins)
   // ==========================================================================
-  .modal {
-    @include m.own-box;
-    position: fixed;
-    inset: #{t.role("space-none")};
-    z-index: #{t.role("z-overlay")};
-    display: none;
-    overflow-x: hidden;
-    overflow-y: auto;
-    outline: none;
+  @if selection.on("dialog") {
+    .modal {
+      @include m.own-box;
+      position: fixed;
+      inset: #{t.role("space-none")};
+      z-index: #{t.role("z-overlay")};
+      display: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      outline: none;
 
-    &.show {
-      display: block;
+      &.show {
+        display: block;
+      }
     }
-  }
 
-  .modal-dialog {
-    @include m.own-box;
-    position: relative;
-    margin: #{t.role("space-4")} auto;
-    max-inline-size: var(--bs-modal-width);
-    inline-size: calc(100% - #{t.role("space-4")} * 2);
-    pointer-events: none;
-  }
+    .modal-dialog {
+      @include m.own-box;
+      position: relative;
+      margin: #{t.role("space-4")} auto;
+      max-inline-size: var(--bs-modal-width);
+      inline-size: calc(100% - #{t.role("space-4")} * 2);
+      pointer-events: none;
+    }
 
-  // Bootstrap JS toggles .show: the dialog drops in on the enter timing and,
-  // when .show goes, rises back out on the (faster) exit timing.
-  .modal.fade .modal-dialog {
-    translate: 0 calc(-1 * #{t.role("space-4")});
-    @include m.motion((translate) "exit" "bs-modal-exit");
-  }
+    // Bootstrap JS toggles .show: the dialog drops in on the enter timing and,
+    // when .show goes, rises back out on the (faster) exit timing.
+    .modal.fade .modal-dialog {
+      translate: 0 calc(-1 * #{t.role("space-4")});
+      @include m.motion((translate) "exit" "bs-modal-exit");
+    }
 
-  .modal.show .modal-dialog {
-    translate: 0 0;
-    @include m.motion((translate) "enter" "bs-modal");
-  }
+    .modal.show .modal-dialog {
+      translate: 0 0;
+      @include m.motion((translate) "enter" "bs-modal");
+    }
 
-  .modal-dialog-centered {
-    display: flex;
-    align-items: center;
-    min-block-size: calc(100% - #{t.role("space-4")} * 2);
-  }
+    .modal-dialog-centered {
+      display: flex;
+      align-items: center;
+      min-block-size: calc(100% - #{t.role("space-4")} * 2);
+    }
 
-  .modal-dialog-scrollable {
-    block-size: calc(100% - #{t.role("space-4")} * 2);
+    .modal-dialog-scrollable {
+      block-size: calc(100% - #{t.role("space-4")} * 2);
+
+      .modal-content {
+        max-block-size: 100%;
+        overflow: hidden;
+      }
+
+      .modal-body {
+        overflow-y: auto;
+      }
+    }
 
     .modal-content {
-      max-block-size: 100%;
-      overflow: hidden;
+      @include dialog.container;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      inline-size: 100%;
+      padding: #{t.role("space-none")};
+      pointer-events: auto;
+      outline: none;
+    }
+
+    .modal-header {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: #{t.role("space-2")};
+      padding: #{dialog.v("dialog-padding")};
+      padding-block-end: #{t.role("space-2")};
+    }
+
+    .modal-title {
+      @include dialog.title;
+      margin-block-end: #{t.role("space-none")};
     }
 
     .modal-body {
-      overflow-y: auto;
-    }
-  }
-
-  .modal-content {
-    @include dialog.container;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    inline-size: 100%;
-    padding: #{t.role("space-none")};
-    pointer-events: auto;
-    outline: none;
-  }
-
-  .modal-header {
-    @include m.own-box;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: #{t.role("space-2")};
-    padding: #{dialog.v("dialog-padding")};
-    padding-block-end: #{t.role("space-2")};
-  }
-
-  .modal-title {
-    @include dialog.title;
-    margin-block-end: #{t.role("space-none")};
-  }
-
-  .modal-body {
-    @include m.own-box;
-    display: block;
-    @include dialog.content;
-    flex: 1 1 auto;
-    padding: #{t.role("space-2")} #{dialog.v("dialog-padding")};
-  }
-
-  .modal-footer {
-    @include m.own-box;
-    @include dialog.actions;
-    margin-block-start: #{t.role("space-none")};
-    padding: #{dialog.v("dialog-padding")};
-    padding-block-start: #{t.role("space-2")};
-    flex-wrap: wrap;
-  }
-
-  .modal-backdrop {
-    @include m.own-box;
-    position: fixed;
-    inset: #{t.role("space-none")};
-    z-index: calc(#{t.role("z-overlay")} - 1);
-    @include dialog.backdrop-fill;
-
-    &.fade {
-      opacity: #{t.role("opacity-hidden")};
+      @include m.own-box;
+      display: block;
+      @include dialog.content;
+      flex: 1 1 auto;
+      padding: #{t.role("space-2")} #{dialog.v("dialog-padding")};
     }
 
-    &.show {
-      opacity: #{t.role("opacity-full")};
+    .modal-footer {
+      @include m.own-box;
+      @include dialog.actions;
+      margin-block-start: #{t.role("space-none")};
+      padding: #{dialog.v("dialog-padding")};
+      padding-block-start: #{t.role("space-2")};
+      flex-wrap: wrap;
     }
-  }
 
-  .modal-sm {
-    max-inline-size: var(--bs-modal-width-sm);
-  }
+    .modal-backdrop {
+      @include m.own-box;
+      position: fixed;
+      inset: #{t.role("space-none")};
+      z-index: calc(#{t.role("z-overlay")} - 1);
+      @include dialog.backdrop-fill;
 
-  .modal-lg {
-    max-inline-size: var(--bs-modal-width-lg);
-  }
+      &.fade {
+        opacity: #{t.role("opacity-hidden")};
+      }
 
-  .modal-xl {
-    max-inline-size: var(--bs-modal-width-xl);
-  }
+      &.show {
+        opacity: #{t.role("opacity-full")};
+      }
+    }
 
-  .modal-fullscreen {
-    inline-size: 100%;
-    max-inline-size: none;
-    block-size: 100%;
-    margin: #{t.role("space-none")};
+    .modal-sm {
+      max-inline-size: var(--bs-modal-width-sm);
+    }
 
-    .modal-content {
+    .modal-lg {
+      max-inline-size: var(--bs-modal-width-lg);
+    }
+
+    .modal-xl {
+      max-inline-size: var(--bs-modal-width-xl);
+    }
+
+    .modal-fullscreen {
+      inline-size: 100%;
+      max-inline-size: none;
       block-size: 100%;
-      border-radius: #{t.role("radius-none")};
+      margin: #{t.role("space-none")};
+
+      .modal-content {
+        block-size: 100%;
+        border-radius: #{t.role("radius-none")};
+      }
     }
   }
 
   // ==========================================================================
   // Offcanvas (renders through the sheet mixins; Bootstrap JS drives classes)
   // ==========================================================================
-  .offcanvas {
-    @include sheet.container;
-    position: fixed;
-    z-index: #{t.role("z-overlay")};
-    display: flex;
-    flex-direction: column;
-    max-inline-size: 100%;
-    visibility: hidden;
-    @include m.inline-sign;
-    // Closed and closing (.hiding): back out to the edge on the exit timing.
-    @include m.motion((translate, visibility) "exit" "bs-offcanvas-exit");
+  @if selection.on("sheet") {
+    .offcanvas {
+      @include sheet.container;
+      position: fixed;
+      z-index: #{t.role("z-overlay")};
+      display: flex;
+      flex-direction: column;
+      max-inline-size: 100%;
+      visibility: hidden;
+      @include m.inline-sign;
+      // Closed and closing (.hiding): back out to the edge on the exit timing.
+      @include m.motion((translate, visibility) "exit" "bs-offcanvas-exit");
 
-    &.showing,
-    &.show:not(.hiding) {
-      translate: 0 0;
-      visibility: visible;
-      @include m.motion((translate, visibility) "enter" "bs-offcanvas");
-    }
-
-    &.showing,
-    &.hiding,
-    &.show {
-      visibility: visible;
-    }
-
-    // Reduced motion: the panel appears in place, so it fades like the
-    // surface-motion overlays instead of snapping (the travel is dropped by
-    // m.motion's calm set).
-    @media (prefers-reduced-motion: reduce) {
-      opacity: #{t.role("opacity-hidden")};
-
-      &,
       &.showing,
       &.show:not(.hiding) {
-        transition-property: opacity, visibility;
-        transition-duration: #{m.duration("color")};
-        transition-timing-function: #{m.easing("color")};
+        translate: 0 0;
+        visibility: visible;
+        @include m.motion((translate, visibility) "enter" "bs-offcanvas");
       }
 
       &.showing,
-      &.show:not(.hiding) {
+      &.hiding,
+      &.show {
+        visibility: visible;
+      }
+
+      // Reduced motion: the panel appears in place, so it fades like the
+      // surface-motion overlays instead of snapping (the travel is dropped by
+      // m.motion's calm set).
+      @media (prefers-reduced-motion: reduce) {
+        opacity: #{t.role("opacity-hidden")};
+
+        &,
+        &.showing,
+        &.show:not(.hiding) {
+          transition-property: opacity, visibility;
+          transition-duration: #{m.duration("color")};
+          transition-timing-function: #{m.easing("color")};
+        }
+
+        &.showing,
+        &.show:not(.hiding) {
+          opacity: #{t.role("opacity-full")};
+        }
+      }
+    }
+
+    .offcanvas-start {
+      inset-block: #{t.role("space-none")};
+      inset-inline-start: #{t.role("space-none")};
+      inline-size: #{sheet.v("sheet-side-width")};
+      // Logical insets put the start edge on the right in RTL; the slide follows.
+      translate: calc(-100% * #{m.$inline-sign}) 0;
+      border-start-end-radius: #{t.role("radius-lg")};
+      border-end-end-radius: #{t.role("radius-lg")};
+    }
+
+    .offcanvas-end {
+      inset-block: #{t.role("space-none")};
+      inset-inline-end: #{t.role("space-none")};
+      inline-size: #{sheet.v("sheet-side-width")};
+      translate: calc(100% * #{m.$inline-sign}) 0;
+      border-start-start-radius: #{t.role("radius-lg")};
+      border-end-start-radius: #{t.role("radius-lg")};
+    }
+
+    .offcanvas-top {
+      inset-inline: #{t.role("space-none")};
+      inset-block-start: #{t.role("space-none")};
+      block-size: var(--bs-offcanvas-height);
+      translate: 0 -100%;
+      border-end-start-radius: #{sheet.v("sheet-shape")};
+      border-end-end-radius: #{sheet.v("sheet-shape")};
+    }
+
+    .offcanvas-bottom {
+      inset-inline: #{t.role("space-none")};
+      inset-block-end: #{t.role("space-none")};
+      block-size: var(--bs-offcanvas-height);
+      translate: 0 100%;
+      border-start-start-radius: #{sheet.v("sheet-shape")};
+      border-start-end-radius: #{sheet.v("sheet-shape")};
+    }
+
+    .offcanvas-header {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: #{t.role("space-2")};
+      padding: #{t.role("space-4")};
+      padding-block-end: #{t.role("space-2")};
+    }
+
+    .offcanvas-title {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("title-large");
+      margin-block: #{t.role("space-none")};
+    }
+
+    .offcanvas-body {
+      @include m.own-box;
+      display: block;
+      flex: 1 1 auto;
+      padding: #{t.role("space-4")};
+      padding-block-start: #{t.role("space-2")};
+      overflow-y: auto;
+    }
+
+    .offcanvas-backdrop {
+      @include m.own-box;
+      position: fixed;
+      inset: #{t.role("space-none")};
+      z-index: calc(#{t.role("z-overlay")} - 1);
+      @include dialog.backdrop-fill;
+
+      &.fade {
+        opacity: #{t.role("opacity-hidden")};
+      }
+
+      &.show {
         opacity: #{t.role("opacity-full")};
       }
-    }
-  }
-
-  .offcanvas-start {
-    inset-block: #{t.role("space-none")};
-    inset-inline-start: #{t.role("space-none")};
-    inline-size: #{sheet.v("sheet-side-width")};
-    // Logical insets put the start edge on the right in RTL; the slide follows.
-    translate: calc(-100% * #{m.$inline-sign}) 0;
-    border-start-end-radius: #{t.role("radius-lg")};
-    border-end-end-radius: #{t.role("radius-lg")};
-  }
-
-  .offcanvas-end {
-    inset-block: #{t.role("space-none")};
-    inset-inline-end: #{t.role("space-none")};
-    inline-size: #{sheet.v("sheet-side-width")};
-    translate: calc(100% * #{m.$inline-sign}) 0;
-    border-start-start-radius: #{t.role("radius-lg")};
-    border-end-start-radius: #{t.role("radius-lg")};
-  }
-
-  .offcanvas-top {
-    inset-inline: #{t.role("space-none")};
-    inset-block-start: #{t.role("space-none")};
-    block-size: var(--bs-offcanvas-height);
-    translate: 0 -100%;
-    border-end-start-radius: #{sheet.v("sheet-shape")};
-    border-end-end-radius: #{sheet.v("sheet-shape")};
-  }
-
-  .offcanvas-bottom {
-    inset-inline: #{t.role("space-none")};
-    inset-block-end: #{t.role("space-none")};
-    block-size: var(--bs-offcanvas-height);
-    translate: 0 100%;
-    border-start-start-radius: #{sheet.v("sheet-shape")};
-    border-start-end-radius: #{sheet.v("sheet-shape")};
-  }
-
-  .offcanvas-header {
-    @include m.own-box;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: #{t.role("space-2")};
-    padding: #{t.role("space-4")};
-    padding-block-end: #{t.role("space-2")};
-  }
-
-  .offcanvas-title {
-    @include m.own-box;
-    display: block;
-    @include m.typescale("title-large");
-    margin-block: #{t.role("space-none")};
-  }
-
-  .offcanvas-body {
-    @include m.own-box;
-    display: block;
-    flex: 1 1 auto;
-    padding: #{t.role("space-4")};
-    padding-block-start: #{t.role("space-2")};
-    overflow-y: auto;
-  }
-
-  .offcanvas-backdrop {
-    @include m.own-box;
-    position: fixed;
-    inset: #{t.role("space-none")};
-    z-index: calc(#{t.role("z-overlay")} - 1);
-    @include dialog.backdrop-fill;
-
-    &.fade {
-      opacity: #{t.role("opacity-hidden")};
-    }
-
-    &.show {
-      opacity: #{t.role("opacity-full")};
     }
   }
 
@@ -1439,201 +1474,207 @@ $-themes: (
   // ==========================================================================
   // Tooltips + popovers (styling the elements Bootstrap JS injects)
   // ==========================================================================
-  .tooltip {
-    @include m.own-box;
-    z-index: #{t.role("z-tooltip")};
-    opacity: #{t.role("opacity-hidden")};
-    @include m.typescale("body-small");
-
-    &.show {
-      opacity: #{t.role("opacity-full")};
-    }
-
-    .tooltip-arrow {
+  @if selection.on("tooltip") {
+    .tooltip {
       @include m.own-box;
-      display: none;
+      z-index: #{t.role("z-tooltip")};
+      opacity: #{t.role("opacity-hidden")};
+      @include m.typescale("body-small");
+
+      &.show {
+        opacity: #{t.role("opacity-full")};
+      }
+
+      .tooltip-arrow {
+        @include m.own-box;
+        display: none;
+      }
     }
-  }
 
-  .tooltip-inner {
-    @include tooltip.plain;
-    display: block;
-  }
+    .tooltip-inner {
+      @include tooltip.plain;
+      display: block;
+    }
 
-  .popover {
-    @include m.own-box;
-    @include tooltip.rich;
-    z-index: #{t.role("z-tooltip")};
-
-    .popover-arrow {
+    .popover {
       @include m.own-box;
-      display: none;
+      @include tooltip.rich;
+      z-index: #{t.role("z-tooltip")};
+
+      .popover-arrow {
+        @include m.own-box;
+        display: none;
+      }
     }
-  }
 
-  .popover-header {
-    @include tooltip.rich-title;
-  }
+    .popover-header {
+      @include tooltip.rich-title;
+    }
 
-  .popover-body {
-    @include m.own-box;
-    display: block;
-    @include m.typescale("body-medium");
+    .popover-body {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("body-medium");
+    }
   }
 
   // ==========================================================================
   // Progress + spinners (render through the progress mixins)
   // ==========================================================================
-  // Bootstrap's progress is its own component, not M3's linear indicator: it
-  // is --bs-progress-height tall (1rem) and its bar carries a label. It takes
-  // M3's colours and full rounding, and none of the 4px indicator's anatomy --
-  // no stop indicator, no active-to-track gap, both of which belong to a
-  // hairline track (.m3-progress has them).
-  .progress {
-    @include m.own-box;
-    display: flex;
-    block-size: #{progress.v("progress-bootstrap-height")};
-    overflow: clip;
-    border-radius: #{progress.v("progress-bootstrap-shape")};
-    background-color: #{progress.v("progress-track-color")};
-    @include m.typescale("label-small");
-  }
-
-  .progress-stacked {
-    @include m.own-box;
-    display: flex;
-    block-size: #{progress.v("progress-bootstrap-height")};
-    border-radius: #{progress.v("progress-bootstrap-shape")};
-    overflow: clip;
-
-    // Segments do not round themselves: the stacked container clips the ends.
+  @if selection.on("progress") {
+    // Bootstrap's progress is its own component, not M3's linear indicator: it
+    // is --bs-progress-height tall (1rem) and its bar carries a label. It takes
+    // M3's colours and full rounding, and none of the 4px indicator's anatomy --
+    // no stop indicator, no active-to-track gap, both of which belong to a
+    // hairline track (.m3-progress has them).
     .progress {
-      overflow: visible;
-      border-radius: #{t.role("radius-none")};
-      background-color: transparent;
+      @include m.own-box;
+      display: flex;
+      block-size: #{progress.v("progress-bootstrap-height")};
+      overflow: clip;
+      border-radius: #{progress.v("progress-bootstrap-shape")};
+      background-color: #{progress.v("progress-track-color")};
+      @include m.typescale("label-small");
     }
-  }
 
-  .progress-bar {
-    @include m.own-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    block-size: 100%;
-    inline-size: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    background-color: #{progress.v("progress-color")};
-    color: #{progress.v("progress-bootstrap-label-color")};
-    @include m.typescale("label-small");
-    // Bootstrap animates the bar's width (see docs/motion.md).
-    @include m.motion((inline-size) "move" "bs-progress");
-  }
+    .progress-stacked {
+      @include m.own-box;
+      display: flex;
+      block-size: #{progress.v("progress-bootstrap-height")};
+      border-radius: #{progress.v("progress-bootstrap-shape")};
+      overflow: clip;
 
-  .progress-bar-striped {
-    background-image: linear-gradient(
-      45deg,
-      color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 25%,
-      transparent 25%,
-      transparent 50%,
-      color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 50%,
-      color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 75%,
-      transparent 75%
-    );
-    background-size: #{t.role("space-4")} #{t.role("space-4")};
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .progress-bar-animated {
-      animation: #{c.$prefix}-bs-progress-stripes
-        #{m.duration("loop", "bs-progress-stripes")}
-        #{m.easing("loop", "bs-progress-stripes")} infinite;
+      // Segments do not round themselves: the stacked container clips the ends.
+      .progress {
+        overflow: visible;
+        border-radius: #{t.role("radius-none")};
+        background-color: transparent;
+      }
     }
-  }
 
-  @keyframes #{c.$prefix}-bs-progress-stripes {
-    from {
-      background-position-x: #{t.role("space-4")};
+    .progress-bar {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      block-size: 100%;
+      inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      background-color: #{progress.v("progress-color")};
+      color: #{progress.v("progress-bootstrap-label-color")};
+      @include m.typescale("label-small");
+      // Bootstrap animates the bar's width (see docs/motion.md).
+      @include m.motion((inline-size) "move" "bs-progress");
     }
-  }
 
-  .spinner-border {
-    @include progress.spinner;
-    display: inline-block;
-  }
+    .progress-bar-striped {
+      background-image: linear-gradient(
+        45deg,
+        color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 25%,
+        transparent 25%,
+        transparent 50%,
+        color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 50%,
+        color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 75%,
+        transparent 75%
+      );
+      background-size: #{t.role("space-4")} #{t.role("space-4")};
+    }
 
-  .spinner-border-sm {
-    --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
-    --#{c.$prefix}-progress-circle-thickness: #{t.role("stroke-thick")};
-  }
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar-animated {
+        animation: #{c.$prefix}-bs-progress-stripes
+          #{m.duration("loop", "bs-progress-stripes")}
+          #{m.easing("loop", "bs-progress-stripes")} infinite;
+      }
+    }
 
-  .spinner-grow {
-    @include progress.pulse;
-    display: inline-block;
-  }
+    @keyframes #{c.$prefix}-bs-progress-stripes {
+      from {
+        background-position-x: #{t.role("space-4")};
+      }
+    }
 
-  .spinner-grow-sm {
-    --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
+    .spinner-border {
+      @include progress.spinner;
+      display: inline-block;
+    }
+
+    .spinner-border-sm {
+      --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
+      --#{c.$prefix}-progress-circle-thickness: #{t.role("stroke-thick")};
+    }
+
+    .spinner-grow {
+      @include progress.pulse;
+      display: inline-block;
+    }
+
+    .spinner-grow-sm {
+      --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
+    }
   }
 
   // ==========================================================================
   // Toasts (render through the snackbar mixins)
   // ==========================================================================
-  .toast {
-    @include snackbar.container;
-    display: block;
-    inline-size: var(--bs-toast-width);
-    max-inline-size: 100%;
-    padding-inline: #{t.role("space-none")};
-    pointer-events: auto;
+  @if selection.on("snackbar") {
+    .toast {
+      @include snackbar.container;
+      display: block;
+      inline-size: var(--bs-toast-width);
+      max-inline-size: 100%;
+      padding-inline: #{t.role("space-none")};
+      pointer-events: auto;
 
-    &:not(.show) {
-      display: none;
+      &:not(.show) {
+        display: none;
+      }
     }
-  }
 
-  // Bootstrap's JS holds .showing while a toast fades in and again while it
-  // fades out; transparent then, so the .fade transition has something to
-  // run (stock Bootstrap's own rule).
-  .toast.showing {
-    opacity: #{t.role("opacity-hidden")};
-  }
-
-  .toast-container {
-    @include m.own-box;
-    display: flex;
-    flex-direction: column;
-    gap: #{t.role("space-3")};
-    max-inline-size: 100%;
-    pointer-events: none;
-    position: absolute;
-    z-index: #{t.role("z-snackbar")};
-  }
-
-  .toast-header {
-    @include m.own-box;
-    display: flex;
-    align-items: center;
-    gap: #{t.role("space-2")};
-    padding: #{t.role("space-2")} #{t.role("space-4")};
-    border-block-end: #{t.role("stroke-hairline")} solid
-      color-mix(
-        in srgb,
-        #{snackbar.v("snackbar-content-color")} 20%,
-        transparent
-      );
-    @include m.typescale("title-small");
-    color: #{snackbar.v("snackbar-content-color")};
-
-    .btn-close {
-      margin-inline-start: auto;
-      --_content: #{snackbar.v("snackbar-content-color")};
+    // Bootstrap's JS holds .showing while a toast fades in and again while it
+    // fades out; transparent then, so the .fade transition has something to
+    // run (stock Bootstrap's own rule).
+    .toast.showing {
+      opacity: #{t.role("opacity-hidden")};
     }
-  }
 
-  .toast-body {
-    @include snackbar.text;
-    padding-inline: #{t.role("space-4")};
+    .toast-container {
+      @include m.own-box;
+      display: flex;
+      flex-direction: column;
+      gap: #{t.role("space-3")};
+      max-inline-size: 100%;
+      pointer-events: none;
+      position: absolute;
+      z-index: #{t.role("z-snackbar")};
+    }
+
+    .toast-header {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      gap: #{t.role("space-2")};
+      padding: #{t.role("space-2")} #{t.role("space-4")};
+      border-block-end: #{t.role("stroke-hairline")} solid
+        color-mix(
+          in srgb,
+          #{snackbar.v("snackbar-content-color")} 20%,
+          transparent
+        );
+      @include m.typescale("title-small");
+      color: #{snackbar.v("snackbar-content-color")};
+
+      .btn-close {
+        margin-inline-start: auto;
+        --_content: #{snackbar.v("snackbar-content-color")};
+      }
+    }
+
+    .toast-body {
+      @include snackbar.text;
+      padding-inline: #{t.role("space-4")};
+    }
   }
 
   // ==========================================================================
@@ -1746,215 +1787,235 @@ $-themes: (
     padding-inline: #{t.role("space-none")};
   }
 
-  .form-control {
-    @include field.input-base;
-    @include field.input(field.variant("control"));
-  }
+  @if selection.on("text-field") {
+    .form-control {
+      @include field.input-base;
+      @include field.input(field.variant("control"));
+    }
 
-  textarea.form-control {
-    block-size: auto;
-    min-block-size: calc(
-      #{field.v("field-height")} + #{t.role("density")} * #{t.role("density-step")}
-    );
-    resize: vertical;
+    textarea.form-control {
+      block-size: auto;
+      min-block-size: calc(
+        #{field.v("field-height")} + #{t.role("density")} * #{t.role("density-step")}
+      );
+      resize: vertical;
 
-    @supports (field-sizing: content) {
-      field-sizing: content;
+      @supports (field-sizing: content) {
+        field-sizing: content;
+      }
+    }
+
+    .form-control-plaintext {
+      @include m.own-box;
+      @include field.input-base;
+      background-color: transparent;
+      border: none;
+      padding-inline: #{t.role("space-none")};
+    }
+
+    // The sizes re-point the field height the control reads, so its minimum
+    // and its single-line height move together.
+    .form-control-sm {
+      --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+    }
+
+    .form-control-lg {
+      --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+    }
+
+    .form-control[type="file"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+      cursor: pointer;
+
+      &::file-selector-button {
+        margin-inline-end: #{t.role("space-3")};
+        padding-block: #{t.role("space-1")};
+        padding-inline: #{t.role("space-3")};
+        border: none;
+        border-radius: #{t.role("radius-full")};
+        background-color: #{t.role("color-secondary-container")};
+        color: #{t.role("color-on-secondary-container")};
+        @include m.typescale("label-large");
+        cursor: pointer;
+      }
+    }
+
+    .form-control-color {
+      inline-size: #{t.role("space-7")};
+      padding: #{t.role("space-1")};
+      cursor: pointer;
+
+      &::-webkit-color-swatch {
+        border: none;
+        border-radius: #{t.role("radius-xs")};
+      }
+
+      &::-moz-color-swatch {
+        border: none;
+        border-radius: #{t.role("radius-xs")};
+      }
     }
   }
 
-  .form-control-plaintext {
-    @include m.own-box;
-    @include field.input-base;
-    background-color: transparent;
-    border: none;
-    padding-inline: #{t.role("space-none")};
+  @if selection.on("select") {
+    .form-select {
+      @include select.control;
+    }
+
+    .form-select-sm {
+      --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+    }
+
+    .form-select-lg {
+      --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+    }
   }
 
-  // The sizes re-point the field height the control reads, so its minimum
-  // and its single-line height move together.
-  .form-control-sm {
-    --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
-  }
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check {
+      @include m.own-box;
+      display: flex;
+      align-items: flex-start;
+      gap: #{t.role("space-2")};
+      margin-block: #{t.role("space-1")};
+      min-block-size: #{t.role("space-5")};
+    }
 
-  .form-control-lg {
-    --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
-  }
-
-  .form-control[type="file"] {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: pre;
-    cursor: pointer;
-
-    &::file-selector-button {
-      margin-inline-end: #{t.role("space-3")};
-      padding-block: #{t.role("space-1")};
-      padding-inline: #{t.role("space-3")};
-      border: none;
-      border-radius: #{t.role("radius-full")};
-      background-color: #{t.role("color-secondary-container")};
-      color: #{t.role("color-on-secondary-container")};
-      @include m.typescale("label-large");
+    .form-check-label {
+      @include m.own-box;
+      color: #{t.role("color-text")};
+      @include m.typescale("body-medium");
       cursor: pointer;
     }
   }
 
-  .form-control-color {
-    inline-size: #{t.role("space-7")};
-    padding: #{t.role("space-1")};
-    cursor: pointer;
-
-    &::-webkit-color-swatch {
-      border: none;
-      border-radius: #{t.role("radius-xs")};
-    }
-
-    &::-moz-color-swatch {
-      border: none;
-      border-radius: #{t.role("radius-xs")};
+  @if selection.on("checkbox", "switch") {
+    .form-check-input[type="checkbox"] {
+      @include checkbox.control;
     }
   }
 
-  .form-select {
-    @include select.control;
-  }
-
-  .form-select-sm {
-    --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
-  }
-
-  .form-select-lg {
-    --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
-  }
-
-  .form-check {
-    @include m.own-box;
-    display: flex;
-    align-items: flex-start;
-    gap: #{t.role("space-2")};
-    margin-block: #{t.role("space-1")};
-    min-block-size: #{t.role("space-5")};
-  }
-
-  .form-check-label {
-    @include m.own-box;
-    color: #{t.role("color-text")};
-    @include m.typescale("body-medium");
-    cursor: pointer;
-  }
-
-  .form-check-input[type="checkbox"] {
-    @include checkbox.control;
-  }
-
-  .form-check-input[type="radio"] {
-    @include radio.control;
-  }
-
-  .form-check-inline {
-    display: inline-flex;
-    margin-inline-end: #{t.role("space-4")};
-  }
-
-  .form-check-reverse {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    text-align: end;
-  }
-
-  // A Bootstrap switch is an input[type="checkbox"], so the checkbox mapping
-  // above matches it too. Source order settles the unchecked rules, but the
-  // checkbox's `:checked::after` tick is one specificity step higher than this
-  // block and would reshape the switch's state layer into a 5x12 rotated
-  // sliver, so the pseudo is re-asserted at that specificity.
-  .form-switch .form-check-input {
-    @include switch.control;
-  }
-
-  .form-switch .form-check-input:checked::after {
-    @include switch.state-layer-pseudo;
-  }
-
-  .form-range {
-    @include slider.control;
-  }
-
-  .input-group {
-    @include m.own-box;
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    inline-size: 100%;
-
-    > .form-control,
-    > .form-select {
-      flex: 1 1 auto;
-      min-inline-size: #{t.role("space-none")};
-    }
-
-    > :not(:first-child) {
-      border-start-start-radius: #{t.role("radius-none")};
-      border-end-start-radius: #{t.role("radius-none")};
-    }
-
-    > :not(:last-child) {
-      border-start-end-radius: #{t.role("radius-none")};
-      border-end-end-radius: #{t.role("radius-none")};
+  @if selection.on("radio") {
+    .form-check-input[type="radio"] {
+      @include radio.control;
     }
   }
 
-  .input-group-text {
-    @include m.own-box;
-    display: flex;
-    align-items: center;
-    padding-inline: #{t.role("space-4")};
-    background-color: #{field.v("field-container-color")};
-    border-block-end: #{field.v("field-indicator-width")} solid
-      #{field.v("field-indicator-color")};
-    color: #{t.role("color-text-muted")};
-    @include m.typescale("body-large");
-    white-space: nowrap;
-  }
-
-  // Floating labels: Bootstrap's markup (input then label) matches the m3x
-  // field anatomy exactly, so the same label mixins drive it.
-  .form-floating {
-    @include m.own-box;
-    @include field.filled-height;
-    display: block;
-    position: relative;
-
-    > .form-control,
-    > .form-select {
-      padding-block-start: #{t.role("space-5")};
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check-inline {
+      display: inline-flex;
+      margin-inline-end: #{t.role("space-4")};
     }
 
-    // A filled control drawn centred when bare keeps the filled field's
-    // small bottom space here, below the label that floats inside it.
-    $control: field.variant("control");
-    @if $control == "filled" or $control == "underlined" {
-      > .form-control {
-        padding-block-end: #{t.role("space-1")};
+    .form-check-reverse {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      text-align: end;
+    }
+  }
+
+  @if selection.on("switch") {
+    // A Bootstrap switch is an input[type="checkbox"], so the checkbox mapping
+    // above matches it too. Source order settles the unchecked rules, but the
+    // checkbox's `:checked::after` tick is one specificity step higher than this
+    // block and would reshape the switch's state layer into a 5x12 rotated
+    // sliver, so the pseudo is re-asserted at that specificity.
+    .form-switch .form-check-input {
+      @include switch.control;
+    }
+
+    .form-switch .form-check-input:checked::after {
+      @include switch.state-layer-pseudo;
+    }
+  }
+
+  @if selection.on("slider") {
+    .form-range {
+      @include slider.control;
+    }
+  }
+
+  @if selection.on("text-field", "select") {
+    .input-group {
+      @include m.own-box;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      inline-size: 100%;
+
+      > .form-control,
+      > .form-select {
+        flex: 1 1 auto;
+        min-inline-size: #{t.role("space-none")};
+      }
+
+      > :not(:first-child) {
+        border-start-start-radius: #{t.role("radius-none")};
+        border-end-start-radius: #{t.role("radius-none")};
+      }
+
+      > :not(:last-child) {
+        border-start-end-radius: #{t.role("radius-none")};
+        border-end-end-radius: #{t.role("radius-none")};
       }
     }
 
-    > label {
-      @include field.label-resting;
-      z-index: #{t.role("z-raised")};
+    .input-group-text {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      padding-inline: #{t.role("space-4")};
+      background-color: #{field.v("field-container-color")};
+      border-block-end: #{field.v("field-indicator-width")} solid
+        #{field.v("field-indicator-color")};
+      color: #{t.role("color-text-muted")};
+      @include m.typescale("body-large");
+      white-space: nowrap;
     }
+  }
 
-    > .form-control:focus + label {
-      @include field.label-float-filled;
-      @include field.label-focused;
-    }
+  @if selection.on("text-field", "select") {
+    // Floating labels: Bootstrap's markup (input then label) matches the m3x
+    // field anatomy exactly, so the same label mixins drive it.
+    .form-floating {
+      @include m.own-box;
+      @include field.filled-height;
+      display: block;
+      position: relative;
 
-    > .form-control:not(:placeholder-shown) + label {
-      @include field.label-float-filled;
-    }
+      > .form-control,
+      > .form-select {
+        padding-block-start: #{t.role("space-5")};
+      }
 
-    > .form-select + label {
-      @include field.label-float-filled;
+      // A filled control drawn centred when bare keeps the filled field's
+      // small bottom space here, below the label that floats inside it.
+      $control: field.variant("control");
+      @if $control == "filled" or $control == "underlined" {
+        > .form-control {
+          padding-block-end: #{t.role("space-1")};
+        }
+      }
+
+      > label {
+        @include field.label-resting;
+        z-index: #{t.role("z-raised")};
+      }
+
+      > .form-control:focus + label {
+        @include field.label-float-filled;
+        @include field.label-focused;
+      }
+
+      > .form-control:not(:placeholder-shown) + label {
+        @include field.label-float-filled;
+      }
+
+      > .form-select + label {
+        @include field.label-float-filled;
+      }
     }
   }
 
@@ -1998,170 +2059,174 @@ $-themes: (
     display: block;
   }
 
-  .form-check-input.is-invalid {
-    border-color: #{field.v("field-error-color")};
-  }
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check-input.is-invalid {
+      border-color: #{field.v("field-error-color")};
+    }
 
-  .form-check-input:user-invalid {
-    border-color: #{field.v("field-error-color")};
-  }
+    .form-check-input:user-invalid {
+      border-color: #{field.v("field-error-color")};
+    }
 
-  .form-check-input:user-invalid ~ .form-check-label {
-    color: #{field.v("field-error-color")};
-  }
+    .form-check-input:user-invalid ~ .form-check-label {
+      color: #{field.v("field-error-color")};
+    }
 
-  .was-validated .form-check-input:invalid {
-    border-color: #{field.v("field-error-color")};
-  }
+    .was-validated .form-check-input:invalid {
+      border-color: #{field.v("field-error-color")};
+    }
 
-  .form-check-input.is-invalid ~ .form-check-label {
-    color: #{field.v("field-error-color")};
+    .form-check-input.is-invalid ~ .form-check-label {
+      color: #{field.v("field-error-color")};
+    }
   }
 
   // ==========================================================================
   // Carousel (Bootstrap JS drives the sliding; item shape + indicators come
   // from the carousel component tokens/mixins)
   // ==========================================================================
-  .carousel {
-    @include m.own-box;
-    display: block;
-    position: relative;
-  }
-
-  .carousel.pointer-event {
-    touch-action: pan-y;
-  }
-
-  .carousel-inner {
-    @include m.own-box;
-    display: block;
-    position: relative;
-    inline-size: 100%;
-    overflow: hidden;
-    border-radius: #{carousel.v("carousel-shape")};
-  }
-
-  .carousel-item {
-    @include m.own-box;
-    position: relative;
-    display: none;
-    float: inline-start;
-    inline-size: 100%;
-    margin-inline-end: -100%;
-    backface-visibility: hidden;
-    @include m.motion((transform) "move" "bs-carousel");
-
-    > img {
-      inline-size: 100%;
-      object-fit: cover;
+  @if selection.on("carousel") {
+    .carousel {
+      @include m.own-box;
+      display: block;
+      position: relative;
     }
-  }
 
-  .carousel-item.active,
-  .carousel-item-next,
-  .carousel-item-prev {
-    display: block;
-  }
+    .carousel.pointer-event {
+      touch-action: pan-y;
+    }
 
-  .carousel-item-next:not(.carousel-item-start),
-  .active.carousel-item-end {
-    transform: translateX(100%);
-  }
+    .carousel-inner {
+      @include m.own-box;
+      display: block;
+      position: relative;
+      inline-size: 100%;
+      overflow: hidden;
+      border-radius: #{carousel.v("carousel-shape")};
+    }
 
-  .carousel-item-prev:not(.carousel-item-end),
-  .active.carousel-item-start {
-    transform: translateX(-100%);
-  }
-
-  .carousel-fade {
     .carousel-item {
-      opacity: #{t.role("opacity-hidden")};
-      transform: none;
-      @include m.motion((opacity) "color" "bs-carousel-fade");
+      @include m.own-box;
+      position: relative;
+      display: none;
+      float: inline-start;
+      inline-size: 100%;
+      margin-inline-end: -100%;
+      backface-visibility: hidden;
+      @include m.motion((transform) "move" "bs-carousel");
+
+      > img {
+        inline-size: 100%;
+        object-fit: cover;
+      }
     }
 
     .carousel-item.active,
-    .carousel-item-next.carousel-item-start,
-    .carousel-item-prev.carousel-item-end {
-      opacity: #{t.role("opacity-full")};
+    .carousel-item-next,
+    .carousel-item-prev {
+      display: block;
     }
-  }
 
-  .carousel-control-prev,
-  .carousel-control-next {
-    @include m.own-box;
-    position: absolute;
-    inset-block: #{t.role("space-none")};
-    z-index: #{t.role("z-raised")};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 15%;
-    border: none;
-    background-color: transparent;
-    color: #{t.role("color-on-inverse-surface")};
-    cursor: pointer;
-    @include m.focus-ring;
-  }
+    .carousel-item-next:not(.carousel-item-start),
+    .active.carousel-item-end {
+      transform: translateX(100%);
+    }
 
-  .carousel-control-prev {
-    inset-inline-start: #{t.role("space-none")};
-  }
+    .carousel-item-prev:not(.carousel-item-end),
+    .active.carousel-item-start {
+      transform: translateX(-100%);
+    }
 
-  .carousel-control-next {
-    inset-inline-end: #{t.role("space-none")};
-  }
+    .carousel-fade {
+      .carousel-item {
+        opacity: #{t.role("opacity-hidden")};
+        transform: none;
+        @include m.motion((opacity) "color" "bs-carousel-fade");
+      }
 
-  .carousel-control-prev-icon,
-  .carousel-control-next-icon {
-    @include m.own-box;
-    color: inherit;
-    display: inline-block;
-    @include m.chevron-icon(#{t.role("chevron-size")}, #{t.role("stroke-heavy")});
-  }
-
-  .carousel-control-prev-icon {
-    rotate: 135deg;
-  }
-
-  .carousel-control-next-icon {
-    rotate: -45deg;
-  }
-
-  .carousel-indicators {
-    @include m.own-box;
-    position: absolute;
-    inset-inline: #{t.role("space-none")};
-    inset-block-end: #{t.role("space-none")};
-    z-index: #{t.role("z-raised")};
-    display: flex;
-    justify-content: center;
-    gap: #{t.role("space-2")};
-    margin-block-end: #{t.role("space-3")};
-    list-style: none;
-    padding: #{t.role("space-none")};
-
-    [data-bs-target] {
-      @include carousel.indicator;
-      display: inline-block;
-
-      &.active {
-        background-color: #{carousel.v("carousel-indicator-active-color")};
+      .carousel-item.active,
+      .carousel-item-next.carousel-item-start,
+      .carousel-item-prev.carousel-item-end {
+        opacity: #{t.role("opacity-full")};
       }
     }
-  }
 
-  .carousel-caption {
-    @include m.own-box;
-    display: block;
-    position: absolute;
-    inset-inline: 15%;
-    inset-block-end: #{t.role("space-6")};
-    padding: #{t.role("space-3")} #{t.role("space-4")};
-    background-color: #{t.role("color-inverse-surface")};
-    color: #{t.role("color-on-inverse-surface")};
-    border-radius: #{t.role("radius-md")};
-    text-align: center;
+    .carousel-control-prev,
+    .carousel-control-next {
+      @include m.own-box;
+      position: absolute;
+      inset-block: #{t.role("space-none")};
+      z-index: #{t.role("z-raised")};
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 15%;
+      border: none;
+      background-color: transparent;
+      color: #{t.role("color-on-inverse-surface")};
+      cursor: pointer;
+      @include m.focus-ring;
+    }
+
+    .carousel-control-prev {
+      inset-inline-start: #{t.role("space-none")};
+    }
+
+    .carousel-control-next {
+      inset-inline-end: #{t.role("space-none")};
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+      @include m.own-box;
+      color: inherit;
+      display: inline-block;
+      @include m.chevron-icon(#{t.role("chevron-size")}, #{t.role("stroke-heavy")});
+    }
+
+    .carousel-control-prev-icon {
+      rotate: 135deg;
+    }
+
+    .carousel-control-next-icon {
+      rotate: -45deg;
+    }
+
+    .carousel-indicators {
+      @include m.own-box;
+      position: absolute;
+      inset-inline: #{t.role("space-none")};
+      inset-block-end: #{t.role("space-none")};
+      z-index: #{t.role("z-raised")};
+      display: flex;
+      justify-content: center;
+      gap: #{t.role("space-2")};
+      margin-block-end: #{t.role("space-3")};
+      list-style: none;
+      padding: #{t.role("space-none")};
+
+      [data-bs-target] {
+        @include carousel.indicator;
+        display: inline-block;
+
+        &.active {
+          background-color: #{carousel.v("carousel-indicator-active-color")};
+        }
+      }
+    }
+
+    .carousel-caption {
+      @include m.own-box;
+      display: block;
+      position: absolute;
+      inset-inline: 15%;
+      inset-block-end: #{t.role("space-6")};
+      padding: #{t.role("space-3")} #{t.role("space-4")};
+      background-color: #{t.role("color-inverse-surface")};
+      color: #{t.role("color-on-inverse-surface")};
+      border-radius: #{t.role("radius-md")};
+      text-align: center;
+    }
   }
 }
 
