@@ -105,12 +105,12 @@ Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 833 KB | 92 KB | 549 KB | 60 KB |
-| Neutral | 647 KB | 70 KB | 382 KB | 40 KB |
-| Apple | 668 KB | 72 KB | 402 KB | 41 KB |
-| Fluent 2 | 657 KB | 71 KB | 391 KB | 40 KB |
-| Bootstrap | 649 KB | 70 KB | 385 KB | 39 KB |
-| Carbon | 649 KB | 70 KB | 384 KB | 39 KB |
+| Material | 834 KB | 91 KB | 550 KB | 59 KB |
+| Neutral | 647 KB | 69 KB | 383 KB | 39 KB |
+| Apple | 668 KB | 71 KB | 402 KB | 41 KB |
+| Fluent 2 | 658 KB | 70 KB | 392 KB | 40 KB |
+| Bootstrap | 650 KB | 69 KB | 386 KB | 39 KB |
+| Carbon | 650 KB | 69 KB | 385 KB | 39 KB |
 
 **Building only the components you use.** `$components` names them; the
 build adds what they depend on (a dialog's buttons, a split button's or a
@@ -1889,8 +1889,12 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 
 ### Tests
 
-`npm test` runs twenty-two suites against the built CSS. The ones below check
-Material; the last group runs on every theme:
+`npm test` runs twenty-two suites against the built CSS, rebuilding `dist/`
+first if any source is newer. The suites run in parallel, each in its own
+process (four at a time, or `node test/run.js --jobs 2`). Name suites to run
+only those, for example `node test/run.js a11y motion`. The full run takes
+about two and a half minutes on four cores. The ones below check Material;
+the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
   sRGB tier out of the built CSS and asserts M3's minimum ratios for every
