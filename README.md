@@ -105,12 +105,12 @@ Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 830 KB | 91 KB | 548 KB | 60 KB |
-| Neutral | 643 KB | 68 KB | 380 KB | 38 KB |
-| Apple | 664 KB | 70 KB | 400 KB | 40 KB |
-| Fluent 2 | 652 KB | 69 KB | 387 KB | 39 KB |
-| Bootstrap | 646 KB | 68 KB | 383 KB | 38 KB |
-| Carbon | 646 KB | 68 KB | 382 KB | 38 KB |
+| Material | 833 KB | 92 KB | 549 KB | 60 KB |
+| Neutral | 647 KB | 70 KB | 382 KB | 40 KB |
+| Apple | 668 KB | 72 KB | 402 KB | 41 KB |
+| Fluent 2 | 656 KB | 71 KB | 391 KB | 40 KB |
+| Bootstrap | 649 KB | 70 KB | 385 KB | 39 KB |
+| Carbon | 649 KB | 70 KB | 384 KB | 39 KB |
 
 **Building only the components you use.** `$components` names them; the
 build adds what they depend on (a dialog's buttons, a split button's menu,
