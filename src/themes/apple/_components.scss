@@ -10,11 +10,14 @@
 //   [WebKit]      switch 51x31pt with a 27pt thumb; slider track and
 //                 progress bar 4pt.
 //   ~             Apple publishes no number (not in the HIG, the UIKit
-//                 reference or WebKit): tab bar 49pt, segmented control 32pt
-//                 with 9pt corners, slider thumb 28pt, alerts 270pt wide,
-//                 context menus 250pt wide, the large-title bar 96pt, the
-//                 activity indicator 20pt. These are UIKit's iOS 13-18
-//                 metrics as commonly measured, not re-measured here.
+//                 reference or WebKit; re-checked 2026-12-24 against HIG Tab
+//                 bars, Alerts, Menus, Sliders, Segmented controls, Sheets
+//                 and Lists and tables, whose only numbers are for tvOS and
+//                 visionOS): tab bar 49pt, segmented control 32pt with 9pt
+//                 corners, slider thumb 28pt, alerts 270pt wide, context
+//                 menus 250pt wide, the large-title bar 96pt, the activity
+//                 indicator 20pt. These are UIKit's iOS 13-18 metrics as
+//                 commonly measured, not re-measured here.
 //   [HIG-color]   switch on: systemGreen, HIG Toggles' default (AA: the
 //                 success role's darker green); tab bar and segmented tint:
 //                 the accent.
@@ -39,7 +42,9 @@ $tokens: (
   // Switch [WebKit] RenderThemeCocoa.mm: logicalSwitchWidth 51 x
   // logicalSwitchHeight 31 (iOS), a white thumb inset thumbMargin 2 (27pt);
   // green when on (AA: the accessible green). The off track keeps a 3:1
-  // outline (AA; iOS draws none).
+  // outline (AA; iOS draws none). WebKit's Liquid Glass switch (64:28, a
+  // 6:7 thumb) sits behind its formControlRefreshEnabled setting; this is
+  // the default one. Its thumb's spring is in _theme.scss.
   "switch-width": fn.rem(51),
   "switch-height": fn.rem(31),
   "switch-handle-size": fn.rem(27),
@@ -125,7 +130,7 @@ $tokens: (
   "dialog-max-width": fn.rem(540),
   "dialog-shape": -r("radius-xl"),
   "dialog-container-color": -r("color-surface-bright"),
-  // Pickers sit on cells, not on the gray fill (AA: the accent is 4.4:1 on
+  // Pickers sit on cells, not on the gray fill (AA: the accent is 4.48:1 on
   // systemGray5).
   "date-picker-container-color": -r("color-surface-bright"),
   "time-picker-container-color": -r("color-surface-bright"),

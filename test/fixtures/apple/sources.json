@@ -58,8 +58,8 @@
   },
   "webkit-system-colors": {
     "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
-    "file": "LayoutTests/platform/ios-18/fast/css/ios/system-color-for-css-value-expected.txt",
-    "note": "UIKit system colours on iOS 18 as WebKit resolves them (RenderThemeIOS::cssValueToSystemColorMap); useElevatedUserInterfaceLevel=false.",
+    "file": "LayoutTests/platform/ios/fast/css/ios/system-color-for-css-value-expected.txt",
+    "note": "UIKit system colours on current iOS (the platform/ios baseline; platform/ios-18 keeps iOS 18's) as WebKit resolves them (RenderThemeIOS::cssValueToSystemColorMap); useElevatedUserInterfaceLevel=false.",
     "colors": {
       "-apple-system-background": {
         "light": "#ffffff",
@@ -85,29 +85,114 @@
         "light": "rgba(60, 60, 67, 0.6)",
         "dark": "rgba(235, 235, 245, 0.6)"
       },
+      "-apple-system-separator": {
+        "light": "rgba(60, 60, 67, 0.12)",
+        "dark": "rgba(84, 84, 88, 0.5)"
+      },
       "-apple-system-blue": {
-        "light": "#007aff",
-        "dark": "#0a84ff"
+        "light": "#0088ff",
+        "dark": "#0091ff"
       },
       "-apple-system-green": {
         "light": "#34c759",
         "dark": "#30d158"
       },
       "-apple-system-indigo": {
-        "light": "#5856d6",
-        "dark": "#5e5ce6"
+        "light": "#6155f5",
+        "dark": "#6d7cff"
       },
       "-apple-system-orange": {
-        "light": "#ff9500",
-        "dark": "#ff9f0a"
+        "light": "#ff8d28",
+        "dark": "#ff9230"
       },
       "-apple-system-red": {
-        "light": "#ff3b30",
-        "dark": "#ff453a"
+        "light": "#ff383c",
+        "dark": "#ff4245"
       },
       "-apple-system-teal": {
-        "light": "#30b0c7",
-        "dark": "#40c8e0"
+        "light": "#00c3d0",
+        "dark": "#00d2e0"
+      }
+    }
+  },
+  "hig-system-colors": {
+    "page": "color",
+    "page-updated": "December 16, 2025",
+    "values-updated": "June 9, 2025 (change log: \"Updated system color values\")",
+    "section": "Specifications > System colors",
+    "field": "swatch image alt text (R-,G-,B-), columns Default (light), Default (dark), Increased contrast (light), Increased contrast (dark)",
+    "colors": {
+      "Red": {
+        "light": "#ff383c",
+        "dark": "#ff4245",
+        "light-high": "#e9152d",
+        "dark-high": "#ff6165"
+      },
+      "Orange": {
+        "light": "#ff8d28",
+        "dark": "#ff9230",
+        "light-high": "#c55300",
+        "dark-high": "#ffa056"
+      },
+      "Yellow": {
+        "light": "#ffcc00",
+        "dark": "#ffd600",
+        "light-high": "#a16a00",
+        "dark-high": "#fedf43"
+      },
+      "Green": {
+        "light": "#34c759",
+        "dark": "#30d158",
+        "light-high": "#008932",
+        "dark-high": "#4ad968"
+      },
+      "Mint": {
+        "light": "#00c8b3",
+        "dark": "#00dac3",
+        "light-high": "#008575",
+        "dark-high": "#54dfcb"
+      },
+      "Teal": {
+        "light": "#00c3d0",
+        "dark": "#00d2e0",
+        "light-high": "#008198",
+        "dark-high": "#3bddec"
+      },
+      "Cyan": {
+        "light": "#00c0e8",
+        "dark": "#3cd3fe",
+        "light-high": "#007eae",
+        "dark-high": "#6dd9ff"
+      },
+      "Blue": {
+        "light": "#0088ff",
+        "dark": "#0091ff",
+        "light-high": "#1e6ef4",
+        "dark-high": "#5cb8ff"
+      },
+      "Indigo": {
+        "light": "#6155f5",
+        "dark": "#6d7cff",
+        "light-high": "#564ade",
+        "dark-high": "#a7aaff"
+      },
+      "Purple": {
+        "light": "#cb30e0",
+        "dark": "#db34f2",
+        "light-high": "#b02fc2",
+        "dark-high": "#ea8dff"
+      },
+      "Pink": {
+        "light": "#ff2d55",
+        "dark": "#ff375f",
+        "light-high": "#e7124d",
+        "dark-high": "#ff8ac4"
+      },
+      "Brown": {
+        "light": "#ac7f5e",
+        "dark": "#b78a66",
+        "light-high": "#956d51",
+        "dark-high": "#dba679"
       }
     }
   },
@@ -250,5 +335,25 @@
     "section": "Mobility > control sizes table, iOS, iPadOS",
     "default": 44,
     "minimum": 28
+  },
+  "webkit-switch-motion": {
+    "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+    "spring": {
+      "file": "Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm",
+      "symbol": "renderThemePaintSwitchThumb and renderThemePaintLiquidGlassSwitchThumb: thumbMoveSpring = SpringSolver(1.0, 438.64908449286042, 31.415926535897931, 0.0), \"Values chosen for consistency with UIKit.\"",
+      "mass": 1.0,
+      "stiffness": 438.6490844928604,
+      "damping": 31.41592653589793,
+      "initialVelocity": 0.0
+    },
+    "solver": {
+      "file": "Source/WebCore/platform/graphics/SpringSolver.h",
+      "symbol": "SpringSolver::solve(t), under-damped branch"
+    },
+    "duration": {
+      "file": "Source/WebCore/rendering/ios/RenderThemeIOS.h",
+      "symbol": "switchAnimationVisuallyOnDuration()",
+      "seconds": 0.4880138408543766
+    }
   }
 }

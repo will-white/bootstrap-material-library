@@ -26,7 +26,8 @@ All notable changes to m3x. The format follows
   LayoutTests and the HIG's Color, Typography and Accessibility pages, each
   value with its file and commit or page: system backgrounds, labels and
   grays, Dynamic Type sizes, leading, weights and tracking, switch, slider,
-  progress and focus-ring metrics, and control sizes (109 values).
+  progress and focus-ring metrics, and control sizes (and, under Changed,
+  the palette and the switch spring).
 - **Build only the components you use**, in every theme:
   `@use "pkg:m3x/themes/carbon" with ($components: ("button", "checkbox"));`
   (also `pkg:m3x/themes/<name>/core` and `m3x/src`). One list,
@@ -88,6 +89,27 @@ All notable changes to m3x. The format follows
 
 ### Changed
 
+- **Apple theme: Apple's current palette.** The theme moves from the iOS
+  13-18 system colours (systemBlue #007AFF) to the iOS 26 ones the HIG Color
+  page has published since June 9, 2025 (systemBlue #0088FF / #0091FF), with
+  its Increased contrast variants, so every hue can be checked against the
+  live page. Where a published colour fails WCAG AA in this theme's use, the
+  theme takes the nearest published variant (the Increased contrast one) or,
+  in light mode, that variant mixed with 12% black (24% for text on tinted
+  containers and at high contrast); the old unsourced shades (#0066CC from
+  apple.com, #0058B0, #17602A, #AD0011, #A2000F, #A32A00, #8A2400, #005866)
+  are gone. Labels, backgrounds and the hairline separator come from
+  WebKit's current-iOS LayoutTests baseline (separators are lighter:
+  rgba(60,60,67,.12) over the cell, #E8E8E8 / #38383B). `test/sources.js`
+  checks every colour, including each AA derivation, against the HIG table
+  and WebKit (177 Apple values).
+- **Apple theme: the switch thumb moves on Apple's own spring**, the one
+  WebKit draws iOS switches with ("chosen for consistency with UIKit"):
+  response 0.3s at damping ratio 0.75 over 488ms, instead of a critically
+  damped response-0.25 spring over 264ms. It overshoots by 2.8%, an
+  exception recorded in `docs/motion.md`; reduced motion still drops the
+  travel. The theme header lists every remaining `~` approximation in one
+  block.
 - **`dist/` is no longer committed.** The npm package still ships it
   (`npm publish` builds it through the `prepare` script). A clone builds it
   on `npm install`, and `npm test` rebuilds it before testing. Anyone who
