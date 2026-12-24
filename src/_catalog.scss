@@ -8,11 +8,13 @@
 //
 // A dependency is a component whose classes the component's own documented
 // markup uses for one of its parts -- a dialog's action buttons, a split
-// button's menu, the FAB a FAB menu opens from, the .<prefix>-icon a button,
-// chip or navigation item draws its icon with. Selecting a component pulls
-// in its dependencies, and theirs. Content a component merely can hold (a
-// badge on an icon button, a button that anchors a tooltip) is not a
-// dependency: select it yourself.
+// button's menu, the menus a toolbar's dropdowns open, the FAB a FAB menu
+// opens from, the .<prefix>-icon a button, chip or navigation item draws its
+// icon with. Selecting a component pulls in its dependencies, and theirs.
+// Content a component merely can hold (a badge on an icon button, a button
+// that anchors a tooltip) is not a dependency: select it yourself.
+// test/components.js proves each list: every component built alone paints
+// its own markup exactly as the full build does (test/lib/specimens.js).
 //
 // The shared foundations are not components and always emit: the @layer
 // order statement, the theme's tokens (roles, type scale, shape, motion),
@@ -58,7 +60,7 @@ $catalog: (
   "text-field": ("icon",),
   "search": ("icon",),
   "select": (),
-  "toolbar": ("button", "icon-button"),
+  "toolbar": ("button", "icon-button", "menu"),
   "button-group": ("button", "icon-button"),
   "split-button": ("button", "menu"),
   "fab-menu": ("fab",),

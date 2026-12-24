@@ -113,8 +113,8 @@ Sizes, minified and gzipped:
 | Carbon | 649 KB | 70 KB | 384 KB | 39 KB |
 
 **Building only the components you use.** `$components` names them; the
-build adds what they depend on (a dialog's buttons, a split button's menu,
-the icon class) and always keeps the shared foundations -- the `@layer`
+build adds what they depend on (a dialog's buttons, a split button's or a
+toolbar's menus, the icon class) and always keeps the shared foundations -- the `@layer`
 statement, the theme's tokens, the element base and the utility classes:
 
 ```scss
@@ -135,16 +135,16 @@ builds use the core entry. A button-only build, minified and gzipped:
 
 | Theme | `$components: ("button")` | gzip | core | gzip |
 |---|---|---|---|---|
-| Material | 341 KB | 45 KB | 187 KB | 27 KB |
-| Neutral | 199 KB | 25 KB | 56 KB | 8 KB |
-| Apple | 203 KB | 25 KB | 60 KB | 8 KB |
-| Fluent 2 | 200 KB | 25 KB | 58 KB | 8 KB |
-| Bootstrap | 202 KB | 25 KB | 60 KB | 8 KB |
-| Carbon | 200 KB | 25 KB | 57 KB | 7 KB |
+| Material | 342 KB | 45 KB | 188 KB | 27 KB |
+| Neutral | 200 KB | 26 KB | 57 KB | 8 KB |
+| Apple | 204 KB | 26 KB | 61 KB | 9 KB |
+| Fluent 2 | 202 KB | 26 KB | 59 KB | 8 KB |
+| Bootstrap | 204 KB | 25 KB | 61 KB | 8 KB |
+| Carbon | 201 KB | 25 KB | 58 KB | 8 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
 the type, shape and motion scales -- plus the shape library;
-`$enable-shape-library: false` takes its core button build to 159 KB. See
+`$enable-shape-library: false` takes its core button build to 160 KB. See
 [docs/theming.md](docs/theming.md#building-only-some-components).
 
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
@@ -2029,9 +2029,12 @@ Across the themes:
   default selection builds byte-identical to `dist/`; a button-only build is
   much smaller, carries the button's classes and no other component's, and
   paints a page of buttons exactly as the full build does; every catalog
-  component builds alone, keeps the layer order and reads no undeclared
-  custom property without a fallback; an unknown name fails with the list
-  of valid ones.
+  component builds alone, keeps the layer order, reads no undeclared custom
+  property without a fallback, and paints its own markup (every specimen of
+  it in the fixture and the catalog demo, Bootstrap's too with the Bootstrap
+  layer) exactly as the full build does, light and dark -- the proof of
+  each component's dependency list; an unknown name fails with the list of
+  valid ones. Its few hundred Sass builds run on a pool of worker threads.
 - **checklist** (`test/checklist.js`, no browser): every directory in
   `src/themes` is built and tested, and each theme has its core entry, its
   `dist/` files, a Sources header (and an UNOFFICIAL notice where it is

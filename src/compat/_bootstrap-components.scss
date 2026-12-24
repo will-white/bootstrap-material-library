@@ -909,9 +909,11 @@ $-themes: (
   }
 
   // ==========================================================================
-  // Navs / tabs / pills (render through the tabs mixins)
+  // Navs / tabs / pills (render through the tabs mixins). .nav, .nav-item and
+  // .nav-link are also a navbar's own markup (.navbar-nav is a .nav of
+  // .nav-links), so they emit with the top app bar too.
   // ==========================================================================
-  @if selection.on("tabs") {
+  @if selection.on("tabs", "top-app-bar") {
     .nav {
       @include m.own-box;
       display: flex;
@@ -943,7 +945,9 @@ $-themes: (
         @include m.disabled-bare;
       }
     }
+  }
 
+  @if selection.on("tabs") {
     .nav-tabs {
       @include tabs.bar;
 
@@ -956,12 +960,16 @@ $-themes: (
         @include tabs.tab-active;
       }
     }
+  }
 
+  @if selection.on("tabs", "top-app-bar") {
     .nav-item {
       @include m.own-box;
       display: block;
     }
+  }
 
+  @if selection.on("tabs") {
     .nav-pills {
       gap: #{t.role("space-1")};
 
