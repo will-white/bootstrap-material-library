@@ -2000,8 +2000,13 @@ Across the themes:
   built theme; each finding must be fixed or listed as an exception in
   `docs/motion.md`.
 - **a11y** (`test/a11y.js`): every focusable control shows a visible focus
-  change (also under forced colours), and every pointer target meets WCAG
-  2.2's 24px, or the design system's own minimum where it asks for more.
+  change, in light and dark, at standard and high contrast and under forced
+  colours, and that change is painted: screenshots of each control focused
+  and blurred must differ by 3:1 in contrast over a line half its shorter
+  side (WCAG 2.4.13, 1.4.11), so a ring in the colour it sits on, or clipped
+  away, fails. Bootstrap's own 25% ring is held to its design at standard
+  contrast. Every pointer target meets WCAG 2.2's 24px, or the design
+  system's own minimum where it asks for more.
 - **anatomy** (`test/anatomy.js`): the geometry an anatomy variant adds lines
   up with the markup it decorates: a sliding segmented thumb sits under the
   checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span

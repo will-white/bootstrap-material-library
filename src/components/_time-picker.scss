@@ -477,8 +477,9 @@ $tokens: (
 
   // Keyboard focus on the hidden radio rings its number.
   &:has(> input:focus-visible) {
-    outline: #{t.role("focus-ring-width")} solid #{t.role("focus-ring-color")};
+    outline: #{t.role("focus-ring-width")} solid #{m.focus-ring-color()};
     outline-offset: #{t.role("focus-ring-offset")};
+    @include m.focus-ring-inner;
   }
 
   // The radio is the control; it is heard and focusable, not seen. The label

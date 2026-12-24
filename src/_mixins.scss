@@ -294,24 +294,59 @@
 // M3 focus indicator: tokenized thickness + offset, secondary role color.
 @mixin focus-ring {
   &:focus-visible {
-    outline: #{t.role("focus-ring-width")} solid
-      #{t.role("focus-ring-color")};
+    outline: #{t.role("focus-ring-width")} solid #{focus-ring-color()};
     outline-offset: #{t.role("focus-ring-offset")};
+    @include focus-ring-inner;
   }
 }
 
 // Focus ring driven by a hidden input inside the component. Emitted as two
-// separate rules so browsers without :has() keep the second one.
+// separate rules so browsers without :has() keep the second one. The
+// component's children paint its fill (a chip's label), over anything
+// inside its edge, so the ring never sits inside: an inset (negative)
+// offset puts it on the edge.
 @mixin focus-ring-within($input: "input") {
   &:has(#{$input}:focus-visible) {
-    outline: #{t.role("focus-ring-width")} solid
-      #{t.role("focus-ring-color")};
-    outline-offset: #{t.role("focus-ring-offset")};
+    outline: #{t.role("focus-ring-width")} solid #{focus-ring-color()};
+    outline-offset: max(0px, #{t.role("focus-ring-offset")});
   }
   &:focus-within {
-    outline: #{t.role("focus-ring-width")} solid
-      #{t.role("focus-ring-color")};
-    outline-offset: #{t.role("focus-ring-offset")};
+    outline: #{t.role("focus-ring-width")} solid #{focus-ring-color()};
+    outline-offset: max(0px, #{t.role("focus-ring-offset")});
+  }
+}
+
+// Optional: a second, contrasting line just inside the ring, so a ring
+// drawn over a fill of its own colour (an inset ring on an accent button)
+// still shows. A theme opts in by defining `focus-ring-inner-color` and
+// `focus-ring-inner-width`; without them nothing is emitted. It is an inset
+// shadow as wide as the ring's inset plus the inner line, under the ring.
+@mixin focus-ring-inner {
+  @if t.has-role("focus-ring-inner-color") {
+    box-shadow: inset 0 0 0
+      calc(
+        max(0px, -1 * #{t.role("focus-ring-offset")}) +
+          #{t.role("focus-ring-inner-width")}
+      )
+      var(--_focus-ring-inner-color, #{t.role("focus-ring-inner-color")});
+  }
+}
+
+// The focus ring's colour. A coloured surface the theme's ring may not stand
+// out on (a snackbar, a token island, a vibrant toolbar) re-points it with
+// `surface-focus-ring`: a ring in the page's colour sits near 2:1 on an
+// inverse surface, and an accent ring on an accent container.
+@function focus-ring-color() {
+  @return var(--_focus-ring-color, #{t.role("focus-ring-color")});
+}
+
+// On such a surface the ring takes the surface's content colour, and the
+// inner line (where the theme draws one) the surface's own, so both stand
+// out from the surface and the ring from an accent fill on it.
+@mixin surface-focus-ring($content, $container) {
+  --_focus-ring-color: #{$content};
+  @if t.has-role("focus-ring-inner-color") {
+    --_focus-ring-inner-color: #{$container};
   }
 }
 
@@ -673,6 +708,10 @@ $-own-pseudo-selectors: ();
 // pseudo with radial gradients, so the target stays one element. Set
 // --_layer-color / --_layer-opacity per state on the control.
 @mixin selection-layer($pseudo: "::before") {
+  // The ring circles the state layer, so it never sits inside it: an
+  // inset (negative) focus offset, drawn on a control's own edge elsewhere,
+  // puts it on the layer's edge here instead of collapsing it to nothing.
+  $offset: "max(0px, #{t.role("focus-ring-offset")})";
   --_layer-opacity: #{t.role("state-none")};
   --_ring: transparent;
 
@@ -680,11 +719,11 @@ $-own-pseudo-selectors: ();
     // 40dp layer + 2dp offset + 3dp ring on each side.
     inline-size: calc(
       #{t.role("selection-layer-size")} + 2 *
-        (#{t.role("focus-ring-offset")} + #{t.role("focus-ring-width")})
+        (#{$offset} + #{t.role("focus-ring-width")})
     );
     block-size: calc(
       #{t.role("selection-layer-size")} + 2 *
-        (#{t.role("focus-ring-offset")} + #{t.role("focus-ring-width")})
+        (#{$offset} + #{t.role("focus-ring-width")})
     );
     border-radius: #{t.role("radius-full")};
     background: radial-gradient(
@@ -692,16 +731,16 @@ $-own-pseudo-selectors: ();
       color-mix(in srgb, var(--_layer-color) var(--_layer-opacity), transparent)
         calc(#{t.role("selection-layer-size")} / 2),
       transparent calc(#{t.role("selection-layer-size")} / 2 + #{t.role("stroke-hairline")} / 2),
-      transparent calc(#{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")}),
-      var(--_ring) calc(#{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")}),
+      transparent calc(#{t.role("selection-layer-size")} / 2 + #{$offset}),
+      var(--_ring) calc(#{t.role("selection-layer-size")} / 2 + #{$offset}),
       var(--_ring)
         calc(
-          #{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")} +
+          #{t.role("selection-layer-size")} / 2 + #{$offset} +
             #{t.role("focus-ring-width")}
         ),
       transparent
         calc(
-          #{t.role("selection-layer-size")} / 2 + #{t.role("focus-ring-offset")} +
+          #{t.role("selection-layer-size")} / 2 + #{$offset} +
             #{t.role("focus-ring-width")} + #{t.role("stroke-hairline")} / 2
         )
     );
@@ -712,17 +751,18 @@ $-own-pseudo-selectors: ();
   }
   &:focus-visible {
     --_layer-opacity: #{t.role("state-focus-opacity")};
-    --_ring: #{t.role("focus-ring-color")};
+    --_ring: #{focus-ring-color()};
   }
   &:active {
     --_layer-opacity: #{t.role("state-pressed-opacity")};
   }
 
-  // Gradients are dropped in forced-colors mode: fall back to an outline ring.
+  // Gradients are dropped in forced-colors mode: fall back to an outline
+  // ring, outside the control (an inset one lands on its own border).
   @media (forced-colors: active) {
     &:focus-visible {
       outline: #{t.role("focus-ring-width")} solid Highlight;
-      outline-offset: #{t.role("focus-ring-offset")};
+      outline-offset: #{$offset};
     }
   }
 }
@@ -1210,6 +1250,16 @@ $inline-sign: var(--_inline-sign, 1);
 // --- forced colors ----------------------------------------------------------
 
 // In forced-colors mode, hand controls back to the system palette.
+// Forced colours drop box-shadow and repaint border colours, so a control
+// whose focus indicator is a shadow or a border colour (a text field, a
+// select) draws a real outline there instead, outside its own border.
+@mixin forced-colors-focus-ring {
+  @media (forced-colors: active) {
+    outline: #{t.role("focus-ring-width")} solid Highlight;
+    outline-offset: max(0px, #{t.role("focus-ring-offset")});
+  }
+}
+
 @mixin forced-colors-border {
   @media (forced-colors: active) {
     border: #{t.role("stroke-hairline")} solid ButtonBorder;

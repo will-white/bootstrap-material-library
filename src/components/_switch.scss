@@ -120,6 +120,11 @@ $tokens: (
   color: #{v("switch-handle-color")};
   cursor: pointer;
   @include m.focus-ring;
+  // Forced colours paint the track's border in the ring's neighbour colour:
+  // an inset ring would lie on it. Draw it outside.
+  &:focus-visible {
+    @include m.forced-colors-focus-ring;
+  }
   @include m.motion((background-color, border-color) "color");
   @include m.touch-target;
 

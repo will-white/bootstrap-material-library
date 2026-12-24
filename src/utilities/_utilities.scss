@@ -175,6 +175,10 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
         #{t.role("color-on-inverse-surface")} 30%,
         #{t.role("color-inverse-surface")}
       );
+      @include m.surface-focus-ring(
+        t.role("color-on-inverse-surface"),
+        t.role("color-inverse-surface")
+      );
       background-color: #{t.role("color-surface")};
       color: #{t.role("color-text")};
     }
@@ -210,6 +214,10 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
         in srgb,
         #{t.role("color-on-accent-container")} 30%,
         #{t.role("color-accent-container")}
+      );
+      @include m.surface-focus-ring(
+        t.role("color-on-accent-container"),
+        t.role("color-accent-container")
       );
       background-color: #{t.role("color-surface")};
       color: #{t.role("color-text")};
@@ -252,6 +260,10 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
         in srgb,
         #{t.role("color-on-tertiary-container")} 30%,
         #{t.role("color-tertiary-container")}
+      );
+      @include m.surface-focus-ring(
+        t.role("color-on-tertiary-container"),
+        t.role("color-tertiary-container")
       );
       background-color: #{t.role("color-surface")};
       color: #{t.role("color-text")};

@@ -328,6 +328,12 @@ $tokens: (
       min-block-size: #{t.role("target-size")};
       border-radius: #{t.role("radius-none")};
       background-color: #{v("dialog-container-color")};
+
+      // Cells abut, and the alert clips its edges: a ring outside one would
+      // be painted over by the next or cut away. Draw it just inside.
+      &:focus-visible {
+        outline-offset: calc(-1 * #{t.role("focus-ring-width")});
+      }
     }
 
     // The last action closes the alert's bottom corners.
