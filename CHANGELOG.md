@@ -26,6 +26,8 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Bootstrap `.icon-link-hover`: in right-to-left text the icon nudged
+  backward; it now moves toward the inline end, as `bootstrap.rtl.css` does.
 - Right to left: a tooltip in a tooltip anchor sat one full tooltip width
   off its trigger, and a hidden rich tooltip made the page scroll sideways;
   `--fixed` snackbars and toolbars and the dense toolbar's swatch bar were

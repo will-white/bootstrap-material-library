@@ -116,6 +116,16 @@ function smallScale(text) {
   return low.length ? Math.min(...low.map(Math.abs)) : null;
 }
 
+// Whether a value or keyframes block has a negative scale factor: a
+// reflection. Static, it is a mirror; animated, it passes through 0 on its
+// way (rule 4), so keyframes and transitioned rules may not carry one.
+function negScale(text) {
+  const nums = [];
+  for (const m of text.matchAll(/scale[XYZ3d]*\(([^)]*)\)/g)) nums.push(...m[1].split(',').map(parseFloat));
+  for (const m of text.matchAll(/(?:^|[;{\s])scale:\s*([^;}]*)/g)) nums.push(...m[1].trim().split(/\s+/).map(parseFloat));
+  return nums.some((n) => Number.isFinite(n) && n < 0);
+}
+
 function staticFindings(theme, { rules, keyframes }) {
   const out = [];
   const add = (rule, detail, why) => out.push({ key: `${theme.name}:${rule}:${detail}`, why });
@@ -146,6 +156,7 @@ function staticFindings(theme, { rules, keyframes }) {
     if (layout.length) add('R7', `@keyframes ${name}`, `keyframes animate layout ${[...new Set(layout)].join(', ')}`);
     const low = smallScale(keyframes[name]);
     if (low !== null) add('R4', `@keyframes ${name}`, `keyframes scale ${low} (< 0.9)`);
+    if (negScale(keyframes[name])) add('R4', `flip@keyframes ${name}`, 'keyframes animate a reflection (a negative scale passes through 0)');
   }
   for (const r of rules) {
     const s = short(r.sel, theme.prefix);
@@ -157,6 +168,9 @@ function staticFindings(theme, { rules, keyframes }) {
     const reduceCtx = r.ctx.some((c) => /prefers-reduced-motion:\s*reduce/.test(c));
 
     if (props.includes('all') && animated) add('R3', `transition-all@${s}`, 'transition: all');
+    if (animated && ['transform', 'scale'].some((p) => d[p] && negScale(p === 'scale' ? `scale: ${d[p]};` : d[p]) && (props.includes(p) || props.includes('all')))) {
+      add('R4', `flip@${s}`, 'a reflection on a rule that transitions it: toggling it animates through scale 0');
+    }
     for (const p of ['transform', 'scale']) {
       const v = d[p];
       const low = v ? smallScale(p === 'scale' ? `scale: ${v};` : v) : null;

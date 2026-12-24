@@ -161,14 +161,17 @@
       block-size: #{t.role("icon-size-small")};
       fill: currentColor;
       @include m.motion((translate) "color" "bs-icon-link");
+      @include m.inline-sign;
     }
   }
 
   // A nudge is hover motion: fine pointers only (motion rule 9).
   @media (hover: hover) and (pointer: fine) {
+    // Forward along the line: toward the inline end, as bootstrap.rtl.css
+    // reverses Bootstrap's translate3d(.25em, 0, 0).
     .icon-link-hover:hover > svg,
     .icon-link-hover:hover > .bi {
-      translate: #{t.role("space-1")} 0;
+      translate: calc(#{t.role("space-1")} * var(--_inline-sign, 1)) 0;
     }
   }
 

@@ -137,6 +137,11 @@ async function dirChecks(pg) {
     for (const e of document.querySelectorAll('[data-mirror]')) {
       const rtl = e.dataset.mirror.endsWith('rtl');
       if (flipped(e) !== rtl) f.push(`mirror ${e.dataset.mirror}: ${flipped(e) ? 'mirrored' : 'not mirrored'}`);
+      // A reflection that transitions animates through scale 0 when the
+      // direction or the element changes (motion rule 4).
+      const tp = getComputedStyle(e).transitionProperty.split(',').map((x) => x.trim());
+      const td = getComputedStyle(e).transitionDuration.split(',').some((x) => parseFloat(x) > 0);
+      if (td && tp.some((x) => ['all', 'scale', 'transform'].includes(x))) f.push(`mirror ${e.dataset.mirror}: transitions ${tp.join(', ')}`);
     }
     for (const e of document.querySelectorAll('[data-plain]')) {
       if (flipped(e)) f.push(`plain ${e.dataset.plain}: mirrored without --mirror`);
