@@ -91,7 +91,7 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | Choice | Effect | Used by |
 |---|---|---|
 | `btn-label-align` | the button's label alignment (`start`), instead of centred | Carbon |
-| `btn-padding-inline-end` | room kept at a button's end for a trailing icon | Carbon (64px) |
+| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`) pads both ends alike | Carbon (64px) |
 | `btn-text-padding-inline` | the text button's inline padding, instead of `space-3` | Carbon |
 | `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
 | `btn-shape-<size>` | a size rung's corner (`xs`, `small`, `medium`, `large`, `xl`), instead of `btn-shape` | Fluent 2 (`-xs` `radius-xs`, `-medium` `radius-lg`) |

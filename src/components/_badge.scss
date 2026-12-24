@@ -67,6 +67,8 @@ $tokens: (
     font-weight: $weight;
   }
   white-space: nowrap;
+  // A label badge in a row keeps its label's width.
+  flex-shrink: 0;
   @include m.forced-colors-border;
 }
 

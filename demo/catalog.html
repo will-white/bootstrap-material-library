@@ -33,7 +33,7 @@
     .cat-section > header { display: grid; gap: var(--m3-sys-space-2); }
     .cat-lede { max-inline-size: 64ch; color: var(--md-sys-color-on-surface-variant); }
 
-    .cat-cards { display: grid; gap: var(--m3-sys-space-4); grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr)); align-items: start; }
+    .cat-cards { display: grid; gap: var(--m3-sys-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); align-items: start; }
     .cat-item { display: grid; gap: var(--m3-sys-space-3); min-inline-size: 0; padding: var(--m3-sys-space-4); border-radius: var(--md-sys-shape-corner-large); background-color: var(--md-sys-color-surface-container-low); --m3-sys-container-color: var(--md-sys-color-surface-container-low); scroll-margin-block-start: 6rem; }
     .cat-item--wide { grid-column: 1 / -1; }
     .cat-item > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m3-sys-space-2) var(--m3-sys-space-3); }
@@ -56,7 +56,7 @@
     .cat-specimen--tall { min-block-size: 13rem; align-items: start; }
     .cat-specimen--center { justify-content: center; overflow-x: auto; }
     .cat-specimen--plain { padding: 0; background: none; }
-    .cat-labelled { display: grid; gap: var(--m3-sys-space-2); justify-items: center; }
+    .cat-labelled { display: grid; grid-template-columns: max-content; gap: var(--m3-sys-space-2); justify-items: center; }
     .cat-labelled > small { color: var(--md-sys-color-on-surface-variant); }
 
     .cat-swatches { display: grid; gap: var(--m3-sys-space-2); grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); }
@@ -90,7 +90,7 @@
          read as two events. M3 specifies no such pause -- 1x leaves it at 0. */
       --m3-sys-motion-axis-distance: 4.5rem;
       --cat-hold: 0ms;
-      display: grid; gap: var(--m3-sys-space-4); grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: start; }
+      display: grid; gap: var(--m3-sys-space-4); grid-template-columns: minmax(14rem, max-content) minmax(0, 1fr); align-items: start; }
     .cat-motion__controls { display: grid; gap: var(--m3-sys-space-3); justify-items: start; }
     .cat-motion__buttons { display: grid; gap: var(--m3-sys-space-2); justify-items: stretch; inline-size: 100%; }
     .cat-motion__speed { align-self: start; }
@@ -121,8 +121,8 @@
     }
     @media (max-width: 48rem) { .cat-motion { grid-template-columns: minmax(0, 1fr); } }
 
-    .cat-emph { display: grid; gap: var(--m3-sys-space-4); }
-    .cat-emph__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--m3-sys-space-4); align-items: baseline; }
+    .cat-emph { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m3-sys-space-4); }
+    .cat-emph__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m3-sys-space-4); align-items: baseline; }
     .cat-emph__row > small { grid-column: 1 / -1; color: var(--md-sys-color-on-surface-variant); }
 
     /* Live capability read-out. Each badge says "fallback" until its own
@@ -225,6 +225,15 @@
       .cat-nav { display: none; }
     }
     @media (max-width: 36rem) {
+      .cat-shell { padding: var(--m3-sys-space-3); }
+      .cat-item, .cat-specimen:not(.cat-specimen--plain) { padding: var(--m3-sys-space-3); }
+      /* A component wider than a phone's column (an extra-large button, a
+         five-action toolbar) scrolls in its specimen instead of widening the page. */
+      .cat-specimen--scroll { overflow-x: auto; }
+      /* Tooltips centre on their triggers: on a phone, triggers in the middle. */
+      .cat-specimen--middle { flex-direction: column; align-items: center; }
+      .cat-table { display: block; overflow-x: auto; }
+      .cat-emph__row { grid-template-columns: minmax(0, 1fr); }
       .cat-bar { flex-wrap: wrap; block-size: auto; padding-block: var(--m3-sys-space-2); row-gap: var(--m3-sys-space-2); }
       .cat-bar__title { flex-basis: 100%; }
       .cat-bar__controls { margin-inline-start: 0; }
@@ -1104,7 +1113,7 @@
       <code>--priority-low</code> and <code>--priority-medium</code> fold away from the right as the bar narrows,
       and the overflow button appears &mdash; on the bar&rsquo;s own width, not the window&rsquo;s.
       <strong>Drag the bottom-right corner of the box below.</strong></p>
-    <div style="resize: horizontal; overflow: auto; min-inline-size: 18rem; max-inline-size: 100%; padding-block-end: var(--m3-sys-space-3);">
+    <div style="resize: horizontal; overflow: auto; min-inline-size: min(18rem, 100%); max-inline-size: 100%; padding-block-end: var(--m3-sys-space-3);">
       <div class="m3-toolbar m3-toolbar--dense">
         <div class="m3-toolbar__group">
           <button class="m3-icon-btn" type="button" aria-label="Undo"><span class="m3-icon">arrow_back</span></button>
@@ -1369,13 +1378,13 @@
         own padding, icon size and label typescale. <code>.m3-icon-btn</code> and <code>.m3-split-button</code> share
         the same ramp. Bootstrap&rsquo;s <code>.btn-sm</code> / <code>.btn-lg</code> keep Bootstrap&rsquo;s own
         32/48px through their own mixin.</p>
-      <div class="cat-specimen" style="align-items: flex-end;">
+      <div class="cat-specimen cat-specimen--scroll" style="align-items: flex-end;">
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--xs" type="button">Extra small</button><small class="m3-label-small">32px</small></div>
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--small" type="button">Small</button><small class="m3-label-small">40px</small></div>
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--medium" type="button">Medium</button><small class="m3-label-small">56px</small></div>
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--large" type="button">Large</button><small class="m3-label-small">96px</small></div>
       </div>
-      <div class="cat-specimen" style="align-items: flex-end;">
+      <div class="cat-specimen cat-specimen--scroll" style="align-items: flex-end;">
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--xl" type="button">Extra large</button><small class="m3-label-small">136px</small></div>
         <div class="cat-labelled"><button class="m3-btn m3-btn--tonal m3-btn--medium m3-btn--square" type="button">Square</button><small class="m3-label-small">--square</small></div>
       </div>
@@ -1447,7 +1456,7 @@
         <span class="cat-api"><code>.m3-segmented</code><code>.btn-group + .btn-check</code></span></header>
       <p class="cat-note m3-body-small">Radios in labels; the checked segment takes the secondary container and a
         Material check mark.</p>
-      <div class="cat-specimen cat-specimen--stack">
+      <div class="cat-specimen cat-specimen--stack cat-specimen--scroll">
         <fieldset class="m3-segmented" aria-label="Digest frequency">
           <label class="m3-segmented__segment"><input class="m3-segmented__input" type="radio" name="cat-seg"><span class="m3-segmented__label">Daily</span></label>
           <label class="m3-segmented__segment"><input class="m3-segmented__input" type="radio" name="cat-seg" checked><span class="m3-segmented__label">Weekly</span></label>
@@ -1461,7 +1470,7 @@
         <span class="cat-api"><code>.m3-button-group</code><code>--connected</code><code>.btn-group</code></span></header>
       <p class="cat-note m3-body-small">A connected group&rsquo;s members sit 2px apart and the selected one morphs
         its seam corners. An icon button&rsquo;s 48dp hit area stops at the seam so neighbours stay reachable.</p>
-      <div class="cat-specimen cat-specimen--stack">
+      <div class="cat-specimen cat-specimen--stack cat-specimen--scroll">
         <div class="m3-button-group m3-button-group--connected" role="group" aria-label="Style">
           <button class="m3-btn m3-btn--tonal" type="button" aria-pressed="true" data-toggle>Bold</button>
           <button class="m3-btn m3-btn--tonal" type="button" aria-pressed="false" data-toggle>Italic</button>
@@ -1481,7 +1490,7 @@
       <p class="cat-note m3-body-small">Two independently enabled buttons on one pill. The trailing half morphs to a
         circle while its menu is open. The leading action can be chosen from the menu with no script: hidden radios in
         label menu items reveal the matching label through <code>:has()</code>.</p>
-      <div class="cat-specimen">
+      <div class="cat-specimen cat-specimen--scroll">
         <div class="m3-split-button m3-split-button--tonal">
           <button class="m3-btn m3-split-button__action" type="button">Save</button>
           <button class="m3-btn m3-split-button__toggle" type="button" popovertarget="cat-split-a" aria-label="More save options"></button>
@@ -1513,7 +1522,7 @@
           </div>
         </div>
       </div>
-      <div class="cat-specimen" style="align-items: flex-end;">
+      <div class="cat-specimen cat-specimen--scroll" style="align-items: flex-end;">
         <div class="cat-labelled"><div class="m3-split-button m3-split-button--tonal m3-split-button--xs">
           <button class="m3-btn m3-split-button__action" type="button">XS</button>
           <button class="m3-btn m3-split-button__toggle" type="button" aria-label="More" aria-expanded="false"></button></div><small class="m3-label-small">32px</small></div>
@@ -1532,7 +1541,7 @@
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Toolbars</h3>
         <span class="cat-api"><code>.m3-toolbar</code><code>--floating</code><code>--docked</code><code>--vibrant</code><code>--vertical</code><code>--dense</code></span></header>
-      <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
+      <div class="cat-specimen cat-specimen--stack cat-specimen--scroll" style="justify-items: stretch;">
         <div class="m3-toolbar m3-toolbar--floating">
           <button class="m3-icon-btn" type="button" aria-label="Bold"><span class="m3-icon">format_bold</span></button>
           <button class="m3-icon-btn" type="button" aria-label="Italic"><span class="m3-icon">format_italic</span></button>
@@ -1642,7 +1651,7 @@
         <span class="cat-api"><code>.m3-tooltip</code><code>--rich</code><code>--floating</code><code>.m3-tooltip-anchor</code></span></header>
       <p class="cat-note m3-body-small">Hover or focus the controls. A rich tooltip carries a title, body and
         actions, and takes 16px of container padding.</p>
-      <div class="cat-specimen cat-specimen--tall">
+      <div class="cat-specimen cat-specimen--tall cat-specimen--middle">
         <span class="m3-tooltip-anchor">
           <button class="m3-icon-btn" type="button" aria-label="Refresh" aria-describedby="cat-tip-1"><span class="m3-icon">refresh</span></button>
           <span class="m3-tooltip" role="tooltip" id="cat-tip-1">Last synced 2 minutes ago</span>
@@ -1977,6 +1986,8 @@
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">star</span></span>Starred</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">archive</span></span>Archive</a>
         </aside>
+      </div>
+      <div class="cat-specimen" style="padding: 0; align-items: flex-start;">
         <aside class="m3-rail m3-rail--expanded" style="position: static;" aria-label="Expanded">
           <div class="m3-rail__header">
             <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon">menu</span></button>
@@ -2172,7 +2183,7 @@
       <p class="cat-note m3-body-small">An item can carry trailing supporting text and can open a cascading
         submenu &mdash; which is an ordinary <code>.m3-menu[popover]</code> the item is the
         <code>popovertarget</code> of, so the cascade is the Popover API&rsquo;s and not a script&rsquo;s.</p>
-      <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
+      <div class="cat-specimen cat-specimen--stack cat-specimen--scroll" style="justify-items: stretch;">
         <div class="m3-menu m3-menu--static">
           <button class="m3-menu__item" type="button">Undo <span class="m3-menu__shortcut">Ctrl Z</span></button>
           <button class="m3-menu__item" type="button">Redo <span class="m3-menu__shortcut">Ctrl Shift Z</span></button>

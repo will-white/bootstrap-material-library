@@ -82,11 +82,21 @@ $tokens: (
   align-items: center;
   gap: #{v("button-group-gap")};
   vertical-align: middle;
+  // Never narrower than its members (see below), so none sticks out of it.
+  min-inline-size: min-content;
 
   // A member is a part of the group, not a label button on its own: it
-  // keeps its own width under a theme's minimum (button.min-inline-size).
+  // keeps its own width under a theme's minimum (button.min-inline-size),
+  // and no room for a trailing icon at its end.
   > #{$button} {
     @include button.no-min-inline-size;
+    @include button.no-padding-inline-end($button);
+  }
+
+  // A member keeps its content's width: a label never runs out of a
+  // squeezed member. A group wider than its container overflows it.
+  > :where(#{$members}) {
+    flex-shrink: 0;
   }
 
   // Selected member (either kind of group): primary container. Outlined

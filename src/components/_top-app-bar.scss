@@ -205,6 +205,13 @@ $tokens: (
     @include bar;
   }
 
+  // The title truncates; a button beside it keeps its content's width, so
+  // its label never runs out of it. (Other content the bar holds shrinks as
+  // it would anywhere, and Bootstrap's .navbar lays its parts out its way.)
+  .#{$p}-top-app-bar > :where(.#{$p}-btn, .#{$p}-icon-btn) {
+    flex-shrink: 0;
+  }
+
   .#{$p}-top-app-bar__title {
     @include title;
   }

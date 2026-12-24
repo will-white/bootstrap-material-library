@@ -1889,7 +1889,7 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 
 ### Tests
 
-`npm test` runs twenty-two suites against the built CSS, rebuilding `dist/`
+`npm test` runs twenty-three suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, or `node test/run.js --jobs 2`). Name suites to run
 only those, for example `node test/run.js a11y motion`. The full run takes
@@ -2010,6 +2010,13 @@ Across the themes:
   select's chevron sits in the padding at its inline end, the time picker's
   selector circle sits on the checked number, and the hour and minute boxes
   fit their digits.
+- **overflow** (`test/overflow.js`): `demo/index.html`, the theme demo's
+  component sections and (in Material) `demo/catalog.html`, at 320, 768 and
+  1200px wide: the page never scrolls sideways, no element's box sticks out
+  of a parent that does not scroll or clip it (or out of its demo specimen
+  downwards), no element's own text runs out of its box, and a static
+  dialog never scrolls its own content. Out-of-flow parts (badges,
+  popovers, offscreen sheets) and hidden elements are not judged.
 - **likeness** (`test/likeness.js`): a theme against its design system's own
   published CSS, element by element, within 1px and a small colour distance:
   the Bootstrap theme against stock Bootstrap 5.3, the Carbon theme

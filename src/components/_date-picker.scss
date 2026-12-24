@@ -37,8 +37,14 @@
 //   --m3-date-picker-divider-color             outline-variant (header rule)
 //
 // Docked layout: 360 = 12 + 7 x 48 + 12; modal layout: 328 = 24 + 7 x 40 + 24.
-// The grid columns are minmax(day, 1fr) so the surface never overflows a
-// narrow viewport; rows and the column minimum come from the cell token.
+// The surface never outgrows its container (max-inline-size: 100%): the
+// seven columns share the grid equally and may shrink below the day size.
+// Where a column is narrower than the day, the day circle shrinks to the
+// column (the grid is a size container, so a day reads its column as
+// 100cqi / 7), and the day's hit area stops at the column so neighbours
+// never overlap; it stays a full cell tall. M3 gives no narrower layout than
+// the modal's 328dp, so nothing changes wherever M3's sizes fit. Rows come
+// from the cell token. The year grid's three columns shrink the same way.
 //
 // Markup (docked; every button is a real <button>, selection logic is the
 // consumer's or a form's -- the library ships no JS):
@@ -290,12 +296,12 @@ $tokens: (
 @mixin grid {
   @include m.own-box;
   display: grid;
-  grid-template-columns: repeat(
-    7,
-    minmax(#{v("date-picker-day-size")}, 1fr)
-  );
+  grid-template-columns: repeat(7, minmax(#{t.role("space-none")}, 1fr));
   grid-auto-rows: #{v("date-picker-cell-size")};
   justify-items: center;
+  // The days size themselves to a column (100cqi / 7) when it is narrower
+  // than a day.
+  container-type: inline-size;
   // The range band's stacking context (see `day`).
   isolation: isolate;
   align-items: center;
@@ -332,6 +338,10 @@ $tokens: (
   justify-content: center;
   inline-size: #{v("date-picker-day-size")};
   block-size: #{v("date-picker-day-size")};
+  // A column narrower than the day takes a smaller circle (the declarations
+  // above stand where container units do not).
+  inline-size: min(#{v("date-picker-day-size")}, #{-column()});
+  block-size: min(#{v("date-picker-day-size")}, #{-column()});
   padding: #{t.role("space-none")};
   border: none;
   border-radius: #{v("date-picker-day-shape")};
@@ -359,8 +369,21 @@ $tokens: (
             #{v("date-picker-cell-size")}
         ) / 2
     );
+    // From the circle out to the column's edges, whatever their widths.
+    inset-inline: calc((100% - #{-column()}) / 2);
     background-color: #{v("date-picker-range-container-color")};
   }
+
+  // The hit area keeps its target size but never crosses into the next
+  // column; a column narrower than the target is the hit area's width.
+  &::after {
+    width: max(100%, min(#{t.role("target-size")}, #{-column()}));
+  }
+}
+
+// One grid column, read by a day from the grid (a size container).
+@function -column() {
+  @return calc(100cqi / 7);
 }
 
 // Today: primary ring (inset shadow: no layout shift, and it vanishes under
@@ -432,6 +455,9 @@ $tokens: (
 @mixin actions {
   @include m.own-box;
   display: flex;
+  // Actions that do not fit side by side wrap, end-aligned, rather than
+  // running out of the surface (M3: dialog buttons stack when they do not fit).
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: #{t.role("space-2")};
   padding-inline: #{v("date-picker-padding")};
@@ -449,7 +475,7 @@ $tokens: (
 @mixin years {
   @include m.own-box;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(#{t.role("space-none")}, 1fr));
   justify-items: center;
   gap: #{t.role("space-2")};
   padding-inline: #{v("date-picker-padding")};
@@ -467,7 +493,7 @@ $tokens: (
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: #{v("date-picker-year-width")};
+  inline-size: min(#{v("date-picker-year-width")}, 100%);
   block-size: #{v("date-picker-year-height")};
   padding: #{t.role("space-none")};
   border: none;
