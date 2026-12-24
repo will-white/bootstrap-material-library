@@ -12,6 +12,16 @@
 //   slider     a theme with round handles ("slider-thumb-round") clips the
 //              handle to a circle: the corners of its box are not painted
 //              with the active colour
+//   textarea   where a field's floated label sits inside its container
+//              (the filled anatomy), a multi-line field's first line starts
+//              below the label, in ltr and rtl
+//   chevron    a select's chevron (.<p>-select, --filled, Bootstrap's
+//              .form-select, the dense toolbar's select) is drawn inside the
+//              padding it reserves at the inline end, in ltr and rtl
+//   dial       the time picker's selector circle sits on the checked number
+//              and its pin on the face's centre, in ltr and rtl (the face
+//              does not mirror)
+//   time field the hour and minute boxes are wide enough for their digits
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
 
@@ -28,6 +38,13 @@ function page(p) {
 ${groups.map((g) => `<div style="margin:8px 0">${g}</div>`).join('')}
 <div style="display:flex;gap:16px;align-items:flex-start">${alert(2)}${alert(3)}</div>
 <input type="range" class="${p}-slider" style="width:240px;margin:40px" value="50">
+${['ltr', 'rtl'].map((dir) => `<div dir="${dir}" class="rtl-block" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:16px 0">
+${['filled', 'outlined'].map((mod) => `<label class="${p}-field ${p}-field--${mod}" style="width:240px"><textarea class="${p}-field__input" data-textarea="${mod} ${dir}" placeholder=" " rows="3">First line\nSecond line</textarea><span class="${p}-field__label">Signature</span></label>`).join('')}
+${[`${p}-select`, `${p}-select ${p}-select--filled`, 'form-select'].map((c) => `<select class="${c}" data-chevron="${c} ${dir}" style="width:200px"><option></option></select>`).join('')}
+<div class="${p}-toolbar ${p}-toolbar--dense"><select class="${p}-toolbar__select" data-chevron="${p}-toolbar__select ${dir}" style="width:120px"><option></option></select><select class="form-select" data-chevron="toolbar form-select ${dir}" style="width:120px"><option></option></select></div>
+${[10, 2].map((h) => `<div class="${p}-time-picker__dial" data-dial="${h} ${dir}"><span class="${p}-time-picker__dial-hand"></span>${Array.from({ length: 12 }, (_, i) => `<label class="${p}-time-picker__dial-number"><input type="radio" name="h${h}${dir}" value="${i + 1}"${i + 1 === h ? ' checked' : ''}><span>${i + 1}</span></label>`).join('')}</div>`).join('')}
+<div class="${p}-time-picker__fields">${['00', '30', '59'].map((v) => `<label class="${p}-time-picker__field"><input class="${p}-time-picker__input" data-time="${v} ${dir}" value="${v}" aria-label="Minute"><span class="${p}-time-picker__hint">Minute</span></label>`).join('')}</div>
+</div>`).join('')}
 </body></html>`;
 }
 
@@ -39,6 +56,114 @@ function roundHandle(theme) {
   const points = [...css.matchAll(/clip-path:\s*polygon\(([^;]*?var\(--_reach\)[^;]*)\);/g)]
     .map((m) => m[1].split(',').length);
   return points.some((n) => n > 40);
+}
+
+// Decodes a screenshot in the page: returns a pixel reader (r,g,b) in CSS px.
+async function pixels(pg, clip) {
+  const shot = await pg.screenshot({ clip });
+  const data = await pg.evaluate(async ({ data, w, h }) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    return [...ctx.getImageData(0, 0, w, h).data];
+  }, { data: shot.toString('base64'), w: Math.round(clip.width), h: Math.round(clip.height) });
+  const w = Math.round(clip.width);
+  return (x, y) => data.slice((y * w + x) * 4, (y * w + x) * 4 + 3);
+}
+
+// Fields, selects and the time picker, each in ltr and rtl.
+async function rtlChecks(pg, p) {
+  const out = await pg.evaluate((p) => {
+    const f = [];
+    // A floated label inside the container must end above the first line.
+    for (const ta of document.querySelectorAll('[data-textarea]')) {
+      ta.scrollIntoView({ block: 'center' });
+      const l = ta.nextElementSibling.getBoundingClientRect();
+      const r = ta.getBoundingClientRect();
+      const cs = getComputedStyle(ta);
+      if (l.top < r.top) continue; // on the outline, through a notch
+      const text = r.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop);
+      if (l.bottom > text + 0.5) f.push(`textarea ${ta.dataset.textarea}: floated label ends at ${(l.bottom - r.top).toFixed(1)}px, the first line starts at ${(text - r.top).toFixed(1)}px`);
+    }
+    // The selector circle (the hand's ::after) on the checked number, the
+    // pin (::before) on the face's centre: the pseudo-elements' boxes in the
+    // hand's frame, through the hand's translate and rotate.
+    const len = (v, basis) => (v.endsWith('%') ? (parseFloat(v) / 100) * basis : parseFloat(v) || 0);
+    const centre = (hand, pseudo) => {
+      const c = getComputedStyle(hand, pseudo);
+      const w = parseFloat(c.width);
+      const h = parseFloat(c.height);
+      const [tx = '0', ty = '0'] = c.translate === 'none' ? [] : c.translate.split(' ');
+      return [parseFloat(c.left) + w / 2 + len(tx, w), parseFloat(c.top) + h / 2 + len(ty, h)];
+    };
+    for (const d of document.querySelectorAll('[data-dial]')) {
+      const hand = d.querySelector(`.${p}-time-picker__dial-hand`);
+      const hc = getComputedStyle(hand);
+      const hw = hand.offsetWidth;
+      const hh = hand.offsetHeight;
+      const [ox, oy] = hc.transformOrigin.split(' ').map(parseFloat);
+      const [htx = '0', hty = '0'] = hc.translate === 'none' ? [] : hc.translate.split(' ');
+      const a = (parseFloat(hc.rotate) || 0) * Math.PI / 180;
+      const dr = d.getBoundingClientRect();
+      const toPage = ([x, y]) => {
+        const dx = x - ox;
+        const dy = y - oy;
+        return [
+          dr.left + d.clientLeft + hand.offsetLeft + ox + len(htx, hw) + dx * Math.cos(a) - dy * Math.sin(a),
+          dr.top + d.clientTop + hand.offsetTop + oy + len(hty, hh) + dx * Math.sin(a) + dy * Math.cos(a),
+        ];
+      };
+      const [h, dir] = d.dataset.dial.split(' ');
+      const n = d.querySelector('input:checked').closest(`.${p}-time-picker__dial-number`).getBoundingClientRect();
+      const [cx, cy] = toPage(centre(hand, '::after'));
+      const nx = n.left + n.width / 2;
+      const ny = n.top + n.height / 2;
+      if (Math.hypot(cx - nx, cy - ny) > 1) f.push(`dial ${dir}: selector circle at (${Math.round(cx - dr.left)}, ${Math.round(cy - dr.top)}), ${h} at (${Math.round(nx - dr.left)}, ${Math.round(ny - dr.top)})`);
+      const [px, py] = toPage(centre(hand, '::before'));
+      const fx = dr.left + dr.width / 2;
+      const fy = dr.top + dr.height / 2;
+      if (Math.hypot(px - fx, py - fy) > 1) f.push(`dial ${dir} (${h}): pin at (${Math.round(px - dr.left)}, ${Math.round(py - dr.top)}), the face's centre at (${Math.round(fx - dr.left)}, ${Math.round(fy - dr.top)})`);
+    }
+    for (const i of document.querySelectorAll('[data-time]')) {
+      if (i.scrollWidth > i.clientWidth) f.push(`time field ${i.dataset.time}: digits ${i.scrollWidth}px wide in a ${i.clientWidth}px box`);
+    }
+    return f;
+  }, p);
+  // The chevron is the only ink in an empty select: find its columns on the
+  // middle rows and hold them to the padding reserved at the inline end.
+  for (const s of await pg.$$('[data-chevron]')) {
+    await s.scrollIntoViewIfNeeded();
+    const g = await s.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return {
+        x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
+        bl: parseFloat(cs.borderLeftWidth), br: parseFloat(cs.borderRightWidth),
+        end: parseFloat(cs.paddingInlineEnd), rtl: cs.direction === 'rtl', id: el.dataset.chevron,
+      };
+    });
+    const px = await pixels(pg, { x: g.x, y: g.y, width: g.w, height: g.h });
+    const mid = Math.floor(g.h / 2);
+    const bg = px(g.rtl ? g.w - Math.ceil(g.br) - 2 : Math.ceil(g.bl) + 1, mid); // the inline start
+    const ink = [];
+    for (let y = mid - 2; y <= mid + 1; y++) {
+      for (let x = Math.ceil(g.bl); x < g.w - Math.ceil(g.br); x++) {
+        const c = px(x, y);
+        if (Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) > 48) ink.push(x);
+      }
+    }
+    if (!ink.length) { out.push(`chevron ${g.id}: no chevron drawn`); continue; }
+    const lo = Math.min(...ink);
+    const hi = Math.max(...ink) + 1;
+    const inside = g.rtl ? hi <= g.bl + g.end + 0.5 : lo >= g.w - g.br - g.end - 0.5;
+    if (!inside) out.push(`chevron ${g.id}: drawn at ${lo}..${hi}px of ${g.w}px, outside the ${g.end}px it reserves at the inline end`);
+  }
+  return out;
 }
 
 async function run() {
@@ -127,6 +252,8 @@ async function run() {
         failures.push(...fonts.map((f) => `${theme.name}: font stack does not parse: ${f}`));
         counts.push(`${theme.name} ${r.thumbs} thumbs`);
 
+        failures.push(...(await rtlChecks(pg, theme.prefix)).map((f) => `${theme.name}: ${f}`));
+
         // Round handle: the box corner just outside the circle must not be
         // painted like the handle's centre.
         if (roundHandle(theme)) {
@@ -166,7 +293,7 @@ async function run() {
   } finally {
     await b.close();
   }
-  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions and round handles line up: ok`);
+  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, select chevrons, dial hands and time fields line up (ltr and rtl): ok`);
   return failures;
 }
 

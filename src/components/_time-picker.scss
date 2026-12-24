@@ -7,7 +7,9 @@
 //   --m3-time-picker-shape                           corner-extra-large
 //   --m3-time-picker-padding                         space-6 (32px)
 //   --m3-time-picker-label-color                     on-surface-variant
-//   --m3-time-picker-field-width                     96px   hour/minute box
+//   --m3-time-picker-field-width                     96px   hour/minute box,
+//                                                           never narrower
+//                                                           than two digits
 //   --m3-time-picker-field-height                    72px   also the period
 //                                                           selector height
 //   --m3-time-picker-field-shape                     corner-small
@@ -197,6 +199,10 @@ $tokens: (
   flex: none;
   gap: #{t.role("space-2")};
   inline-size: #{v("time-picker-field-width")};
+  // Never narrower than its digits (and its hint): a theme whose
+  // display-large is wider than its field-width grows the box rather than
+  // clipping the time.
+  min-inline-size: min-content;
   cursor: text;
 }
 
@@ -214,6 +220,8 @@ $tokens: (
 
   display: block;
   inline-size: 100%;
+  // Two digits: 0 is the widest figure in most faces.
+  min-inline-size: 2ch;
   block-size: #{v("time-picker-field-height")};
   padding: #{t.role("space-none")};
   border: none;
@@ -509,10 +517,13 @@ $tokens: (
     display: block;
     position: absolute;
     inset-block-end: 0;
-    inset-inline-start: 50%;
+    // Centred on the hand from either side, so it agrees with the face,
+    // which does not mirror in right to left (a physical translate after a
+    // logical inset would push it off the hand there).
+    inset-inline-start: calc(50% - #{t.role("space-2")} / 2);
     inline-size: #{t.role("space-2")};
     block-size: #{t.role("space-2")};
-    translate: -50% 50%;
+    translate: 0 50%;
     border-radius: #{t.role("radius-pill")};
     background-color: #{v("time-picker-dial-hand-color")};
   }
@@ -524,10 +535,12 @@ $tokens: (
     display: block;
     position: absolute;
     inset-block-start: calc(-1 * #{v("time-picker-dial-number-size")} / 2);
-    inset-inline-start: 50%;
+    // Centred on the hand from either side, as the pin.
+    inset-inline-start: calc(
+      50% - #{v("time-picker-dial-number-size")} / 2
+    );
     inline-size: #{v("time-picker-dial-number-size")};
     block-size: #{v("time-picker-dial-number-size")};
-    translate: -50% 0;
     border-radius: #{t.role("radius-pill")};
     background-color: #{v("time-picker-dial-hand-color")};
   }

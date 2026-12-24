@@ -11,12 +11,10 @@
 // The select also consumes the full text-field API (--m3-field-*): height,
 // container, outline, focus, error and valid colors all retheme here too.
 //
-// RTL caveat: the chevron is positioned with background-position, which is
-// physical (calc(100% - ...) measures from the right edge in every writing
-// mode), so in RTL pages the chevron stays on the right while the reserved
-// padding-inline-end flips to the left. Override the background-position
-// (or --m3-select-padding-end) in an RTL-specific rule if the mirrored
-// chevron placement is required.
+// Right to left: the chevron is positioned with background-position, which
+// is physical (calc(100% - ...) measures from the right edge in every
+// writing mode), so a :dir(rtl) rule measures it from the left instead and
+// it stays in the padding-inline-end it reserves, at the inline end.
 //
 // Markup:
 //   <select class="m3-select">
@@ -84,6 +82,16 @@ $tokens: (
   background-size: #{v("select-chevron-size")}
     #{v("select-chevron-size")};
   background-repeat: no-repeat;
+
+  // The same chevron mirrored onto the inline end: each triangle measured
+  // from the left edge, the pair in the same order (it is symmetric).
+  &:dir(rtl) {
+    background-position: calc(
+          #{t.role("space-5")} - #{v("select-chevron-size")}
+        )
+        50%,
+      #{t.role("space-5")} 50%;
+  }
 
   // While the native picker is showing, the chevron points up (browsers
   // without :open keep it pointing down).

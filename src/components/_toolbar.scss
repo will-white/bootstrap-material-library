@@ -543,6 +543,13 @@ $tokens: (
     #{v("toolbar-dense-chevron-size")};
   background-repeat: no-repeat;
 
+  // background-position is physical: in right to left the chevron is
+  // measured from the left edge, into the padding at the inline end.
+  &:dir(rtl) {
+    background-position: #{t.role("space-2")} 50%,
+      calc(#{t.role("space-2")} + #{v("toolbar-dense-chevron-size")}) 50%;
+  }
+
   // While the native picker is showing, the chevron points up (browsers
   // without :open keep it pointing down).
   &:open {
