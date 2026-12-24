@@ -4,6 +4,16 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- `browsers` test suite: every theme renders the same in Firefox and WebKit
+  as in Chromium (computed paddings, borders, radii, colours, set heights),
+  light and dark. CI installs both browsers.
+- The release job publishes each new version to npm, with provenance, when
+  the repository has an `NPM_TOKEN` secret.
+
 ## 1.1.0
 
 m3x is now a design-neutral base library themed at build time. Material 3 is

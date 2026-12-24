@@ -45,6 +45,9 @@ jobs:
           unzip -q /tmp/chrome.zip -d "$RUNNER_TEMP"
           echo "CHROME_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/chrome-linux64/chrome" --version
+      # Firefox and WebKit for the cross-browser suite (test/browsers.js).
+      - name: Firefox and WebKit
+        run: npx playwright-core install --with-deps firefox webkit
       - run: npm run build
       - name: Committed build is current
         run: git diff --exit-code --stat -- dist ':!dist/*.map'

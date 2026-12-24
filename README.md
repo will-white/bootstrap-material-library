@@ -1987,6 +1987,12 @@ Across the themes:
   one), a demo option and entry, README and `docs/motion.md` mentions and
   light and dark screenshots. It also compiles a theme from
   `scripts/new-theme.js`.
+- **browsers** (`test/browsers.js`): every theme's one-of-everything fixture
+  computes the same values in Firefox and WebKit as in Chromium, light and
+  dark: display and position, paddings, borders and radii, colours
+  (compared in sRGB), opacity, cursor, and the height of anything whose
+  height the theme sets. Browsers that are not installed are skipped
+  locally (`npx playwright-core install firefox webkit`); CI installs both.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`), checks that the committed
