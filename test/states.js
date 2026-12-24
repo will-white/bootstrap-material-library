@@ -146,22 +146,30 @@ async function probe(page, item, kinds, label, failures) {
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
   const states = [['hover', null]];
   if (kinds.includes('press')) states.push(['press', 'down']);
+  const seen = [];
   for (const [state, act] of states) {
     if (act === 'down') await page.mouse.down();
     const now = await page.evaluate(paint, [item.n, PAINT]);
-    const d = diffPaint(rest, now);
-    // A real change holds from frame to frame; an edge pixel that the
-    // compositor antialiases differently between two frames does not.
-    let px = Infinity;
-    for (let k = 0; k < 5 && px; k++) {
-      const now = await shot(page, clip);
-      for (const r of restPx) px = Math.min(px, changedPixels(r, now));
-    }
-    if (d.length || px) failures.push(`${label} ${item.name} changes on ${state}${px ? ` (${px} px)` : ''}${d.length ? ': ' + d.slice(0, 4).join('; ') + (d.length > 4 ? ` (+${d.length - 4})` : '') : ''}`);
+    const shots = [];
+    for (let k = 0; k < 5; k++) shots.push(await shot(page, clip));
+    seen.push({ state, d: diffPaint(rest, now), shots });
   }
   if (kinds.includes('press')) await page.mouse.up();
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  // The pixels are judged against the resting look before AND after: a
+  // real hover or pressed style goes away when the pointer does, so it
+  // differs from both. A repaint artefact (the first repaint re-rasterising
+  // an ancestor's anti-aliased rounded edge, measured on a search bar's
+  // pill and a filled select) stays after the pointer leaves, so the shots
+  // after match the hovered ones. A change must also hold from frame to
+  // frame: the closest pair of shots decides.
+  for (let k = 0; k < 3; k++) restPx.push(await shot(page, clip));
+  for (const { state, d, shots } of seen) {
+    let px = Infinity;
+    for (const now of shots) for (const r of restPx) px = Math.min(px, changedPixels(r, now));
+    if (d.length || px) failures.push(`${label} ${item.name} changes on ${state}${px ? ` (${px} px)` : ''}${d.length ? ': ' + d.slice(0, 4).join('; ') + (d.length > 4 ? ` (+${d.length - 4})` : '') : ''}`);
+  }
 }
 
 // In the page: what a field draws -- its border or indicator, its
