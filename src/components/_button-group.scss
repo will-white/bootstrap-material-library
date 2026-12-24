@@ -136,26 +136,10 @@ $tokens: (
   }
 }
 
-// The hidden input of the .m3-btn-check + label pattern: invisible, out of
-// flow, non-interactive to the pointer (the label is the target) but still
-// focusable, so keyboard state drives the label through sibling selectors.
+// The hidden input of the .m3-btn-check + label pattern (button.check; kept
+// here for the Bootstrap layer and consumers that include it by this name).
 @mixin check($members: $members) {
-  @include m.own-box;
-  display: block;
-  position: absolute;
-  opacity: #{t.role("opacity-hidden")};
-  pointer-events: none;
-
-  // Same indicator as m.focus-ring, drawn on the sibling label.
-  &:focus-visible + :is(#{$members}) {
-    outline: #{t.role("focus-ring-width")} solid
-      #{t.role("color-secondary")};
-    outline-offset: #{t.role("focus-ring-offset")};
-  }
-
-  &:disabled + :is(#{$members}) {
-    @include m.disabled;
-  }
+  @include button.check($members);
 }
 
 // Sizes: re-point the tokens the members read. Icon buttons follow the

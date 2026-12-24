@@ -79,6 +79,7 @@
 @use "../config" as c;
 @use "../mixins" as m;
 @use "../base/theme" as t;
+@use "../selection";
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
@@ -469,6 +470,50 @@ $tokens: (
   }
 }
 
+// The hidden input of the .m3-btn-check + label pattern: invisible, out of
+// flow, non-interactive to the pointer (the label is the target) but still
+// focusable, so keyboard state drives the label through sibling selectors.
+// A checked input selects the .m3-btn or .m3-icon-btn label after it, in a
+// button group, a dense toolbar or on its own.
+@mixin check($members: ".#{c.$prefix}-btn, .#{c.$prefix}-icon-btn") {
+  @include m.own-box;
+  display: block;
+  position: absolute;
+  opacity: #{t.role("opacity-hidden")};
+  pointer-events: none;
+
+  // Same indicator as m.focus-ring, drawn on the sibling label.
+  &:focus-visible + :is(#{$members}) {
+    outline: #{t.role("focus-ring-width")} solid
+      #{t.role("color-secondary")};
+    outline-offset: #{t.role("focus-ring-offset")};
+  }
+
+  &:disabled + :is(#{$members}) {
+    @include m.disabled;
+  }
+}
+
+// .m3-btn-check, emitted once: by the button group where it is built (its
+// place in the full build), otherwise by the button or the icon button,
+// whichever comes first ($earlier: the components emitted before the caller
+// that would have drawn it). A checked input toggles either kind of label;
+// the sibling selectors name only the kinds this build draws.
+@mixin check-classes($earlier: ()) {
+  @if not selection.on("button-group", $earlier...) {
+    $members: ();
+    @each $name, $class in ("button": "btn", "icon-button": "icon-btn") {
+      @if selection.on($name) {
+        $members: list.append($members, ".#{c.$prefix}-#{$class}", $separator: comma);
+      }
+    }
+
+    .#{c.$prefix}-btn-check {
+      @include check($members);
+    }
+  }
+}
+
 // Connected group (also emitted for Bootstrap's .btn-group): outer corners
 // keep the button shape, inner corners flatten to extra-small.
 @mixin group($item: ".#{c.$prefix}-btn") {
@@ -552,4 +597,6 @@ $tokens: (
   .#{c.$prefix}-btn-group {
     @include group;
   }
+
+  @include check-classes;
 }

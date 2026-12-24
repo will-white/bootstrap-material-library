@@ -43,14 +43,21 @@ All notable changes to m3x. The format follows
   `@use "pkg:m3x/themes/carbon" with ($components: ("button", "checkbox"));`
   (also `pkg:m3x/themes/<name>/core` and `m3x/src`). One list,
   `src/_catalog.scss`, names every component and what it depends on, and a
-  selection pulls its dependencies in. A button-only core build is 56-60 KB
+  selection pulls its dependencies in. A button-only core build is 57-61 KB
   minified in the non-Material themes (about 380-400 KB with everything). The
   default is still every component, and builds byte-identical CSS. See
   `docs/theming.md`, "Building only some components".
 - `test/components.js`: in every theme the default selection matches `dist/`,
   a button-only build paints buttons exactly as the full build does, every
   component builds alone with no undeclared custom property, and an unknown
-  name fails.
+  name fails. Every component built alone also paints its own markup -- its
+  specimens, cut out of `test/fixtures/sink.html` and `demo/catalog.html` by
+  `test/lib/specimens.js` -- with the same computed styles (`::before` and
+  `::after` included, light and dark) as the full build: core builds in
+  every theme, and with the Bootstrap layer in Neutral. Content a component
+  merely holds (a badge on an icon button) is listed in `HOLDS` there and
+  cut out first. The suite's Sass builds run on a pool of worker threads
+  (`test/lib/sass-pool.js`) while one browser paints.
 - **Visual regression suite** (`test/visual.js`): every theme, light and dark,
   is snapshotted per component section of the theme demo and compared pixel
   for pixel with baselines in `test/fixtures/visual/`. Re-record with
@@ -79,6 +86,20 @@ All notable changes to m3x. The format follows
   `cubic-bezier(0.32, 0.72, 0, 1)` at each spring's duration, as Material's
   springs fall back to bezier stand-ins. `apple.tokens.json` exports that
   stand-in as a valid `cubicBezier`, not a `linear()` string.
+- Building only some components: `toolbar` now pulls in `menu`. The dense
+  bar's dropdowns and choices (`__dropdown`, `__choice`) open a
+  `.<prefix>-menu`, which a toolbar-only build left unstyled.
+- Building only some components: the hidden input of a toggle
+  (`.<prefix>-btn-check` before its label) emitted only with
+  `button-group`, so a build with `button`, `icon-button` or `toolbar` but
+  no button group showed it as a visible checkbox. It now comes with any of
+  the three (once, in the button group's place when that is built; the full
+  build is unchanged).
+- Building only some components with the Bootstrap layer: `.nav`,
+  `.nav-item` and `.nav-link` now emit with `top-app-bar` as well as
+  `tabs`, so a navbar's `.navbar-nav` links are styled when only the top
+  app bar is selected.
+
 - Neutral, Apple, Fluent 2, Bootstrap and Carbon: an icon whose font has
   not loaded showed its ligature name ("send", "save") in a fallback serif
   beside the label. The base value emitter now emits the icon's blank

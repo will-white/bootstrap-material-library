@@ -58,6 +58,7 @@
 @use "../functions" as fn;
 @use "../mixins" as m;
 @use "../base/theme" as t;
+@use "button";
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
@@ -347,4 +348,6 @@ $tokens: (
   .#{c.$prefix}-icon-btn--square {
     @include square;
   }
+
+  @include button.check-classes($earlier: ("button",));
 }

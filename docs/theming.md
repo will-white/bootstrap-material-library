@@ -354,7 +354,8 @@ theirs:
 | `navigation-rail` | `icon`, `icon-button`, `fab` |
 | `top-app-bar` | `icon-button` |
 | `bottom-app-bar` | `icon-button`, `fab` |
-| `toolbar`, `button-group` | `button`, `icon-button` |
+| `toolbar` | `button`, `icon-button`, `menu` |
+| `button-group` | `button`, `icon-button` |
 | `split-button` | `button`, `menu` |
 | `fab-menu` | `fab` |
 | `date-picker` | `button`, `icon-button`, `dialog`, `text-field` |
@@ -363,10 +364,26 @@ theirs:
 | `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure` | nothing |
 
 Content a component can hold is not a dependency: a badge on an icon button,
-the button a tooltip or menu is anchored to, a select inside a dense
-toolbar. Name those yourself. Components that reuse another's *mixins* (a
-select drawn with the text field's and the menu's rules) need nothing: the
-mixins are included into their own selectors.
+the button a tooltip or menu is anchored to, a FAB, split button, color
+palette or select in a toolbar, an icon button in a text field's trailing
+slot, a switch in a list item. Name those yourself. Components that reuse another's
+*mixins* (a select drawn with the text field's and the menu's rules) need
+nothing: the mixins are included into their own selectors. The hidden
+input of a toggle, `.<prefix>-btn-check` before a `label.<prefix>-btn` or
+`label.<prefix>-icon-btn`, comes with `button`, `icon-button` and
+`button-group`.
+
+`test/components.js` proves the table. For every component in every theme
+it builds that component alone (the core entry, and in Neutral with the
+Bootstrap layer too) and paints the component's own markup -- every
+specimen of it in `test/fixtures/sink.html` and `demo/catalog.html` -- in
+Chromium, light and dark, checking each element's computed styles, its
+`::before` and `::after` included, against the full build. A part drawn by
+a component the table does not pull in paints differently and fails the
+suite. `test/lib/specimens.js` says which component draws which class
+(`OWN`) and lists the content each component can hold (`HOLDS`), which is
+cut out of the specimens before they are painted; an entry no specimen
+needs fails too, so the list stays the set of decisions actually made.
 
 An unknown name fails the build:
 
@@ -394,7 +411,8 @@ the library's:
 | `.card` | `card` |
 | `.list-group` | `list` |
 | `.dropdown-menu` and the dropdown wrappers | `menu` |
-| `.nav`, `.nav-tabs`, `.nav-pills`, `.tab-content` | `tabs` |
+| `.nav`, `.nav-item`, `.nav-link` | `tabs` or `top-app-bar` (a navbar's `.navbar-nav` is a `.nav` of `.nav-link`s) |
+| `.nav-tabs`, `.nav-pills`, `.tab-content` | `tabs` |
 | `.navbar` | `top-app-bar` |
 | `.modal` | `dialog` |
 | `.offcanvas` | `sheet` |
@@ -410,7 +428,22 @@ the library's:
 | `.form-switch` | `switch` |
 | `.form-range` | `slider` |
 | `.carousel` | `carousel` |
-| a dense `.<p>-toolbar`'s `.form-select` | `toolbar` |
+| a dense `.<p>-toolbar`'s `.form-select` | its compact look with `toolbar`; the control itself with `select` |
+
+A Bootstrap component pulls in what its own markup always uses: a
+`.modal-footer`'s `.btn`s come with `dialog` (which needs `button`), a
+`.btn-group`'s with `button-group`, a split dropdown's toggle and menu with
+`split-button`, a navbar's `.nav-link`s with `top-app-bar`. Markup that is
+optional in Bootstrap's own documentation is content, as above, and its
+component must be selected too:
+
+| Bootstrap markup | Select as well |
+|---|---|
+| a dropdown's `.btn` toggle (`.dropdown-toggle` on a `.btn`) | `button` (the caret comes with `menu`) |
+| a `.btn` in an `.input-group` | `button` |
+| a navbar's `.offcanvas`, `.dropdown-menu` | `sheet`, `menu` |
+| a `.card`'s `.list-group`, `.nav-tabs` header | `list`, `tabs` |
+| a `.form-select` in a dense `.<p>-toolbar` | `select` (the control's own states, such as its focus indicator) |
 
 Everything else in the Bootstrap layer emits in full whatever the
 selection: the `--bs-*` variables, reboot parity for classed elements,
@@ -424,10 +457,14 @@ build that keeps it.
 
 **Adding a component** means an entry in `src/_catalog.scss` (with its
 dependencies), its partial in `src/components/` with a `classes` mixin, and
-an `@use` of that partial in `src/_build.scss`. `test/components.js` fails
-on a partial the catalog does not list, and builds every component alone in
-every theme, failing on a Sass error or a custom property read without a
-fallback that the single-component build does not declare.
+an `@use` of that partial in `src/_build.scss`, its class blocks in `OWN`
+(`test/lib/specimens.js`) and its markup in `test/fixtures/sink.html`.
+`test/components.js` fails on a partial the catalog does not list, a
+component with no specimen, or a class no component in `OWN` draws, and
+builds every component alone in every theme, failing on a Sass error, a
+custom property read without a fallback that the single-component build
+does not declare, or a specimen that paints differently from the full
+build.
 
 ## Migration
 
