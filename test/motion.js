@@ -236,14 +236,22 @@ async function surfaceFindings(theme, browser, port, sheet) {
   try {
     for (const s of SURFACES) {
       if (!sheet.includes(s.raw ? `.${s.raw}` : `.${theme.prefix}-${s.cls}`)) continue;
-      await page.goto(`http://127.0.0.1:${port}/blank.html`);
-      await page.evaluate(({ html, sel, probe }) => {
-        document.body.innerHTML = html;
-        window.__el = document.querySelector(sel);
-        window.__probe = probe ? document.querySelector(probe) : null;
-      }, { html: s.html(theme.prefix), sel: s.sel || 'dialog', probe: s.probe || null });
-      const opening = await sample(page, s.open);
-      const closing = await sample(page, s.close);
+      // One open-and-close run: the page is reset so each run starts closed.
+      const run = async () => {
+        await page.goto(`http://127.0.0.1:${port}/blank.html`);
+        await page.evaluate(({ html, sel, probe }) => {
+          document.body.innerHTML = html;
+          window.__el = document.querySelector(sel);
+          window.__probe = probe ? document.querySelector(probe) : null;
+        }, { html: s.html(theme.prefix), sel: s.sel || 'dialog', probe: s.probe || null });
+        const opening = await sample(page, s.open);
+        const closing = await sample(page, s.close);
+        const visible = closing.filter((r) => r.display !== 'none');
+        const before = closing[0] ? closing[0].v : '';
+        const moved = new Set(visible.map((r) => r.v)).size > 1 || (visible.length && visible[0].v !== before);
+        return { enter: settleTime(opening), exit: settleTime(closing), moved };
+      };
+      const first = await run();
       if (s.offscreen) {
         // Closed, a sliding surface rests beyond its edge (RTL mirrors it), so
         // it slides in from that edge rather than across the page.
@@ -253,11 +261,17 @@ async function surfaceFindings(theme, browser, port, sheet) {
         });
         if (box.right > 1 && box.left < box.vw - 1) out.push({ key: `${theme.name}:edge:${s.name}`, why: `${s.name} rests inside the viewport when closed (${Math.round(box.left)}..${Math.round(box.right)} of ${box.vw}), so it does not slide from its edge` });
       }
-      const enter = settleTime(opening);
-      const visible = closing.filter((r) => r.display !== 'none');
-      const before = closing[0] ? closing[0].v : '';
-      const moved = new Set(visible.map((r) => r.v)).size > 1 || (visible.length && visible[0].v !== before);
-      const exit = settleTime(closing);
+      let { enter, exit } = first;
+      const { moved } = first;
+      // Settle times are sampled a frame at a time, and a loaded machine
+      // drops frames, so an exit within a frame or two of its entrance can
+      // measure either way. Before reporting one as not faster, measure
+      // twice more and judge the median difference.
+      if (moved && !(exit < enter)) {
+        const runs = [first, await run(), await run()].sort((a, b) => (a.enter - a.exit) - (b.enter - b.exit));
+        ({ enter, exit } = runs[1]);
+      }
+      if (process.env.MOTION_TIMES) console.log(`  ${theme.name} ${s.name} enter ${Math.round(enter)} exit ${Math.round(exit)}`);
       if (!moved) out.push({ key: `${theme.name}:exit:${s.name}`, why: `${s.name} does not animate out (no change before display: none; gone after ${Math.round(exit)}ms)` });
       else if (!(exit < enter)) out.push({ key: `${theme.name}:speed:${s.name}`, why: `${s.name} exit (${Math.round(exit)}ms) is not faster than its entrance (${Math.round(enter)}ms)` });
     }
@@ -424,7 +438,9 @@ async function run() {
   const reported = [];
   const browser = await launch();
   try {
-    for (const theme of themes) {
+    // The surface and behaviour probes sample in real time, so the themes run
+    // side by side (each on its own pages and server); results print in order.
+    const results = await Promise.all(themes.map(async (theme) => {
       const sheet = readCss(theme);
       const server = await serve(ROOT, {
         '/theme.css': sheet,
@@ -437,17 +453,20 @@ async function run() {
         const cssom = await collect(page);
         await page.close();
         const findings = [...staticFindings(theme, cssom), ...(await surfaceFindings(theme, browser, server.port, sheet)), ...(await behaviourFindings(theme, browser, server.port, sheet))];
-        let excepted = 0;
-        for (const f of findings) {
-          const rest = f.key.slice(theme.name.length + 1);
-          if (allowed.some((e) => (e.theme === '*' || e.theme === theme.name) && e.key === rest)) { excepted++; continue; }
-          if (known && known.includes(f.key)) { reported.push(f); continue; }
-          failures.push(`${f.key} -- ${f.why}`);
-        }
-        console.log(`[motion ${theme.name}] ${cssom.rules.length} rules, ${Object.keys(cssom.keyframes).length} keyframes; ${findings.length} finding(s): ${excepted} recorded exception(s), ${findings.length - excepted} other`);
+        return { theme, cssom, findings };
       } finally {
         server.close();
       }
+    }));
+    for (const { theme, cssom, findings } of results) {
+      let excepted = 0;
+      for (const f of findings) {
+        const rest = f.key.slice(theme.name.length + 1);
+        if (allowed.some((e) => (e.theme === '*' || e.theme === theme.name) && e.key === rest)) { excepted++; continue; }
+        if (known && known.includes(f.key)) { reported.push(f); continue; }
+        failures.push(`${f.key} -- ${f.why}`);
+      }
+      console.log(`[motion ${theme.name}] ${cssom.rules.length} rules, ${Object.keys(cssom.keyframes).length} keyframes; ${findings.length} finding(s): ${excepted} recorded exception(s), ${findings.length - excepted} other`);
     }
   } finally {
     await browser.close();

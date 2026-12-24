@@ -8,6 +8,12 @@ All notable changes to m3x. The format follows
 
 ### Added
 
+- `test/static.js`: every `linear()` spring in every built theme is first
+  set, outside `@supports`, to a cubic-bezier stand-in that is not ease-in.
+- `npm test` runs its suites in parallel (`node test/run.js --jobs N`, or
+  name suites to run only those); the motion suite runs the six themes side
+  by side, and re-measures a close exit-versus-entrance timing before
+  reporting it.
 - `test/a11y.js` checks keyboard focus in dark, high contrast (light and
   dark) and forced colours as well as the light scheme, in every theme.
 - The base emits a role given as `(spring: linear(...), stand-in: <bezier>)`

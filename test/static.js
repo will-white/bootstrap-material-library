@@ -124,6 +124,29 @@ function ungatedHover() {
   return out;
 }
 
+// A custom property set to a linear() easing is set first, outside any
+// @supports, to a stand-in for browsers without linear(): a cubic-bezier
+// that is not ease-in (both control points on or below the diagonal). Material's springs and
+// the base's (spring:, stand-in:) roles both work this way; a bare linear()
+// would leave those browsers on `ease`.
+function springStandIns() {
+  const { built, css } = require('./lib/themes');
+  const out = [];
+  for (const theme of built()) {
+    const text = css(theme).replace(/\/\*[\s\S]*?\*\//g, '');
+    const first = new Map();
+    for (const m of text.matchAll(/(--[\w-]+):\s*([^;}]+)[;}]/g)) if (!first.has(m[1])) first.set(m[1], [m[2].trim(), m.index]);
+    for (const m of text.matchAll(/(--[\w-]+):\s*linear\(/g)) {
+      const [value, at] = first.get(m[1]);
+      const bez = /^cubic-bezier\(([^)]+)\)$/.exec(value);
+      if (!bez) out.push(`${theme.file}: ${m[1]} has no cubic-bezier stand-in before its linear() spring (first set to ${value.slice(0, 40)})`);
+      else if (at >= m.index) out.push(`${theme.file}: ${m[1]}'s stand-in comes after its spring`);
+      else if (((n) => n[1] <= n[0] && n[3] <= n[2])(bez[1].split(',').map(Number))) out.push(`${theme.file}: ${m[1]}'s stand-in ${value} is ease-in`);
+    }
+  }
+  return out;
+}
+
 // Strip // and /* */ comments, keeping line numbers.
 function code(src) {
   return src
@@ -170,6 +193,9 @@ async function run() {
   const hover = ungatedHover();
   if (!hover.length) console.log('[static] every :hover rule in every built theme is inside @media (hover: hover): ok');
   failures.push(...hover);
+  const springs = springStandIns();
+  if (!springs.length) console.log('[static] every linear() spring in every built theme has a cubic-bezier stand-in before it: ok');
+  failures.push(...springs);
   const dead = undeclared();
   if (!dead.length) console.log('[static] every var() without a fallback in every built theme names a declared property: ok');
   failures.push(...dead);
