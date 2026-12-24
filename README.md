@@ -2005,7 +2005,11 @@ Across the themes:
 - **anatomy** (`test/anatomy.js`): the geometry an anatomy variant adds lines
   up with the markup it decorates: a sliding segmented thumb sits under the
   checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span
-  the dialog, and round slider handles are clipped to a circle.
+  the dialog, and round slider handles are clipped to a circle. In ltr and
+  rtl, a filled textarea's first line starts below its floated label, a
+  select's chevron sits in the padding at its inline end, the time picker's
+  selector circle sits on the checked number, and the hour and minute boxes
+  fit their digits.
 - **likeness** (`test/likeness.js`): a theme against its design system's own
   published CSS, element by element, within 1px and a small colour distance:
   the Bootstrap theme against stock Bootstrap 5.3, the Carbon theme

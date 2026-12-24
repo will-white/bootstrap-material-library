@@ -75,6 +75,26 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- A filled multi-line field's floated label overlapped its first line in
+  every theme (Carbon's outlined textarea too, which it draws filled): the
+  textarea kept the single-line field's `space-4` top padding. Its first
+  line now starts where the floated label ends, `space-2` plus the label's
+  line at `field-label-float-scale`, as M3's filled multi-line field sets
+  the input below the label.
+- Right to left, a select's chevron (`.<p>-select`, Bootstrap's
+  `.form-select`, the dense toolbar's select) stayed on the right, over the
+  value, while the padding it reserves moved to the left. A `:dir(rtl)`
+  rule now measures it from the left edge.
+- Right to left, the time picker dial's selector circle and pin were pushed
+  off the hand (the circle drawn near 9 with 10 selected): a logical inset
+  was paired with a physical translate. Both are now centred on the hand
+  from either side, so the hand agrees with the face, which does not mirror.
+- Fluent 2: the time picker's hour and minute digits were clipped (68px
+  display-large, "30" 88px wide in an 80px box). A field is now never
+  narrower than two digits (`2ch`) or its hint; Fluent 2's boxes are 90px
+  wide, and the other themes' boxes, which fit, do not change.
+- `test/anatomy.js` checks all four in every theme, in ltr and rtl.
+
 - A text field with no variant modifier (`.m3-field`, `.ui-field`) drew no
   container, indicator or focus change: its input was unstyled. It is now
   the filled field, M3's default. Wrappers round a select or a date input

@@ -554,6 +554,17 @@ $-defaults: (
   scale: t.constant("field-label-float-scale");
 }
 
+// A filled multi-line field: its first line starts where the floated label
+// ends -- the label's inset plus its line, scaled as it floats -- as M3's
+// filled multi-line field sets the input below the label. A single-line
+// field centres its value lower in its own height, so it keeps space-4.
+@mixin textarea-filled {
+  padding-block-start: calc(
+    #{t.role("space-2")} + #{t.role("type-body-large-line-height")} *
+      #{t.constant("field-label-float-scale")}
+  );
+}
+
 // Outlined float target: small label centred on the outline, its notch
 // (padding included) starting on the text column.
 @mixin label-float-outlined {
@@ -753,6 +764,14 @@ $-defaults: (
     // Grows with its content where supported (rows="" is the fallback).
     @supports (field-sizing: content) {
       field-sizing: content;
+    }
+  }
+
+  @each $mod in ("filled", "outlined") {
+    @if variant("field-#{$mod}") == "filled" {
+      #{-variant-root($p, $mod)} textarea.#{$p}-field__input {
+        @include textarea-filled;
+      }
     }
   }
 
