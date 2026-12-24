@@ -2005,6 +2005,11 @@ $-themes: (
       > .form-select {
         padding-block-start: #{t.role("space-5")};
       }
+      // A textarea's first line starts where the floated label ends, as in
+      // the filled field (a single-line control centres its value instead).
+      > textarea.form-control {
+        @include field.textarea-filled;
+      }
 
       // A filled control drawn centred when bare keeps the filled field's
       // small bottom space here, below the label that floats inside it.

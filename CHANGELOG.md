@@ -75,6 +75,9 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Bootstrap `.form-floating > textarea.form-control`: the floated label
+  overlapped the first line by 1-2px. The textarea's first line now starts
+  where the label ends, as in the filled field; `test/anatomy.js` checks it.
 - Neutral, Apple, Fluent 2, Bootstrap and Carbon: a Bootstrap `.progress`
   was 8px tall and clipped its label. It keeps Bootstrap's own 1rem box, as
   the compat layer promises (`progress-bootstrap-height`).
