@@ -27,6 +27,10 @@ $tokens: (
   "switch-height": fn.rem(24),
   "switch-handle-size": fn.rem(16),
   "switch-selected-handle-size": fn.rem(16),
+  // Off: the handle on the surface itself, inside the border, so the handle
+  // keeps 3:1 against what it sits on (WCAG 1.4.11; on the highest surface
+  // it was 2.8:1).
+  "switch-track-color": -r("color-surface"),
   "checkbox-size": fn.rem(18),
   "checkbox-icon-size": fn.rem(18),
   "checkbox-shape": fn.rem(4),

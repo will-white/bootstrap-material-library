@@ -183,7 +183,7 @@ $tokens: (
     --_layer-opacity: #{t.role("state-focus-opacity")};
   }
   &:active {
-    @include m.pressed-opacity("--_layer-opacity");
+    @include m.pressed-opacity("--_layer-opacity", $states: false);
   }
   // A disabled switch does not press: its handle keeps its size. :where()
   // keeps the old specificity.

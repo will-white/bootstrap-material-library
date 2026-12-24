@@ -53,6 +53,13 @@
 
 $colors: (
   "color-accent": -hc(#0f6cbd, #479ef5, #0f548c, #62abf5), // $colorBrandForeground1 / $colorCompoundBrandBackground; high: $colorBrandBackgroundSelected / $colorBrandForeground2
+  // Hover and press step the accent away from its label (base: accent
+  // states): $colorBrandBackgroundHover / Pressed; dark
+  // $colorCompoundBrandBackgroundHover and, AA, $colorBrandForeground2Hover
+  // #96C6FA ($colorCompoundBrandBackgroundPressed #2886DE is 4.0:1 under the
+  // dark #242424 label); high: the next brand steps (~).
+  "accent-hover-color": -hc(#115ea3, #62abf5, #0c3b5e, #96c6fa),
+  "accent-pressed-color": -hc(#0c3b5e, #96c6fa, #0a2e4a, #b4d6fa),
   "color-on-accent": -s(#ffffff, #242424), // $colorNeutralForegroundOnBrand / $colorNeutralForegroundInverted
   "color-accent-container": -s(#ebf3fc, #082338), // $colorBrandBackground2
   "color-on-accent-container": -s(#115ea3, #62abf5), // $colorBrandForeground2
@@ -114,6 +121,8 @@ $colors: (
   "color-inverse-surface": -s(#292929, #ffffff), // $colorNeutralBackgroundInverted
   "color-on-inverse-surface": -s(#ffffff, #242424), // $colorNeutralForegroundInverted
   "color-inverse-accent": -s(#479ef5, #0f6cbd), // the other scheme's brand foreground
+  "inverse-accent-hover-color": -s(#62abf5, #115ea3), // $colorBrandForegroundInvertedHover
+  "inverse-accent-pressed-color": -s(#479ef5, #0f548c), // $colorBrandForegroundInvertedPressed
   "color-scrim": #000000, // $colorBackgroundOverlay rgba(0, 0, 0, .4)
   "color-shadow": #000000,
   "color-surface-tint": -s(#0f6cbd, #479ef5),
@@ -213,12 +222,13 @@ $elevation: (
 );
 
 // Fluent changes the fill on hover and press ($colorSubtleBackgroundHover
-// #F5F5F5 and Pressed #E0E0E0 over white are 5% and 14% of the foreground);
-// no scale.
+// #F5F5F5 and Pressed #E0E0E0 over white are 5% and 14% of the foreground;
+// dark, Pressed #2E2E2E over the #1F1F1F page is 7% of it -- dark presses
+// barely lighten, $colorNeutralBackground1Pressed even darkens); no scale.
 $feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
   "state-hover-opacity": 5%,
-  "state-pressed-opacity": 14%,
-  "press-tint-opacity": 14%,
+  "state-pressed-opacity": (light: 14%, dark: 7%),
+  "press-tint-opacity": (light: 14%, dark: 7%),
   // Focus: a 2px $colorStrokeFocus2 ring (createFocusOutlineStyle). Fluent
   // also insets a 1px $colorStrokeFocus1 line on buttons; that inner line
   // is not drawn here (~).

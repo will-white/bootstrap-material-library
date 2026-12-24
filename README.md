@@ -1914,7 +1914,7 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 
 ### Tests
 
-`npm test` runs twenty-three suites against the built CSS, rebuilding `dist/`
+`npm test` runs twenty-four suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, or `node test/run.js --jobs 2`; checklist, package and motion run alone first). Name suites to run
 only those, for example `node test/run.js a11y motion`. The full run takes
@@ -1932,6 +1932,14 @@ the last group runs on every theme:
   sound; only pass two catches a component reaching for the *wrong* pair --
   which is how a filled button inside `.m3-island--inverse` was found painting
   a 1.6:1 label while every role pair involved was individually fine.
+- **feedback** (`test/feedback.js`): what contrast's second pass measures at
+  rest, measured while hovered and while pressed. Every control in the
+  fixture, in every theme and both schemes, gets a real pointer over it and
+  then a held button, and each label is measured against what the state
+  paints behind it -- the state layer, the theme's hover and pressed accent,
+  the ancestors under both. 4.5:1 for text, 3:1 for large text and an
+  icon-only control's glyph; Material's own state layer is held to 3:1
+  (docs/theming.md, "State contrast").
 - **namespace** (`test/namespace.js`, no browser): the token namespace
   contract. Every `--m3-*` token is either a library global (`--m3-sys-*`) or
   resolves to exactly one component stem, the stems are read from the partials

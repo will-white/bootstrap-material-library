@@ -27,6 +27,12 @@ $tokens: (
   "switch-height": fn.rem(16),
   "switch-handle-size": fn.rem(12),
   "switch-selected-handle-size": fn.rem(12),
+  // Off: the track is the input's own $form-check-input-bg (the body
+  // background) inside $form-check-input-border (color-border), the knob
+  // $form-switch-color. Bootstrap's knob is 1.8:1 on its track (docs/theming.md,
+  // "Deviations").
+  "switch-track-color": -r("color-surface"),
+  "switch-handle-color": -r("color-switch-knob"),
   "checkbox-size": fn.rem(16),
   "checkbox-icon-size": fn.rem(16),
   "checkbox-shape": fn.rem(4),

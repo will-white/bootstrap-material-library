@@ -48,6 +48,13 @@
 
 $colors: (
   "color-accent": -hc(#0f62fe, #78a9ff, #0043ce, #a6c8ff), // $interactive / AA g100 $link-primary; high: blue-70 / blue-30
+  // Hover and press step the accent away from its label (base: accent
+  // states): $button-primary-hover / $button-primary-active. Dark: AA, the
+  // dark accent is $link-primary with dark labels, so it steps lighter, to
+  // g100 $link-primary-hover and blue-20 (~, g100 has no pressed link
+  // colour); high: blue-80 / blue-90 and blue-20 / blue-10 (~).
+  "accent-hover-color": -hc(#0050e6, #a6c8ff, #002d9c, #d0e2ff),
+  "accent-pressed-color": -hc(#002d9c, #d0e2ff, #001d6c, #edf5ff),
   "color-on-accent": -s(#ffffff, #161616), // $text-on-color; dark AA
   // Light: $notification-background-info (blue-10), where the accent reads
   // at 4.5:1; $highlight blue-20 holds it to 3.8:1 (AA).
@@ -101,6 +108,8 @@ $colors: (
   "color-inverse-surface": -s(#393939, #f4f4f4), // $background-inverse
   "color-on-inverse-surface": -s(#ffffff, #161616), // $text-inverse
   "color-inverse-accent": -s(#78a9ff, #0f62fe), // $link-inverse
+  "inverse-accent-hover-color": -s(#a6c8ff, #0043ce), // $link-inverse-hover
+  "inverse-accent-pressed-color": -s(#f4f4f4, #161616), // $link-inverse-active
   "color-scrim": #000000, // $overlay rgba(0, 0, 0, .6)
   "color-shadow": #000000,
   "color-surface-tint": -s(#0f62fe, #78a9ff),

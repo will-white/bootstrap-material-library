@@ -105,6 +105,10 @@ const FLUENT_COLOURS = {
   'color-inverse-surface': 'colorNeutralBackgroundInverted',
   'color-on-inverse-surface': 'colorNeutralForegroundInverted',
   'color-inverse-accent': 'colorBrandForegroundInverted',
+  'accent-hover-color': ['colorBrandBackgroundHover', 'colorCompoundBrandBackgroundHover'],
+  'accent-pressed-color': ['colorBrandBackgroundPressed', 'colorBrandForeground2Hover'], // AA dark
+  'inverse-accent-hover-color': 'colorBrandForegroundInvertedHover',
+  'inverse-accent-pressed-color': 'colorBrandForegroundInvertedPressed',
   'focus-ring-color': 'colorStrokeFocus2',
 };
 
@@ -215,6 +219,10 @@ const CARBON_COLOURS = {
   'color-inverse-surface': 'theme.backgroundInverse',
   'color-on-inverse-surface': 'theme.textInverse',
   'color-inverse-accent': 'theme.linkInverse',
+  'accent-hover-color': ['button.buttonPrimaryHover', 'theme.linkPrimaryHover'], // AA dark
+  'accent-pressed-color': ['button.buttonPrimaryActive', 'colors.blue20'], // ~ dark
+  'inverse-accent-hover-color': 'theme.linkInverseHover',
+  'inverse-accent-pressed-color': 'theme.linkInverseActive',
   'focus-ring-color': 'theme.focus',
 };
 

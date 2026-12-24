@@ -143,8 +143,9 @@
     )
   );
 
+  @include accent-fill-reset;
   @include hover {
-    --_state-opacity: #{t.role("state-hover-opacity")};
+    @include hover-opacity;
   }
   &:focus-visible {
     --_state-opacity: #{t.role("state-focus-opacity")};
@@ -172,6 +173,106 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
   }
   &:has(:is(#{$controls}):active) {
     --_state-opacity: #{t.role("state-none")};
+  }
+}
+
+// --- accent states (optional) -----------------------------------------------
+//
+// The state layer above tints the container with the content colour. On an
+// accent fill that moves the fill TOWARD its label -- white mixed into a blue
+// button -- and on accent text it moves the background toward the text, so
+// a pair that meets 4.5:1 at rest drops under it while hovered or pressed.
+// Design systems that publish hover and pressed colours (Carbon's
+// $button-primary-hover / -active, Fluent's colorBrandBackgroundHover /
+// Pressed, Bootstrap's shaded .btn-primary) step the accent AWAY from its
+// label instead.
+//
+// A theme that defines both roles, accent-hover-color and
+// accent-pressed-color, opts in: a hovered or pressed control re-points
+// color-accent to them, so everything it draws from the accent -- a filled
+// container, an accent label, an outline -- takes the theme's state colour
+// at the point of use, as any other role re-pointing does. An accent fill
+// (accent-fill below) is then drawn in that colour exactly, with no content
+// tint over it; every other control keeps the content tint as well. A theme
+// without the roles emits none of this.
+//
+// A scope that re-points color-accent re-points the two state roles with it
+// (the islands derive them, accent-state-roles below); otherwise its
+// controls would step to the page's accent while hovered.
+@function accent-states() {
+  @return t.has-role("accent-hover-color") and t.has-role("accent-pressed-color");
+}
+
+// The hover opacity of the state layer (or of $var), and the accent's hover
+// step where the theme has one. $states: false for a layer of its own (a
+// switch's handle halo) that the accent states and the fill tint do not
+// reach.
+@mixin hover-opacity($var: "--_state-opacity", $states: true) {
+  #{$var}: #{t.role("state-hover-opacity")};
+  @if $states {
+    @include accent-state("hover");
+    @include fill-state;
+  }
+}
+
+// Re-points the accent to its hover or pressed step on this element, and
+// the inverse accent (a snackbar's action) to its own where the theme has
+// them, inverse-accent-hover-color and inverse-accent-pressed-color.
+@mixin accent-state($state) {
+  @if accent-states() {
+    #{t.prop("color-accent")}: #{t.role("accent-#{$state}-color")};
+    @if t.has-role("inverse-accent-#{$state}-color") {
+      #{t.prop("color-inverse-accent")}: #{t.role("inverse-accent-#{$state}-color")};
+    }
+  }
+}
+
+// Inside a state rule of a state layer: what the hover or press tint mixes
+// in. An accent fill (accent-fill below) tints with its own container, a
+// no-op, so it shows the accent's state step exactly. Anything else tints
+// with the theme's choice state-layer-color where it makes one -- a neutral
+// tint, as Carbon's $background-hover and Fluent's subtle backgrounds are,
+// instead of a tint of accent text toward the text itself -- or with its
+// content colour.
+@mixin fill-state {
+  $tint: choice("state-layer-color");
+  @if accent-states() {
+    --_state-color: var(--_fill-tint, #{$tint or var(--_content)});
+  } @else if $tint {
+    --_state-color: #{$tint};
+  }
+}
+
+// On a variant whose container is drawn from the accent (a filled button, a
+// selected group member, a selected date): its hover and press show the
+// accent's state steps, untinted. accent-fill(false) on a variant that
+// re-points the container elsewhere (a tonal or outlined button, a
+// .btn-success) keeps the tint. A fill whose container token is re-pointed
+// away from the accent should take accent-fill(false) the same way.
+@mixin accent-fill($on: true) {
+  @if accent-states() and $on {
+    --_fill-tint: var(--_container);
+  } @else if accent-states() {
+    --_fill-tint: initial;
+  }
+}
+
+// Every state layer starts untinted-fill: the flag never reaches a control
+// nested inside an accent fill by inheritance.
+@mixin accent-fill-reset {
+  @include accent-fill(false);
+}
+
+// For a scope that re-points color-accent to $accent: the hover and pressed
+// steps move it toward $toward, the scope's text colour (which contrasts
+// with the surface its fills sit on, so the step moves away from their
+// labels and, for accent text, away from the surface): a quarter of the way
+// while hovered, half while pressed -- enough to outpace the state tint
+// that moves the surface the same way.
+@mixin accent-state-roles($accent, $toward) {
+  @if accent-states() {
+    #{t.prop("accent-hover-color")}: color-mix(in srgb, #{$toward} 25%, #{$accent});
+    #{t.prop("accent-pressed-color")}: color-mix(in srgb, #{$toward} 50%, #{$accent});
   }
 }
 
@@ -208,9 +309,14 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 
 // The theme's press tint: M3's pressed state-layer opacity, or the emphasis
 // channel's where a shape family has opened it (a square button cannot press
-// squarer). Which one is the theme's answer to "press-tint-opacity".
-@mixin pressed-opacity($var: "--_state-opacity") {
+// squarer). Which one is the theme's answer to "press-tint-opacity". With
+// $states, the accent's pressed step and the fill tint, as hover-opacity.
+@mixin pressed-opacity($var: "--_state-opacity", $states: true) {
   #{$var}: #{t.role("press-tint-opacity")};
+  @if $states {
+    @include accent-state("pressed");
+    @include fill-state;
+  }
 }
 
 // Turns the emphasis layer on for a selected control: the theme's
@@ -227,6 +333,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
     --_state-color: var(--_content);
     --_state-opacity: #{t.role("state-none")};
     @include emphasis-layer;
+    @include accent-fill-reset;
     color: var(--_content);
     background-color: color-mix(
       in srgb,
@@ -240,7 +347,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
   }
   @media (hover: hover) {
     &:hover #{$child} {
-      --_state-opacity: #{t.role("state-hover-opacity")};
+      @include hover-opacity;
     }
   }
   &:focus-within #{$child} {

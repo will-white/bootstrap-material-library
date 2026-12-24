@@ -99,7 +99,7 @@ $tokens: (
 
   @media (hover: hover) {
     &:hover #{$icon} {
-      --_state-opacity: #{t.role("state-hover-opacity")};
+      @include m.hover-opacity;
     }
   }
 

@@ -200,6 +200,7 @@ $tokens: (
 @mixin filled {
   --_container: #{v("icon-btn-filled-container-color")};
   --_content: #{v("icon-btn-filled-color")};
+  @include m.accent-fill;
 
   // Re-assert container and content so base's standard selected treatment
   // cannot win by specificity on toggle (aria-pressed) filled icon buttons.

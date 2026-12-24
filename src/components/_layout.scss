@@ -251,7 +251,7 @@ $tokens: (
       text-align: start;
 
       @include m.hover {
-        --_state-opacity: #{t.role("state-hover-opacity")};
+        @include m.hover-opacity;
       }
     }
 

@@ -38,6 +38,11 @@
 
 $colors: (
   "color-accent": -hc(#2455c9, #9db8ff, #173a91, #c9d8ff),
+  // Hover and press step the accent away from its label, toward its
+  // high-contrast variant: halfway, then all of it (one step further at
+  // high contrast).
+  "accent-hover-color": -hc(#1e48ad, #b3c8ff, #14317b, #d1deff),
+  "accent-pressed-color": -hc(#173a91, #c9d8ff, #102966, #d9e4ff),
   "color-on-accent": -s(#ffffff, #0b1d47),
   "color-accent-container": -s(#e5ecfd, #1d2f5c),
   "color-on-accent-container": -s(#163a8f, #dce6ff),
@@ -82,6 +87,8 @@ $colors: (
   "color-inverse-surface": -s(#27272a, #e7e7ea),
   "color-on-inverse-surface": -s(#f4f4f5, #18181b),
   "color-inverse-accent": -s(#9db8ff, #2455c9),
+  "inverse-accent-hover-color": -s(#b3c8ff, #1e48ad), // the other scheme's steps (above)
+  "inverse-accent-pressed-color": -s(#c9d8ff, #173a91),
   "color-scrim": #000000,
   "color-shadow": #000000,
   "color-surface-tint": -s(#2455c9, #9db8ff),
