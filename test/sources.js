@@ -9,11 +9,14 @@
 //   Apple     test/fixtures/apple/sources.json: Apple publishes no token
 //             package, so the values that have an exact machine-readable
 //             source are extracted into a fixture, each with its file and
-//             WebKit commit or HIG page: WebKit's iOS 18 system colours
-//             (LayoutTests) and control metrics (RenderTheme*), the HIG's
-//             system grays, Dynamic Type sizes, SF Pro tracking and control
-//             sizes. Values marked ~ in the Apple theme have no such source
-//             and are not checked.
+//             WebKit commit or HIG page: the HIG's system colours (iOS 26,
+//             with their Increased contrast variants) and system grays,
+//             Dynamic Type sizes, SF Pro tracking and control sizes;
+//             WebKit's current iOS system colours (LayoutTests), control
+//             metrics (RenderTheme*) and the switch thumb's spring. Values
+//             marked ~ in the Apple theme have no such source and are not
+//             checked; AA values are checked against the derivation their
+//             comment states.
 //
 // Each row names where a role's value comes from, per scheme. A role whose
 // theme comment marks it `~` (no equivalent in the design system) or `AA` (a
@@ -286,12 +289,40 @@ function carbon() {
 }
 
 // --- Apple ----------------------------------------------------------------------
-// role -> [light, dark] or [light, dark, light-high, dark-high]; a source is
-// wk.<-apple-system-colour> (WebKit LayoutTests, iOS 18) or
-// gray.<systemGrayN>[.<scheme>] (HIG Color, system grays; a scheme suffix
-// picks that column instead of the role's own scheme). Roles marked AA in
-// the theme name the palette entry they use instead.
+// role -> [light, dark] or [light, dark, light-high, dark-high]. A source is
+//   hig.<Name>[.<column>]   HIG Color, System colors (Default / Increased
+//                           contrast, light / dark)
+//   gray.<systemGrayN>[.<column>]  HIG Color, iOS system grays
+//   wk.<-apple-system-colour>      WebKit LayoutTests, current iOS
+// where a column suffix picks that column instead of the role's own scheme,
+// or a derivation of one:
+//   aa(<source>, <n>)       mixed with n% black (the theme's AA shades)
+//   tint(<source>, <hex>, <n>)     n% of the source over <hex> (containers)
+//   over(<rgba source>, <source>)  a translucent colour composited over an
+//                           opaque one
+// Roles marked AA in the theme name the palette entry they derive from.
 const APPLE_COLOURS = {
+  'color-accent': ['aa(hig.Blue.light-high, 12)', 'hig.Blue.dark-high', 'aa(hig.Blue.light-high, 24)', 'hig.Blue.dark-high'],
+  'color-surface-tint': ['aa(hig.Blue.light-high, 12)', 'hig.Blue.dark-high'],
+  'color-accent-container': ['tint(hig.Blue.light, #ffffff, 14)', 'tint(hig.Blue.dark, #000000, 24)'],
+  'color-on-accent-container': ['aa(hig.Blue.light-high, 24)'],
+  'color-inverse-accent': ['hig.Blue.dark-high', 'aa(hig.Blue.light-high, 12)'],
+  'focus-ring-color': ['hig.Blue.light', 'hig.Blue.dark', 'hig.Blue.light-high', 'hig.Blue.dark-high'],
+  'color-tertiary': ['hig.Indigo.light-high', 'hig.Indigo.dark-high', 'aa(hig.Indigo.light-high, 24)', 'hig.Indigo.dark-high'],
+  'color-tertiary-container': ['tint(hig.Indigo.light, #ffffff, 14)', 'tint(hig.Indigo.dark, #000000, 28)'],
+  'color-on-tertiary-container': ['aa(hig.Indigo.light-high, 24)'],
+  'color-danger': ['aa(hig.Red.light-high, 12)', 'hig.Red.dark', 'aa(hig.Red.light-high, 24)', 'hig.Red.dark-high'],
+  'color-danger-container': ['tint(hig.Red.light, #ffffff, 14)', 'tint(hig.Red.dark, #1c1c1e, 26)'],
+  'color-on-danger-container': ['aa(hig.Red.light-high, 24)'],
+  'color-success': ['aa(hig.Green.light-high, 12)', 'hig.Green.dark', 'aa(hig.Green.light-high, 24)', 'hig.Green.dark-high'],
+  'color-success-container': ['tint(hig.Green.light, #ffffff, 16)', 'tint(hig.Green.dark, #1c1c1e, 24)'],
+  'color-on-success-container': ['aa(hig.Green.light-high, 24)'],
+  'color-warning': ['aa(hig.Orange.light-high, 12)', 'hig.Orange.dark', 'aa(hig.Orange.light-high, 24)', 'hig.Orange.dark-high'],
+  'color-warning-container': ['tint(hig.Orange.light, #ffffff, 16)', 'tint(hig.Orange.dark, #1c1c1e, 24)'],
+  'color-on-warning-container': ['aa(hig.Orange.light-high, 24)'],
+  'color-info': ['aa(hig.Teal.light-high, 12)', 'hig.Teal.dark', 'aa(hig.Teal.light-high, 24)', 'hig.Teal.dark-high'],
+  'color-info-container': ['tint(hig.Teal.light, #ffffff, 16)', 'tint(hig.Teal.dark, #1c1c1e, 24)'],
+  'color-on-info-container': ['aa(hig.Teal.light-high, 24)'],
   'color-surface': ['wk.-apple-system-background', 'wk.-apple-system-background'],
   'color-surface-lowest': ['wk.-apple-system-background', 'wk.-apple-system-background'],
   'color-background': ['wk.-apple-system-background', 'wk.-apple-system-background'],
@@ -308,16 +339,52 @@ const APPLE_COLOURS = {
   // AA light: Increased contrast systemGray; high contrast: dark systemGray3.
   'color-secondary': ['gray.systemGray.light-high', 'gray.systemGray', 'gray.systemGray3.dark', 'gray.systemGray.dark-high'],
   'color-border': ['gray.systemGray', 'gray.systemGray', 'gray.systemGray.light-high', 'gray.systemGray.dark-high'],
-  // AA: dark systemGray2 in light mode; dark mode is checked below.
-  'color-text-muted': ['gray.systemGray2.dark', undefined, 'gray.systemGray3.dark', 'gray.systemGray.dark-high'],
+  // Hairlines: the separator over the grouped cell it divides.
+  'color-border-subtle': [
+    'over(wk.-apple-system-separator, wk.-apple-system-secondary-grouped-background)',
+    'over(wk.-apple-system-separator, wk.-apple-system-secondary-grouped-background)',
+    'gray.systemGray.light', 'gray.systemGray.dark',
+  ],
+  // AA: dark systemGray2 in light mode; dark secondaryLabel over
+  // secondarySystemBackground in dark mode.
+  'color-text-muted': ['gray.systemGray2.dark', 'over(wk.-apple-system-secondary-label, wk.-apple-system-secondary-background)', 'gray.systemGray3.dark', 'gray.systemGray.dark-high'],
   'color-control-thumb': [undefined, 'gray.systemGray2'],
 };
 
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 // An rgba() over an opaque #rrggbb, to the nearest 8-bit channel.
-function over(rgba, hex) {
+function over(rgba, base) {
   const [r, g, b, a] = rgba.match(/[\d.]+/g).map(Number);
-  const bg = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `#${[r, g, b].map((c, i) => Math.round(c * a + bg[i] * (1 - a)).toString(16).padStart(2, '0')).join('')}`;
+  return hex([r, g, b].map((c, i) => c * a + rgb(base)[i] * (1 - a)));
+}
+// A CSS colour as 0-255 channels: #rrggbb, or rgb() in percentages (Sass's
+// color.mix output).
+function channels(css) {
+  const s = String(css).trim();
+  if (s.startsWith('#')) return rgb(s);
+  const m = s.match(/^rgb\(([\d.]+)%,\s*([\d.]+)%,\s*([\d.]+)%\)$/);
+  return m ? m.slice(1).map((v) => (parseFloat(v) * 255) / 100) : null;
+}
+
+// SpringSolver::solve() (WebKit, Source/WebCore/platform/graphics/
+// SpringSolver.h), sampled as the theme samples its springs: 20 equal steps
+// over the duration, four decimals, closed at 1.
+function springLinear({ mass, stiffness, damping, initialVelocity }, seconds, steps = 20) {
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  const solve = (t) => {
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const B = (zeta * w0 - initialVelocity) / wd;
+      return 1 - Math.exp(-t * zeta * w0) * (Math.cos(wd * t) + B * Math.sin(wd * t));
+    }
+    return 1 - (1 + (w0 - initialVelocity) * t) * Math.exp(-t * w0);
+  };
+  const xs = ['0'];
+  for (let i = 1; i < steps; i++) xs.push(String(Math.round(solve((i / steps) * seconds) * 10000) / 10000));
+  xs.push('1');
+  return `linear(${xs.join(', ')})`;
 }
 
 function apple() {
@@ -333,10 +400,29 @@ function apple() {
     return hc ? high[base].get(role) ?? get(role, base) : get(role, base);
   };
   const wk = fx['webkit-system-colors'].colors;
+  const hig = fx['hig-system-colors'].colors;
   const grays = fx['hig-system-grays'].colors;
+  // A source (see APPLE_COLOURS) for a scheme, as #rrggbb (or the fixture's
+  // rgba() for a translucent WebKit colour); undefined if the fixture has none.
   const value = (src, scheme) => {
+    let m = /^aa\((.+), (\d+)\)$/.exec(src);
+    if (m) {
+      const c = value(m[1], scheme);
+      return c && hex(rgb(c).map((v) => v * (1 - m[2] / 100)));
+    }
+    m = /^tint\((.+), (#[0-9a-f]{6}), (\d+)\)$/.exec(src);
+    if (m) {
+      const c = value(m[1], scheme);
+      return c && hex(rgb(c).map((v, i) => (v * m[3] + rgb(m[2])[i] * (100 - m[3])) / 100));
+    }
+    m = /^over\((.+), (.+)\)$/.exec(src);
+    if (m) {
+      const [top, base] = [value(m[1], scheme), value(m[2], scheme)];
+      return top && base && over(top, base);
+    }
     const [kind, name, column] = src.split('.');
     if (kind === 'wk') return wk[name] && wk[name][scheme.split('-')[0]];
+    if (kind === 'hig') return hig[name] && hig[name][column || scheme];
     return grays[name] && grays[name][column || scheme];
   };
   let n = 0;
@@ -344,15 +430,32 @@ function apple() {
   for (const [role, srcs] of Object.entries(APPLE_COLOURS)) {
     srcs.forEach((src, i) => {
       if (!src) return;
-      check(failures, `apple ${role} ${schemes[i]} (${src})`, at(role, schemes[i]), value(src, schemes[i]));
+      const label = `apple ${role} ${schemes[i]} (${src})`;
+      const got = at(role, schemes[i]);
+      const want = value(src, schemes[i]);
+      if (src.startsWith('tint(')) {
+        // Sass's color.mix() emits fractional channels: compare to the 8-bit step.
+        const [g, w] = [channels(got), want && rgb(want)];
+        if (got === undefined) failures.push(`${label}: not emitted`);
+        else if (!w) failures.push(`${label}: the source names no such colour`);
+        else if (!g || g.some((v, j) => Math.abs(v - w[j]) > 0.5)) failures.push(`${label}: emits ${got}, the source gives ${want}`);
+      } else check(failures, label, got, want);
       n++;
     });
   }
-  // Dark muted text (AA): dark secondaryLabel composited over
-  // secondarySystemBackground.
-  const label2 = wk['-apple-system-secondary-label'].dark;
-  check(failures, 'apple color-text-muted dark (secondary-label over secondary-background)', get('color-text-muted', 'dark'), over(label2, wk['-apple-system-secondary-background'].dark));
-  n++;
+  // WebKit's current iOS system colours are the HIG's Default columns.
+  for (const [name, wkName] of [['Blue', 'blue'], ['Green', 'green'], ['Indigo', 'indigo'], ['Orange', 'orange'], ['Red', 'red'], ['Teal', 'teal']]) {
+    for (const scheme of ['light', 'dark']) {
+      check(failures, `apple fixture: HIG ${name} ${scheme} vs WebKit -apple-system-${wkName}`, wk[`-apple-system-${wkName}`][scheme], hig[name] && hig[name][scheme]);
+      n++;
+    }
+  }
+
+  // The switch thumb: WebKit's spring, over WebKit's duration.
+  const sw = fx['webkit-switch-motion'];
+  check(failures, `apple motion-switch-easing (${sw.spring.file} thumbMoveSpring)`, get('motion-switch-easing', 'light'), springLinear(sw.spring, sw.duration.seconds));
+  check(failures, `apple motion-switch-duration (${sw.duration.file} ${sw.duration.symbol})`, get('motion-switch-duration', 'light'), `${Math.round(sw.duration.seconds * 1000)}ms`);
+  n += 2;
 
   // Component metrics: the token's fallback at the point of use, in px.
   const fallback = (token) => { const m = css.match(new RegExp(`var\\(--ui-${token}, ([^)]+)\\)`)); return m && m[1]; };

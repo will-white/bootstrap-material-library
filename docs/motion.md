@@ -62,8 +62,11 @@ below is an exception in the table at the end.
 
 Apple routes its small and frequent surfaces -- tooltips, menus and
 popovers, the FAB menu and the radio dot -- to a quicker spring: 264ms in
-(response 0.25) and 211ms out (response 0.2). The switch handle and the
-segmented control's thumb move on the same 264ms spring in both directions.
+(response 0.25) and 211ms out (response 0.2). The segmented control's thumb
+moves on the same 264ms spring in both directions. The switch thumb moves,
+both ways, on Apple's own spring for it: the one WebKit draws iOS switches
+with, "chosen for consistency with UIKit" -- response 0.3s at a damping
+ratio of 0.75, a 2.8% overshoot -- over WebKit's 488ms (an exception below).
 
 Apple's spring is the closed form of a damping-1.0 spring, x(t) = 1 - (1 +
 wt) e^-wt, sampled into `linear()` and cut at 99% settled, from
@@ -198,6 +201,7 @@ official source. "It looked better" is not a source.
 | 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
 | 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
 | 7 | apple | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | HIG, Navigation bars: a large title collapses into the standard 44pt bar as the content scrolls (developer.apple.com/design/human-interface-guidelines/navigation-bars). Same reason as Neutral's row: the bar gives its height back to the content, which a transform cannot do. Scroll-linked and off under reduced motion. |
+| Values | apple | Switch thumb (`.{p}-switch`, Bootstrap `.form-switch`) | (easing; not a suite key) | WebKit at `c2fa37280cb5`: `Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm` `renderThemePaintSwitchThumb` moves the iOS switch thumb on `SpringSolver(1.0, 438.649, 31.416, 0.0)`, "Values chosen for consistency with UIKit" (response 0.3s, damping ratio 0.75), over `RenderThemeIOS.h` `switchAnimationVisuallyOnDuration()` 0.488s. apple-design defaults to damping 1.0 and keeps bounce for gestures with momentum, and the skills keep UI motion under 300ms; Apple's own spring overshoots 2.8% (0.6px of the 20px travel) and runs 488ms (within 1% of rest by 315ms), and is kept. Reduced motion drops the travel and keeps the colour change. |
 | 4 | bootstrap | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Bootstrap 5.3 `$form-floating-label-transform: scale(.85) translateY(-.5rem) translateX(.15rem)` (scss/_variables.scss); the label is on screen throughout and shrinks to sit above the value, not an entrance. |
 | 4 | bootstrap | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | bootstrap | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above (Bootstrap's own component). |
