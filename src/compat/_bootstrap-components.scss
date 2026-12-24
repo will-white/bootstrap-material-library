@@ -2144,6 +2144,10 @@ $-themes: (
       inline-size: 100%;
       margin-inline-end: -100%;
       backface-visibility: hidden;
+      // The slides travel along the inline axis: the next one enters from
+      // the inline end (the right in ltr, the left in rtl, as
+      // bootstrap.rtl.css has it).
+      @include m.inline-sign;
       @include m.motion((transform) "move" "bs-carousel");
 
       > img {
@@ -2160,12 +2164,12 @@ $-themes: (
 
     .carousel-item-next:not(.carousel-item-start),
     .active.carousel-item-end {
-      transform: translateX(100%);
+      transform: translateX(calc(100% * #{m.$inline-sign}));
     }
 
     .carousel-item-prev:not(.carousel-item-end),
     .active.carousel-item-start {
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% * #{m.$inline-sign}));
     }
 
     .carousel-fade {
@@ -2215,12 +2219,22 @@ $-themes: (
       @include m.chevron-icon(#{t.role("chevron-size")}, #{t.role("stroke-heavy")});
     }
 
+    // Each chevron points outward, toward its own edge: the previous one to
+    // the inline start, so the pair swaps in rtl.
     .carousel-control-prev-icon {
       rotate: 135deg;
+
+      &:dir(rtl) {
+        rotate: -45deg;
+      }
     }
 
     .carousel-control-next-icon {
       rotate: -45deg;
+
+      &:dir(rtl) {
+        rotate: 135deg;
+      }
     }
 
     .carousel-indicators {

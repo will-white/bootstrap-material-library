@@ -114,7 +114,10 @@ $tokens: (
 @mixin anchored {
   position: absolute;
   inset-block-end: calc(100% + #{t.role("space-1")});
-  inset-inline-start: 50%;
+  // Centred on the trigger from its physical left: translate is physical, so
+  // a logical inset would push it a full width off the trigger in rtl (and
+  // the hidden tooltip past the page's edge).
+  left: 50%;
   translate: -50%;
   z-index: #{t.role("z-tooltip")};
   opacity: #{t.role("opacity-hidden")};

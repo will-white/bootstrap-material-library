@@ -53,6 +53,7 @@
 //       <button class="m3-date-picker__menu" type="button"
 //               aria-haspopup="menu" aria-expanded="false">August 2026</button>
 //       <span class="m3-date-picker__arrows">
+//         <!-- arrows drawn for ltr (previous points left): mirrored in rtl -->
 //         <button class="m3-icon-btn" type="button" aria-label="Previous month">
 //           <svg viewBox="0 0 24 24">...</svg>
 //         </button>
@@ -282,12 +283,19 @@ $tokens: (
   }
 }
 
-// Wrapper for the previous/next icon buttons.
+// Wrapper for the previous/next icon buttons. Their arrows point to the
+// inline start and end, so an arrow drawn for ltr is mirrored in rtl.
 @mixin arrows {
   @include m.own-box;
   display: inline-flex;
   align-items: center;
   flex: none;
+}
+
+@mixin arrow {
+  &:dir(rtl) {
+    scale: -1 1;
+  }
 }
 
 // --- calendar grid -----------------------------------------------------------
@@ -576,6 +584,10 @@ $tokens: (
 
   .#{$p}-date-picker__arrows {
     @include arrows;
+  }
+
+  .#{$p}-date-picker__arrows > * > :is(svg, .#{$p}-icon) {
+    @include arrow;
   }
 
   .#{$p}-date-picker__grid {

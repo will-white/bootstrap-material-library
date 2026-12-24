@@ -1074,6 +1074,15 @@ Rounded"`.
   face when the font is guaranteed.
 - **Color.** An icon has no color of its own; it is the `currentColor` of
   the control around it.
+- **Direction.** A symbol is drawn one way and keeps it in right-to-left
+  text. Mark a directional one -- back and forward arrows, a chevron that
+  leads on, undo and redo -- with `.m3-icon--mirror`, and it is flipped on
+  the inline axis under `:dir(rtl)` (Material's bidirectionality guidance:
+  icons that show direction mirror, icons that depict a real object do
+  not). The modifier works on an inline `<svg>` too:
+  `<span class="m3-icon m3-icon--mirror">arrow_back</span>`. The date
+  picker's previous/next arrows are mirrored by the component; a list's
+  trailing chevron and a top app bar's back button are yours to mark.
 
 ---
 
@@ -1435,7 +1444,7 @@ for them in the spec.
 | Menus | `.m3-menu` on `[popover]` + `__shortcut`, `__item--submenu`, `--submenu` | positioning via Popover API; hidden gracefully without it; a cascading submenu is a nested popover, and you pair it with its parent through an anchor name |
 | Sliders | `.m3-slider` on `input[type="range"]` (current M3 spec: 16px track, bar handle, stop indicator) + `--ticks`, `--centered`; `.m3-slider-field` with `__label`, `--range`, `--vertical` | active-track fill is CSS-only in both engines; the value label's text and the percentage that places it are yours (see below) |
 | Date/time inputs | `.m3-datetime` on native date/time inputs | the native popup calendar/clock is the browser's |
-| Date picker | `.m3-date-picker` (docked; `--modal` inside `.m3-dialog`; `--range`) with `__nav`, `__grid`, `__day` states (`--today`, `[aria-selected]`, `--outside`, `:disabled`, range start/end), and `__years` / `__year` for the year-selection view | the calendar surface only: month navigation, selection and which view is showing are your script's or a form's |
+| Date picker | `.m3-date-picker` (docked; `--modal` inside `.m3-dialog`; `--range`) with `__nav` (its `__arrows` mirror in rtl), `__grid`, `__day` states (`--today`, `[aria-selected]`, `--outside`, `:disabled`, range start/end), and `__years` / `__year` for the year-selection view | the calendar surface only: month navigation, selection and which view is showing are your script's or a form's |
 | Time picker | `.m3-time-picker` (input and dial modes; `--modal`) with hour/minute fields, the AM/PM selector, and `__dial` / `__dial-number` / `__dial-hand` | the dial is twelve real radios on a circle, so it is click-to-select: M3's drag needs pointer tracking, not styling |
 | Text fields | `.m3-field` filled/outlined, floating label, supporting text, leading/trailing icon, prefix/suffix, character counter | the counter's number is your script's; an affix's width is a token (see below) |
 | Search | `.m3-search` (+ `[popover]`/focus panel), `__leading`, `__trailing` | -- |

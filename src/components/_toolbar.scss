@@ -327,7 +327,9 @@ $tokens: (
 @mixin fixed {
   position: fixed;
   inset-block-end: var(--_offset);
-  inset-inline-start: 50%;
+  // Physical left with the physical translate: centred in either direction
+  // (a logical inset would set it a full width off centre in rtl).
+  left: 50%;
   translate: -50% 0;
   z-index: #{t.role("z-raised")};
 }
@@ -657,7 +659,8 @@ $tokens: (
             #{v("toolbar-dense-icon-size")}
         ) / 2
     );
-    inset-inline-start: 50%;
+    // Centred under the icon in either direction (see fixed).
+    left: 50%;
     translate: -50% 0;
     inline-size: calc(#{v("toolbar-dense-icon-size")} - #{t.role("space-1")});
     block-size: #{v("toolbar-dense-swatch-height")};

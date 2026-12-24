@@ -1,7 +1,8 @@
 // Layout overflow: no component pushes the page sideways or spills out of
 // the box it is placed in, in any theme, on a phone, a tablet or a desktop.
 //
-// Renders, for every built theme at 320, 768 and 1200px wide:
+// Renders, for every built theme at 320, 768 and 1200px wide, left to right
+// and again right to left (dir="rtl" on the root):
 //   - demo/index.html, rewritten for the theme's prefix;
 //   - the component sections of demo/catalog.html laid out as the theme demo
 //     (demo/themes.html) lays them out, one page per section;
@@ -148,11 +149,14 @@ async function check(browser, theme, port) {
     const page = await context.newPage();
     try {
       for (const id of pages(theme)) {
-        await page.goto(`http://127.0.0.1:${port}/${id}.html`, { waitUntil: 'load' });
-        await settle(page);
-        const found = await page.evaluate(`(${inspect})(${JSON.stringify(theme.prefix)})`);
-        const label = id === 'index' ? 'demo/index.html' : id === 'catalog' ? 'demo/catalog.html' : `theme demo #${id}`;
-        for (const f of [...new Set(found)]) failures.push(`${theme.name} ${width}px ${label}: ${f}`);
+        for (const dir of ['ltr', 'rtl']) {
+          await page.goto(`http://127.0.0.1:${port}/${id}.html`, { waitUntil: 'load' });
+          if (dir === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+          await settle(page);
+          const found = await page.evaluate(`(${inspect})(${JSON.stringify(theme.prefix)})`);
+          const label = id === 'index' ? 'demo/index.html' : id === 'catalog' ? 'demo/catalog.html' : `theme demo #${id}`;
+          for (const f of [...new Set(found)]) failures.push(`${theme.name} ${width}px ${dir} ${label}: ${f}`);
+        }
       }
     } finally {
       await context.close();
@@ -173,7 +177,7 @@ async function run(names = []) {
       try {
         const found = await check(browser, theme, server.port);
         failures.push(...found);
-        console.log(`[overflow] ${theme.name}: ${found.length ? `${found.length} overflow(s)` : `no overflow at ${WIDTHS.join(', ')}px`}`);
+        console.log(`[overflow] ${theme.name}: ${found.length ? `${found.length} overflow(s)` : `no overflow at ${WIDTHS.join(', ')}px, ltr and rtl`}`);
       } finally {
         server.close();
       }

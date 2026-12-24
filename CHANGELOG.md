@@ -4,6 +4,54 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- `.m3-icon--mirror` (`.ui-icon--mirror` in the other themes): a directional
+  icon -- back and forward arrows, a chevron that leads on, undo and redo --
+  is flipped on the inline axis under `:dir(rtl)`, as Material's
+  bidirectionality guidance asks. Works on an `.m3-icon` or an inline
+  `<svg>`. The catalog and demo mark their back, forward, undo/redo and
+  trailing-chevron icons with it.
+- `test/anatomy.js`, in ltr and rtl: tooltips are centred on their anchor,
+  `--fixed` snackbars and toolbars on the viewport, the dense toolbar's
+  swatch bar under its icon; badges (and Bootstrap's
+  `.start-100.translate-middle`) overhang the anchor's inline-end corner; a
+  `size="3"` list box is three rows tall and a bare `multiple` four;
+  `--mirror` icons and the date picker's arrows mirror only in rtl;
+  Bootstrap's carousel chevrons point outward and its next slide waits at
+  the inline end.
+- `test/overflow.js` renders every page again with `dir="rtl"` on the root.
+
+### Fixed
+
+- Right to left: a tooltip in a tooltip anchor sat one full tooltip width
+  off its trigger, and a hidden rich tooltip made the page scroll sideways;
+  `--fixed` snackbars and toolbars and the dense toolbar's swatch bar were
+  off centre. They paired a logical `inset-inline-start: 50%` with a
+  physical `translate: -50%`; they are now centred from the physical
+  `left: 50%`, which holds in either direction.
+- Right to left: a badge in a badge anchor sat over the icon instead of the
+  inline-end corner, and Bootstrap's `.translate-middle` / `-x` did not
+  turn with direction; both now translate by +50% inline under `:dir(rtl)`,
+  as `bootstrap.rtl.css` does.
+- Right to left: Bootstrap's carousel chevrons pointed inward and the next
+  slide still entered from the right; the chevrons swap and the slides
+  travel along the inline axis (next enters from the inline end), as
+  `bootstrap.rtl.css` has them. Same duration and easing.
+- The date picker's previous/next arrows pointed inward in right to left;
+  the component now mirrors an `svg` or `.m3-icon` inside its `__arrows`
+  buttons.
+- Chromium: a list box (`<select size="3">`, `select[multiple]`) ignored
+  `size` and grew to every option under `appearance: base-select`. List
+  boxes are no longer given base-select (drop-down selects still are); their
+  options keep the menu-item look, the box keeps `size`'s rows and scrolls
+  the rest.
+- `test/motion.js` reads a scale factor's magnitude for rule 4, so a
+  full-size reflection (`scale: -1 1`, a mirrored icon) is not reported as a
+  growth from below 0.9; `scale(0)`, `-0.5` and the like still are.
+
 ## 1.2.0
 
 ### Added

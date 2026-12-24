@@ -19,6 +19,8 @@
 //     <h1 class="m3-top-app-bar__title">Page title</h1>
 //     <button class="m3-icon-btn" aria-label="Search">...</button>
 //   </header>
+// A back button's arrow points to the inline start: mark it to mirror in
+// rtl, <span class="m3-icon m3-icon--mirror">arrow_back</span>.
 //
 // Medium/large drop the title onto its own bottom row (flex-wrap + order);
 // the bar/title mixins are reused by the Bootstrap compat layer for

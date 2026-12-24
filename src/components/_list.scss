@@ -43,6 +43,8 @@
 // square corners, <img> or <video>). Trailing: plain text, __trailing--meta
 // (label-small text aligned to the headline's baseline), or a control
 // (.m3-checkbox / .m3-radio / .m3-switch), which is vertically centered.
+// A trailing chevron that leads on points to the inline end, so mark it to
+// mirror in rtl: <span class="m3-icon m3-icon--mirror">chevron_right</span>.
 // Arbitrary consumer content goes in .m3-list-item__slot (donut boundary).
 //
 // ANATOMY (t.anatomy; the theme picks, the base draws)

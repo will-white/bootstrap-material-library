@@ -28,7 +28,8 @@
 // Customizable select: where appearance: base-select is supported the
 // picker itself is styled as an M3 menu (::picker(select), option) with the
 // menu entry animation; elsewhere the native picker is untouched, so the
-// control degrades to the styled-native select above.
+// control degrades to the styled-native select above. A list box (multiple,
+// size > 1) stays native everywhere, so it honours size.
 // ============================================================================
 
 @use "../config" as c;
@@ -106,10 +107,13 @@ $tokens: (
 
   @include base-select;
 
-  // List boxes: no chevron, natural height, breathing room around options.
+  // List boxes: no chevron, the height of the rows size asks for (the UA's),
+  // breathing room around options. The box scrolls its options (Chromium
+  // paints the ones past the last row outside it otherwise).
   &[multiple],
   &[size]:not([size="1"]) {
     block-size: auto;
+    overflow-y: auto;
     padding-block: #{t.role("space-2")};
     background-image: none;
     padding-inline-end: #{t.role("space-4")};
@@ -127,7 +131,11 @@ $tokens: (
 // would drop the whole rule.
 @mixin base-select {
   @supports (appearance: base-select) {
-    &,
+    // Drop-down selects only: under base-select Chromium lays a list box
+    // (multiple, or size above 1) out with every option and ignores size,
+    // so a list box stays native. Its options still take the menu-item
+    // look below, and the native box keeps size's rows of them.
+    &:not([multiple], [size]:not([size="1"])),
     &::picker(select) {
       appearance: base-select;
     }

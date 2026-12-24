@@ -104,14 +104,16 @@ async function collect(page) {
 
 // The smallest literal scale factor in a value or keyframes block when it is
 // below 0.9 (rule 4: start at 0.9 or more), else null. Reads scale(), scaleX/Y()
-// and the scale property; percentages count as factors.
+// and the scale property; percentages count as factors. A factor's size is
+// its magnitude: -1 is a full-size reflection (an icon mirrored in rtl), not
+// a growth from nothing, while -0.5 or 0 is still small.
 function smallScale(text) {
   const nums = [];
   const num = (x) => (x.trim().endsWith('%') ? parseFloat(x) / 100 : parseFloat(x));
   for (const m of text.matchAll(/scale[XYZ3d]*\(([^)]*)\)/g)) nums.push(...m[1].split(',').map(num));
   for (const m of text.matchAll(/(?:^|[;{\s])scale:\s*([^;}]*)/g)) nums.push(...m[1].trim().split(/\s+/).map(num));
-  const low = nums.filter((n) => Number.isFinite(n) && n < 0.9);
-  return low.length ? Math.min(...low) : null;
+  const low = nums.filter((n) => Number.isFinite(n) && Math.abs(n) < 0.9);
+  return low.length ? Math.min(...low.map(Math.abs)) : null;
 }
 
 function staticFindings(theme, { rules, keyframes }) {

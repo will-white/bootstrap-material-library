@@ -25,6 +25,15 @@
 //                                       icon buttons 40, large FAB 36)
 //   --m3-icon-fill           0          FILL axis, registered <number>;
 //                                       1 on selected controls
+//
+// Direction: a symbol keeps its drawn direction (the ligature is set ltr).
+// A directional one -- back and forward arrows, a chevron that leads on,
+// undo and redo -- takes .m3-icon--mirror and is flipped on the inline
+// axis in right-to-left text, as Material's bidirectionality guidance
+// asks. The modifier works on an inline <svg> too. Symbols that depict
+// something real (a clock, a checkmark, media play) stay as drawn.
+//   <span class="m3-icon m3-icon--mirror">arrow_back</span>
+// The date picker's previous/next arrows are mirrored by the component.
 // ============================================================================
 
 @use "../config" as c;
@@ -107,9 +116,20 @@ $tokens: (
   --#{c.$prefix}-icon-fill: 1;
 }
 
+// Flipped on the inline axis in right-to-left text (see header).
+@mixin mirror {
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
 @mixin classes {
   .#{c.$prefix}-icon {
     @include base;
+  }
+
+  .#{c.$prefix}-icon--mirror {
+    @include mirror;
   }
 
   .#{c.$prefix}-icon--filled {

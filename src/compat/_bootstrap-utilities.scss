@@ -351,11 +351,21 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
       inset-inline-end: $v;
     }
   }
+  // Centred on a logical .start-* / .end-* inset: the physical translate
+  // turns with direction, as bootstrap.rtl.css does.
   .translate-middle {
     translate: -50% -50%;
+
+    &:dir(rtl) {
+      translate: 50% -50%;
+    }
   }
   .translate-middle-x {
     translate: -50% 0;
+
+    &:dir(rtl) {
+      translate: 50% 0;
+    }
   }
   .translate-middle-y {
     translate: 0 -50%;

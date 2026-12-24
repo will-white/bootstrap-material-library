@@ -22,6 +22,18 @@
 //              and its pin on the face's centre, in ltr and rtl (the face
 //              does not mirror)
 //   time field the hour and minute boxes are wide enough for their digits
+//   centred    a tooltip is centred on its anchor, a --fixed snackbar and a
+//              --fixed toolbar on the viewport, the dense toolbar's swatch
+//              bar under its icon, in ltr and rtl
+//   badge      a badge in a badge anchor, and Bootstrap's
+//              .start-100.translate-middle badge, overhang the anchor's
+//              inline-end corner, in ltr and rtl
+//   listbox    a list box (size="3", multiple) shows the rows it asks for,
+//              not every option
+//   mirror     .<p>-icon--mirror, and the date picker's previous/next
+//              arrows, are mirrored in rtl and not in ltr; Bootstrap's
+//              carousel chevrons point outward and its next slide enters
+//              from the inline end
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
 
@@ -46,6 +58,112 @@ ${[10, 2].map((h) => `<div class="${p}-time-picker__dial" data-dial="${h} ${dir}
 <div class="${p}-time-picker__fields">${['00', '30', '59'].map((v) => `<label class="${p}-time-picker__field"><input class="${p}-time-picker__input" data-time="${v} ${dir}" value="${v}" aria-label="Minute"><span class="${p}-time-picker__hint">Minute</span></label>`).join('')}</div>
 </div>`).join('')}
 </body></html>`;
+}
+
+// Direction-dependent geometry, one copy per direction (centred, badge,
+// listbox, mirror in the header).
+function dirPage(p) {
+  const opts = Array.from({ length: 12 }, (_, i) => `<option>Item ${i}</option>`).join('');
+  const block = (dir) => `<section dir="${dir}" data-dir="${dir}" style="margin:16px 0;padding-block-start:200px;padding-inline:240px">
+<span class="${p}-tooltip-anchor" data-tip="plain ${dir}"><button class="${p}-icon-btn" type="button" aria-label="Undo">U</button><span class="${p}-tooltip" role="tooltip">Undo the last change</span></span>
+<span class="${p}-tooltip-anchor" data-tip="rich ${dir}" style="margin-inline-start:120px"><button class="${p}-btn" type="button">Rich</button><span class="${p}-tooltip ${p}-tooltip--rich" role="tooltip"><span class="${p}-tooltip__title">Title</span>A rich tooltip with a longer supporting line of text</span></span>
+<div class="${p}-snackbar ${p}-snackbar--fixed" data-fixed="snackbar ${dir}" style="inset-block-end:${dir === 'rtl' ? 120 : 200}px">Saved to drafts</div>
+<div class="${p}-toolbar ${p}-toolbar--fixed" data-fixed="toolbar ${dir}" style="--_offset:${dir === 'rtl' ? 280 : 360}px"><button class="${p}-icon-btn" type="button" aria-label="A">A</button><button class="${p}-icon-btn" type="button" aria-label="B">B</button></div>
+<div class="${p}-toolbar ${p}-toolbar--dense"><button class="${p}-icon-btn ${p}-toolbar__swatch" type="button" data-swatch="${dir}" aria-label="Text color"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect width="24" height="24" fill="currentColor"/></svg></button></div>
+<span class="${p}-badge-anchor" data-badge="anchor ${dir}" style="margin:16px"><button class="${p}-icon-btn" type="button" aria-label="Inbox">I</button><span class="${p}-badge">3</span></span>
+<button type="button" class="btn position-relative" data-badge="bootstrap ${dir}" style="margin:16px">Inbox<span class="position-absolute top-0 start-100 translate-middle badge">9</span></button>
+<select class="${p}-select" size="3" data-listbox="3 ${p}-select ${dir}">${opts}</select>
+<select class="form-select" size="3" data-listbox="3 form-select ${dir}">${opts}</select>
+<select class="${p}-select" multiple data-listbox="4 multiple ${dir}">${opts}</select>
+<span class="${p}-icon ${p}-icon--mirror" data-mirror="icon ${dir}">arrow_back</span>
+<svg class="${p}-icon--mirror" data-mirror="svg ${dir}" viewBox="0 0 24 24" width="24" height="24"><path d="M4 12 12 4v16z"/></svg>
+<span class="${p}-icon" data-plain="icon ${dir}">search</span>
+<div class="${p}-date-picker"><div class="${p}-date-picker__nav"><span class="${p}-date-picker__arrows"><button class="${p}-icon-btn" type="button" aria-label="Previous month"><svg data-mirror="date-picker previous ${dir}" viewBox="0 0 24 24" width="24" height="24"><path d="M15 6 9 12l6 6z"/></svg></button><button class="${p}-icon-btn" type="button" aria-label="Next month"><span class="${p}-icon" data-mirror="date-picker next ${dir}">chevron_right</span></button></span></div></div>
+<div class="carousel slide" style="width:300px"><div class="carousel-inner"><div class="carousel-item active">A</div><div class="carousel-item carousel-item-next" data-slide="next ${dir}">B</div><div class="carousel-item carousel-item-prev" data-slide="prev ${dir}">C</div></div>
+<button class="carousel-control-prev" type="button"><span class="carousel-control-prev-icon" data-chev="prev ${dir}"></span></button><button class="carousel-control-next" type="button"><span class="carousel-control-next-icon" data-chev="next ${dir}"></span></button></div>
+</section>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/t.css"></head><body style="margin:24px">${block('ltr')}${block('rtl')}</body></html>`;
+}
+
+async function dirChecks(pg) {
+  return pg.evaluate(() => {
+    const f = [];
+    const mid = (r) => r.left + r.width / 2;
+    for (const a of document.querySelectorAll('[data-tip]')) {
+      const t = a.querySelector('[role="tooltip"]').getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      if (Math.abs(mid(t) - mid(r)) > 1) f.push(`tooltip ${a.dataset.tip}: centre ${(mid(t) - mid(r)).toFixed(1)}px off its anchor's`);
+    }
+    if (document.documentElement.scrollWidth > document.documentElement.clientWidth) f.push(`page scrolls sideways: ${document.documentElement.scrollWidth}px wide in a ${document.documentElement.clientWidth}px viewport`);
+    const vw = document.documentElement.clientWidth;
+    for (const e of document.querySelectorAll('[data-fixed]')) {
+      const r = e.getBoundingClientRect();
+      if (Math.abs(mid(r) - vw / 2) > 1) f.push(`${e.dataset.fixed} --fixed: centre ${(mid(r) - vw / 2).toFixed(1)}px off the viewport's`);
+    }
+    for (const b of document.querySelectorAll('[data-swatch]')) {
+      const cs = getComputedStyle(b, '::before');
+      if (cs.content === 'none' || cs.display === 'none') continue;
+      // The bar's box: its inset from the button's left edge plus its translate.
+      const w = parseFloat(cs.width);
+      const [tx = '0'] = cs.translate === 'none' ? [] : cs.translate.split(' ');
+      const shift = tx.endsWith('%') ? (parseFloat(tx) / 100) * w : parseFloat(tx);
+      const left = parseFloat(cs.left) + shift;
+      const icon = b.querySelector('svg').getBoundingClientRect();
+      const br = b.getBoundingClientRect();
+      const barMid = br.left + b.clientLeft + left + w / 2;
+      if (Math.abs(barMid - mid(icon)) > 1) f.push(`toolbar swatch ${b.dataset.swatch}: bar centre ${(barMid - mid(icon)).toFixed(1)}px off its icon's`);
+    }
+    for (const a of document.querySelectorAll('[data-badge]')) {
+      const r = a.getBoundingClientRect();
+      const b = a.querySelector('.badge, [class$="-badge"]').getBoundingClientRect();
+      const rtl = a.dataset.badge.endsWith('rtl');
+      const edge = rtl ? r.left : r.right;
+      if (!(b.left < edge - 0.5 && b.right > edge + 0.5 && b.top < r.top)) f.push(`badge ${a.dataset.badge}: ${Math.round(b.left - r.left)}..${Math.round(b.right - r.left)}px across a ${Math.round(r.width)}px anchor, top ${Math.round(b.top - r.top)}px: not over its inline-end corner`);
+    }
+    for (const s of document.querySelectorAll('[data-listbox]')) {
+      const rows = +s.dataset.listbox.split(' ')[0];
+      const o = s.options[0].getBoundingClientRect().height;
+      const cs = getComputedStyle(s);
+      const inner = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const shown = o ? inner / o : NaN;
+      if (!(Math.abs(shown - rows) < 0.75)) f.push(`listbox ${s.dataset.listbox}: ${Math.round(s.getBoundingClientRect().height)}px tall, ${shown.toFixed(1)} rows of ${o.toFixed(1)}px, asks for ${rows}`);
+    }
+    const flipped = (e) => {
+      const cs = getComputedStyle(e);
+      const sx = cs.scale === 'none' ? 1 : parseFloat(cs.scale.split(' ')[0]);
+      const m = cs.transform === 'none' ? 1 : new DOMMatrix(cs.transform).a;
+      return sx * m < 0;
+    };
+    for (const e of document.querySelectorAll('[data-mirror]')) {
+      const rtl = e.dataset.mirror.endsWith('rtl');
+      if (flipped(e) !== rtl) f.push(`mirror ${e.dataset.mirror}: ${flipped(e) ? 'mirrored' : 'not mirrored'}`);
+    }
+    for (const e of document.querySelectorAll('[data-plain]')) {
+      if (flipped(e)) f.push(`plain ${e.dataset.plain}: mirrored without --mirror`);
+    }
+    // The next slide waits at the inline end (+x in ltr, -x in rtl), the
+    // previous at the inline start.
+    for (const e of document.querySelectorAll('[data-slide]')) {
+      const cs = getComputedStyle(e);
+      if (cs.transform === 'none') continue;
+      const [kind, dir] = e.dataset.slide.split(' ');
+      const x = new DOMMatrix(cs.transform).e;
+      const want = (kind === 'next' ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+      if (Math.sign(x) !== want) f.push(`carousel ${e.dataset.slide} slide waits at x=${Math.round(x)}px, not the inline ${kind === 'next' ? 'end' : 'start'}`);
+    }
+    // A chevron's tip: the drawn corner (bottom-right of its box) turned by
+    // its rotation; the prev chevron points to the inline start.
+    for (const e of document.querySelectorAll('[data-chev]')) {
+      const cs = getComputedStyle(e);
+      if (cs.rotate === 'none') continue;
+      const [kind, dir] = e.dataset.chev.split(' ');
+      const a = (parseFloat(cs.rotate) + 45) * Math.PI / 180;
+      const tipX = Math.cos(a); // the bottom-right corner points along +45deg
+      const want = (kind === 'next' ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+      if (Math.sign(Math.round(tipX * 100)) !== want) f.push(`carousel ${e.dataset.chev} chevron points ${tipX > 0 ? 'right' : 'left'}`);
+    }
+    return f;
+  });
 }
 
 // Does the built theme draw round slider handles? Read from the stylesheet,
@@ -172,7 +290,7 @@ async function run() {
   const b = await launch();
   try {
     for (const theme of themes.built()) {
-      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix) });
+      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix), '/b.html': dirPage(theme.prefix) });
       const pg = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
       try {
         await pg.goto(`http://127.0.0.1:${server.port}/a.html`);
@@ -254,6 +372,14 @@ async function run() {
 
         failures.push(...(await rtlChecks(pg, theme.prefix)).map((f) => `${theme.name}: ${f}`));
 
+        const pb = await b.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce' });
+        try {
+          await pb.goto(`http://127.0.0.1:${server.port}/b.html`);
+          failures.push(...(await dirChecks(pb)).map((f) => `${theme.name}: ${f}`));
+        } finally {
+          await pb.close();
+        }
+
         // Round handle: the box corner just outside the circle must not be
         // painted like the handle's centre.
         if (roundHandle(theme)) {
@@ -293,7 +419,7 @@ async function run() {
   } finally {
     await b.close();
   }
-  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, select chevrons, dial hands and time fields line up (ltr and rtl): ok`);
+  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, select chevrons, dial hands, time fields, centred tooltips and bars, badges, list boxes and mirrored icons line up (ltr and rtl): ok`);
   return failures;
 }
 

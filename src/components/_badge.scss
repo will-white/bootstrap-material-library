@@ -96,7 +96,13 @@ $tokens: (
     position: absolute;
     inset-block-start: #{t.role("space-none")};
     inset-inline-end: #{t.role("space-none")};
+    // Half over the corner: translate is physical, so it turns with
+    // direction to stay on the inline end.
     translate: 50% -50%;
+
+    &:dir(rtl) {
+      translate: -50% -50%;
+    }
   }
 }
 
