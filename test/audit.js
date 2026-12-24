@@ -88,6 +88,14 @@ async function snapshot(browser, url) {
         __editable: tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|color|submit|button|reset|image|hidden)$/.test(el.type)),
         __util: !!el.closest('#utils'),
         __list: /^(ul|ol|li)$/.test(tag),
+        // Inside a .text-bg-* element: stock's utility forces its colour with
+        // !important, which beats every layer, so text that inherits it is
+        // the same known residual as the utility's own colour (KNOWN_RE).
+        __inKnown: !!el.parentElement?.closest('[class*="text-bg-"]'),
+        // Inside a responsive offcanvas laid out in the flow (at or above its
+        // breakpoint): Bootstrap makes it a transparent container whose text
+        // follows its surroundings, so its colours are content's.
+        __follows: (() => { const o = el.closest('.offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl'); return !!o && getComputedStyle(o).position === 'static'; })(),
       };
       for (const pseudo of [null, '::before', '::after']) {
         const cs = pseudo ? getComputedStyle(el, pseudo) : cs0;
@@ -124,7 +132,8 @@ function ownership(clean, hostile) {
       if (side && c[`border-${side[1]}-style`] === 'none' && h[`border-${side[1]}-style`] === 'none') continue;
       if (/^margin-/.test(p) && (Math.abs(parseFloat(c[p])) > 50 || Math.abs(parseFloat(h[p])) > 50)) continue;
       if (isKnown && (p === 'color' || p === 'background-color')) { (known[key] ||= []).push(p); continue; }
-      if (FOLLOWS_TEXT_RE.test(key) && (p === 'color' || p === 'background-color')) { (content[key] ||= []).push(p); continue; }
+      if (owner.__inKnown && p === 'color') { (known[key] ||= []).push(p); continue; }
+      if ((FOLLOWS_TEXT_RE.test(key) || owner.__follows) && (p === 'color' || p === 'background-color')) { (content[key] ||= []).push(p); continue; }
       if (!isPseudo && !c.__hasText && TYPO.has(p)) continue;
       if (p === 'caret-color' && !owner.__editable) continue;
       if (p === 'cursor' && !owner.__interactive) continue;

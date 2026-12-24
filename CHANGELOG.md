@@ -23,6 +23,17 @@ All notable changes to m3x. The format follows
   Bootstrap's carousel chevrons point outward and its next slide waits at
   the inline end.
 - `test/overflow.js` renders every page again with `dir="rtl"` on the root.
+- Bootstrap compat: the documented markup that rendered unstyled now lays out
+  as Bootstrap 5.3 does, in each theme's colours and shapes:
+  `.list-group-horizontal(-sm ... -xxl)` and `.list-group-numbered`;
+  `.card-group` (one row from sm) and `.card-img-overlay`; `.text-bg-*` on a
+  `.card` or a `.toast` fills it; `.progress-stacked` segments; `.nav-underline`;
+  `.valid-tooltip` / `.invalid-tooltip`; the responsive `.offcanvas-sm ... -xxl`
+  (a panel below its breakpoint, a static, visible, transparent container from
+  it up); `.table-active` and `.caption-top`; `.table-striped-columns`.
+- `test/anatomy.js` measures Bootstrap's documentation markup (the new
+  `#bs-docs` section of `test/fixtures/sink.html`), in ltr and rtl, wide and
+  narrow.
 
 ### Fixed
 
@@ -53,6 +64,21 @@ All notable changes to m3x. The format follows
 - `test/motion.js` reads a scale factor's magnitude for rule 4, so a
   full-size reflection (`scale: -1 1`, a mirrored icon) is not reported as a
   growth from below 0.9; `scale(0)`, `-0.5` and the like still are.
+- Bootstrap compat: a `.form-floating` control's placeholder is transparent,
+  so it no longer overlaps the resting label (`placeholder="name@example.com"`).
+- Bootstrap compat tables follow Bootstrap's `--bs-table-*` model: a variant
+  (`.table-dark`, `.table-primary` ...) on the table, a `<thead>`, a `<tr>` or
+  a cell paints its cells; striped, active and hover tints lie over the
+  variant's fill in its own content colour, so `.table-dark.table-striped`
+  rows stay dark and readable, and a dark header's labels take its colour.
+  Table row groups and rows are owned like the cells.
+- Bootstrap compat input groups wrap (`.has-validation` feedback takes its own
+  line below the field), a `.form-floating` in one grows to fill the row, and
+  the corners where members meet are square on the floating control.
+- A `.carousel-caption`'s bare headings and text take the caption's colour.
+- A bare `<fieldset>` in a `.row` takes the gutter: the UA fieldset reset moved
+  from the base layer to the reset layer.
+
 
 ## 1.2.0
 

@@ -131,6 +131,66 @@ $-themes: (
 
 // ----------------------------------------------------------------------------
 
+// From a breakpoint's minimum width up (the smallest, 0, applies always).
+@mixin -media-up($width) {
+  @if $width == 0 {
+    @content;
+  } @else {
+    @media (min-width: #{$width}) {
+      @content;
+    }
+  }
+}
+
+// The offcanvas panel: fixed at its edge, hidden and slid out until shown.
+// .offcanvas always; .offcanvas-<bp> below its breakpoint (Bootstrap
+// _offcanvas.scss, media-breakpoint-down).
+@mixin -offcanvas-panel {
+  @include sheet.container;
+  position: fixed;
+  z-index: #{t.role("z-overlay")};
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 100%;
+  visibility: hidden;
+  @include m.inline-sign;
+  // Closed and closing (.hiding): back out to the edge on the exit timing.
+  @include m.motion((translate, visibility) "exit" "bs-offcanvas-exit");
+
+  &.showing,
+  &.show:not(.hiding) {
+    translate: 0 0;
+    visibility: visible;
+    @include m.motion((translate, visibility) "enter" "bs-offcanvas");
+  }
+
+  &.showing,
+  &.hiding,
+  &.show {
+    visibility: visible;
+  }
+
+  // Reduced motion: the panel appears in place, so it fades like the
+  // surface-motion overlays instead of snapping (the travel is dropped by
+  // m.motion's calm set).
+  @media (prefers-reduced-motion: reduce) {
+    opacity: #{t.role("opacity-hidden")};
+
+    &,
+    &.showing,
+    &.show:not(.hiding) {
+      transition-property: opacity, visibility;
+      transition-duration: #{m.duration("color")};
+      transition-timing-function: #{m.easing("color")};
+    }
+
+    &.showing,
+    &.show:not(.hiding) {
+      opacity: #{t.role("opacity-full")};
+    }
+  }
+}
+
 @mixin -navbar-expand {
   flex-wrap: nowrap;
 
@@ -646,6 +706,100 @@ $-themes: (
       margin-inline-start: #{t.role("space-3")};
     }
 
+    // Text over the card's image, filling the card (Bootstrap _card.scss:
+    // absolute, inset 0, the card's padding and inner radius).
+    .card-img-overlay {
+      @include m.own-region;
+      display: block;
+      position: absolute;
+      inset: #{t.role("space-none")};
+      padding: #{card.v("card-padding")};
+      border-radius: inherit;
+    }
+
+    // .text-bg-* on a card fills the card itself (stock's utility is
+    // !important, so it beats the card's own background): the card's
+    // container and content take the pair, its muted text follows the
+    // content colour, and its header and footer tint it as stock's cap does.
+    @each $name, $def in $-themes {
+      .card.text-bg-#{$name} {
+        --_container: var(#{list.nth($def, 1)});
+        --_content: var(#{list.nth($def, 2)});
+        #{t.prop("color-text")}: var(#{list.nth($def, 2)});
+        #{t.prop("color-text-muted")}: var(#{list.nth($def, 2)});
+        @include m.surface-focus-ring(var(#{list.nth($def, 2)}), var(#{list.nth($def, 1)}));
+      }
+    }
+
+    .card[class*="text-bg-"] {
+      > .card-header,
+      > .card-footer {
+        background-color: color-mix(
+          in srgb,
+          var(--_content) #{t.role("state-hover-opacity")},
+          transparent
+        );
+      }
+    }
+
+    // Card groups: stacked with a gap below sm, then one row of equal cards
+    // sharing their borders, square where they meet (Bootstrap _card.scss).
+    .card-group {
+      @include m.own-box;
+      display: block;
+
+      > .card {
+        margin-block-end: #{t.role("space-3")};
+      }
+    }
+
+    @media (min-width: #{map.get(c.$grid-breakpoints, "sm")}) {
+      .card-group {
+        display: flex;
+        flex-flow: row wrap;
+
+        > .card {
+          flex: 1 0 0;
+          margin-block-end: #{t.role("space-none")};
+
+          + .card {
+            margin-inline-start: #{t.role("space-none")};
+            border-inline-start: none;
+          }
+
+          &:not(:last-child) {
+            border-start-end-radius: #{t.role("radius-none")};
+            border-end-end-radius: #{t.role("radius-none")};
+
+            > .card-img-top,
+            > .card-header {
+              border-start-end-radius: #{t.role("radius-none")};
+            }
+
+            > .card-img-bottom,
+            > .card-footer {
+              border-end-end-radius: #{t.role("radius-none")};
+            }
+          }
+
+          &:not(:first-child) {
+            border-start-start-radius: #{t.role("radius-none")};
+            border-end-start-radius: #{t.role("radius-none")};
+
+            > .card-img-top,
+            > .card-header {
+              border-start-start-radius: #{t.role("radius-none")};
+            }
+
+            > .card-img-bottom,
+            > .card-footer {
+              border-end-start-radius: #{t.role("radius-none")};
+            }
+          }
+        }
+      }
+    }
+
     @include card.internals(".card", ".card-body");
   }
 
@@ -804,6 +958,47 @@ $-themes: (
       .list-group-item {
         border-inline: none;
         border-radius: #{t.role("radius-none")};
+      }
+    }
+
+    // Numbered: each item counts itself ("1. ", "1.2. " when nested), as
+    // stock's `counters(section, ".") ". "` before the item.
+    .list-group-numbered {
+      counter-reset: section;
+
+      > .list-group-item::before {
+        @include m.own-pseudo;
+        content: counters(section, ".") ". ";
+        counter-increment: section;
+      }
+    }
+
+    // Horizontal, from each breakpoint up: the items run in a row, sharing
+    // their inline borders, the group's corners on the row's ends.
+    @each $bp, $width in c.$grid-breakpoints {
+      $infix: if($width == 0, "", "-#{$bp}");
+
+      @include -media-up($width) {
+        .list-group-horizontal#{$infix} {
+          flex-direction: row;
+
+          > .list-group-item {
+            &:first-child:not(:last-child) {
+              border-end-start-radius: inherit;
+              border-start-end-radius: #{t.role("radius-none")};
+            }
+
+            &:last-child:not(:first-child) {
+              border-start-end-radius: inherit;
+              border-end-start-radius: #{t.role("radius-none")};
+            }
+
+            + .list-group-item {
+              border-block-start: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+              border-inline-start: none;
+            }
+          }
+        }
       }
     }
 
@@ -998,6 +1193,32 @@ $-themes: (
       .nav-link.active,
       .show > .nav-link {
         @include tabs.pill-active;
+      }
+    }
+
+    // Underline: links without inline padding, a gap between them, and the
+    // active one underlined in the tab indicator (Bootstrap _nav.scss; a
+    // hovered or focused link shows the underline in its own colour).
+    .nav-underline {
+      gap: #{t.role("space-4")};
+
+      .nav-link {
+        padding-inline: #{t.role("space-none")};
+        border-block-end: #{tabs.v("tabs-indicator-thickness")} solid transparent;
+
+        @include m.hover {
+          border-block-end-color: currentColor;
+        }
+
+        &:focus-visible {
+          border-block-end-color: currentColor;
+        }
+      }
+
+      .nav-link.active,
+      .show > .nav-link {
+        color: #{tabs.v("tabs-active-label-color")};
+        border-block-end-color: #{tabs.v("tabs-indicator-color")};
       }
     }
 
@@ -1270,47 +1491,15 @@ $-themes: (
   // ==========================================================================
   @if selection.on("sheet") {
     .offcanvas {
-      @include sheet.container;
-      position: fixed;
-      z-index: #{t.role("z-overlay")};
-      display: flex;
-      flex-direction: column;
-      max-inline-size: 100%;
-      visibility: hidden;
-      @include m.inline-sign;
-      // Closed and closing (.hiding): back out to the edge on the exit timing.
-      @include m.motion((translate, visibility) "exit" "bs-offcanvas-exit");
+      @include -offcanvas-panel;
+    }
 
-      &.showing,
-      &.show:not(.hiding) {
-        translate: 0 0;
-        visibility: visible;
-        @include m.motion((translate, visibility) "enter" "bs-offcanvas");
-      }
-
-      &.showing,
-      &.hiding,
-      &.show {
-        visibility: visible;
-      }
-
-      // Reduced motion: the panel appears in place, so it fades like the
-      // surface-motion overlays instead of snapping (the travel is dropped by
-      // m.motion's calm set).
-      @media (prefers-reduced-motion: reduce) {
-        opacity: #{t.role("opacity-hidden")};
-
-        &,
-        &.showing,
-        &.show:not(.hiding) {
-          transition-property: opacity, visibility;
-          transition-duration: #{m.duration("color")};
-          transition-timing-function: #{m.easing("color")};
-        }
-
-        &.showing,
-        &.show:not(.hiding) {
-          opacity: #{t.role("opacity-full")};
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @media (max-width: #{$width - 0.02px}) { // static-ok: media-range epsilon (Bootstrap's breakpoint-max), not a design value
+          .offcanvas-#{$bp} {
+            @include -offcanvas-panel;
+          }
         }
       }
     }
@@ -1391,6 +1580,39 @@ $-themes: (
 
       &.show {
         opacity: #{t.role("opacity-full")};
+      }
+    }
+
+    // From its breakpoint up, a responsive offcanvas is a plain container in
+    // the flow: static, visible, transparent, unmoved, its header hidden and
+    // its body a flex row (Bootstrap _offcanvas.scss, media-breakpoint-up).
+    // The placement classes above position only the panel, so they are
+    // undone here.
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @media (min-width: #{$width}) {
+          .offcanvas-#{$bp} {
+            --bs-offcanvas-height: auto;
+            display: block;
+            inset: auto;
+            inline-size: auto;
+            block-size: auto;
+            translate: none;
+            border-radius: #{t.role("radius-none")};
+            background-color: transparent;
+
+            .offcanvas-header {
+              display: none;
+            }
+
+            .offcanvas-body {
+              display: flex;
+              flex-grow: 0;
+              padding: #{t.role("space-none")};
+              overflow-y: visible;
+            }
+          }
+        }
       }
     }
   }
@@ -1576,6 +1798,12 @@ $-themes: (
         border-radius: #{t.role("radius-none")};
         background-color: transparent;
       }
+
+      // Each segment's width is its value; its bar fills it (Bootstrap
+      // _progress.scss).
+      > .progress > .progress-bar {
+        inline-size: 100%;
+      }
     }
 
     .progress-bar {
@@ -1701,37 +1929,132 @@ $-themes: (
       @include snackbar.text;
       padding-inline: #{t.role("space-4")};
     }
+
+    // .text-bg-* on a toast fills the toast (stock's utility is !important):
+    // the snackbar's container and content take the pair, and its header
+    // rule, close button and focus ring follow them.
+    @each $name, $def in $-themes {
+      .toast.text-bg-#{$name} {
+        --#{c.$prefix}-snackbar-container-color: var(#{list.nth($def, 1)});
+        --#{c.$prefix}-snackbar-content-color: var(#{list.nth($def, 2)});
+      }
+    }
   }
 
   // ==========================================================================
   // Tables (no M3 ancestor: styled natively from system tokens; striped and
-  // hover rows use the state-layer opacities)
+  // hover rows use the state-layer opacities). Bootstrap's model
+  // (scss/_tables.scss): every cell reads its colour and fill from the
+  // --bs-table-* properties, which .table sets and a variant, .table-active,
+  // a striped row or a hovered one re-points on ANY table element -- the
+  // table, a <thead>, a <tr>, a cell. The accent (stripe, active, hover)
+  // lies over the cell's fill; stock paints it with an inset box-shadow, here
+  // it is a background layer, the same paint.
   // ==========================================================================
+  $-table-accent: var(
+    --bs-table-bg-state,
+    var(--bs-table-bg-type, var(--bs-table-accent-bg))
+  );
+
   .table {
     @include m.own-box;
+    // Reset for nested tables.
+    --bs-table-color-type: initial;
+    --bs-table-bg-type: initial;
+    --bs-table-color-state: initial;
+    --bs-table-bg-state: initial;
+    --_table-head-color: initial;
+    --bs-table-color: #{t.role("color-text")};
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #{t.role("color-border-subtle")};
+    --bs-table-accent-bg: transparent;
+    --bs-table-striped-color: #{t.role("color-text")};
+    --bs-table-striped-bg: color-mix(
+      in srgb,
+      #{t.role("color-text")} #{t.role("state-hover-opacity")},
+      transparent
+    );
+    --bs-table-active-color: #{t.role("color-text")};
+    --bs-table-active-bg: color-mix(
+      in srgb,
+      #{t.role("color-text")} #{t.role("state-dragged-opacity")},
+      transparent
+    );
+    --bs-table-hover-color: #{t.role("color-text")};
+    --bs-table-hover-bg: color-mix(
+      in srgb,
+      #{t.role("color-text")} #{t.role("state-pressed-opacity")},
+      transparent
+    );
     display: table;
     inline-size: 100%;
     margin-block-end: #{t.role("space-4")};
     border-collapse: collapse;
-    color: #{t.role("color-text")};
-    border-color: #{t.role("color-border-subtle")};
+    color: var(--bs-table-color);
+    border-color: var(--bs-table-border-color);
     caption-side: bottom;
     @include m.typescale("body-medium");
 
+    // The row groups and rows are owned too: the variant classes Bootstrap
+    // documents on them (<thead class="table-dark">, <tr class="table-active">)
+    // make them chrome, and a host rule must not paint behind the cells.
+    > thead,
+    > tbody,
+    > tfoot,
+    > thead > *,
+    > tbody > *,
+    > tfoot > * {
+      @include m.own-region;
+      vertical-align: middle;
+    }
+
+    > thead {
+      display: table-header-group;
+    }
+
+    > tbody {
+      display: table-row-group;
+    }
+
+    > tfoot {
+      display: table-footer-group;
+    }
+
+    > thead > *,
+    > tbody > *,
+    > tfoot > * {
+      display: table-row;
+    }
+
     > :not(caption) > * > * {
       @include m.own-box;
+      display: table-cell;
       // M3 data-table rows center their cells (the UA inherits this from
       // <tr>; owning the box means saying so).
       vertical-align: middle;
       padding: #{t.role("space-3")} #{t.role("space-3")};
+      color: var(
+        --bs-table-color-state,
+        var(--bs-table-color-type, var(--bs-table-color))
+      );
+      background-color: var(--bs-table-bg);
+      background-image: linear-gradient(#{$-table-accent}, #{$-table-accent});
       border-block-end: #{t.role("stroke-hairline")} solid
-        #{t.role("color-border-subtle")};
+        var(--bs-table-border-color);
     }
 
+    // Header labels are muted on the page's table; a variant gives them its
+    // own content colour.
     > thead th {
       @include m.own-box;
       @include m.typescale("label-large");
-      color: #{t.role("color-text-muted")};
+      color: var(
+        --bs-table-color-state,
+        var(
+          --bs-table-color-type,
+          var(--_table-head-color, #{t.role("color-text-muted")})
+        )
+      );
       text-align: start;
     }
 
@@ -1742,12 +2065,16 @@ $-themes: (
     }
   }
 
+  .caption-top {
+    caption-side: top;
+  }
+
   .table-sm > :not(caption) > * > * {
     padding: #{t.role("space-1")} #{t.role("space-2")};
   }
 
   .table-bordered > :not(caption) > * > * {
-    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+    border: #{t.role("stroke-hairline")} solid var(--bs-table-border-color);
   }
 
   .table-borderless > :not(caption) > * > * {
@@ -1759,31 +2086,55 @@ $-themes: (
       #{t.role("color-border-subtle")};
   }
 
-  .table-striped > tbody > tr:nth-of-type(odd) > * {
-    background-color: color-mix(
-      in srgb,
-      #{t.role("color-text")}
-        #{t.role("state-hover-opacity")},
-      transparent
-    );
+  .table-striped > tbody > tr:nth-of-type(odd) > *,
+  .table-striped-columns > :not(caption) > tr > :nth-child(even) {
+    --bs-table-color-type: var(--bs-table-striped-color);
+    --bs-table-bg-type: var(--bs-table-striped-bg);
+  }
+
+  .table-active {
+    --bs-table-color-state: var(--bs-table-active-color);
+    --bs-table-bg-state: var(--bs-table-active-bg);
   }
 
   @include m.hover-selector(".table-hover > tbody > tr:hover > *") {
-    background-color: color-mix(
-      in srgb,
-      #{t.role("color-text")}
-        #{t.role("state-pressed-opacity")},
-      transparent
-    );
+    --bs-table-color-state: var(--bs-table-hover-color);
+    --bs-table-bg-state: var(--bs-table-hover-bg);
   }
 
+  // Variants, on any table element: the container pair fills the cells,
+  // the stripe, active and hover tints are its content colour at the
+  // state-layer opacities, and its border is the content colour at stock's
+  // $table-border-factor (20%).
   @each $name, $def in $-themes {
-    .table-#{$name} {
-      color: var(#{list.nth($def, 4)});
+    $bg: var(#{list.nth($def, 3)});
+    $on: var(#{list.nth($def, 4)});
 
-      > :not(caption) > * > * {
-        background-color: var(#{list.nth($def, 3)});
-      }
+    .table-#{$name} {
+      --bs-table-color: #{$on};
+      --bs-table-bg: #{$bg};
+      --bs-table-border-color: color-mix(in srgb, #{$on} 20%, #{$bg});
+      --bs-table-striped-color: #{$on};
+      --bs-table-striped-bg: color-mix(
+        in srgb,
+        #{$on} #{t.role("state-hover-opacity")},
+        transparent
+      );
+      --bs-table-active-color: #{$on};
+      --bs-table-active-bg: color-mix(
+        in srgb,
+        #{$on} #{t.role("state-dragged-opacity")},
+        transparent
+      );
+      --bs-table-hover-color: #{$on};
+      --bs-table-hover-bg: color-mix(
+        in srgb,
+        #{$on} #{t.role("state-pressed-opacity")},
+        transparent
+      );
+      --_table-head-color: var(--bs-table-color);
+      color: var(--bs-table-color);
+      border-color: var(--bs-table-border-color);
     }
   }
 
@@ -1964,25 +2315,41 @@ $-themes: (
   }
 
   @if selection.on("text-field", "select") {
+    // Bootstrap forms/_input-group.scss: the group wraps, so validation
+    // feedback (100% wide) takes a line of its own below the field; a
+    // control or a .form-floating grows from a 1% basis to fill the row; the
+    // corners where members meet are square -- the .form-floating's control
+    // rather than the wrapper, and in a .has-validation group the feedback
+    // after the field does not count as a member.
     .input-group {
       @include m.own-box;
       position: relative;
       display: flex;
+      flex-wrap: wrap;
       align-items: stretch;
       inline-size: 100%;
 
       > .form-control,
-      > .form-select {
+      > .form-select,
+      > .form-floating {
         flex: 1 1 auto;
+        inline-size: 1%;
         min-inline-size: #{t.role("space-none")};
       }
 
-      > :not(:first-child) {
+      > :not(:first-child):not(.valid-feedback):not(.invalid-feedback):not(.valid-tooltip):not(.invalid-tooltip),
+      > .form-floating:not(:first-child) > .form-control,
+      > .form-floating:not(:first-child) > .form-select {
         border-start-start-radius: #{t.role("radius-none")};
         border-end-start-radius: #{t.role("radius-none")};
       }
 
-      > :not(:last-child) {
+      &:not(.has-validation) > :not(:last-child):not(.form-floating),
+      &:not(.has-validation) > .form-floating:not(:last-child) > .form-control,
+      &:not(.has-validation) > .form-floating:not(:last-child) > .form-select,
+      &.has-validation > :nth-last-child(n + 3):not(.form-floating),
+      &.has-validation > .form-floating:nth-last-child(n + 3) > .form-control,
+      &.has-validation > .form-floating:nth-last-child(n + 3) > .form-select {
         border-start-end-radius: #{t.role("radius-none")};
         border-end-end-radius: #{t.role("radius-none")};
       }
@@ -2014,6 +2381,12 @@ $-themes: (
       > .form-control,
       > .form-select {
         padding-block-start: #{t.role("space-5")};
+      }
+
+      // The label stands in for the placeholder: it is never painted, so
+      // the two cannot overlap (Bootstrap forms/_floating-labels.scss).
+      > .form-control::placeholder {
+        color: transparent;
       }
       // A textarea's first line starts where the floated label ends, as in
       // the filled field (a single-line control centres its value instead).
@@ -2057,6 +2430,7 @@ $-themes: (
   .invalid-feedback {
     @include m.own-box;
     display: none;
+    inline-size: 100%;
     @include field.supporting;
     @include field.supporting-invalid;
     padding-inline: #{t.role("space-none")};
@@ -2065,28 +2439,63 @@ $-themes: (
   .valid-feedback {
     @include m.own-box;
     display: none;
+    inline-size: 100%;
     @include field.supporting;
     @include field.supporting-valid;
     padding-inline: #{t.role("space-none")};
   }
 
-  .is-invalid ~ .invalid-feedback {
+  // Tooltip feedback: the message floats just under its field, over what
+  // follows, in the state's colour pair (Bootstrap mixins/_forms.scss,
+  // form-validation-state: absolute at top: 100%, a contained width, the
+  // tooltip's padding and radius). The field's parent is the positioned
+  // box (.position-relative in the docs).
+  .valid-tooltip,
+  .invalid-tooltip {
+    @include m.own-box;
+    position: absolute;
+    inset-block-start: 100%;
+    z-index: #{t.role("z-raised")};
+    display: none;
+    max-inline-size: 100%;
+    margin-block-start: #{t.role("space-1")};
+    padding: #{t.role("space-1")} #{t.role("space-2")};
+    border-radius: #{t.role("radius-xs")};
+    @include m.typescale("body-small");
+  }
+
+  .invalid-tooltip {
+    background-color: #{t.role("color-danger")};
+    color: #{t.role("color-on-danger")};
+  }
+
+  .valid-tooltip {
+    background-color: #{t.role("color-success")};
+    color: #{t.role("color-on-success")};
+  }
+
+  .is-invalid ~ .invalid-feedback,
+  .is-invalid ~ .invalid-tooltip {
     display: block;
   }
 
-  :user-invalid ~ .invalid-feedback {
+  :user-invalid ~ .invalid-feedback,
+  :user-invalid ~ .invalid-tooltip {
     display: block;
   }
 
-  .was-validated :invalid ~ .invalid-feedback {
+  .was-validated :invalid ~ .invalid-feedback,
+  .was-validated :invalid ~ .invalid-tooltip {
     display: block;
   }
 
-  .is-valid ~ .valid-feedback {
+  .is-valid ~ .valid-feedback,
+  .is-valid ~ .valid-tooltip {
     display: block;
   }
 
-  .was-validated :valid ~ .valid-feedback {
+  .was-validated :valid ~ .valid-feedback,
+  .was-validated :valid ~ .valid-tooltip {
     display: block;
   }
 
@@ -2269,6 +2678,11 @@ $-themes: (
       padding: #{t.role("space-3")} #{t.role("space-4")};
       background-color: #{t.role("color-inverse-surface")};
       color: #{t.role("color-on-inverse-surface")};
+      // Its headings and text (the docs' bare <h5> and <p>) take the caption's
+      // colour, as stock's inherit: the page's text roles are re-pointed for
+      // what it holds.
+      #{t.prop("color-text")}: #{t.role("color-on-inverse-surface")};
+      #{t.prop("color-text-muted")}: #{t.role("color-on-inverse-surface")};
       border-radius: #{t.role("radius-md")};
       text-align: center;
     }

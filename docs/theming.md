@@ -420,17 +420,17 @@ the library's:
 | `.btn-group`, `.btn-group-vertical`, `.btn-toolbar` | `button-group` or `split-button` |
 | split dropdown (`.dropdown-toggle-split`) | `split-button` |
 | `.badge` | `badge` |
-| `.card` | `card` |
-| `.list-group` | `list` |
+| `.card`, `.card-group`, `.card-img-overlay`, `.text-bg-*` on a `.card` | `card` |
+| `.list-group`, `-numbered`, `-horizontal(-*)` | `list` |
 | `.dropdown-menu` and the dropdown wrappers | `menu` |
 | `.nav`, `.nav-item`, `.nav-link` | `tabs` or `top-app-bar` (a navbar's `.navbar-nav` is a `.nav` of `.nav-link`s) |
-| `.nav-tabs`, `.nav-pills`, `.tab-content` | `tabs` |
+| `.nav-tabs`, `.nav-pills`, `.nav-underline`, `.tab-content` | `tabs` |
 | `.navbar` | `top-app-bar` |
 | `.modal` | `dialog` |
-| `.offcanvas` | `sheet` |
+| `.offcanvas`, the responsive `.offcanvas-sm` ... `-xxl` | `sheet` |
 | `.tooltip`, `.popover` | `tooltip` |
-| `.progress`, `.spinner-*` | `progress` |
-| `.toast` | `snackbar` |
+| `.progress`, `.progress-stacked`, `.spinner-*` | `progress` |
+| `.toast`, `.text-bg-*` on a `.toast` | `snackbar` |
 | `.form-control` and its sizes | `text-field` |
 | `.form-select` and its sizes | `select` |
 | `.input-group`, `.form-floating` | `text-field` or `select` |
@@ -461,8 +461,9 @@ Everything else in the Bootstrap layer emits in full whatever the
 selection: the `--bs-*` variables, reboot parity for classed elements,
 `.fade`/`.collapse`, `.btn-close` (alerts, modals, toasts and offcanvas all
 use it), the Bootstrap-only components (alerts, breadcrumb, accordion,
-pagination, placeholders, tables), `.text-bg-*`, `.form-label`, `.form-text`,
-validation feedback, the grid, the utility API and the helpers. A small
+pagination, placeholders, tables with their variants, `.table-active` and
+`.caption-top`), `.text-bg-*`, `.form-label`, `.form-text`, validation
+feedback and tooltips, the grid, the utility API and the helpers. A small
 build that needs no Bootstrap markup should use the core entry with
 `$components`; `$enable-bootstrap-grid`, `-utilities` and `-helpers` trim a
 build that keeps it.

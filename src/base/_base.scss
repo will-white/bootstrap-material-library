@@ -188,13 +188,6 @@
     margin-block: #{t.role("space-none")} #{t.role("space-4")};
   }
 
-  fieldset:where(:not([class])) {
-    min-inline-size: #{t.role("space-none")};
-    padding: #{t.role("space-none")};
-    margin: #{t.role("space-none")};
-    border: none;
-  }
-
   legend:where(:not([class])) {
     inline-size: 100%;
     padding: #{t.role("space-none")};
