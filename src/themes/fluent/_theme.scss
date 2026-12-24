@@ -13,6 +13,10 @@
 //                                     input, switch, checkbox, radio, slider,
 //                                     menu, popover, tooltip, dialog, card,
 //                                     tabs, progress, spinner, toast
+//   @fluentui/web-components 3.3.0    the Fluent 2 web components the theme
+//                                     is compared against (test/likeness.js):
+//                                     button, text input, dropdown, checkbox,
+//                                     switch, radio, counter badge
 //   @fluentui/react-dialog            DialogSurfaceMotion; react-popover
 //                                     PopoverSurfaceMotion;
 //                                     react-motion-components-preview presets
@@ -64,6 +68,10 @@ $colors: (
   "color-danger": -hc(#b10e1c, #eeacb2, #6e0811, #eeacb2), // $colorStatusDangerForeground1 / AA Foreground3
   "color-on-danger": -s(#ffffff, #242424),
   "color-danger-container": -s(#fdf3f4, #3b0509), // $colorStatusDangerBackground1
+  // The filled danger badge: $colorPaletteRedBackground3 under
+  // $colorNeutralForegroundOnBrand (4.9:1), in both schemes.
+  "color-danger-fill": #d13438,
+  "color-on-danger-fill": #ffffff,
   "color-on-danger-container": -s(#6e0811, #eeacb2), // $colorStatusDangerForeground2
   "color-success": -hc(#0e700e, #54b054, #094509, #9fd89f), // $colorStatusSuccessForeground1
   "color-on-success": -s(#ffffff, #242424),

@@ -62,6 +62,8 @@
     --ui-color-danger: #b10e1c;
     --ui-color-on-danger: #ffffff;
     --ui-color-danger-container: #fdf3f4;
+    --ui-color-danger-fill: #d13438;
+    --ui-color-on-danger-fill: #ffffff;
     --ui-color-on-danger-container: #6e0811;
     --ui-color-success: #0e700e;
     --ui-color-on-success: #ffffff;
@@ -1127,7 +1129,7 @@
     }
     .btn-outline-primary {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-primary:disabled, .btn-outline-primary.disabled {
@@ -1149,7 +1151,7 @@
     }
     .btn-outline-secondary {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-secondary:disabled, .btn-outline-secondary.disabled {
@@ -1177,7 +1179,7 @@
     }
     .btn-outline-success {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-success:disabled, .btn-outline-success.disabled {
@@ -1205,7 +1207,7 @@
     }
     .btn-outline-danger {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-danger:disabled, .btn-outline-danger.disabled {
@@ -1233,7 +1235,7 @@
     }
     .btn-outline-warning {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-warning:disabled, .btn-outline-warning.disabled {
@@ -1261,7 +1263,7 @@
     }
     .btn-outline-info {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-info:disabled, .btn-outline-info.disabled {
@@ -1289,7 +1291,7 @@
     }
     .btn-outline-light {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-light:disabled, .btn-outline-light.disabled {
@@ -1317,7 +1319,7 @@
     }
     .btn-outline-dark {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .btn-outline-dark:disabled, .btn-outline-dark.disabled {
@@ -1339,7 +1341,7 @@
     }
     .btn-link {
       --_container: transparent;
-      --_content: var(--ui-btn-text-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-text-label-color, var(--ui-color-text));
       padding-inline: var(--ui-space-3);
     }
     .btn-link:disabled, .btn-link.disabled {
@@ -1963,12 +1965,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-inline-size: var(--ui-badge-size, 1rem);
-      block-size: var(--ui-badge-size, 1rem);
+      min-inline-size: var(--ui-badge-size, 1.25rem);
+      block-size: var(--ui-badge-size, 1.25rem);
       padding-inline: var(--ui-space-1);
       border-radius: var(--ui-badge-shape, var(--ui-radius-full));
-      background-color: var(--ui-badge-container-color, var(--ui-color-danger));
-      color: var(--ui-badge-label-color, var(--ui-color-on-danger));
+      background-color: var(--ui-badge-container-color, var(--ui-color-danger-fill));
+      color: var(--ui-badge-label-color, var(--ui-color-on-danger-fill));
       font-family: var(--ui-type-label-small-font);
       font-size: var(--ui-type-label-small-size);
       line-height: var(--ui-type-label-small-line-height);
@@ -4542,7 +4544,7 @@
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
       appearance: none;
       cursor: pointer;
-      padding-inline-end: var(--ui-select-padding-end, var(--ui-space-7));
+      padding-inline-end: var(--ui-select-padding-end, 2rem);
       background-image: linear-gradient(45deg, transparent 50%, var(--ui-select-chevron-color, var(--ui-color-text-muted)) 50%), linear-gradient(135deg, var(--ui-select-chevron-color, var(--ui-color-text-muted)) 50%, transparent 50%);
       background-position: calc(100% - var(--ui-space-5)) 50%, calc(100% - var(--ui-space-5) + var(--ui-select-chevron-size, 0.375rem)) 50%;
       background-size: var(--ui-select-chevron-size, 0.375rem) var(--ui-select-chevron-size, 0.375rem);
@@ -7832,7 +7834,7 @@
     }
     .ui-btn--outlined {
       --_container: transparent;
-      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-outlined-label-color, var(--ui-color-text));
       border: var(--ui-btn-outline-width, var(--ui-stroke-hairline)) solid var(--ui-btn-outlined-outline-color, var(--ui-color-border));
     }
     .ui-btn--outlined:disabled, .ui-btn--outlined.disabled {
@@ -7850,7 +7852,7 @@
     }
     .ui-btn--text {
       --_container: transparent;
-      --_content: var(--ui-btn-text-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-text-label-color, var(--ui-color-text));
       padding-inline: var(--ui-space-3);
     }
     .ui-btn--text:disabled, .ui-btn--text.disabled {
@@ -7883,7 +7885,7 @@
     }
     .ui-btn--xs {
       --ui-btn-height: var(--ui-btn-height-xs, var(--ui-control-height-sm));
-      --ui-btn-padding-inline: var(--ui-btn-padding-inline-xs, var(--ui-space-3));
+      --ui-btn-padding-inline: var(--ui-btn-padding-inline-xs, var(--ui-space-2));
       --ui-btn-icon-size: var(--ui-btn-icon-size-xs, var(--ui-icon-size-small));
     }
     .ui-btn--medium {
@@ -8480,12 +8482,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-inline-size: var(--ui-badge-size, 1rem);
-      block-size: var(--ui-badge-size, 1rem);
+      min-inline-size: var(--ui-badge-size, 1.25rem);
+      block-size: var(--ui-badge-size, 1.25rem);
       padding-inline: var(--ui-space-1);
       border-radius: var(--ui-badge-shape, var(--ui-radius-full));
-      background-color: var(--ui-badge-container-color, var(--ui-color-danger));
-      color: var(--ui-badge-label-color, var(--ui-color-on-danger));
+      background-color: var(--ui-badge-container-color, var(--ui-color-danger-fill));
+      color: var(--ui-badge-label-color, var(--ui-color-on-danger-fill));
       font-family: var(--ui-type-label-small-font);
       font-size: var(--ui-type-label-small-size);
       line-height: var(--ui-type-label-small-line-height);
@@ -13292,7 +13294,7 @@
       --_indicator: var(--ui-field-indicator-color, var(--ui-color-stroke-accessible));
       appearance: none;
       cursor: pointer;
-      padding-inline-end: var(--ui-select-padding-end, var(--ui-space-7));
+      padding-inline-end: var(--ui-select-padding-end, 2rem);
       background-image: linear-gradient(45deg, transparent 50%, var(--ui-select-chevron-color, var(--ui-color-text-muted)) 50%), linear-gradient(135deg, var(--ui-select-chevron-color, var(--ui-color-text-muted)) 50%, transparent 50%);
       background-position: calc(100% - var(--ui-space-5)) 50%, calc(100% - var(--ui-space-5) + var(--ui-select-chevron-size, 0.375rem)) 50%;
       background-size: var(--ui-select-chevron-size, 0.375rem) var(--ui-select-chevron-size, 0.375rem);
@@ -13755,7 +13757,7 @@
     }
     .ui-toolbar__dropdown {
       --_container: transparent;
-      --_content: var(--ui-btn-text-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-text-label-color, var(--ui-color-text));
       padding-inline: var(--ui-space-3);
     }
     .ui-toolbar__dropdown:disabled, .ui-toolbar__dropdown.disabled {
@@ -14517,7 +14519,7 @@
     }
     .ui-button-group--xs {
       --ui-btn-height: var(--ui-btn-height-xs, var(--ui-control-height-sm));
-      --ui-btn-padding-inline: var(--ui-btn-padding-inline-xs, var(--ui-space-3));
+      --ui-btn-padding-inline: var(--ui-btn-padding-inline-xs, var(--ui-space-2));
       --ui-btn-icon-size: var(--ui-btn-icon-size-xs, var(--ui-icon-size-small));
       --ui-icon-btn-size: var(--ui-btn-height-xs, var(--ui-control-height-sm));
       --ui-icon-btn-icon-size: var(--ui-icon-btn-icon-size-xs, 1rem);
@@ -14739,7 +14741,7 @@
     }
     .ui-split-button--outlined {
       --ui-btn-container-color: transparent;
-      --ui-btn-label-color: var(--ui-btn-outlined-label-color, var(--ui-color-accent));
+      --ui-btn-label-color: var(--ui-btn-outlined-label-color, var(--ui-color-text));
     }
     .ui-split-button--outlined > .ui-split-button__action,
     .ui-split-button--outlined > .ui-split-button__toggle {
@@ -15374,7 +15376,7 @@
     }
     .ui-date-picker__menu {
       --_container: transparent;
-      --_content: var(--ui-btn-text-label-color, var(--ui-color-accent));
+      --_content: var(--ui-btn-text-label-color, var(--ui-color-text));
       padding-inline: var(--ui-space-3);
     }
     .ui-date-picker__menu:disabled, .ui-date-picker__menu.disabled {

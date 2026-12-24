@@ -144,6 +144,14 @@
           }
         }
       },
+      "color-danger-fill": {
+        "$type": "color",
+        "$value": "#d13438"
+      },
+      "color-on-danger-fill": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
       "color-on-danger-container": {
         "$type": "color",
         "$value": "light-dark(#6e0811, #eeacb2)",
@@ -1932,11 +1940,11 @@
           }
         },
         "outlined-label-color": {
-          "$value": "{ui.sys.color-accent}",
+          "$value": "{ui.sys.color-text}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-accent)"
+              "css": "var(--ui-color-text)"
             }
           }
         },
@@ -1959,11 +1967,11 @@
           }
         },
         "text-label-color": {
-          "$value": "{ui.sys.color-accent}",
+          "$value": "{ui.sys.color-text}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-accent)"
+              "css": "var(--ui-color-text)"
             }
           }
         },
@@ -2102,11 +2110,11 @@
           }
         },
         "padding-inline-xs": {
-          "$value": "{ui.sys.space-3}",
+          "$value": "{ui.sys.space-2}",
           "$type": "dimension",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-space-3)"
+              "css": "var(--ui-space-2)"
             }
           }
         },
@@ -3067,7 +3075,7 @@
       "badge": {
         "size": {
           "$type": "dimension",
-          "$value": "1rem"
+          "$value": "1.25rem"
         },
         "shape": {
           "$value": "{ui.sys.radius-full}",
@@ -3079,20 +3087,20 @@
           }
         },
         "container-color": {
-          "$value": "{ui.sys.color-danger}",
+          "$value": "{ui.sys.color-danger-fill}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-danger)"
+              "css": "var(--ui-color-danger-fill)"
             }
           }
         },
         "label-color": {
-          "$value": "{ui.sys.color-on-danger}",
+          "$value": "{ui.sys.color-on-danger-fill}",
           "$type": "color",
           "$extensions": {
             "m3x": {
-              "css": "var(--ui-color-on-danger)"
+              "css": "var(--ui-color-on-danger-fill)"
             }
           }
         },
@@ -3971,13 +3979,8 @@
       },
       "select": {
         "padding-end": {
-          "$value": "{ui.sys.space-7}",
           "$type": "dimension",
-          "$extensions": {
-            "m3x": {
-              "css": "var(--ui-space-7)"
-            }
-          }
+          "$value": "2rem"
         },
         "chevron-color": {
           "$value": "{ui.sys.color-text-muted}",

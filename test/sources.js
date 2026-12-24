@@ -69,6 +69,8 @@ const FLUENT_COLOURS = {
   'color-on-tertiary-container': 'colorPaletteBerryForeground2',
   'color-danger': ['colorStatusDangerForeground1', 'colorStatusDangerForeground3'], // AA dark
   'color-danger-container': 'colorStatusDangerBackground1',
+  'color-danger-fill': 'colorPaletteRedBackground3',
+  'color-on-danger-fill': 'colorNeutralForegroundOnBrand',
   'color-on-danger-container': 'colorStatusDangerForeground2',
   'color-success': 'colorStatusSuccessForeground1',
   'color-success-container': 'colorStatusSuccessBackground1',

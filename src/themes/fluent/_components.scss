@@ -19,6 +19,17 @@ $tokens: (
   // Button (medium): 32px, padding 5px $spacingHorizontalM, min-width 96px,
   // $borderRadiusMedium; icon-only 32px.
   "btn-padding-inline": -r("space-3"),
+  // Small: padding 0 $spacingHorizontalS (web-components button.styles.js
+  // :host([size='small']); react-button useButtonStyles small).
+  "btn-padding-inline-xs": -r("space-2"),
+  // Secondary (default) and outline buttons label in
+  // $colorNeutralForeground1 (button.styles.js; react-button
+  // useButtonStyles): only primary is brand. Subtle buttons label in
+  // $colorNeutralForeground2 #424242; here they take Foreground1 too (~),
+  // the role token islands re-point (color-secondary keeps its page value
+  // on an inverse island, 1.5:1).
+  "btn-outlined-label-color": -r("color-text"),
+  "btn-text-label-color": -r("color-text"),
   "btn-shape": $-rounded,
   "btn-shape-square": $-rounded,
   "icon-btn-size": fn.rem(32),
@@ -60,6 +71,10 @@ $tokens: (
   "field-indicator-color": -r("color-stroke-accessible"),
   "field-indicator-width-focus": -r("stroke-thick"),
   "field-outline-width-focus": -r("stroke-thick"),
+  // Dropdown (medium): the value ends before a 20px chevron, a
+  // $spacingHorizontalXXS gap and $spacingHorizontalMNudge padding
+  // (react-combobox useDropdownStyles; web-components dropdown.styles.js).
+  "select-padding-end": fn.rem(32),
   "search-shape": $-rounded,
   "search-height": fn.rem(32),
 
@@ -94,6 +109,13 @@ $tokens: (
   "time-picker-container-color": -r("color-surface-low"),
   "tooltip-max-width": fn.rem(240),
   "tooltip-show-delay": 250ms,
+
+  // CounterBadge (medium, danger): 20px high and at least 20px wide on
+  // $colorPaletteRedBackground3 with $colorNeutralForegroundOnBrand
+  // (web-components badge.partials.js badgeBaseStyles, badgeFilledStyles).
+  "badge-size": fn.rem(20),
+  "badge-container-color": -r("color-danger-fill"),
+  "badge-label-color": -r("color-on-danger-fill"),
 
   // Progress bar 2px (medium); Spinner medium 32px with a 3px stroke
   // ($strokeWidthThicker), one turn in 1.5s.
