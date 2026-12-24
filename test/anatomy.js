@@ -22,8 +22,164 @@
 //              and its pin on the face's centre, in ltr and rtl (the face
 //              does not mirror)
 //   time field the hour and minute boxes are wide enough for their digits
+//   bootstrap  Bootstrap 5.3's documentation markup (the #bs-docs section of
+//              test/fixtures/sink.html) lays out as Bootstrap does: a
+//              horizontal list group is one row, a numbered one shows its
+//              numbers, a .card-group is one row at sm and up, a
+//              .card-img-overlay lies over its image, stacked progress bars
+//              fill their segments, a .form-floating in an .input-group
+//              grows and its .has-validation feedback wraps below, the
+//              validation tooltips float under their field, a fieldset in
+//              a .row takes the gutter, a floating field's placeholder is
+//              hidden while its label rests, the active .nav-underline link
+//              is underlined, table variants paint the cells of any table
+//              element (.table-active, .caption-top included), and a
+//              responsive .offcanvas-lg is a static, visible container at lg
+//              and up and a hidden panel below, in ltr and rtl
+const fs = require('fs');
+const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+
+// The fixture's Bootstrap documentation markup.
+function bootstrapDocs() {
+  const sink = fs.readFileSync(path.join(themes.ROOT, 'test/fixtures/sink.html'), 'utf8');
+  const m = sink.match(/<section id="bs-docs">[\s\S]*?\n<\/section>/);
+  if (!m) throw new Error('test/fixtures/sink.html has no <section id="bs-docs">');
+  return m[0];
+}
+
+function bootstrapPage(theme, dir) {
+  return themes.adapt(`<!doctype html><html lang="en" dir="${dir}"><head><meta charset="utf-8"><link rel="stylesheet" href="/t.css">
+<style>*, *::before, *::after { transition: none !important; animation: none !important; }</style></head>
+<body style="margin:24px"><div id="sink">${bootstrapDocs()}</div></body></html>`, theme);
+}
+
+// Runs in the page at the given viewport width: what Bootstrap's own
+// stylesheet would lay out, measured.
+function bootstrapGeometry() {
+  const f = [];
+  const q = (geo, sel = '') => document.querySelector(`[data-geo="${geo}"]${sel}`);
+  const box = (el) => el.getBoundingClientRect();
+  const cs = (el, pseudo) => getComputedStyle(el, pseudo);
+  const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
+  const wide = innerWidth >= 992;
+
+  // Floating label at rest: the placeholder is transparent, so the two never
+  // overlap (forms/_floating-labels.scss: `&::placeholder { color: transparent }`).
+  const fl = q('floating-placeholder', ' > .form-control');
+  const ph = cs(fl, '::placeholder').color;
+  if (!/rgba\(.*,\s*0\)$|transparent/.test(ph)) f.push(`floating label: the placeholder paints ${ph} under the resting label`);
+
+  // .input-group > .form-floating grows; .has-validation feedback wraps below.
+  const ig = q('input-group-floating');
+  const ff = ig.querySelector('.form-floating');
+  const fb = ig.querySelector('.invalid-feedback');
+  const igr = box(ig);
+  const ffr = box(ff);
+  const edge = document.dir === 'rtl' ? near(ffr.left, igr.left) : near(ffr.right, igr.right);
+  if (!edge) f.push(`input group: the .form-floating ends ${Math.round(document.dir === 'rtl' ? ffr.left - igr.left : igr.right - ffr.right)}px short of the group's end`);
+  if (cs(fb).display === 'none') f.push('input group: .has-validation feedback is not shown');
+  else if (box(fb).top < ffr.bottom - 0.5) f.push(`input group: .has-validation feedback sits beside the field (top ${Math.round(box(fb).top - igr.top)}px, the field ends at ${Math.round(ffr.bottom - igr.top)}px)`);
+
+  // Validation tooltips: absolutely placed under their field, painted.
+  for (const tip of q('validation-tooltips').querySelectorAll('.valid-tooltip, .invalid-tooltip')) {
+    const input = tip.previousElementSibling;
+    const c = cs(tip);
+    if (c.display === 'none') { f.push(`${tip.className}: not shown`); continue; }
+    if (c.position !== 'absolute') f.push(`${tip.className}: position ${c.position}, not absolute`);
+    if (/rgba\(.*,\s*0\)$/.test(c.backgroundColor)) f.push(`${tip.className}: no background`);
+    if (box(tip).top < box(input).bottom - 0.5) f.push(`${tip.className}: starts above its field's bottom edge`);
+  }
+
+  // A fieldset in a .row is a column like any other: the gutter pads it.
+  const fs = q('fieldset-gutter');
+  const probe = document.createElement('div');
+  probe.style.width = 'calc(var(--bs-gutter-x) * 0.5)';
+  fs.append(probe);
+  const half = probe.getBoundingClientRect().width;
+  probe.remove();
+  for (const side of ['paddingInlineStart', 'paddingInlineEnd']) {
+    if (!(half > 0) || !near(parseFloat(cs(fs)[side]), half, 0.5)) { f.push(`fieldset in a .row: ${side} ${cs(fs)[side]}, the gutter's half is ${half}px`); break; }
+  }
+
+  // Tables: variants on any table element paint its cells; .table-active
+  // tints; .caption-top puts the caption first.
+  const transparent = (c) => /rgba\(.*,\s*0\)$|transparent/.test(c);
+  // Every cell of a dark striped table reads against the colour behind it
+  // (the striped rows' tint included, where it is a background layer).
+  const rgb = (c) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = c; k.fillRect(0, 0, 1, 1); return [...k.getImageData(0, 0, 1, 1).data]; };
+  const lum = (c) => { const l = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * l(c[0]) + 0.7152 * l(c[1]) + 0.0722 * l(c[2]); };
+  for (const c of q('table-dark-striped').querySelectorAll('th, td')) {
+    const k = document.createElement('canvas').getContext('2d');
+    const layers = [cs(c).backgroundColor, ...[...cs(c).backgroundImage.matchAll(/linear-gradient\((rgba?\([^)]*\)|[a-z]+)/g)].map((m) => m[1])];
+    for (const l of layers) { k.fillStyle = l; k.fillRect(0, 0, 1, 1); }
+    const bg = [...k.getImageData(0, 0, 1, 1).data];
+    if (bg[3] < 230) { f.push(`.table-dark: a ${c.tagName.toLowerCase()} has no opaque background (${layers.join(' / ')})`); break; }
+    const [a, b] = [lum(rgb(cs(c).color)), lum(bg)];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) { f.push(`.table-dark.table-striped: "${c.textContent}" at ${ratio.toFixed(2)}:1 on its cell`); break; }
+  }
+  const tv = q('table-variants');
+  const cell = (sel) => tv.querySelector(sel);
+  for (const [sel, what] of [['thead.table-light th', '<thead class="table-light">'], ['tr.table-primary td', '<tr class="table-primary">'], ['td.table-success', '<td class="table-success">']]) {
+    if (transparent(cs(cell(sel)).backgroundColor)) f.push(`table: ${what} leaves its cells unpainted`);
+  }
+  const dthead = tv.nextElementSibling.querySelector('thead.table-dark th');
+  if (transparent(cs(dthead).backgroundColor)) f.push('table: <thead class="table-dark"> leaves its cells unpainted');
+  const active = cell('tr.table-active td');
+  const plain = cell('tr:not([class]) th');
+  if (cs(active).backgroundImage === cs(plain).backgroundImage && cs(active).backgroundColor === cs(plain).backgroundColor) f.push('table: .table-active paints nothing');
+  if (box(tv.querySelector('caption')).top > box(tv.querySelector('thead')).top) f.push('table: .caption-top caption sits below the rows');
+
+  // A horizontal list group is one row.
+  const tops = [...q('list-horizontal').children].map((li) => Math.round(box(li).top));
+  if (new Set(tops).size !== 1) f.push(`.list-group-horizontal: items on ${new Set(tops).size} rows`);
+
+  // A numbered list group shows its numbers before each item's text.
+  for (const li of q('list-numbered').children) {
+    const b = cs(li, '::before');
+    const text = [...li.childNodes].find((n) => n.nodeType === 3);
+    const r = document.createRange();
+    r.selectNodeContents(text);
+    const start = document.dir === 'rtl' ? box(li).right - parseFloat(cs(li).paddingRight) - r.getBoundingClientRect().right : r.getBoundingClientRect().left - box(li).left - parseFloat(cs(li).paddingLeft);
+    if (b.content === 'none' || !b.content.includes('counter') || start < 4) { f.push('.list-group-numbered: no number before the item'); break; }
+  }
+
+  // A card group is one row at sm and up.
+  const cards = [...q('card-group').children].map(box);
+  if (innerWidth >= 576 && !(cards.every((c) => near(c.top, cards[0].top)) && cards.every((c, i) => i === 0 || !near(c.left, cards[0].left)))) f.push('.card-group: cards stack at sm and up');
+
+  // A card image overlay lies over the image.
+  const ov = q('card-overlay');
+  const ir = box(ov.querySelector('.card-img'));
+  const orr = box(ov.querySelector('.card-img-overlay'));
+  if (!(near(orr.top, ir.top) && orr.bottom <= ir.bottom + 1 && orr.height > 0)) f.push(`.card-img-overlay: starts ${Math.round(orr.top - ir.top)}px from the image's top, not over it`);
+
+  // Stacked progress: each bar fills its segment.
+  for (const seg of q('progress-stacked').children) {
+    const bar = box(seg.firstElementChild).width;
+    if (bar < 1 || !near(bar, box(seg).width)) f.push(`.progress-stacked: a ${Math.round(box(seg).width)}px segment's bar is ${Math.round(bar)}px wide`);
+  }
+
+  // The active underline nav link is underlined.
+  const link = q('nav-underline').querySelector('.nav-link.active');
+  const lc = cs(link);
+  if (parseFloat(lc.borderBottomWidth) === 0 || transparent(lc.borderBottomColor)) f.push('.nav-underline: the active link has no underline');
+
+  // A responsive offcanvas: at lg and up a static, visible container in the
+  // flow; below, a fixed panel kept off-screen until shown.
+  const oc = q('offcanvas-lg');
+  const oc_ = cs(oc);
+  const or = box(oc);
+  if (wide) {
+    if (oc_.position !== 'static' || oc_.visibility !== 'visible' || oc_.translate !== 'none' || oc_.transform !== 'none') f.push(`.offcanvas-lg at lg+: position ${oc_.position}, visibility ${oc_.visibility}, translate ${oc_.translate}, transform ${oc_.transform}`);
+    if (or.left < -0.5 || or.right > innerWidth + 0.5 || or.width < 1) f.push(`.offcanvas-lg at lg+: laid out at ${Math.round(or.left)}..${Math.round(or.right)}px, outside a ${innerWidth}px viewport`);
+    if (cs(oc.querySelector('.offcanvas-header')).display !== 'none') f.push('.offcanvas-lg at lg+: the header shows');
+    if (!transparent(oc_.backgroundColor)) f.push(`.offcanvas-lg at lg+: background ${oc_.backgroundColor}, not transparent`);
+  } else if (oc_.position !== 'fixed' || oc_.visibility !== 'hidden') f.push(`.offcanvas-lg below lg: position ${oc_.position}, visibility ${oc_.visibility}, not a hidden fixed panel`);
+  return f;
+}
 
 function page(p) {
   const seg = (n, checked, dir, type = 'radio') => `<fieldset dir="${dir}" class="${p}-segmented" data-n="${n}" data-checked="${checked}" data-type="${type}">${Array.from({ length: n }, (_, i) => `<label class="${p}-segmented__segment"><input class="${p}-segmented__input" type="${type}" name="s${n}${dir}${checked}${type}" ${i === checked ? 'checked' : ''}><span class="${p}-segmented__label">${['Day', 'Week', 'Month', 'Year', 'Fortnight'][i]}</span></label>`).join('')}</fieldset>`;
@@ -172,7 +328,7 @@ async function run() {
   const b = await launch();
   try {
     for (const theme of themes.built()) {
-      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix) });
+      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix), '/bs-ltr.html': bootstrapPage(theme, 'ltr'), '/bs-rtl.html': bootstrapPage(theme, 'rtl') });
       const pg = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
       try {
         await pg.goto(`http://127.0.0.1:${server.port}/a.html`);
@@ -285,6 +441,15 @@ async function run() {
           }, { data: shot.toString('base64'), d: r2.d });
           if (centre === corner) failures.push(`${theme.name}: round slider handle paints its box corner (${corner}) like its centre`);
         }
+
+        // Bootstrap's documentation markup, wide and narrow, ltr and rtl.
+        for (const dir of ['ltr', 'rtl']) {
+          for (const width of [1280, 800]) {
+            await pg.setViewportSize({ width, height: 900 });
+            await pg.goto(`http://127.0.0.1:${server.port}/bs-${dir}.html`);
+            failures.push(...(await pg.evaluate(bootstrapGeometry)).map((f) => `${theme.name}: bootstrap ${dir} ${width}px: ${f}`));
+          }
+        }
       } finally {
         await pg.close();
         server.close();
@@ -293,7 +458,7 @@ async function run() {
   } finally {
     await b.close();
   }
-  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, select chevrons, dial hands and time fields line up (ltr and rtl): ok`);
+  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, select chevrons, dial hands, time fields and Bootstrap's documentation markup line up (ltr and rtl): ok`);
   return failures;
 }
 

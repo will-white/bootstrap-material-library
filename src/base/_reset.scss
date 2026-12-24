@@ -35,6 +35,16 @@
     letter-spacing: inherit;
   }
 
+  // The UA's fieldset frame. Here, in the first layer, so a layout rule
+  // that places a fieldset -- a grid column's gutter (`.row > *`) -- pads
+  // it, as it does after Bootstrap's reboot.
+  fieldset:where(:not([class])) {
+    min-inline-size: #{t.role("space-none")};
+    padding: #{t.role("space-none")};
+    margin: #{t.role("space-none")};
+    border: none;
+  }
+
   p,
   h1,
   h2,
