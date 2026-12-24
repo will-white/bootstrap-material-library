@@ -147,6 +147,11 @@ const SYSTEMS = [
 import { ${theme} } from '/node_modules/@fluentui/tokens/lib/index.js';
 setTheme(${theme});
 await Promise.all([...new Set([...document.querySelectorAll(':not(:defined)')].map((e) => e.localName))].map((n) => customElements.whenDefined(n)));
+// Read only once the theme's tokens resolve and every component has its
+// styles attached: under load, defined is not the same as styled.
+const styled = () => getComputedStyle(document.documentElement).getPropertyValue('--colorNeutralForeground1').trim() !== '' &&
+  [...document.querySelectorAll('*')].filter((e) => e.localName.startsWith('fluent-')).every((e) => e.shadowRoot && (e.shadowRoot.adoptedStyleSheets.length || e.shadowRoot.querySelector('style')));
+while (!styled()) await new Promise((r) => setTimeout(r, 20));
 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 window.likenessReady = true;`;
     },
