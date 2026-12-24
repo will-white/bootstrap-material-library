@@ -4,13 +4,20 @@
 // over. Sources as in _theme.scss; ~ marks an approximation, AA a deliberate
 // accessibility deviation.
 //
-//   [HIG-layout]  44pt minimum hit target; navigation bar 44pt; tab bar 49pt
-//                 (~); table rows 44pt; switch 51x31pt with a 27pt thumb (~);
-//                 segmented control 32pt (~); slider thumb 28pt (~); alerts
-//                 270pt wide (~) with ~14pt corners; context menus ~250pt
-//                 wide (~) with 44pt rows (~).
-//   [HIG-color]   switch on: systemGreen (AA: its Increase Contrast variant,
-//                 the success role); tab bar and segmented tint: the accent.
+//   [HIG-layout]  44x44pt default control size, which this theme gives the
+//                 navigation bar, table rows and menu rows (the HIG gives no
+//                 bar or row height of its own).
+//   [WebKit]      switch 51x31pt with a 27pt thumb; slider track and
+//                 progress bar 4pt.
+//   ~             Apple publishes no number (not in the HIG, the UIKit
+//                 reference or WebKit): tab bar 49pt, segmented control 32pt
+//                 with 9pt corners, slider thumb 28pt, alerts 270pt wide,
+//                 context menus 250pt wide, the large-title bar 96pt, the
+//                 activity indicator 20pt. These are UIKit's iOS 13-18
+//                 metrics as commonly measured, not re-measured here.
+//   [HIG-color]   switch on: systemGreen, HIG Toggles' default (AA: the
+//                 success role's darker green); tab bar and segmented tint:
+//                 the accent.
 // ============================================================================
 
 @use "sass:map";
@@ -29,9 +36,10 @@ $tokens: (
   "btn-shape-square-large": -r("radius-xl"),
   "icon-btn-size": fn.rem(34),
 
-  // Switch [HIG-layout]: 51x31 with a 27pt white thumb; green when on (AA:
-  // the accessible green). The off track keeps a 3:1 outline (AA; iOS draws
-  // none).
+  // Switch [WebKit] RenderThemeCocoa.mm: logicalSwitchWidth 51 x
+  // logicalSwitchHeight 31 (iOS), a white thumb inset thumbMargin 2 (27pt);
+  // green when on (AA: the accessible green). The off track keeps a 3:1
+  // outline (AA; iOS draws none).
   "switch-width": fn.rem(51),
   "switch-height": fn.rem(31),
   "switch-handle-size": fn.rem(27),
@@ -40,53 +48,68 @@ $tokens: (
   "switch-handle-color": #ffffff, // white in both schemes
   "switch-selected-track-color": -r("color-success"),
   "switch-selected-handle-color": #ffffff,
-  "checkbox-size": fn.rem(20), // ~ macOS checkbox, scaled to touch
+  // ~ WebKit sizes an iOS checkbox or radio to the font size, at least 16px
+  // ([WebKit] RenderThemeIOS::controlSize), with corners 5/16 of its height
+  // (checkboxCornerRadius); UIKit has no checkbox. 20px is this theme's
+  // fixed size beside 17pt labels.
+  "checkbox-size": fn.rem(20),
   "checkbox-icon-size": fn.rem(20),
   "checkbox-shape": fn.rem(5),
   "radio-size": fn.rem(20),
   "radio-dot-size": fn.rem(8),
-  "slider-track-height": fn.rem(4),
-  "slider-thumb-width": fn.rem(28),
+  "slider-track-height": fn.rem(4), // [WebKit] RenderThemeIOS.mm defaultTrackThickness
+  "slider-thumb-width": fn.rem(28), // ~ UISlider's thumb (WebKit draws the web range thumb at 16px, defaultSliderThumbSize)
   "slider-thumb-size": fn.rem(28),
   "slider-track-color": -r("color-surface-highest"),
   "slider-stop-size": fn.rem(0), // no end dot on Apple's sliders
 
-  // Segmented control [HIG-layout]: 32pt, a gray track with a sliding thumb
-  // (the "track" anatomy). The thumb is the selected segment's container.
-  "segmented-height": fn.rem(32),
-  "segmented-selected-label-stroke": 0.035em, // ~ the selected label reads semibold without changing width
+  // Segmented control: a gray track with a sliding thumb (the "track"
+  // anatomy, HIG Segmented controls). The thumb is the selected segment's
+  // container. Height and corners are ~ (see above).
+  "segmented-height": fn.rem(32), // ~
+  // ~ UIKit sets the selected label semibold; a 0.035em stroke thickens it
+  // without changing its width, so the segments do not reflow. No Apple value.
+  "segmented-selected-label-stroke": 0.035em,
   "segmented-padding-inline": fn.rem(12),
-  "segmented-shape": fn.rem(9), // ~
+  "segmented-shape": fn.rem(9), // ~ the track's corners
   "segmented-outline-width": 0px,
   "segmented-outline-color": transparent,
   "segmented-selected-container-color": -r("color-control-thumb"),
   "segmented-selected-label-color": -r("color-text"),
 
   // Fields and lists.
-  "field-height": fn.rem(36), // ~ rounded text field
+  // ~ UITextField's rounded-rect style has no published height (its
+  // reference gives none); 36 fits the 22pt Body line with 6pt above and
+  // below. WebKit's iOS text field draws 5px corners (RenderThemeIOS.mm
+  // commonNonCapsuleBorderRadius).
+  "field-height": fn.rem(36),
   "field-padding-block": fn.rem(6), // (36 - 22 line - 2 border) / 2
-  "field-filled-height": fn.rem(52), // ~ iOS has no floating label; room above the value for it
-  "dialog-enter-scale": 1.1, // ~ alerts settle from a slightly larger size [HIG-alerts]
+  // ~ iOS has no floating label: this theme's field height plus room above
+  // the value for the label.
+  "field-filled-height": fn.rem(52),
+  // ~ motion: alerts settle from a slightly larger size; Apple publishes no
+  // scale for UIAlertController's entrance (HIG Alerts gives none).
+  "dialog-enter-scale": 1.1,
   "field-shape": -r("radius-md"),
-  "list-item-height": fn.rem(44),
+  "list-item-height": fn.rem(44), // [HIG-layout] 44pt default control size
   "list-item-height-two-line": fn.rem(60),
   "list-item-avatar-size": fn.rem(40),
   "list-container-color": -r("color-surface-bright"),
   "list-subheader-height": fn.rem(38),
-  "menu-item-height": fn.rem(44),
-  "menu-min-width": fn.rem(250),
+  "menu-item-height": fn.rem(44), // [HIG-layout]
+  "menu-min-width": fn.rem(250), // ~ see above
   "menu-max-width": fn.rem(320),
   "menu-shape": -r("radius-xl"),
   "menu-container-color": -r("color-surface-bright"),
   "card-shape": -r("radius-lg"),
 
-  // Bars [HIG-layout]: 44pt navigation bar, 49pt tab bar tinted with the
-  // accent, no indicator pill.
+  // Bars: 44pt navigation bar [HIG-layout], 49pt tab bar (~) tinted with
+  // the accent, no indicator pill.
   "top-app-bar-height": fn.rem(44),
   "top-app-bar-height-medium": fn.rem(96),
-  "top-app-bar-height-large": fn.rem(96), // large title bar (~)
+  "top-app-bar-height-large": fn.rem(96), // ~ large-title bar: the 44pt bar plus a 52pt title row (the scroll range below)
   "top-app-bar-scroll-range": fn.rem(52),
-  "nav-bar-height": fn.rem(49),
+  "nav-bar-height": fn.rem(49), // ~
   "nav-bar-pill-width": fn.rem(28),
   "nav-bar-pill-height": fn.rem(28),
   "nav-bar-container-color": -r("color-surface-low"),
@@ -95,10 +118,10 @@ $tokens: (
   "nav-bar-active-icon-color": -r("color-accent"),
   "tabs-height": fn.rem(44),
   "toolbar-height": fn.rem(44),
-  "bottom-app-bar-height": fn.rem(49),
+  "bottom-app-bar-height": fn.rem(49), // ~ as the tab bar
 
-  // Alerts and sheets [HIG-layout].
-  "dialog-min-width": fn.rem(270),
+  // Alerts and sheets.
+  "dialog-min-width": fn.rem(270), // ~ UIAlertController's width
   "dialog-max-width": fn.rem(540),
   "dialog-shape": -r("radius-xl"),
   "dialog-container-color": -r("color-surface-bright"),
@@ -110,9 +133,11 @@ $tokens: (
   "sheet-handle-width": fn.rem(36),
 
   // Feedback.
-  "tooltip-show-delay": 500ms, // ~ macOS help tag
-  "progress-thickness": fn.rem(4),
-  "progress-circle-size": fn.rem(20), // ~ the activity indicator
+  // ~ timing: macOS shows a help tag after a hover delay AppKit does not
+  // document (NSView.toolTip and UIToolTipInteraction give none).
+  "tooltip-show-delay": 500ms,
+  "progress-thickness": fn.rem(4), // [WebKit] RenderThemeIOS.mm barBlockSize
+  "progress-circle-size": fn.rem(20), // ~ UIActivityIndicatorView's medium style (its reference gives no size)
   "progress-circle-thickness": fn.rem(2),
   "loading-indicator-cycle": 1s, // one turn, the loop role's rate
 );

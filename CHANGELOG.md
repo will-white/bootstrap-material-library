@@ -4,6 +4,37 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **Apple: approximations re-sourced.** Every value that was marked `~` in
+  `src/themes/apple/` now names its primary source -- WebKit at a pinned
+  commit (`c2fa372`) or the Human Interface Guidelines page and section --
+  or stays marked `~` with what it was derived from and why Apple publishes
+  no number for it. The Sources header lists the WebKit commit and HIG pages used.
+- **Apple: SF Pro tracking** follows the HIG's current table (Typography >
+  Tracking values > SF Pro, in points): Large Title 0.37px -> 0.4px, Title 1
+  0.36px -> 0.38px, Title 2 0.35px -> -0.26px, Title 3 0.38px -> -0.45px,
+  Caption 2 0.07px -> 0.06px. Sizes, leading and weights were already the
+  table's.
+- **Apple: sourced instead of approximate**: the 51x31pt switch with its
+  27pt thumb (WebKit `RenderThemeCocoa.mm`), the 3px focus ring (WebKit
+  `RenderTheme::platformFocusRingWidth()`, UIFocusRingStyle's border
+  thickness), the 28pt small button (HIG minimum control size) and the
+  secondary-label colours behind muted text (WebKit's iOS 18 system colours).
+  The dark muted text #98989F is now described as what it is: dark
+  secondaryLabel over #1C1C1E, not over black.
+
+### Added
+
+- `test/sources.js` checks the Apple theme against
+  `test/fixtures/apple/sources.json`, extracted from WebKit's source and
+  LayoutTests and the HIG's Color, Typography and Accessibility pages, each
+  value with its file and commit or page: system backgrounds, labels and
+  grays, Dynamic Type sizes, leading, weights and tracking, switch, slider,
+  progress and focus-ring metrics, and control sizes (109 values).
+
 ## 1.1.0
 
 m3x is now a design-neutral base library themed at build time. Material 3 is
