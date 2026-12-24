@@ -3,9 +3,11 @@
 //
 // Suites run in child processes, several at once (--jobs N, default the CPU
 // count, at most 4; --jobs 1 runs them one after another), each suite's
-// output printed whole when it finishes. Two suites run alone, first,
-// because they touch shared state: checklist writes a temporary theme into
-// src/themes, and package runs npm pack, which runs the prepare build.
+// output printed whole when it finishes. Three suites run alone, first:
+// checklist and package because they touch shared state (checklist writes a
+// temporary theme into src/themes, package runs npm pack, which runs the
+// prepare build), and motion because it samples transitions frame by frame
+// in real time, which other suites' load makes unreliable.
 //
 //   node test/run.js [--jobs N] [suite ...]
 const os = require('os');
@@ -16,7 +18,7 @@ const SUITES = [
   'static', 'contrast', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence',
   'motion', 'a11y', 'anatomy', 'overflow', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'visual',
 ];
-const ALONE = new Set(['checklist', 'package']);
+const ALONE = new Set(['checklist', 'package', 'motion']);
 const MARK = '\u0000failures:';
 
 // In a child: run one suite and report its failures on the last line.
