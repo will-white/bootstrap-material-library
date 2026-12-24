@@ -39,6 +39,9 @@ function adapt(html, theme) {
   if (theme.prefix === 'm3') return html;
   return html
     .replace(/(["\s.])m3-/g, `$1${theme.prefix}-`)
+    // Material's system globals (--m3-sys-space-2) are the theme's roles
+    // (--ui-space-2), as the demo maps them.
+    .replace(/--m3-sys-/g, `--${theme.prefix}-`)
     .replace(/--m3-/g, `--${theme.prefix}-`);
 }
 

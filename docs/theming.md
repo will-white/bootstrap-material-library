@@ -296,6 +296,30 @@ utility API or helpers. `test/core.js` checks that a core build paints the
 library's own components exactly as the full build does. A new theme needs
 the same two-line `core.scss`.
 
+### Visual baselines
+
+`test/visual.js` keeps a pixel snapshot of every theme, light and dark: the
+component sections of the theme demo (`demo/catalog.html`, laid out as
+`demo/themes.html` shows them), one PNG per section in
+`test/fixtures/visual/<theme>/<scheme>/<section>.png`. Any changed pixel
+fails it, and the failure names the section and catalog items that moved and
+writes the actual and diff images to `test/.visual-out/`.
+
+So a change to a theme's values that is meant to show is a re-record, in the
+same commit, with the reason in the commit message (`CLAUDE.md`: an
+expectation changes only when the change is intended):
+
+```bash
+node test/visual.js --record fluent  # the themes you changed
+npm run visual:record                # every theme (needed after a browser change)
+```
+
+Look at the diff images before re-recording; an unexpected section or theme
+in the failure is the regression the suite is there to catch. The baselines
+are Linux renders in the Chrome recorded in `test/fixtures/visual/manifest.json`
+(the one CI downloads), with the fonts CI installs. A run in another browser
+reports the version mismatch instead of pixel differences.
+
 ## Building only some components
 
 Every entry -- `m3x/src` (`pkg:m3x`), each theme's `index.scss` and its

@@ -37,6 +37,15 @@
   }
 }
 @layer tokens {
+  @property --ui-icon-fill {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+  @font-face {
+    font-family: "m3x-icon-blank";
+    src: url("data:font/woff2;base64,d09GMgABAAAAAAFMAAoAAAAAAuwAAAEFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgRQKHDYBNgIkAwgLBgAEIAV1BywbTAIALgps1zQhbophXOP4LI/ioo6GQwTlfu/eJe9zq4gia1mRVBW+WpSVAxpPMsNOex4l2KdEAzk75wHQegAMD1J90bcEDqKop8cBN28BQZRhVsYZ5FnCLaAT+vVk6d+jQTNELyrxExtUogBcfRcAzVdaFyjNDwBoABIFK7DACuIGMxMpNU7w9Y5GCVLv/YU+AhNsAAL3IEFFoGIAVBDU+bBUj26/BQLBPw/Q898J5Rs+783vHQHxnLcoEgQ9GsSPIyaeBQAgqwjYkaoACQCA6gwEYRkB0tiyIupU2MFin5YdXtv4oCnfcvlNVYKR9eBaudlEzgxS7Hml2plLbBBjksjhhAA=") format("woff2");
+  }
   :root {
     color-scheme: light dark;
   }

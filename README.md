@@ -1884,7 +1884,7 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 
 ### Tests
 
-`npm test` runs eighteen suites against the built CSS. The ones below check
+`npm test` runs twenty-two suites against the built CSS. The ones below check
 Material; the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
@@ -2039,6 +2039,12 @@ Across the themes:
   (compared in sRGB), opacity, cursor, and the height of anything whose
   height the theme sets. Browsers that are not installed are skipped
   locally (`npx playwright-core install firefox webkit`); CI installs both.
+- **visual** (`test/visual.js`): pixel snapshots of the theme demo's
+  component sections for every theme, light and dark, against PNG baselines
+  in `test/fixtures/visual/`; any changed pixel fails, naming the section and
+  catalog items, with actual and diff images in `test/.visual-out/` (a CI
+  artifact on failure). Re-record an intended change with
+  `node test/visual.js --record <theme>` (`npm run visual:record` for all).
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`), checks that the committed

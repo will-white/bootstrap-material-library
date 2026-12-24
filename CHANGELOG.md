@@ -39,9 +39,19 @@ All notable changes to m3x. The format follows
   a button-only build paints buttons exactly as the full build does, every
   component builds alone with no undeclared custom property, and an unknown
   name fails.
+- **Visual regression suite** (`test/visual.js`): every theme, light and dark,
+  is snapshotted per component section of the theme demo and compared pixel
+  for pixel with baselines in `test/fixtures/visual/`. Re-record with
+  `npm run visual:record` (or `node test/visual.js --record <theme>`); CI
+  uploads the actual and diff images when it fails.
 
 ### Fixed
 
+- Neutral, Apple, Fluent 2, Bootstrap and Carbon: an icon whose font has
+  not loaded showed its ligature name ("send", "save") in a fallback serif
+  beside the label. The base value emitter now emits the icon's blank
+  fallback face and its `--<prefix>-icon-fill` `@property`, as Material's
+  tokens already did.
 - Fluent 2: default and outline buttons label in `$colorNeutralForeground1`
   and subtle (text) buttons in the same role (Fluent's subtle Foreground2
   is a recorded deviation: islands re-point only the text role), not the

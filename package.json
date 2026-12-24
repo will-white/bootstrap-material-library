@@ -47,6 +47,7 @@
     "tokens": "node scripts/tokens.js",
     "test": "node test/run.js",
     "baseline": "node test/equivalence.js --record",
+    "visual:record": "node test/visual.js --record",
     "shapes": "node scripts/shapes.js",
     "pages": "node scripts/pages.js"
   },
@@ -56,7 +57,9 @@
     "@fluentui/tokens": "^1.0.0-alpha.25",
     "@fluentui/web-components": "3.3.0",
     "bootstrap": "^5.3.8",
+    "pixelmatch": "7.1.1",
     "playwright-core": "1.63.0",
+    "pngjs": "7.0.0",
     "sass": "^1.79.0"
   }
 }
