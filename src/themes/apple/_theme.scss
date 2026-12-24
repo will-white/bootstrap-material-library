@@ -4,26 +4,58 @@
 // Apple fonts, icons or images are bundled: text uses the platform's system
 // font where the browser exposes it (-apple-system / system-ui).
 //
-// Sources (values marked ~ are approximations; "AA" marks a deliberate
-// accessibility deviation from the source):
-//   [HIG-color]  Apple Human Interface Guidelines, Color: system colours and
-//                their Increase Contrast variants (UIKit UIColor.systemBlue
-//                #007AFF / #0A84FF, accessible #0040DD / #409CFF; systemRed,
-//                systemGreen, systemOrange, systemTeal, systemIndigo likewise),
-//                system backgrounds (#FFFFFF / #F2F2F7 / #000000 / #1C1C1E /
-//                #2C2C2E), systemGray..systemGray6, separator / opaqueSeparator
-//                (#C6C6C8 / #38383A), fills (rgba(120,120,128,.2) ...).
-//   [HIG-type]   HIG Typography, iOS Dynamic Type sizes at the default
-//                ("Large") setting: Large Title 34/41, Title 1 28/34,
-//                Title 2 22/28, Title 3 20/25, Headline 17/22 semibold,
-//                Body 17/22, Callout 16/21, Subheadline 15/20, Footnote 13/18,
-//                Caption 1 12/16, Caption 2 11/13; SF Pro tracking table
-//                (~ rounded, in px).
-//   [HIG-layout] HIG Layout / Buttons / Toggles / Segmented controls / Lists:
-//                44x44pt minimum hit target; switch 51x31 with a 27pt thumb
-//                (~); segmented control 32pt (~) with a sliding thumb; inset
-//                grouped lists with ~10pt corners; alerts ~270pt wide with
-//                ~14pt corners (~).
+// Sources. A value either names its source or is marked ~ with what it was
+// derived from (Apple publishes no number for it); "AA" marks a deliberate
+// accessibility deviation from the source. Values with a machine-readable
+// source are checked by test/sources.js against test/fixtures/apple/.
+//   [WebKit]     github.com/WebKit/WebKit at commit
+//                c2fa37280cb597c64b9912f8287d912a6e9bc4ea (2026-12-23), the
+//                engine Safari draws Apple's form controls with:
+//                - LayoutTests/platform/ios-18/fast/css/ios/
+//                  system-color-for-css-value-expected.txt: UIKit's iOS 18
+//                  system colours as WebKit resolves them (systemBlue #007AFF
+//                  / #0A84FF, systemBackground, secondarySystemBackground
+//                  #F2F2F7 / #1C1C1E, systemGroupedBackground, label,
+//                  secondaryLabel rgba(60,60,67,.6) / rgba(235,235,245,.6),
+//                  separator rgba(60,60,67,.29) / rgba(84,84,88,.6), ...).
+//                - Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm: the
+//                  iOS switch, logicalSwitchWidth 51 x logicalSwitchHeight 31,
+//                  thumb inset thumbMargin 2 (a 27pt thumb).
+//                - Source/WebCore/rendering/ios/RenderThemeIOS.mm: slider
+//                  defaultTrackThickness 4, progress barBlockSize 4,
+//                  largeButtonBorderRadiusRatio 0.35 / 2 ("taken from the
+//                  UIKit button system").
+//                - Source/WebCore/rendering/RenderTheme.h:
+//                  platformFocusRingWidth() 3 ("matches [UIFocusRingStyle
+//                  borderThickness]" on iOS, AppKit on macOS).
+//   [HIG-color]  Human Interface Guidelines, Color (developer.apple.com/design/
+//                human-interface-guidelines/color, read 2026-12-24, last
+//                changed December 16, 2025): Specifications > iOS, iPadOS
+//                system gray colors (systemGray..systemGray6 and their
+//                Increased contrast values). Since June 9, 2025 its System
+//                colors table lists the iOS 26 hues (systemBlue #0088FF ...);
+//                this theme keeps the iOS 13-18 hues ([WebKit] above). The
+//                Increase Contrast variants named below (#0040DD, #409CFF,
+//                #D70015, #C93400, #248A3D, #008299, ...) are from the HIG's
+//                table before that change and can no longer be checked
+//                against a live Apple page. opaqueSeparator #C6C6C8 /
+//                #38383A is UIKit's and unpublished (the light one is
+//                [WebKit]'s separator over white).
+//   [HIG-type]   HIG Typography (read 2026-12-24): Specifications > iOS,
+//                iPadOS Dynamic Type sizes > Large (default): Large Title
+//                34/41, Title 1 28/34, Title 2 22/28, Title 3 20/25, Headline
+//                17/22 semibold, Body 17/22, Callout 16/21, Subhead 15/20,
+//                Footnote 13/18, Caption 1 12/16, Caption 2 11/13, with the
+//                table's emphasized weights; Tracking values > iOS, iPadOS,
+//                visionOS > SF Pro, the "Tracking (points)" column, emitted
+//                1pt = 1px.
+//   [HIG-layout] HIG Accessibility > Mobility: iOS default control size
+//                44x44pt, minimum 28x28pt; HIG Buttons > Best practices: a
+//                hit region of at least 44x44pt; HIG Toggles: a switch is
+//                green by default. Apple publishes no iOS metrics for
+//                navigation bars, tab bars, segmented controls, sliders,
+//                alerts, menus or list corners: those are marked ~ where
+//                they are used.
 //   [skill]      Emil Kowalski, apple-design (github.com/emilkowalski/skills
 //                @ ea0f5d8), from WWDC 2018 "Designing Fluid Interfaces":
 //                critically damped springs (damping 1.0, response 0.3-0.4s),
@@ -42,13 +74,19 @@
 //     Contrast #A5A3FF. Tinted containers are mixed over black, not
 //     #1C1C1E, so the accent stays above 4.5:1 on them.
 //   - Danger, warning, success and info in light mode use the Increase
-//     Contrast variants (systemRed #D70015, systemOrange #C93400, systemGreen
-//     #248A3D darkened ~ to #1F7A35, systemTeal #008299 darkened ~ to
-//     #007285); the standard ones are 2.2-3.6:1 on white.
-//   - Secondary text: secondaryLabel (60% label over the background, ~#8A8A8E)
-//     is 3.4:1 on white. Muted text is darker so it holds 4.5:1 on the
-//     gray fills too: #636366 (dark-mode systemGray2) in light mode, and
-//     ~#98989F (dark secondaryLabel over black) in dark mode.
+//     Contrast variants (systemRed #D70015, systemOrange #C93400); the
+//     standard ones are 2.2-3.6:1 on white. systemGreen's #248A3D and
+//     systemTeal's #008299 are 3.9:1 and 4.0:1 on the grouped background
+//     #F2F2F7, so success and info take them darker, by hand (~, no Apple
+//     value): #1F7A35 (about 4% less HSL lightness; 4.8:1 on #F2F2F7) and
+//     #007285 (5.0:1). The current HIG's Increased contrast green #008932
+//     and teal #008198 are 4.1:1 there too.
+//   - Secondary text: secondaryLabel, rgba(60,60,67,.6) [WebKit], is #8A8A8E
+//     over white, 3.4:1. Muted text is darker so it holds 4.5:1 on the gray
+//     fills too: #636366 (dark-mode systemGray2 [HIG-color]) in light mode,
+//     and in dark mode #98989F, dark secondaryLabel rgba(235,235,245,.6)
+//     composited over secondarySystemBackground #1C1C1E (4.9:1 on #2C2C2E;
+//     over black it would be #8D8D93, 4.2:1 there).
 // ============================================================================
 
 @use "sass:color";
@@ -80,10 +118,12 @@ $colors: (
   "color-on-accent": -s(#ffffff, #000000),
   "color-accent-container": -s(-tint(#007aff, #ffffff, 14%), -tint(#0a84ff, #000000, 24%)),
   "color-on-accent-container": -hc(#0058b0, #ffffff, #0040dd, #ffffff),
-  // Secondary: Apple's gray system (gray fills behind gray-labelled controls).
+  // Secondary: Apple's gray system (gray fills behind gray-labelled controls),
+  // [HIG-color] grays: systemGray, its Increased contrast value in light mode
+  // (AA); high contrast: dark systemGray3, Increased contrast systemGray.
   "color-secondary": -hc(#6c6c70, #8e8e93, #48484a, #aeaeb2),
   "color-on-secondary": -s(#ffffff, #000000),
-  "color-secondary-container": -s(#e5e5ea, #2c2c2e),
+  "color-secondary-container": -s(#e5e5ea, #2c2c2e), // systemGray5
   "color-on-secondary-container": -s(#000000, #ffffff),
   // Tertiary: systemIndigo (accessible variants where the standard fails).
   "color-tertiary": -hc(#5856d6, #a5a3ff, #3634a3, #a5a3ff), // dark: Increase Contrast, AA
@@ -106,33 +146,38 @@ $colors: (
   "color-on-info": -s(#ffffff, #000000),
   "color-info-container": -s(-tint(#30b0c7, #ffffff, 16%), -tint(#40c8e0, #1c1c1e, 24%)),
   "color-on-info-container": -s(#005866, #ffffff),
-  // Backgrounds [HIG-color]: grouped background behind white cells in light
+  // Backgrounds [WebKit]: grouped background behind white cells in light
   // mode; black with raised grays in dark mode.
-  "color-surface": -s(#ffffff, #000000),
-  "color-surface-dim": -s(#f2f2f7, #000000),
-  "color-surface-bright": -s(#ffffff, #1c1c1e), // grouped cells, alerts, menus
-  // The white knob of switches and the segmented control's thumb
-  // (systemGray in dark mode for the thumb, as UISegmentedControl draws it).
+  "color-surface": -s(#ffffff, #000000), // systemBackground
+  "color-surface-dim": -s(#f2f2f7, #000000), // systemGroupedBackground
+  "color-surface-bright": -s(#ffffff, #1c1c1e), // secondarySystemGroupedBackground: grouped cells, alerts, menus
+  // The white knob of switches and the segmented control's thumb (dark
+  // systemGray2 [HIG-color] in dark mode for the thumb, as UISegmentedControl
+  // draws it).
   "color-control-thumb": -s(#ffffff, #636366),
-  "color-surface-lowest": -s(#ffffff, #000000),
-  "color-surface-low": -s(#f2f2f7, #1c1c1e),
-  "color-surface-container": -s(#f2f2f7, #1c1c1e),
-  "color-surface-high": -s(#e5e5ea, #2c2c2e),
-  "color-surface-highest": -s(#d1d1d6, #3a3a3c),
-  "color-background": -s(#ffffff, #000000),
-  "color-on-background": -s(#000000, #ffffff),
-  "color-text": -s(#000000, #ffffff),
-  "color-text-muted": -hc(#636366, #98989f, #48484a, #aeaeb2), // AA, see above
-  // Component boundaries need 3:1: systemGray; hairlines: opaqueSeparator.
+  "color-surface-lowest": -s(#ffffff, #000000), // systemBackground
+  "color-surface-low": -s(#f2f2f7, #1c1c1e), // secondarySystemBackground
+  "color-surface-container": -s(#f2f2f7, #1c1c1e), // secondarySystemBackground
+  "color-surface-high": -s(#e5e5ea, #2c2c2e), // [HIG-color] systemGray5
+  "color-surface-highest": -s(#d1d1d6, #3a3a3c), // [HIG-color] systemGray4
+  "color-background": -s(#ffffff, #000000), // systemBackground
+  "color-on-background": -s(#000000, #ffffff), // label
+  "color-text": -s(#000000, #ffffff), // label
+  // AA, see above: dark systemGray2; dark secondaryLabel over #1C1C1E; dark
+  // systemGray3; Increased contrast systemGray.
+  "color-text-muted": -hc(#636366, #98989f, #48484a, #aeaeb2),
+  // Component boundaries need 3:1: systemGray (Increased contrast at high
+  // contrast) [HIG-color]; hairlines: opaqueSeparator (UIKit's, unpublished:
+  // see [HIG-color]), systemGray at high contrast.
   "color-border": -hc(#8e8e93, #8e8e93, #6c6c70, #aeaeb2),
   "color-border-subtle": -hc(#c6c6c8, #38383a, #8e8e93, #8e8e93),
-  "color-inverse-surface": -s(#1c1c1e, #f2f2f7),
+  "color-inverse-surface": -s(#1c1c1e, #f2f2f7), // [HIG-color] systemGray6, inverted
   "color-on-inverse-surface": -s(#ffffff, #000000),
   "color-inverse-accent": -s(#409cff, #0058b0),
   "color-scrim": #000000,
   "color-shadow": #000000,
   "color-surface-tint": -s($-blue-l, $-blue-d),
-  "focus-ring-color": -hc(#007aff, #0a84ff, #0040dd, #409cff),
+  "focus-ring-color": -hc(#007aff, #0a84ff, #0040dd, #409cff), // systemBlue [WebKit]; Increase Contrast [HIG-color]
 );
 
 $radii: (
@@ -140,6 +185,13 @@ $radii: (
   "radius-xs": 0.25rem,
   "radius-sm": 0.375rem,
   "radius-md": 0.5rem,
+  // Apple publishes no corner radii for iOS components (HIG Lists and
+  // tables, Alerts, Menus give none), so these three are ~: the corners
+  // UIKit is commonly measured to draw on iOS 13-18 inset grouped table
+  // sections (10pt), large filled buttons (12pt) and UIAlertController /
+  // context menus (14pt); not re-measured here. The nearest published number is
+  // WebKit's large-button radius, 0.175 x the height ([WebKit]
+  // largeButtonBorderRadiusRatio), 8.75px at 50pt.
   "radius-lg": 0.625rem, // ~10pt: grouped lists, cards
   "radius-lg-increased": 0.75rem, // ~12pt: large buttons
   "radius-xl": 0.875rem, // ~14pt: alerts, menus
@@ -152,24 +204,25 @@ $radii: (
 
 $-stack: (-apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif);
 
-// scale -> (size line-height weight tracking) [HIG-type]; tracking in px
-// from the SF Pro table (~).
+// scale -> (size line-height weight tracking) [HIG-type]: size and leading
+// from the Large (default) table, weight from its Weight or Emphasized
+// weight column, tracking from the SF Pro table's points column, in px.
 $-type: (
-  "display-large": (34 41 700 0.37px), // Large Title (bold, as in navigation bars)
-  "display-medium": (34 41 400 0.37px), // Large Title
-  "display-small": (28 34 400 0.36px), // Title 1
-  "headline-large": (28 34 700 0.36px), // Title 1, emphasized
-  "headline-medium": (22 28 700 0.35px), // Title 2, emphasized
-  "headline-small": (20 25 600 0.38px), // Title 3, semibold
-  "title-large": (20 25 600 0.38px), // Title 3
+  "display-large": (34 41 700 0.4px), // Large Title, emphasized (bold, as in navigation bars)
+  "display-medium": (34 41 400 0.4px), // Large Title
+  "display-small": (28 34 400 0.38px), // Title 1
+  "headline-large": (28 34 700 0.38px), // Title 1, emphasized
+  "headline-medium": (22 28 700 -0.26px), // Title 2, emphasized
+  "headline-small": (20 25 600 -0.45px), // Title 3, emphasized
+  "title-large": (20 25 600 -0.45px), // Title 3, emphasized
   "title-medium": (17 22 600 -0.43px), // Headline
-  "title-small": (15 20 600 -0.23px), // Subheadline, semibold
+  "title-small": (15 20 600 -0.23px), // Subhead, emphasized
   "body-large": (17 22 400 -0.43px), // Body
-  "body-medium": (15 20 400 -0.23px), // Subheadline
+  "body-medium": (15 20 400 -0.23px), // Subhead
   "body-small": (13 18 400 -0.08px), // Footnote
   "label-large": (17 22 400 -0.43px), // Body: button and row labels
   "label-medium": (13 18 400 -0.08px), // Footnote
-  "label-small": (11 13 400 0.07px), // Caption 2
+  "label-small": (11 13 400 0.06px), // Caption 2
 );
 
 $fonts: (
@@ -178,17 +231,23 @@ $fonts: (
 );
 
 $layout: map.merge(neutral.$layout, (
-  "control-height-sm": 1.75rem, // ~28pt small button
+  // Button heights: UIButton.Configuration's small, medium and large sizes.
+  // Apple documents none of them; 28pt is the HIG's iOS minimum control size
+  // [HIG-layout]; the other two are ~, the commonly measured UIKit heights
+  // (not re-measured here; WebKit only says a button 45pt or taller is
+  // "large": [WebKit] largeButtonSize).
+  "control-height-sm": 1.75rem, // 28pt [HIG-layout] minimum control size
   "control-height": 2.125rem, // ~34pt regular button
   "control-height-lg": 3.125rem, // ~50pt large button
-  "target-size": 44px, // [HIG-layout]
-  "icon-size": 1.375rem, // ~22pt SF Symbol in a row
-  "opacity-scrim": 40%, // ~ dimming behind alerts and sheets
+  "target-size": 44px, // [HIG-layout] default control size, 44x44pt
+  "icon-size": 1.375rem, // ~22pt symbol beside 17pt Body in a row: HIG SF Symbols sizes symbols to the adjacent text's point size and cap height, with no fixed size
+  "opacity-scrim": 40%, // ~ the dimming behind alerts and sheets: HIG Sheets says only that the background is dimmed, with no amount
 ));
 
 $elevation: (
   "elevation-0": none,
-  // Apple separates layers with material and colour more than shadow (~).
+  // Apple separates layers with material and colour more than shadow and
+  // publishes no shadow values (~): a light ramp of this theme's own.
   "elevation-1": (0 1px 2px rgb(0 0 0 / 0.08)),
   "elevation-2": (0 2px 8px rgb(0 0 0 / 0.08)),
   "elevation-3": (0 8px 24px rgb(0 0 0 / 0.12)),
@@ -202,16 +261,17 @@ $elevation: (
 );
 
 $feedback: map.merge(neutral.$feedback, (
-  // iOS highlights by dimming and scaling, not with a hover tint (~).
+  // iOS highlights by dimming and scaling, not with a hover tint; Apple
+  // publishes no opacity for either (~), so the tints are kept faint.
   "state-hover-opacity": 4%,
   "state-pressed-opacity": 8%,
-  "focus-ring-width": 3px, // ~ the macOS keyboard focus ring
+  "focus-ring-width": 3px, // [WebKit] platformFocusRingWidth(): UIFocusRingStyle's borderThickness, AppKit's ring
   "focus-ring-offset": 1px,
   "press-scale": 0.97, // [skill]
   "press-tint-opacity": 0%,
   // Translucent materials [skill].
   "material-blur": blur(20px) saturate(180%),
-  "material-opacity": 72%,
+  "material-opacity": 72%, // ~ Apple publishes no material opacity; the skill's example toolbar is 60%, this theme's bars are denser
 ));
 
 // Critically damped spring (damping 1.0) as a CSS easing: x(t) = 1 - (1 +
@@ -220,21 +280,25 @@ $feedback: map.merge(neutral.$feedback, (
 $-spring: linear(0, 0.0443, 0.1434, 0.2628, 0.3831, 0.4942, 0.5918, 0.6746, 0.7432, 0.7991, 0.8438, 0.8793, 0.9072, 0.929, 0.9459, 0.9589, 0.9689, 0.9765, 0.9823, 0.9867, 1);
 
 $motion: (
-  "motion-enter-duration": 370ms, // response 0.35
+  "motion-enter-duration": 370ms, // response 0.35, inside [skill]'s default 0.3-0.4
   "motion-enter-easing": $-spring,
-  "motion-exit-duration": 264ms, // response 0.25: exits faster
+  "motion-exit-duration": 264ms, // response 0.25: exits faster (this library's rule, below [skill]'s range)
   "motion-exit-easing": $-spring,
-  "motion-move-duration": 317ms, // response 0.3
+  "motion-move-duration": 317ms, // response 0.3 [skill]
   "motion-move-easing": $-spring,
   // Small and frequent surfaces (tooltips, menus, the radio dot, the switch
-  // handle) on a quicker spring: response 0.25 in, 0.2 out.
+  // handle) on a quicker spring: response 0.25 in, 0.2 out (this theme's
+  // own; Apple publishes no spring for them). For the switch, [WebKit]'s
+  // renderThemePaintSwitchThumb, "chosen for consistency with UIKit", moves
+  // the thumb on SpringSolver(mass 1, stiffness 438.65, damping 31.42):
+  // response 0.3s at a damping ratio of 0.75.
   "motion-small-enter-duration": 264ms,
   "motion-small-exit-duration": 211ms,
   "motion-press-duration": 100ms, // [skill]
   "motion-press-easing": ease-out,
-  "motion-color-duration": 200ms,
+  "motion-color-duration": 200ms, // this theme's own: Apple publishes no colour transition
   "motion-color-easing": ease,
-  "motion-loop-duration": 1s,
+  "motion-loop-duration": 1s, // this theme's own: UIActivityIndicatorView's rate is unpublished
   "motion-loop-easing": linear,
 );
 

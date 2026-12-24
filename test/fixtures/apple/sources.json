@@ -1,0 +1,254 @@
+{
+  "$comment": "Extracted from primary sources (downloaded, never executed) for test/sources.js (apple). Each value names the file, symbol or table it was read from. Regenerate from the same sources; do not edit values by hand.",
+  "sources": {
+    "webkit": {
+      "repository": "https://github.com/WebKit/WebKit",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "retrieved": "2026-12-24"
+    },
+    "hig": {
+      "site": "https://developer.apple.com/design/human-interface-guidelines/",
+      "data": "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/<page>.json",
+      "retrieved": "2026-12-24"
+    }
+  },
+  "webkit": {
+    "switch-width": {
+      "value": 51,
+      "unit": "px",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "file": "Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm",
+      "symbol": "logicalSwitchWidth"
+    },
+    "switch-height": {
+      "value": 31,
+      "unit": "px",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "file": "Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm",
+      "symbol": "logicalSwitchHeight (PLATFORM(IOS_FAMILY))"
+    },
+    "switch-handle-size": {
+      "value": 27,
+      "unit": "px",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "file": "Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm",
+      "symbol": "renderThemePaintSwitchThumb: thumbLength = logicalSwitchHeight - 2 * thumbMargin (thumbMargin = 2)"
+    },
+    "focus-ring-width": {
+      "value": 3,
+      "unit": "px",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "file": "Source/WebCore/rendering/RenderTheme.h",
+      "symbol": "RenderTheme::platformFocusRingWidth() (\"matches [UIFocusRingStyle borderThickness]\" / AppKit)"
+    },
+    "slider-track-height": {
+      "value": 4,
+      "unit": "px",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "file": "Source/WebCore/rendering/ios/RenderThemeIOS.mm",
+      "symbol": "defaultTrackThickness"
+    },
+    "progress-thickness": {
+      "value": 4,
+      "unit": "px",
+      "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+      "file": "Source/WebCore/rendering/ios/RenderThemeIOS.mm",
+      "symbol": "paintProgressBar: barBlockSize"
+    }
+  },
+  "webkit-system-colors": {
+    "commit": "c2fa37280cb597c64b9912f8287d912a6e9bc4ea",
+    "file": "LayoutTests/platform/ios-18/fast/css/ios/system-color-for-css-value-expected.txt",
+    "note": "UIKit system colours on iOS 18 as WebKit resolves them (RenderThemeIOS::cssValueToSystemColorMap); useElevatedUserInterfaceLevel=false.",
+    "colors": {
+      "-apple-system-background": {
+        "light": "#ffffff",
+        "dark": "#000000"
+      },
+      "-apple-system-secondary-background": {
+        "light": "#f2f2f7",
+        "dark": "#1c1c1e"
+      },
+      "-apple-system-grouped-background": {
+        "light": "#f2f2f7",
+        "dark": "#000000"
+      },
+      "-apple-system-secondary-grouped-background": {
+        "light": "#ffffff",
+        "dark": "#1c1c1e"
+      },
+      "-apple-system-label": {
+        "light": "#000000",
+        "dark": "#ffffff"
+      },
+      "-apple-system-secondary-label": {
+        "light": "rgba(60, 60, 67, 0.6)",
+        "dark": "rgba(235, 235, 245, 0.6)"
+      },
+      "-apple-system-blue": {
+        "light": "#007aff",
+        "dark": "#0a84ff"
+      },
+      "-apple-system-green": {
+        "light": "#34c759",
+        "dark": "#30d158"
+      },
+      "-apple-system-indigo": {
+        "light": "#5856d6",
+        "dark": "#5e5ce6"
+      },
+      "-apple-system-orange": {
+        "light": "#ff9500",
+        "dark": "#ff9f0a"
+      },
+      "-apple-system-red": {
+        "light": "#ff3b30",
+        "dark": "#ff453a"
+      },
+      "-apple-system-teal": {
+        "light": "#30b0c7",
+        "dark": "#40c8e0"
+      }
+    }
+  },
+  "hig-system-grays": {
+    "page": "color",
+    "page-updated": "December 16, 2025",
+    "section": "Specifications > iOS, iPadOS system gray colors",
+    "field": "swatch image alt text (R-,G-,B-)",
+    "colors": {
+      "systemGray": {
+        "light-high": "#6c6c70",
+        "dark-high": "#aeaeb2",
+        "light": "#8e8e93",
+        "dark": "#8e8e93"
+      },
+      "systemGray2": {
+        "light-high": "#8e8e93",
+        "dark-high": "#7c7c80",
+        "light": "#aeaeb2",
+        "dark": "#636366"
+      },
+      "systemGray3": {
+        "light-high": "#aeaeb2",
+        "dark-high": "#545456",
+        "light": "#c7c7cc",
+        "dark": "#48484a"
+      },
+      "systemGray4": {
+        "light-high": "#bcbcc0",
+        "dark-high": "#444446",
+        "light": "#d1d1d6",
+        "dark": "#3a3a3c"
+      },
+      "systemGray5": {
+        "light-high": "#d8d8dc",
+        "dark-high": "#363638",
+        "light": "#e5e5ea",
+        "dark": "#2c2c2e"
+      },
+      "systemGray6": {
+        "light-high": "#ebebf0",
+        "dark-high": "#242426",
+        "light": "#f2f2f7",
+        "dark": "#1c1c1e"
+      }
+    }
+  },
+  "hig-text-styles": {
+    "page": "typography",
+    "page-updated": "December 16, 2025",
+    "section": "Specifications > iOS, iPadOS Dynamic Type sizes > Large (default)",
+    "styles": {
+      "Large Title": {
+        "weight": "Regular",
+        "size": 34,
+        "leading": 41,
+        "emphasized": "Bold"
+      },
+      "Title 1": {
+        "weight": "Regular",
+        "size": 28,
+        "leading": 34,
+        "emphasized": "Bold"
+      },
+      "Title 2": {
+        "weight": "Regular",
+        "size": 22,
+        "leading": 28,
+        "emphasized": "Bold"
+      },
+      "Title 3": {
+        "weight": "Regular",
+        "size": 20,
+        "leading": 25,
+        "emphasized": "Semibold"
+      },
+      "Headline": {
+        "weight": "Semibold",
+        "size": 17,
+        "leading": 22,
+        "emphasized": "Semibold"
+      },
+      "Body": {
+        "weight": "Regular",
+        "size": 17,
+        "leading": 22,
+        "emphasized": "Semibold"
+      },
+      "Callout": {
+        "weight": "Regular",
+        "size": 16,
+        "leading": 21,
+        "emphasized": "Semibold"
+      },
+      "Subhead": {
+        "weight": "Regular",
+        "size": 15,
+        "leading": 20,
+        "emphasized": "Semibold"
+      },
+      "Footnote": {
+        "weight": "Regular",
+        "size": 13,
+        "leading": 18,
+        "emphasized": "Semibold"
+      },
+      "Caption 1": {
+        "weight": "Regular",
+        "size": 12,
+        "leading": 16,
+        "emphasized": "Semibold"
+      },
+      "Caption 2": {
+        "weight": "Regular",
+        "size": 11,
+        "leading": 13,
+        "emphasized": "Semibold"
+      }
+    }
+  },
+  "hig-tracking": {
+    "page": "typography",
+    "page-updated": "December 16, 2025",
+    "section": "Specifications > Tracking values > iOS, iPadOS, visionOS tracking values > SF Pro",
+    "field": "Tracking (points), by size in points",
+    "points": {
+      "11": 0.06,
+      "13": -0.08,
+      "15": -0.23,
+      "17": -0.43,
+      "20": -0.45,
+      "22": -0.26,
+      "28": 0.38,
+      "34": 0.4
+    }
+  },
+  "hig-control-size": {
+    "page": "accessibility",
+    "page-updated": "June 9, 2025",
+    "section": "Mobility > control sizes table, iOS, iPadOS",
+    "default": 44,
+    "minimum": 28
+  }
+}

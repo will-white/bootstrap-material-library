@@ -1,11 +1,19 @@
-// Sourced values: what the Fluent 2 and Carbon themes emit, against the
-// design systems' own published packages (dev dependencies, read as
-// published):
+// Sourced values: what the Fluent 2, Carbon and Apple themes emit, against
+// the design systems' own published sources (packages are dev dependencies,
+// read as published):
 //
 //   Fluent 2  @fluentui/tokens   webLightTheme / webDarkTheme
 //   Carbon    @carbon/themes     white / g100, tag, notification and button
 //                                tokens; @carbon/colors, @carbon/type,
 //                                @carbon/motion, @carbon/layout
+//   Apple     test/fixtures/apple/sources.json: Apple publishes no token
+//             package, so the values that have an exact machine-readable
+//             source are extracted into a fixture, each with its file and
+//             WebKit commit or HIG page: WebKit's iOS 18 system colours
+//             (LayoutTests) and control metrics (RenderTheme*), the HIG's
+//             system grays, Dynamic Type sizes, SF Pro tracking and control
+//             sizes. Values marked ~ in the Apple theme have no such source
+//             and are not checked.
 //
 // Each row names where a role's value comes from, per scheme. A role whose
 // theme comment marks it `~` (no equivalent in the design system) or `AA` (a
@@ -277,16 +285,131 @@ function carbon() {
   return { failures, n: n + 1 };
 }
 
+// --- Apple ----------------------------------------------------------------------
+// role -> [light, dark] or [light, dark, light-high, dark-high]; a source is
+// wk.<-apple-system-colour> (WebKit LayoutTests, iOS 18) or
+// gray.<systemGrayN>[.<scheme>] (HIG Color, system grays; a scheme suffix
+// picks that column instead of the role's own scheme). Roles marked AA in
+// the theme name the palette entry they use instead.
+const APPLE_COLOURS = {
+  'color-surface': ['wk.-apple-system-background', 'wk.-apple-system-background'],
+  'color-surface-lowest': ['wk.-apple-system-background', 'wk.-apple-system-background'],
+  'color-background': ['wk.-apple-system-background', 'wk.-apple-system-background'],
+  'color-surface-dim': ['wk.-apple-system-grouped-background', 'wk.-apple-system-grouped-background'],
+  'color-surface-bright': ['wk.-apple-system-secondary-grouped-background', 'wk.-apple-system-secondary-grouped-background'],
+  'color-surface-low': ['wk.-apple-system-secondary-background', 'wk.-apple-system-secondary-background'],
+  'color-surface-container': ['wk.-apple-system-secondary-background', 'wk.-apple-system-secondary-background'],
+  'color-text': ['wk.-apple-system-label', 'wk.-apple-system-label'],
+  'color-on-background': ['wk.-apple-system-label', 'wk.-apple-system-label'],
+  'color-secondary-container': ['gray.systemGray5', 'gray.systemGray5'],
+  'color-surface-high': ['gray.systemGray5', 'gray.systemGray5'],
+  'color-surface-highest': ['gray.systemGray4', 'gray.systemGray4'],
+  'color-inverse-surface': ['gray.systemGray6.dark', 'gray.systemGray6.light'],
+  // AA light: Increased contrast systemGray; high contrast: dark systemGray3.
+  'color-secondary': ['gray.systemGray.light-high', 'gray.systemGray', 'gray.systemGray3.dark', 'gray.systemGray.dark-high'],
+  'color-border': ['gray.systemGray', 'gray.systemGray', 'gray.systemGray.light-high', 'gray.systemGray.dark-high'],
+  // AA: dark systemGray2 in light mode; dark mode is checked below.
+  'color-text-muted': ['gray.systemGray2.dark', undefined, 'gray.systemGray3.dark', 'gray.systemGray.dark-high'],
+  'color-control-thumb': [undefined, 'gray.systemGray2'],
+};
+
+// An rgba() over an opaque #rrggbb, to the nearest 8-bit channel.
+function over(rgba, hex) {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g).map(Number);
+  const bg = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `#${[r, g, b].map((c, i) => Math.round(c * a + bg[i] * (1 - a)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function apple() {
+  const failures = [];
+  const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'apple', 'sources.json'), 'utf8'));
+  const css = fs.readFileSync(path.join(ROOT, 'dist', 'apple.css'), 'utf8');
+  const get = emitted('apple.css');
+  // High contrast: the prefers-contrast blocks, falling back to the scheme's own.
+  const vars = (text) => new Map([...text.matchAll(/--ui-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const high = { light: vars(block(css, /@media \(prefers-contrast: more\) \{/)), dark: vars(block(css, /@media \(prefers-contrast: more\) and \(prefers-color-scheme: dark\)/)) };
+  const at = (role, scheme) => {
+    const [base, hc] = scheme.split('-');
+    return hc ? high[base].get(role) ?? get(role, base) : get(role, base);
+  };
+  const wk = fx['webkit-system-colors'].colors;
+  const grays = fx['hig-system-grays'].colors;
+  const value = (src, scheme) => {
+    const [kind, name, column] = src.split('.');
+    if (kind === 'wk') return wk[name] && wk[name][scheme.split('-')[0]];
+    return grays[name] && grays[name][column || scheme];
+  };
+  let n = 0;
+  const schemes = ['light', 'dark', 'light-high', 'dark-high'];
+  for (const [role, srcs] of Object.entries(APPLE_COLOURS)) {
+    srcs.forEach((src, i) => {
+      if (!src) return;
+      check(failures, `apple ${role} ${schemes[i]} (${src})`, at(role, schemes[i]), value(src, schemes[i]));
+      n++;
+    });
+  }
+  // Dark muted text (AA): dark secondaryLabel composited over
+  // secondarySystemBackground.
+  const label2 = wk['-apple-system-secondary-label'].dark;
+  check(failures, 'apple color-text-muted dark (secondary-label over secondary-background)', get('color-text-muted', 'dark'), over(label2, wk['-apple-system-secondary-background'].dark));
+  n++;
+
+  // Component metrics: the token's fallback at the point of use, in px.
+  const fallback = (token) => { const m = css.match(new RegExp(`var\\(--ui-${token}, ([^)]+)\\)`)); return m && m[1]; };
+  for (const [token, src] of Object.entries(fx.webkit)) {
+    const got = token === 'focus-ring-width' ? get(token, 'light') : fallback(token);
+    if (got === undefined || got === null) failures.push(`apple ${token}: not emitted`);
+    else if (px(got) !== src.value) failures.push(`apple ${token}: emits ${got}, ${src.file} ${src.symbol} is ${src.value}px`);
+    n++;
+  }
+  const size = fx['hig-control-size'];
+  const sizes = { 'target-size': size.default, 'control-height-sm': size.minimum };
+  for (const [role, want] of Object.entries(sizes)) {
+    if (px(get(role, 'light')) !== want) failures.push(`apple ${role}: emits ${get(role, 'light')}, the HIG control size is ${want}pt`);
+    n++;
+  }
+  for (const token of ['list-item-height', 'menu-item-height']) {
+    if (px(fallback(token)) !== size.default) failures.push(`apple ${token}: emits ${fallback(token)}, the HIG default control size is ${size.default}pt`);
+    n++;
+  }
+
+  // Type: Dynamic Type at the default size, SF Pro tracking (1pt = 1px).
+  const styles = fx['hig-text-styles'].styles;
+  const tracking = fx['hig-tracking'].points;
+  const WEIGHT = { Regular: 400, Medium: 500, Semibold: 600, Bold: 700, Heavy: 800 };
+  const type = {
+    'display-large': ['Large Title', true], 'display-medium': ['Large Title'], 'display-small': ['Title 1'],
+    'headline-large': ['Title 1', true], 'headline-medium': ['Title 2', true], 'headline-small': ['Title 3', true],
+    'title-large': ['Title 3', true], 'title-medium': ['Headline'], 'title-small': ['Subhead', true],
+    'body-large': ['Body'], 'body-medium': ['Subhead'], 'body-small': ['Footnote'],
+    'label-large': ['Body'], 'label-medium': ['Footnote'], 'label-small': ['Caption 2'],
+  };
+  for (const [scale, [style, emphasized]] of Object.entries(type)) {
+    const s = styles[style];
+    const got = (p) => get(`type-${scale}-${p}`, 'light');
+    if (!s) { failures.push(`apple type ${scale}: the HIG table has no ${style}`); continue; }
+    if (px(got('size')) !== s.size) failures.push(`apple type ${scale} size: emits ${got('size')}, ${style} is ${s.size}pt`);
+    if (px(got('line-height')) !== s.leading) failures.push(`apple type ${scale} line height: emits ${got('line-height')}, ${style} leading is ${s.leading}pt`);
+    const weight = WEIGHT[emphasized ? s.emphasized : s.weight];
+    if (String(got('weight')) !== String(weight)) failures.push(`apple type ${scale} weight: emits ${got('weight')}, ${style}${emphasized ? ' emphasized' : ''} is ${emphasized ? s.emphasized : s.weight}`);
+    const want = tracking[s.size];
+    if (want === undefined) failures.push(`apple type ${scale} tracking: the fixture has no SF Pro tracking for ${s.size}pt`);
+    else if (px(got('tracking')) !== want) failures.push(`apple type ${scale} tracking: emits ${got('tracking')}, SF Pro at ${s.size}pt is ${want}pt`);
+    n += 4;
+  }
+  return { failures, n };
+}
+
 async function run() {
   const failures = [];
   const counts = [];
-  for (const [name, fn, file] of [['fluent', fluent, 'fluent.css'], ['carbon', carbon, 'carbon.css']]) {
+  for (const [name, fn, file] of [['fluent', fluent, 'fluent.css'], ['carbon', carbon, 'carbon.css'], ['apple', apple, 'apple.css']]) {
     if (!fs.existsSync(path.join(ROOT, 'dist', file))) continue;
     const r = fn();
     failures.push(...r.failures);
     counts.push(`${name} ${r.n}`);
   }
-  console.log(`[sources] values checked against the published packages: ${counts.join(', ')}: ${failures.length ? `${failures.length} failure(s)` : 'ok'}`);
+  console.log(`[sources] values checked against the published sources: ${counts.join(', ')}: ${failures.length ? `${failures.length} failure(s)` : 'ok'}`);
   return failures;
 }
 
