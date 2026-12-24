@@ -3,7 +3,8 @@
 //   focus     every focusable control shows a visible change when it gains
 //             keyboard focus (outline, shadow, border or background on the
 //             control, its pseudo-elements or the container that draws its
-//             ring), in normal colours and under forced colors
+//             ring), in light and dark, at standard and high contrast
+//             (prefers-contrast: more), and under forced colors
 //   target    every pointer target is at least 24 by 24 CSS px (WCAG 2.2
 //             SC 2.5.8), or spaced so a 24px circle on it hits nothing else;
 //             links inside running text are exempt (the SC's inline exception).
@@ -123,17 +124,25 @@ async function run() {
       });
       const notes = [];
       try {
-        for (const forcedColors of ['none', 'active']) {
-          const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', forcedColors });
+        const MODES = [
+          { label: '', colorScheme: 'light', contrast: 'no-preference', forcedColors: 'none' },
+          { label: ' (dark)', colorScheme: 'dark', contrast: 'no-preference', forcedColors: 'none' },
+          { label: ' (high contrast)', colorScheme: 'light', contrast: 'more', forcedColors: 'none' },
+          { label: ' (dark, high contrast)', colorScheme: 'dark', contrast: 'more', forcedColors: 'none' },
+          { label: ' (forced colors)', colorScheme: 'light', contrast: 'no-preference', forcedColors: 'active' },
+        ];
+        for (const mode of MODES) {
+          const { label, colorScheme, contrast, forcedColors } = mode;
+          const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', colorScheme, contrast, forcedColors });
           await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
           await page.goto(`http://127.0.0.1:${server.port}/page.html`, { waitUntil: 'load' });
           await settle(page);
           await page.keyboard.press('Tab'); // keyboard modality
           await page.evaluate((f) => { window.__FOCUSABLE = f; }, FOCUSABLE);
           const f = await page.evaluate(focusPass);
-          for (const b of f.bad) failures.push(`${theme.name} focus${forcedColors === 'active' ? ' (forced colors)' : ''}: ${b}`);
-          notes.push(`${f.checked} focus${forcedColors === 'active' ? ' forced' : ''}`);
-          if (forcedColors === 'none') {
+          for (const b of f.bad) failures.push(`${theme.name} focus${label}: ${b}`);
+          notes.push(`${f.checked} focus${label}`);
+          if (mode === MODES[0]) {
             // The whole fixture in view, so every target can be hit-tested.
             const h = await page.evaluate(() => document.documentElement.scrollHeight);
             await page.setViewportSize({ width: 1280, height: Math.min(h, 30000) });

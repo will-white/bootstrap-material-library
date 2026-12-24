@@ -46,6 +46,9 @@ function emitted(file) {
   const css = fs.readFileSync(path.join(ROOT, 'dist', file), 'utf8');
   const first = new Map();
   for (const m of css.matchAll(/--ui-([\w-]+):\s*([^;]+);/g)) if (!first.has(m[1])) first.set(m[1], m[2].trim());
+  // A spring is declared over a stand-in for browsers without linear(); the
+  // value checked is the spring.
+  for (const m of block(css, /@supports \(transition-timing-function: linear\(0, 1\)\)/).matchAll(/--ui-([\w-]+):\s*([^;]+);/g)) first.set(m[1], m[2].trim());
   const dark = new Map([...block(css, /@media \(prefers-color-scheme: dark\)/).matchAll(/--ui-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   return (role, scheme) => (scheme === 'dark' && dark.has(role) ? dark.get(role) : first.get(role));
 }

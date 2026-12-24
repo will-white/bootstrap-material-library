@@ -7,6 +7,16 @@
 //   "color-accent": (light: #0d6efd, dark: #6ea8fe,
 //                    light-high: #0a58ca, dark-high: #9ec5fe)
 //
+// An easing can be a spring with a stand-in, for browsers without linear():
+//
+//   "motion-move-easing": (spring: linear(0, 0.04, ..., 1),
+//                          stand-in: cubic-bezier(0.32, 0.72, 0, 1))
+//
+// The stand-in is declared everywhere and the spring replaces it under
+// @supports (transition-timing-function: linear(0, 1)), as Material's
+// spring tokens do; without one, a browser that lacks linear() drops the
+// declaration and the transition runs on `ease`.
+//
 // Scheme and contrast are SETTINGS, not themes, and work the same way in
 // every theme:
 //   - tier 1 (no light-dark()): the light value on :root, the dark value
@@ -35,13 +45,20 @@
 
 $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
 
+@function -is-spring($value) {
+  @return meta.type-of($value) == "map" and map.has-key($value, "spring");
+}
+
 @function -is-variants($value) {
-  @return meta.type-of($value) == "map";
+  @return meta.type-of($value) == "map" and not -is-spring($value);
 }
 
 // The value of a role in a scheme at a contrast level, falling back to the
 // standard level when the theme has no variant for that level.
 @function -pick($value, $scheme, $level: "standard") {
+  @if -is-spring($value) {
+    @return map.get($value, "stand-in");
+  }
   @if not -is-variants($value) {
     @return $value;
   }
@@ -171,6 +188,22 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
   @media (prefers-color-scheme: dark) {
     :root#{$-dark-guard} {
       @include -declare($schemed, "dark", "standard");
+    }
+  }
+  // springs: linear() over the stand-in, where the browser has linear()
+  $springs: ();
+  @each $name, $value in $roles {
+    @if -is-spring($value) {
+      $springs: map.set($springs, $name, map.get($value, "spring"));
+    }
+  }
+  @if list.length(map.keys($springs)) > 0 {
+    @supports (transition-timing-function: linear(0, 1)) {
+      :root {
+        @each $name, $value in $springs {
+          --#{c.$prefix}-#{$name}: #{$value};
+        }
+      }
     }
   }
   // tier 2: light-dark() pairs

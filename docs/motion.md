@@ -74,8 +74,10 @@ wt) e^-wt, sampled into `linear()` and cut at 99% settled, from
 Fluid Interfaces*). A critically damped spring starts from rest, so a
 tapped menu is slower off the mark than an ease-out (about 4% opacity after
 one frame); that is the physics apple-design asks for and is kept.
-Where `linear()` is unsupported the declaration is
-dropped and the transition falls back to `ease`.
+Where `linear()` is unsupported (Safari before 17.2), every Apple spring,
+the switch's included, falls back to the iOS-like ease-out
+`cubic-bezier(0.32, 0.72, 0, 1)` from `emil-design-eng` at the spring's own
+duration, as Material's springs fall back to bezier stand-ins.
 
 Under `prefers-reduced-motion: no-preference` every group transitions as
 declared. Under `reduce`, `m.motion()` keeps only the calm properties
@@ -167,7 +169,9 @@ otherwise; Material, Fluent 2, Bootstrap and Carbon follow their own specs.
 A theme's own specification wins over a rule above, for that theme only.
 Each exception names the rule, the theme, the component, the key the
 `motion` suite reports (`{p}` stands for the theme's class prefix) and the
-official source. "It looked better" is not a source.
+official source. "It looked better" is not a source. The Rule column gives
+a rule's number, or `Values` where the exception is to a value the skills
+recommend rather than to a rule (values are the theme's own; see above).
 
 | Rule | Theme | Component | Key | Source |
 |---|---|---|---|---|
@@ -177,7 +181,7 @@ official source. "It looked better" is not a source.
 | 4 | material | Motion patterns, fade and shared axis Z | `R4:@keyframes m3-fade-in` | M3 transition patterns: the fade pattern enters at 80% scale, shared axis Z from 80% (m3.material.io/styles/motion/transitions/transition-patterns). The Z pattern's 0.8 is set through `--_z-from` and is not seen by the suite; same source. |
 | 4 | material | Radio (M3 and Bootstrap `.form-check-input`) | `R4:scale@input[type="radio"].{p}-radio::after` | M3 radio button: the selected dot grows from the centre (material-components-web mdc-radio `__inner-circle`: `transform: scale(0)` unchecked). Themes set the hidden scale and opacity (`radio-dot-hidden-scale` / `-opacity`). |
 | 4 | material | Radio (Bootstrap compat) | `R4:scale@.form-check-input[type="radio"]::after` | As above. |
-| 4 | material | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Not an entrance: the label shrinks from body-large to body-small. material-components-web mdc-floating-label floats with `scale(0.75)`. |
+| 4 | material | Text field floating label | `R4:scale@.{p}-field:where(:not(.{p}-field--outlined)) .{p}-field__input:focus + .{p}-field__label` | Not an entrance: the label shrinks from body-large to body-small. material-components-web mdc-floating-label floats with `scale(0.75)`. |
 | 4 | material | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | material | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
 | 4 | material | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
@@ -189,26 +193,26 @@ official source. "It looked better" is not a source.
 | 7 | material | Slider handle | `R7:inline-size@input[type="range"].{p}-slider::-webkit-slider-thumb` | M3 slider: the 4dp handle narrows to 2dp while pressed (m3.material.io/components/sliders/specs). A UA thumb pseudo cannot be scaled on one axis without distorting it. |
 | 7 | material | Slider handle (Bootstrap `.form-range`) | `R7:inline-size@.form-range::-webkit-slider-thumb` | As above. |
 | 7 | material | Top app bar, medium and large | `R7:@keyframes m3-top-app-bar-collapse` | M3 top app bar: medium and large bars collapse to the small bar's height as the page scrolls (m3.material.io/components/top-app-bar/specs). Scroll-linked, not time-based, and off under reduced motion. |
-| 4 | neutral | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Reason: not an entrance. The label is on screen throughout and shrinks to sit above the value; STANDARDS' rule targets elements that appear ("nothing in the real world appears from nothing", review-animations/STANDARDS.md). Scaling, rather than animating `font-size`, keeps it on the compositor (rule 7). |
+| 4 | neutral | Text field floating label | `R4:scale@.{p}-field:where(:not(.{p}-field--outlined)) .{p}-field__input:focus + .{p}-field__label` | Reason: not an entrance. The label is on screen throughout and shrinks to sit above the value; STANDARDS' rule targets elements that appear ("nothing in the real world appears from nothing", review-animations/STANDARDS.md). Scaling, rather than animating `font-size`, keeps it on the compositor (rule 7). |
 | 4 | neutral | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | neutral | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
 | 4 | neutral | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
 | 4 | neutral | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
 | 7 | neutral | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | Reason: the bar gives its height back to the content as the page scrolls, which a transform cannot do (a scaled bar would leave the content where it was). A sticky bar with a negative `top` offset would collapse with no animated layout, but it hides the title row instead of shrinking it, and the medium and large anatomy keeps the title in the bar; revisit if a theme drops that anatomy. Scroll-linked, so it follows the user's input rather than playing on its own, and off under reduced motion. |
-| 4 | apple | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | As for Neutral (the label is on screen throughout and shrinks to sit above the value; not an entrance). |
+| 4 | apple | Text field floating label | `R4:scale@.{p}-field:where(:not(.{p}-field--outlined)) .{p}-field__input:focus + .{p}-field__label` | As for Neutral (the label is on screen throughout and shrinks to sit above the value; not an entrance). |
 | 4 | apple | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
 | 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
 | 4 | apple | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
 | 7 | apple | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | HIG, Navigation bars: a large title collapses into the standard 44pt bar as the content scrolls (developer.apple.com/design/human-interface-guidelines/navigation-bars). Same reason as Neutral's row: the bar gives its height back to the content, which a transform cannot do. Scroll-linked and off under reduced motion. |
 | Values | apple | Switch thumb (`.{p}-switch`, Bootstrap `.form-switch`) | (easing; not a suite key) | WebKit at `c2fa37280cb5`: `Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm` `renderThemePaintSwitchThumb` moves the iOS switch thumb on `SpringSolver(1.0, 438.649, 31.416, 0.0)`, "Values chosen for consistency with UIKit" (response 0.3s, damping ratio 0.75), over `RenderThemeIOS.h` `switchAnimationVisuallyOnDuration()` 0.488s. apple-design defaults to damping 1.0 and keeps bounce for gestures with momentum, and the skills keep UI motion under 300ms; Apple's own spring overshoots 2.8% (0.6px of the 20px travel) and runs 488ms (within 1% of rest by 315ms), and is kept. Reduced motion drops the travel and keeps the colour change. |
-| 4 | bootstrap | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Bootstrap 5.3 `$form-floating-label-transform: scale(.85) translateY(-.5rem) translateX(.15rem)` (scss/_variables.scss); the label is on screen throughout and shrinks to sit above the value, not an entrance. |
+| 4 | bootstrap | Text field floating label | `R4:scale@.{p}-field:where(:not(.{p}-field--outlined)) .{p}-field__input:focus + .{p}-field__label` | Bootstrap 5.3 `$form-floating-label-transform: scale(.85) translateY(-.5rem) translateX(.15rem)` (scss/_variables.scss); the label is on screen throughout and shrinks to sit above the value, not an entrance. |
 | 4 | bootstrap | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | bootstrap | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above (Bootstrap's own component). |
 | 4 | bootstrap | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
 | 4 | bootstrap | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-select + label` | As above. |
 | 7 | bootstrap | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | Bootstrap has no collapsing app bar; same reason as Neutral's row (the bar gives its height back to the content, which a transform cannot do). Scroll-linked and off under reduced motion. |
-| 4 | carbon | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Carbon sets a field's label in label-01 (12px) over body-compact-01 (14px) text (@carbon/styles text-input; @carbon/type), so a floating label settles at 12/14 = 0.857. As for Neutral, the label is on screen throughout and shrinks to sit above the value; not an entrance. |
+| 4 | carbon | Text field floating label | `R4:scale@.{p}-field:where(:not(.{p}-field--outlined)) .{p}-field__input:focus + .{p}-field__label` | Carbon sets a field's label in label-01 (12px) over body-compact-01 (14px) text (@carbon/styles text-input; @carbon/type), so a floating label settles at 12/14 = 0.857. As for Neutral, the label is on screen throughout and shrinks to sit above the value; not an entrance. |
 | 4 | carbon | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | carbon | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
 | 4 | carbon | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |
@@ -216,7 +220,7 @@ official source. "It looked better" is not a source.
 | 7 | carbon | Top app bar, medium and large | `R7:@keyframes ui-top-app-bar-collapse` | Carbon's UI shell header does not collapse; same reason as Neutral's row (the bar gives its height back to the content, which a transform cannot do). Scroll-linked and off under reduced motion. |
 | 8 | carbon | Dialog (modal) | `speed:dialog` | @carbon/styles modal (scss/components/modal/_modal.scss): the container moves `translate3d(0, -24px, 0)` to `0` and fades in on `$duration-moderate-02 motion(entrance, expressive)` and leaves on the same `$duration-moderate-02` with `motion(exit, expressive)`. Carbon's exit is not shorter; its exit curve front-loads less of the move, and the suite measures the eased time. |
 | 8 | carbon | Exits: dialog (expressive), menus, popovers, tooltips, sheets, drawers, FAB menu, the switch knob (productive) | (easing; not a suite key) | @carbon/motion: Carbon's exit curves `motion(exit, productive)` cubic-bezier(0.2, 0, 1, 0.9) and `motion(exit, expressive)` cubic-bezier(0.4, 0.14, 1, 1) accelerate (ease-in). @carbon/styles uses them for the modal (modal/_modal.scss, moderate-02 exit expressive) and the toggle knob (toggle/_toggle.scss `transform $duration-fast-01 motion(exit, productive)`); the theme's exit role carries the productive one for every other dismissal. STANDARDS prefers ease-out; Carbon's own curves are kept. |
-| 4 | fluent | Text field floating label | `R4:scale@.{p}-field--filled .{p}-field__input:focus + .{p}-field__label` | Fluent sets a field's label in caption1 (12px) over body1 (14px) text (@fluentui/react-field, react-input; @fluentui/tokens type ramp), so a floating label settles at 12/14 = 0.857. As for Neutral, the label is on screen throughout and shrinks to sit above the value; not an entrance. |
+| 4 | fluent | Text field floating label | `R4:scale@.{p}-field:where(:not(.{p}-field--outlined)) .{p}-field__input:focus + .{p}-field__label` | Fluent sets a field's label in caption1 (12px) over body1 (14px) text (@fluentui/react-field, react-input; @fluentui/tokens type ramp), so a floating label settles at 12/14 = 0.857. As for Neutral, the label is on screen throughout and shrinks to sit above the value; not an entrance. |
 | 4 | fluent | Text field floating label | `R4:scale@.{p}-field--outlined .{p}-field__input:focus + .{p}-field__label` | As above. |
 | 4 | fluent | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:focus + label` | As above. |
 | 4 | fluent | Bootstrap `.form-floating` label | `R4:scale@.form-floating > .form-control:not(:placeholder-shown) + label` | As above. |

@@ -332,13 +332,23 @@ $-spring: linear(0, 0.0443, 0.1434, 0.2628, 0.3831, 0.4942, 0.5918, 0.6746, 0.74
 // sin(wd*t)). test/sources.js recomputes it from the fixture.
 $-switch-spring: linear(0, 0.1006, 0.308, 0.5278, 0.7142, 0.8519, 0.9423, 0.9946, 1.0198, 1.028, 1.0268, 1.0215, 1.0152, 1.0095, 1.0052, 1.0023, 1.0005, 0.9996, 0.9992, 0.9992, 1);
 
+// For browsers without linear() (Safari before 17.2), each spring falls
+// back to the iOS-like ease-out [skill: emil-design-eng, "iOS-like drawer
+// curve (from Ionic Framework)"], at the spring's own duration, instead of
+// `ease`.
+$-stand-in: cubic-bezier(0.32, 0.72, 0, 1);
+
+@function -spring($curve) {
+  @return (spring: $curve, stand-in: $-stand-in);
+}
+
 $motion: (
   "motion-enter-duration": 370ms, // response 0.35, inside [skill]'s default 0.3-0.4
-  "motion-enter-easing": $-spring,
+  "motion-enter-easing": -spring($-spring),
   "motion-exit-duration": 264ms, // response 0.25: exits faster (this library's rule, below [skill]'s range)
-  "motion-exit-easing": $-spring,
+  "motion-exit-easing": -spring($-spring),
   "motion-move-duration": 317ms, // response 0.3 [skill]
-  "motion-move-easing": $-spring,
+  "motion-move-easing": -spring($-spring),
   // ~ Small and frequent surfaces (tooltips, menus, the radio dot, the
   // segmented control's thumb) on a quicker spring: response 0.25 in, 0.2
   // out (this theme's own; Apple publishes no spring for them).
@@ -346,7 +356,7 @@ $motion: (
   "motion-small-exit-duration": 211ms,
   // The switch thumb, both ways, on WebKit's UIKit spring (above) [WebKit].
   "motion-switch-duration": 488ms, // RenderThemeIOS.h switchAnimationVisuallyOnDuration() 0.4880s
-  "motion-switch-easing": $-switch-spring,
+  "motion-switch-easing": -spring($-switch-spring),
   "motion-press-duration": 100ms, // [skill]
   "motion-press-easing": ease-out,
   "motion-color-duration": 200ms, // this theme's own: Apple publishes no colour transition

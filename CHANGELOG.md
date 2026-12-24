@@ -8,6 +8,11 @@ All notable changes to m3x. The format follows
 
 ### Added
 
+- `test/a11y.js` checks keyboard focus in dark, high contrast (light and
+  dark) and forced colours as well as the light scheme, in every theme.
+- The base emits a role given as `(spring: linear(...), stand-in: <bezier>)`
+  as the stand-in, upgraded to the spring under
+  `@supports (transition-timing-function: linear(0, 1))`.
 - `browsers` test suite: every theme renders the same in Firefox and WebKit
   as in Chromium (computed paddings, borders, radii, colours, set heights),
   light and dark. CI installs both browsers.
@@ -57,6 +62,17 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- A text field with no variant modifier (`.m3-field`, `.ui-field`) drew no
+  container, indicator or focus change: its input was unstyled. It is now
+  the filled field, M3's default. Wrappers round a select or a date input
+  keep their own height. In Material, the six bare fields in the test
+  fixture change and nothing else does (`test/fixtures/baseline.json`
+  re-recorded).
+- Apple: in browsers without `linear()` (Safari before 17.2), springs fell
+  back to `ease`. They now fall back to the iOS-like ease-out
+  `cubic-bezier(0.32, 0.72, 0, 1)` at each spring's duration, as Material's
+  springs fall back to bezier stand-ins. `apple.tokens.json` exports that
+  stand-in as a valid `cubicBezier`, not a `linear()` string.
 - Neutral, Apple, Fluent 2, Bootstrap and Carbon: an icon whose font has
   not loaded showed its ligature name ("send", "save") in a fallback serif
   beside the label. The base value emitter now emits the icon's blank

@@ -33,7 +33,7 @@
 //
 // Markup (input first, so every state is reachable with sibling selectors --
 // no :has() dependency; `placeholder=" "` drives the floating label):
-//   <label class="m3-field m3-field--filled">
+//   <label class="m3-field m3-field--filled">   (no modifier: filled)
 //     <input class="m3-field__input" placeholder=" ">
 //     <span class="m3-field__label">Label</span>
 //     <span class="m3-field__supporting">Supporting text</span>
@@ -432,6 +432,16 @@ $-defaults: (
   "control-filled": "underlined",
 );
 
+// The wrapper selector for a variant. A field with no variant modifier is
+// the filled field, M3's default, so a bare `.<p>-field` still draws its
+// container; :where() keeps the selector at the modifier's (0,1,0).
+@function -variant-root($p, $mod) {
+  @if $mod == "filled" {
+    @return ".#{$p}-field:where(:not(.#{$p}-field--outlined))";
+  }
+  @return ".#{$p}-field--#{$mod}";
+}
+
 @function variant($slot) {
   $variants: $-control-variants;
   @if string.index($slot, "field-") == 1 {
@@ -683,6 +693,12 @@ $-defaults: (
       @include box(variant("field-#{$mod}"));
     }
   }
+  // A bare field takes the filled wrapper's height only around a field
+  // input (its label and slots), so a bare wrapper round a select or a date
+  // input leaves that control its own height.
+  .#{$p}-field:where(:not(.#{$p}-field--filled, .#{$p}-field--outlined)) > .#{$p}-field__input ~ * {
+    @include box(variant("field-filled"));
+  }
 
   .#{$p}-field__input {
     @include input-base;
@@ -722,7 +738,7 @@ $-defaults: (
   }
 
   @each $mod in ("filled", "outlined") {
-    .#{$p}-field--#{$mod} .#{$p}-field__input {
+    #{-variant-root($p, $mod)} .#{$p}-field__input {
       @include input(variant("field-#{$mod}"));
     }
   }
@@ -746,15 +762,15 @@ $-defaults: (
   }
 
   @each $mod in ("filled", "outlined") {
-    .#{$p}-field--#{$mod} .#{$p}-field__label {
+    #{-variant-root($p, $mod)} .#{$p}-field__label {
       @include label(variant("field-#{$mod}"));
     }
   }
 
   // Float: focused, or holding a value (placeholder hidden).
   @each $mod in ("filled", "outlined") {
-    .#{$p}-field--#{$mod} .#{$p}-field__input:focus + .#{$p}-field__label,
-    .#{$p}-field--#{$mod}
+    #{-variant-root($p, $mod)} .#{$p}-field__input:focus + .#{$p}-field__label,
+    #{-variant-root($p, $mod)}
       .#{$p}-field__input:not(:placeholder-shown)
       + .#{$p}-field__label {
       @include label-float(variant("field-#{$mod}"));
@@ -812,8 +828,8 @@ $-defaults: (
   }
 
   @each $mod in ("filled", "outlined") {
-    .#{$p}-field--#{$mod} .#{$p}-field__prefix,
-    .#{$p}-field--#{$mod} .#{$p}-field__suffix {
+    #{-variant-root($p, $mod)} .#{$p}-field__prefix,
+    #{-variant-root($p, $mod)} .#{$p}-field__suffix {
       @include affix-variant(variant("field-#{$mod}"));
     }
   }
