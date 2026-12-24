@@ -1,20 +1,90 @@
-// npm test: the design-neutral base check, contrast and the token-namespace
-// contract (static), then the Chromium audits, hit-area, icon, shape-morph,
-// M3 spec-conformance and motion checks. `motion` runs against every built
-// theme; the M3-specific suites run against Material.
-const suites = [['static', require('./static')], ['contrast', require('./contrast')], ['namespace', require('./namespace')], ['audit', require('./audit')], ['hit-areas', require('./hit-areas')], ['icon', require('./icon')], ['morph', require('./morph')], ['spec', require('./spec')], ['cascade', require('./cascade')], ['shape', require('./shape')], ['equivalence', require('./equivalence')], ['motion', require('./motion')], ['a11y', require('./a11y')], ['anatomy', require('./anatomy')], ['likeness', require('./likeness')], ['package', require('./package')], ['core', require('./core')], ['sources', require('./sources')], ['checklist', require('./checklist')], ['browsers', require('./browsers')], ['components', require('./components')], ['visual', require('./visual')]];
-(async () => {
-  const failures = [];
-  for (const [name, suite] of suites) {
+// npm test: every suite against the built CSS (npm's pretest rebuilds dist/
+// when it is stale).
+//
+// Suites run in child processes, several at once (--jobs N, default the CPU
+// count, at most 4; --jobs 1 runs them one after another), each suite's
+// output printed whole when it finishes. Two suites run alone, first,
+// because they touch shared state: checklist writes a temporary theme into
+// src/themes, and package runs npm pack, which runs the prepare build.
+//
+//   node test/run.js [--jobs N] [suite ...]
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+
+const SUITES = [
+  'static', 'contrast', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence',
+  'motion', 'a11y', 'anatomy', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'visual',
+];
+const ALONE = new Set(['checklist', 'package']);
+const MARK = '\u0000failures:';
+
+// In a child: run one suite and report its failures on the last line.
+if (process.argv[2] === '--child') {
+  const name = process.argv[3];
+  (async () => {
+    let failures;
     try {
-      failures.push(...(await suite.run()).map((f) => `${name}: ${f}`));
+      failures = await require(`./${name}`).run();
     } catch (e) {
-      failures.push(`${name}: ${e.message}`);
+      failures = [e.stack || e.message];
     }
+    process.stdout.write(`\n${MARK}${JSON.stringify(failures)}\n`, () => process.exit(0));
+  })();
+  return;
+}
+
+function runSuite(name) {
+  const t0 = Date.now();
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [__filename, '--child', name], { cwd: path.join(__dirname, '..') });
+    let out = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.stderr.on('data', (d) => (out += d));
+    child.on('close', (code) => {
+      const at = out.lastIndexOf(MARK);
+      let failures;
+      if (at < 0) failures = [`exited with code ${code} without reporting`];
+      else {
+        failures = JSON.parse(out.slice(at + MARK.length));
+        out = out.slice(0, at);
+      }
+      resolve({ name, out: out.trimEnd(), failures, seconds: (Date.now() - t0) / 1000 });
+    });
+  });
+}
+
+(async () => {
+  const args = process.argv.slice(2);
+  const j = args.indexOf('--jobs');
+  const jobs = j >= 0 ? Math.max(1, +args[j + 1]) : Math.min(4, os.cpus().length);
+  const named = args.filter((a, i) => !a.startsWith('--') && (j < 0 || i !== j + 1));
+  const unknown = named.filter((n) => !SUITES.includes(n));
+  if (unknown.length) {
+    console.error(`unknown suite(s): ${unknown.join(', ')}; one of ${SUITES.join(', ')}`);
+    process.exit(2);
   }
+  const list = named.length ? named : SUITES;
+  const t0 = Date.now();
+  const results = [];
+  const report = (r) => {
+    results.push(r);
+    console.log(`${r.out}${r.out ? '\n' : ''}  -- ${r.name}: ${r.failures.length ? `${r.failures.length} failure(s)` : 'ok'} in ${r.seconds.toFixed(1)}s\n`);
+  };
+
+  for (const name of list.filter((n) => ALONE.has(n))) report(await runSuite(name));
+  const queue = list.filter((n) => !ALONE.has(n));
+  await Promise.all(
+    Array.from({ length: Math.min(jobs, queue.length) }, async () => {
+      while (queue.length) report(await runSuite(queue.shift()));
+    }),
+  );
+
+  const failures = list.flatMap((n) => results.find((r) => r.name === n).failures.map((f) => `${n}: ${f}`));
+  const took = `${list.length} suites in ${((Date.now() - t0) / 1000).toFixed(0)}s with ${jobs} job(s)`;
   if (failures.length) {
-    console.error(`\n${failures.length} failure(s):\n  ` + failures.join('\n  '));
+    console.error(`\n${failures.length} failure(s) (${took}):\n  ` + failures.join('\n  '));
     process.exit(1);
   }
-  console.log('\nall suites passed');
+  console.log(`\nall suites passed (${took})`);
 })();
