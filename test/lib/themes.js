@@ -11,6 +11,10 @@
 //             contrast, where the design system's own ring is translucent
 //             and asks less than 3:1 (test/a11y.js); prefers-contrast: more
 //             and forced colours still ask 3:1
+//   stateFloor  the contrast a label must keep while hovered or pressed
+//             (test/states.js), where the design system's own state layer
+//             asks less than WCAG's 4.5:1 (docs/theming.md, "State
+//             contrast")
 //   title     the name the README, the demo and docs/motion.md use
 //   unofficial  an interpretation of someone else's design system: its
 //             _theme.scss, the demo and the README say so (test/checklist.js)
@@ -20,7 +24,12 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 
 const THEMES = [
-  { name: 'material', title: 'Material', file: 'm3x.css', prefix: 'm3', material: true },
+  // M3 draws hover and press as a state layer of the content colour (8% and
+  // 10%, m3.material.io/foundations/interaction/states/state-layers) over
+  // role pairs it holds to 4.5:1 at rest only: an accent label on its
+  // island or a filled button lands near 4.3:1 while pressed. The build keeps
+  // M3's state layer; it must still hold 3:1.
+  { name: 'material', title: 'Material', file: 'm3x.css', prefix: 'm3', material: true, stateFloor: 3 },
   { name: 'neutral', title: 'Neutral', file: 'neutral.css', prefix: 'ui' },
   { name: 'apple', title: 'Apple', file: 'apple.css', prefix: 'ui', target: 44, unofficial: true }, // HIG: 44x44pt
   // Bootstrap 5.3's ring is $focus-ring-color, $primary at

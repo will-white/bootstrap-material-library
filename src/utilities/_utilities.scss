@@ -46,6 +46,7 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
   @scope (.#{$p}-island--primary) {
     :scope {
       #{t.prop("color-accent")}: #{t.role("color-on-accent-container")};
+      @include m.accent-state-roles(t.role("color-on-accent-container"), t.role("color-on-accent-container"));
       #{t.prop("color-on-accent")}: #{t.role("color-accent-container")};
     }
   }
@@ -53,6 +54,7 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
   @scope (.#{$p}-island--tertiary) {
     :scope {
       #{t.prop("color-accent")}: #{t.role("color-on-tertiary-container")};
+      @include m.accent-state-roles(t.role("color-on-tertiary-container"), t.role("color-on-tertiary-container"));
       #{t.prop("color-on-accent")}: #{t.role("color-tertiary-container")};
     }
   }
@@ -142,6 +144,7 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
       #{t.prop("color-text")}: #{t.role("color-on-inverse-surface")};
       #{t.prop("color-text-muted")}: #{t.role("color-on-inverse-surface")};
       #{t.prop("color-accent")}: #{t.role("color-inverse-accent")};
+      @include m.accent-state-roles(t.role("color-inverse-accent"), t.role("color-on-inverse-surface"));
       // inverse-primary is the OTHER scheme's primary, so the page's
       // on-primary (which pairs with the page's primary) is the wrong label
       // colour on it: a filled button came out light-on-light. M3 has no
@@ -230,6 +233,7 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
       #{t.prop("color-text")}: #{t.role("color-on-tertiary-container")};
       #{t.prop("color-text-muted")}: #{t.role("color-on-tertiary-container")};
       #{t.prop("color-accent")}: #{t.role("color-tertiary")};
+      @include m.accent-state-roles(t.role("color-tertiary"), t.role("color-on-tertiary-container"));
       // An island that re-points an accent role re-points its on- partner in
       // the same breath, or a filled control keeps a label mixed for the
       // accent it no longer has -- including one inherited from an island

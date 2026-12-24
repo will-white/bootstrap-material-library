@@ -183,7 +183,7 @@ $tokens: (
     --_layer-opacity: #{t.role("state-focus-opacity")};
   }
   &:active {
-    @include m.pressed-opacity("--_layer-opacity");
+    @include m.pressed-opacity("--_layer-opacity", $states: false);
     @if m.provided($tokens, "switch-pressed-handle-size") {
       --_handle: #{v("switch-pressed-handle-size")};
     }

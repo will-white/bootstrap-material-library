@@ -191,7 +191,7 @@ $tokens: (
   }
 
   @include m.hover-selector(".#{c.$prefix}-chip__input:hover + .#{c.$prefix}-chip__label") {
-    --_state-opacity: #{t.role("state-hover-opacity")};
+    @include m.hover-opacity;
   }
 
   .#{c.$prefix}-chip__input:focus-visible + .#{c.$prefix}-chip__label {

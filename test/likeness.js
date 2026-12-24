@@ -75,11 +75,12 @@ const SYSTEMS = [
       ['floating control', '<div class="form-floating"><input class="form-control" id="f" placeholder=" " value="Text"><label for="f">Label</label></div>', '<div class="form-floating"><input class="form-control" id="f" placeholder=" " value="Text"><label for="f">Label</label></div>', 'input'],
       ['checkbox', '<input class="form-check-input" type="checkbox" checked aria-label="c">', '<input class="ui-checkbox" type="checkbox" checked aria-label="c">', 'input'],
       ['switch', '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" checked aria-label="s"></div>', '<input class="ui-switch" type="checkbox" role="switch" checked aria-label="s">', 'input'],
+      ['switch off', '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" aria-label="s"></div>', '<input class="ui-switch" type="checkbox" role="switch" aria-label="s">', 'input'],
       ['card', '<div class="card"><div class="card-body">Card</div></div>', '<div class="ui-card ui-card--outlined"><div class="ui-card__slot">Card</div></div>', '.card, .ui-card'],
       ['dropdown item', '<div class="dropdown-menu show" style="position:static"><button class="dropdown-item">Item</button></div>', '<div class="ui-menu ui-menu--static"><button class="ui-menu__item">Item</button></div>', 'button'],
     ],
     // Form controls carry no text: their font and text colour mean nothing.
-    noText: ['checkbox', 'switch'],
+    noText: ['checkbox', 'switch', 'switch off'],
     // Differences the theme makes on purpose: [pair, property, why, scheme].
     deviations: [
       ['primary button', 'background-color', 'AA: accent is $link-hover-color #0A58CA (4.5:1 on Bootstrap grays)'],
@@ -179,10 +180,11 @@ window.likenessReady = true;`;
       ['form select', '<fluent-dropdown aria-label="s"><fluent-listbox><fluent-option value="1" selected>One</fluent-option></fluent-listbox></fluent-dropdown>', '<select class="form-select" aria-label="s"><option>One</option></select>', ['fluent-dropdown >> .control', 'select']],
       ['checkbox', '<fluent-checkbox checked aria-label="c"></fluent-checkbox>', '<input class="ui-checkbox" type="checkbox" checked aria-label="c">', ['fluent-checkbox', 'input']],
       ['switch', '<fluent-switch checked aria-label="s"></fluent-switch>', '<input class="ui-switch" type="checkbox" role="switch" checked aria-label="s">', ['fluent-switch', 'input']],
+      ['switch off', '<fluent-switch aria-label="s"></fluent-switch>', '<input class="ui-switch" type="checkbox" role="switch" aria-label="s">', ['fluent-switch', 'input']],
       ['radio', '<fluent-radio checked aria-label="r"></fluent-radio>', '<input class="ui-radio" type="radio" checked aria-label="r">', ['fluent-radio', 'input']],
       ['counter badge', '<fluent-counter-badge count="3" color="danger"></fluent-counter-badge>', '<span class="ui-badge">3</span>', ['fluent-counter-badge', '.ui-badge']],
     ],
-    noText: ['checkbox', 'switch', 'radio'],
+    noText: ['checkbox', 'switch', 'switch off', 'radio'],
     deviations: [
       // The AA deviation at the top of src/themes/fluent/_theme.scss: dark
       // accent fills are $colorCompoundBrandBackground #479EF5 with
@@ -201,6 +203,8 @@ window.likenessReady = true;`;
       // 1px border with no padding. Both thumbs sit 3px in, either state.
       ['switch', 'inset-start', 'border and padding: Fluent pads 2px around its thumb, the base places its handle; both thumbs sit 3px in'],
       ['switch', 'inset-end', 'as above'],
+      ['switch off', 'inset-start', 'as for the checked switch'],
+      ['switch off', 'inset-end', 'as above'],
       ['subtle button', 'color', '~ $colorNeutralForeground1 #242424 (color-text), not Foreground2 #424242: the role token islands re-point, so a subtle button stays legible on an inverse island'],
       // One field-height and field-padding-inline for every single-line
       // control (docs/theming.md, Field heights): the theme takes them from

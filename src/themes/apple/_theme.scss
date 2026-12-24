@@ -152,6 +152,13 @@ $-blue-d: #5cb8ff; // Blue, Increased contrast (dark), AA
 
 $colors: (
   "color-accent": -hc($-blue-l, $-blue-d, #1754b9, $-blue-d), // high: #1E6EF4 + 24% black
+  // A filled control does not change colour on hover or press: iOS and
+  // macOS draw no hover highlight on a filled button and press by scaling
+  // (press-scale), so the accent's state steps are the accent itself and
+  // its fills take no tint toward their label. Accent text keeps the faint
+  // state tint below.
+  "accent-hover-color": -hc($-blue-l, $-blue-d, #1754b9, $-blue-d),
+  "accent-pressed-color": -hc($-blue-l, $-blue-d, #1754b9, $-blue-d),
   "color-on-accent": -s(#ffffff, #000000),
   "color-accent-container": -s(-tint(#0088ff, #ffffff, 14%), -tint(#0091ff, #000000, 24%)), // Blue, Default
   "color-on-accent-container": -s(#1754b9, #ffffff),
@@ -215,6 +222,8 @@ $colors: (
   "color-inverse-surface": -s(#1c1c1e, #f2f2f7), // [HIG-color] systemGray6, inverted
   "color-on-inverse-surface": -s(#ffffff, #000000),
   "color-inverse-accent": -s($-blue-d, $-blue-l), // each scheme's accent on the other's surface
+  "inverse-accent-hover-color": -s($-blue-d, $-blue-l), // no state step (see accent-hover-color)
+  "inverse-accent-pressed-color": -s($-blue-d, $-blue-l),
   "color-scrim": #000000,
   "color-shadow": #000000,
   "color-surface-tint": -s($-blue-l, $-blue-d),

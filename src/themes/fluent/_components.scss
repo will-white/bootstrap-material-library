@@ -53,6 +53,11 @@ $tokens: (
   "button-group-shape": $-rounded,
   "button-group-selected-shape": $-rounded,
 
+  // Hover and press tint a control's background with
+  // $colorNeutralForeground1 ($colorSubtleBackgroundHover and Pressed are
+  // tints of it, _theme.scss), not with an accent label's own colour.
+  "state-layer-color": -r("color-text"),
+
   // Switch: 40x20 track, $colorNeutralStrokeAccessible outline and thumb
   // when off, brand fill when on; the thumb is an 18px circle glyph that
   // draws about 14px (~). Checkbox 16px at $borderRadiusSmall; radio 16px.
@@ -107,6 +112,10 @@ $tokens: (
   "menu-min-width": fn.rem(138),
   "menu-max-width": fn.rem(300),
   "menu-shape": $-rounded,
+  // A hovered or pressed item's secondary content (a shortcut) darkens to
+  // $colorNeutralForeground3Hover / Pressed #424242 light, #D6D6D6 dark
+  // (react-menu useMenuItemStyles), the value of $colorNeutralForeground2.
+  "menu-shortcut-active-color": -r("color-secondary"),
   "list-item-height": fn.rem(32), // ~ list rows as menu items
   // Tabs (medium): $spacingVerticalM above and below a 20px line: 44px.
   "tabs-height": fn.rem(44),

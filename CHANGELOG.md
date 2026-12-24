@@ -4,6 +4,42 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **states** test suite (`test/states.js`): hovers and presses every
+  control in the fixture in every theme, light and dark, and measures each
+  label against what the state paints behind it (4.5:1 text, 3:1 large text
+  and icon-only glyphs; Material's M3 state layer at least 3:1). Before the
+  fixes below it reported 255 failures across the non-Material themes.
+- Optional roles `accent-hover-color` / `accent-pressed-color` (and
+  `inverse-accent-hover-color` / `inverse-accent-pressed-color`): a theme
+  that defines them has hovered and pressed controls re-point the accent to
+  them, and accent fills take them as their colour instead of a tint of
+  their label. Mixins `m.hover-opacity`, `m.accent-fill`,
+  `m.accent-state-roles`.
+- Component choices `state-layer-color` (the colour a hover or press tints
+  with) and `menu-shortcut-active-color`.
+- likeness: the unchecked switch, against Bootstrap's and Fluent 2's.
+
+### Fixed
+
+- Hovered and pressed accent fills no longer lighten toward their labels.
+  Carbon takes `$button-primary-hover` / `-active`, Fluent 2
+  `colorBrandBackgroundHover` / `Pressed`, Bootstrap its `button-variant`
+  15% / 20% shade, with Carbon's hover tint gray 50 and Fluent 2's its text
+  colour; Bootstrap's subtle hover and press tints are 5% / 10%
+  (`$body-tertiary-bg` / `$body-secondary-bg`, ~), Fluent 2's dark press 7%.
+  Neutral's and Apple's pressed toggles keep 4.5:1.
+- Fluent 2's menu shortcut darkens with its hovered or pressed item
+  (`colorNeutralForeground3Hover`).
+- Bootstrap's off switch: its knob was the colour of its track. It is now
+  Bootstrap's: the body background inside `$form-check-input-border`, with a
+  `$form-switch-color` knob (1.8:1, recorded in docs/theming.md).
+- Neutral's off switch handle sits on the surface (3.4:1 light, 4.1:1 dark;
+  it was 2.8:1 on the highest surface).
+
 ## 1.2.0
 
 ### Added

@@ -321,6 +321,7 @@ $-themes: (
       @if $name != "primary" and $name != "secondary" {
         .btn-#{$name} {
           @include button.filled;
+          @include m.accent-fill(false);
           --#{c.$prefix}-btn-container-color: var(#{list.nth($def, 1)});
           --#{c.$prefix}-btn-label-color: var(#{list.nth($def, 2)});
         }
@@ -350,6 +351,7 @@ $-themes: (
     .btn.show {
       --_container: #{button.v("btn-tonal-container-color")};
       --_content: #{button.v("btn-tonal-label-color")};
+      @include m.accent-fill(false);
     }
   }
 

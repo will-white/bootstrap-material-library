@@ -22,6 +22,11 @@ $tokens: (
   // Primary, secondary, tertiary and ghost are the filled, tonal, outlined
   // and text variants: $button-secondary fills the tonal one and
   // $button-tertiary outlines the outlined one.
+  // Hover and press tint a control's background with gray-50, the colour of
+  // $background-hover rgba(141, 141, 141, .12) and $background-active, not
+  // with its label colour; accent fills take $button-primary-hover / -active
+  // instead (_theme.scss).
+  "state-layer-color": #8d8d8d,
   "btn-height": fn.rem(48),
   "btn-padding-inline": -r("space-4"),
   "btn-padding-inline-end": fn.rem(64),

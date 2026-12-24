@@ -182,7 +182,7 @@ $tokens: (
   }
 
   @include m.hover-selector("#{$input}:hover + #{$label}") {
-    --_state-opacity: #{t.role("state-hover-opacity")};
+    @include m.hover-opacity;
   }
 
   #{$input}:focus-visible + #{$label} {

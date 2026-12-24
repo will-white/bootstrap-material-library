@@ -46,6 +46,13 @@
 
 $colors: (
   "color-accent": -hc(#0a58ca, #6ea8fe, #084298, #9ec5fe), // AA: $link-hover-color / $link-color-dark; high: $blue-700 / $blue-200
+  // Hover and press: button-variant()'s own rule on the accent -- shaded by
+  // $btn-hover-bg-shade-amount 15% and $btn-active-bg-shade-amount 20% under
+  // a white label, tinted by $btn-hover-bg-tint-amount 15% /
+  // $btn-active-bg-tint-amount 20% under a dark one (dark mode's black
+  // labels) -- applied to the AA accent of each scheme and contrast level.
+  "accent-hover-color": -hc(#094bac, #84b5fe, #073881, #adcefe),
+  "accent-pressed-color": -hc(#0846a2, #8bb9fe, #06357a, #b1d1fe),
   "color-on-accent": -s(#ffffff, #000000),
   "color-accent-container": -s(#cfe2ff, #031633), // $primary-bg-subtle(-dark)
   "color-on-accent-container": -s(#052c65, #6ea8fe), // $primary-text-emphasis(-dark)
@@ -90,9 +97,15 @@ $colors: (
   "color-text-muted": -hc(#595c5f, #afb3b7, #343a40, #dee2e6), // AA, see above
   "color-border": -hc(#dee2e6, #495057, #6c757d, #adb5bd), // $border-color(-dark); high AA
   "color-border-subtle": -hc(#dee2e6, #495057, #6c757d, #adb5bd),
+  // An off switch's knob: $form-switch-color rgba($black, .25) light,
+  // $form-switch-color-dark rgba($white, .25) dark; high AA as color-border.
+  "color-switch-knob": -hc(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.25), #6c757d, #adb5bd),
   "color-inverse-surface": -s(#212529, #dee2e6),
   "color-on-inverse-surface": -s(#ffffff, #212529),
   "color-inverse-accent": -hc(#6ea8fe, #0a58ca, #9ec5fe, #084298), // the other scheme's accent
+  // ... and its hover and press steps, the other scheme's (above).
+  "inverse-accent-hover-color": -hc(#84b5fe, #094bac, #adcefe, #073881),
+  "inverse-accent-pressed-color": -hc(#8bb9fe, #0846a2, #b1d1fe, #06357a),
   "color-scrim": #000000,
   "color-shadow": #000000,
   "color-surface-tint": -s(#0a58ca, #6ea8fe),
@@ -178,13 +191,16 @@ $elevation: (
   "elevation-tint-5": 0%,
 );
 
-// Bootstrap presses by shading the fill (no scale): hover shades 15% and
-// press 20% ($btn-hover-bg-shade-amount, $btn-active-bg-shade-amount),
-// expressed as the state layer's tint of the content colour (~).
+// Bootstrap presses by shading the fill (no scale): an accent fill takes
+// button-variant()'s shaded or tinted colours (accent-hover-color and
+// accent-pressed-color above). Everything else hovers and presses the way
+// a dropdown item and a list-group action do, on $body-tertiary-bg and
+// $body-secondary-bg: tints of the body colour over the body of about 3% /
+// 9% light and 6% / 11% dark, here a tint of the content colour (~).
 $feedback: map.merge(map.remove(neutral.$feedback, "press-scale"), (
-  "state-hover-opacity": 8%,
-  "state-pressed-opacity": 12%,
-  "press-tint-opacity": 12%,
+  "state-hover-opacity": 5%,
+  "state-pressed-opacity": 10%,
+  "press-tint-opacity": 10%,
   "focus-ring-width": 0.25rem, // $focus-ring-width
   "focus-ring-offset": 0px,
   "disabled-content-opacity": 65%, // $btn-disabled-opacity

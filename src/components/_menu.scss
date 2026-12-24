@@ -276,6 +276,22 @@ $tokens: (
     @include shortcut;
   }
 
+  // A theme whose shortcut text steps up while its item is hovered or
+  // pressed (the state tint behind it takes contrast away) names the colour.
+  $shortcut-active: m.choice("menu-shortcut-active-color");
+  @if $shortcut-active {
+    .#{$p}-menu__item {
+      @include m.hover {
+        > .#{$p}-menu__shortcut {
+          color: #{$shortcut-active};
+        }
+      }
+      &:active > .#{$p}-menu__shortcut {
+        color: #{$shortcut-active};
+      }
+    }
+  }
+
   .#{$p}-menu__item--submenu {
     @include item-submenu;
   }

@@ -403,11 +403,13 @@ $tokens: (
 @mixin day-selected {
   --_container: #{v("date-picker-selected-container-color")};
   --_content: #{v("date-picker-selected-color")};
+  @include m.accent-fill;
 }
 
 // Inside a range: transparent circle over the band.
 @mixin day-range {
   --_container: transparent;
+  @include m.accent-fill(false);
   --_content: #{v("date-picker-range-color")};
 
   &::before {
@@ -419,6 +421,7 @@ $tokens: (
 @mixin day-range-start {
   --_container: #{v("date-picker-selected-container-color")};
   --_content: #{v("date-picker-selected-color")};
+  @include m.accent-fill;
 
   &::before {
     display: block;
@@ -429,6 +432,7 @@ $tokens: (
 @mixin day-range-end {
   --_container: #{v("date-picker-selected-container-color")};
   --_content: #{v("date-picker-selected-color")};
+  @include m.accent-fill;
 
   &::before {
     display: block;
@@ -512,6 +516,7 @@ $tokens: (
 @mixin year-selected {
   --_container: #{v("date-picker-selected-container-color")};
   --_content: #{v("date-picker-selected-color")};
+  @include m.accent-fill;
 }
 
 // The current year, ringed rather than filled -- the same treatment `today`

@@ -181,6 +181,7 @@ $tokens: (
   -webkit-tap-highlight-color: transparent;
   @include m.typescale("label-large");
   @include m.state-layer;
+  @include m.accent-fill;
   @include m.focus-ring;
   $groups: (((background-color, color, box-shadow, border-color) "color"),);
   @if -morphs() {
@@ -250,12 +251,14 @@ $tokens: (
 @mixin filled {
   --_container: #{v("btn-container-color")};
   --_content: #{v("btn-label-color")};
+  @include m.accent-fill;
 
   @include -hover-lift;
 }
 
 @mixin tonal {
   --_container: #{v("btn-tonal-container-color")};
+  @include m.accent-fill(false);
   --_content: #{v("btn-tonal-label-color")};
 
   @include -hover-lift;
@@ -263,6 +266,7 @@ $tokens: (
 
 @mixin elevated {
   --_container: #{v("btn-elevated-container-color")};
+  @include m.accent-fill(false);
   --_content: #{v("btn-elevated-label-color")};
   @include m.elevation(1);
 
@@ -278,6 +282,7 @@ $tokens: (
 
 @mixin outlined {
   --_container: transparent;
+  @include m.accent-fill(false);
   --_content: #{v("btn-outlined-label-color")};
   border: #{v("btn-outline-width")} solid
     #{v("btn-outlined-outline-color")};
@@ -296,6 +301,7 @@ $tokens: (
 
 @mixin text-variant {
   --_container: transparent;
+  @include m.accent-fill(false);
   --_content: #{v("btn-text-label-color")};
   padding-inline: #{m.choice("btn-text-padding-inline") or t.role("space-3")};
 

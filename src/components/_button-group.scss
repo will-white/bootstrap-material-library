@@ -105,6 +105,7 @@ $tokens: (
   > #{$check}:checked + :is(#{$members}) {
     --_container: #{v("button-group-selected-container-color")};
     --_content: #{v("button-group-selected-label-color")};
+    @include m.accent-fill;
     border-color: transparent;
   }
 }

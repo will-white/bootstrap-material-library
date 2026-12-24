@@ -98,6 +98,8 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `btn-label-typescale-<size>` | a size rung's label type scale, instead of `label-large` (`xs`, `small`) or the rung's own (`medium` `title-medium`, `large` `headline-small`, `xl` `headline-large`) | Fluent 2 (`-xs` `label-medium`) |
 | `badge-label-typescale` | the numbered badge's type scale, on its own line height, instead of `label-small` on a line of 1 | Fluent 2 (`label-medium`) |
 | `badge-label-weight` | the numbered badge label's weight, instead of its type scale's | Fluent 2 (600) |
+| `menu-shortcut-active-color` | a menu item's shortcut text while the item is hovered or pressed | Fluent 2 (`$colorNeutralForeground3Hover`) |
+| `state-layer-color` | the colour a hover or press tints a control with, instead of its content colour | Carbon (gray 50), Fluent 2 (text) |
 | `checkbox-outline-width`, `radio-outline-width`, `switch-outline-width` | the control's outline (the switch's track border), instead of `stroke-thick` | Fluent 2 (`stroke-hairline`) |
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
@@ -142,6 +144,8 @@ that leaves it out ships none of its CSS (`t.has-role`):
 | `press-dim-opacity` | controls dim while pressed | -- |
 | `material-blur`, `material-opacity` | bars (top app bar, navigation bar, bottom app bar) and menus become a translucent material: `m.material($color)` paints the surface at `material-opacity` with `backdrop-filter: material-blur`, solid under `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `[data-contrast="high"]` and without `backdrop-filter`; `m.material-color()` keeps later colour changes (a scrolled bar) translucent | Apple; Fluent 2 (Acrylic, approximated) |
 | `focus-ring-inner-color`, `focus-ring-inner-width` | the focus ring gains a contrasting line just inside it (an inset `box-shadow`, inside the ring when its offset is negative), so it reads on a fill of its own colour | Carbon (`$focus-inset` / `$background`, 1px) |
+| `accent-hover-color`, `accent-pressed-color` | a hovered or pressed control re-points `color-accent` to these, so an accent fill takes the design system's own hover and pressed colour instead of a tint of its label (see "State contrast") | Carbon, Fluent 2, Bootstrap, Neutral; Apple (the accent itself: no state step) |
+| `inverse-accent-hover-color`, `inverse-accent-pressed-color` | the same for `color-inverse-accent` (a snackbar's action), with the accent states | the same |
 
 The ring is `focus-ring-color` on the page. A component or scope whose
 surface is not the page's -- an inverse snackbar, a vibrant toolbar, an
@@ -157,6 +161,37 @@ its border.
 A theme may also define roles of its own for its motion slots (Apple's `color-control-thumb`, Fluent 2's
 `color-stroke-accessible` and `motion-dialog-*`); they are emitted like any
 other value.
+
+### State contrast
+
+A hover or press paints the state layer: the control's content colour (or a
+theme's `state-layer-color` choice) at `state-hover-opacity` /
+`press-tint-opacity` over its container. Over an accent fill that tints the
+fill toward its own label, and an accent label toward a lighter surface, so
+a pair that meets 4.5:1 at rest can drop under it. `test/states.js` hovers
+and presses every control in the fixture in every theme and scheme and
+measures each label against what is painted behind it.
+
+A theme that defines `accent-hover-color` and `accent-pressed-color` opts
+into accent states (`m.hover-opacity`, `m.pressed-opacity` in
+`src/_mixins.scss`): the hovered or pressed control re-points `color-accent`
+to those steps, so accent text and borders darken (light) or lighten (dark)
+with the surface, and an accent fill (`m.accent-fill`: filled buttons and
+icon buttons, a selected button-group member, a selected date) takes the
+step as its colour with no tint on top -- the published hover and pressed
+fills where the design system has them (Carbon `$button-primary-hover` /
+`-active`, Fluent 2 `colorBrandBackgroundHover` / `Pressed`, Bootstrap's
+`button-variant` 15% / 20% shade). Islands that re-point the accent derive
+their steps with `m.accent-state-roles($accent, $toward)`. The Material
+build defines neither role and ships the CSS it shipped before.
+
+Deviations, where a theme's own specification asks for less:
+
+| Theme | What | Contrast | Source |
+|---|---|---|---|
+| Material | accent labels on islands, a tonal button in medium contrast, a filled button on the inverse island, while hovered or pressed | from 4.3:1 (at least 3:1, `stateFloor` in `test/lib/themes.js`) | M3 state layers: content colour at 8% hover, 10% press over the container (m3.material.io/foundations/interaction/states/state-layers); M3 holds its role pairs to 4.5:1 at rest only |
+| Bootstrap | the off switch's knob on its track | 1.8:1 light, 2.3:1 dark (the border 1.3:1 / 1.9:1 on the page) | `$form-switch-color` rgba($black, .25) / `$form-switch-color-dark` rgba($white, .25) on `$form-check-input-bg`, inside `$form-check-input-border` (Bootstrap 5.3 `_variables.scss`, `_variables-dark.scss`) |
+| Apple | the off switch's white thumb on its track (light) | 1.3:1 (the AA outline keeps the track 3.3:1 on the page) | WebKit RenderThemeCocoa.mm: a white thumb on a light grey off track (systemGray5 here, `src/themes/apple/_components.scss`), the thumb's edge drawn by its shadow |
 
 ### Anatomy variants
 
