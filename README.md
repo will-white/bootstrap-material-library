@@ -1918,7 +1918,7 @@ npm test         # contrast assertions, box-ownership + stock-parity audits, hit
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, or `node test/run.js --jobs 2`; checklist, package and motion run alone first). Name suites to run
 only those, for example `node test/run.js a11y motion`. The full run takes
-about six minutes on four cores. The ones below check Material;
+about thirteen minutes on four cores. The ones below check Material;
 the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
