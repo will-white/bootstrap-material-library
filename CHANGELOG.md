@@ -50,6 +50,14 @@ All notable changes to m3x. The format follows
   rtl, in every theme, tooltips at the edges, split-button menus, modal
   dialogs and sheets stay on the screen (dialogs with their last action
   reachable), and no tab label runs out of its tab.
+- `test/elevation.js`: every raised surface in every theme, light and dark,
+  measured against its page (1.08:1, Neutral 1.25:1, forced colours 3:1),
+  and the shadows Fluent 2, Carbon and Bootstrap surfaces render checked
+  against their packages. `test/sources.js` checks Carbon's elevation ramp
+  in both schemes.
+- Theme choices `<slot>-elevation` (a surface's level on the theme's ramp)
+  and `surface-outline-color` (a hairline on floating surfaces at rest);
+  `elevation($level, $slot)` takes the slot.
 
 ### Fixed
 
@@ -77,6 +85,39 @@ All notable changes to m3x. The format follows
   screen ran off the bottom: hung from the toggle's end edge it fit neither
   below nor above, so no fallback was taken. It now also tries the
   start-aligned placements, and last, centred across the whole width.
+- Forced colours: cards, menus, dialogs, rich and plain tooltips, snackbars,
+  sheets, modal drawers and rails, pickers, the search panel, the colour
+  palette, the toolbar and Bootstrap's `.dropdown-menu`, `.modal-content`,
+  `.popover` and `.toast` had no edge where box-shadow is dropped and fills
+  are repainted to `Canvas` (1.00:1 against the page in every theme). Each
+  now draws a hairline in `CanvasText` there (`surface-outline()`), in every
+  theme.
+- Neutral: raised surfaces did not read as raised. A card's edge was 1.10:1
+  against the page in light and 1.05:1 in dark, menus and dialogs under
+  1.2:1, where a shadow on the near-black page does not show at all. Every
+  level now carries a hairline ring (black at 10%, white at 12% in dark)
+  under a soft shadow that is darker in dark mode: 1.38:1 at the weakest in light, 1.28:1 in dark.
+- Fluent 2: surfaces drew the wrong shadow. Dialogs had `$shadow16`, menus,
+  listboxes and popovers `$shadow4`, cards `$shadow2`, toasts `$shadow16`.
+  They now draw what Fluent 2's components draw: `$shadow4` on cards
+  (`$shadow8` when an interactive card is hovered), `$shadow16` on menus,
+  pickers and popovers, `$shadow8` on toasts, `$shadow64` on dialogs and
+  overlay drawers. The ramp is `$shadow2`, 4, 8, 16, 64 (`$shadow28`, which
+  only rings an active avatar, left it), so `--bs-box-shadow-lg` is now
+  `$shadow16`.
+- Carbon: the g100 (dark) floating shadow used white's `$shadow`
+  rgba(0,0,0,.3) instead of g100's .8; modals drew a shadow Carbon's modal
+  does not have, and a hovered clickable tile lifted where Carbon's only
+  changes to `$layer-hover`.
+- Bootstrap: `.shadow` rendered `$box-shadow-sm` and `.shadow-lg`
+  rendered `$box-shadow`; menus and popovers took `$box-shadow-sm` where
+  `$dropdown-box-shadow` and `$popover-box-shadow` are `$box-shadow`. The
+  ramp now puts `$box-shadow-sm`, `$box-shadow` and `$box-shadow-lg` where
+  `.shadow-sm`, `.shadow` and `.shadow-lg` read them. Dropdowns, modals,
+  popovers and the other floating surfaces draw Bootstrap's 1px
+  `$border-color-translucent` border, which is how Bootstrap separates them
+  from the page in dark mode (a dark modal was 1.06:1 against the page; now
+  1.89:1).
 
 ### Deprecated
 

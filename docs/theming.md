@@ -104,6 +104,8 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
+| `<slot>-elevation` | the level (0-5) a surface takes on the theme's ramp, instead of the base's: `card`, `card-hover`, `menu` (menus, the select's picker, `.dropdown-menu`), `tooltip-rich` (`.popover`), `snackbar`, `dialog` (`.modal-content`), `sheet`, `drawer-modal`, `rail-modal`, `search-panel`, `color-palette`, `date-picker`, `time-picker` | Fluent 2 (cards 2, hovered 3, menus and popovers 4, dialogs and overlays 5); Carbon (`dialog` and `card-hover` 0) |
+| `surface-outline-color` | floating surfaces (menus, dialogs, rich tooltips, pickers, sheets, modal drawers and rails) draw a hairline of this colour at rest, instead of none; under forced colours every raised surface draws one in `CanvasText` whatever the theme | Bootstrap (`$border-color-translucent`, as `color-border-subtle`) |
 
 ### Field states
 

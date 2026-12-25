@@ -190,9 +190,12 @@ $layout: map.merge(neutral.$layout, (
 ));
 
 // Carbon raises only floating layers: menus, popovers, tooltips and
-// toasts share one drop shadow (`box-shadow: 0 2px 6px $shadow`, $shadow
-// rgba(0,0,0,.3)); tiles and modals sit flat on their layer.
-$-float: (0 2px 6px rgb(0 0 0 / 0.3));
+// toasts share one drop shadow (`box-shadow: 0 2px 6px $shadow`,
+// utilities/_box-shadow.scss), $shadow rgba(0,0,0,.3) in white and
+// rgba(0,0,0,.8) in g100; tiles and modals sit flat on their layer (the
+// dialog's `dialog-elevation` choice, _components.scss). Dark separates
+// layers by colour first ($layer-01 #262626 on $background #161616).
+$-float: (light: (0 2px 6px rgb(0 0 0 / 0.3)), dark: (0 2px 6px rgb(0 0 0 / 0.8)));
 $elevation: (
   "elevation-0": none,
   "elevation-1": none,

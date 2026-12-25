@@ -77,7 +77,7 @@ $tokens: (
   @include m.material(v("menu-container-color"));
   #{t.prop("container-color")}: #{v("menu-container-color")};
   color: #{v("menu-content-color")};
-  border: none;
+  @include m.surface-outline;
   border-radius: #{v("menu-shape")};
   // Stock Bootstrap's `.dropdown-menu { padding: .5rem 0 }`. The inline half
   // matters: a <ul> menu would otherwise keep the list reboot's indent, which
@@ -85,7 +85,7 @@ $tokens: (
   padding: #{t.role("space-2")} #{t.role("space-none")};
   min-inline-size: #{v("menu-min-width")};
   max-inline-size: #{v("menu-max-width")};
-  @include m.elevation(2);
+  @include m.elevation(2, "menu");
 
   // Dividers between items: spacing only; the divider component owns the
   // border color treatment.

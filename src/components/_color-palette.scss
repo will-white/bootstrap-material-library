@@ -101,9 +101,9 @@ $tokens: (
   background-color: #{v("color-palette-container-color")};
   #{t.prop("container-color")}: #{v("color-palette-container-color")};
   color: #{v("color-palette-content-color")};
-  border: none;
+  @include m.surface-outline;
   border-radius: #{v("color-palette-shape")};
-  @include m.elevation(2);
+  @include m.elevation(2, "color-palette");
   @include m.typescale("label-medium");
 
   // The UA's [popover] layout, restated because the box is owned. An

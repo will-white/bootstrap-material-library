@@ -77,10 +77,10 @@ $tokens: (
   background-color: #{v("dialog-container-color")};
   #{t.prop("container-color")}: #{v("dialog-container-color")};
   color: #{v("dialog-content-color")};
-  border: none;
+  @include m.surface-outline;
   border-radius: #{v("dialog-shape")};
   padding: #{v("dialog-padding")};
-  @include m.elevation(3);
+  @include m.elevation(3, "dialog");
 }
 
 // Native <dialog> element behavior on top of the surface.

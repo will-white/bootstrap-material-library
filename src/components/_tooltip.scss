@@ -86,6 +86,7 @@ $tokens: (
   background-color: #{v("tooltip-container-color")};
   color: #{v("tooltip-content-color")};
   border-radius: #{v("tooltip-shape")};
+  @include m.surface-outline($floating: false);
   @include m.typescale("body-small");
 }
 
@@ -96,7 +97,8 @@ $tokens: (
   background-color: #{v("tooltip-rich-container-color")};
   color: #{v("tooltip-rich-content-color")};
   border-radius: #{v("tooltip-rich-shape")};
-  @include m.elevation(2);
+  @include m.surface-outline;
+  @include m.elevation(2, "tooltip-rich");
   @include m.typescale("body-medium");
 }
 

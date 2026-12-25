@@ -488,8 +488,44 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 
 // --- elevation --------------------------------------------------------------
 
-@mixin elevation($level) {
+// $slot names the surface ("dialog", "menu", "card-hover"): a theme whose
+// design system raises that surface to another level of its own ramp says
+// so with the `<slot>-elevation` choice (Fluent 2 draws dialogs at $shadow64
+// and menus at $shadow16; Carbon's modal sits flat). Without the choice the
+// surface keeps the base's level, and a theme that makes none ships the CSS
+// it shipped before.
+@mixin elevation($level, $slot: null) {
+  @if $slot != null {
+    $chosen: choice("#{$slot}-elevation");
+    @if $chosen != null {
+      $level: $chosen;
+    }
+  }
   box-shadow: #{t.role("elevation-#{$level}")};
+}
+
+// The edge of a raised surface. Forced colours drop box-shadow and repaint
+// fills to Canvas, so a card, menu or dialog would melt into the page: there
+// every raised surface draws a hairline in CanvasText, as Fluent 2 does with
+// its transparent stroke and M3's web components with their forced-colours
+// outline. A floating surface ($floating: true: a menu, popover, dialog,
+// sheet) may also take an edge at rest from the theme's
+// `surface-outline-color` choice -- Bootstrap's `$border-color-translucent`
+// on .dropdown-menu, .modal-content and .popover, which is what separates
+// them from the page in its dark mode, where shadows do not show.
+@mixin surface-outline($floating: true) {
+  $color: null;
+  @if $floating {
+    $color: choice("surface-outline-color");
+  }
+  @if $color != null {
+    border: #{t.role("stroke-hairline")} solid #{$color};
+  } @else if $floating {
+    border: none;
+  }
+  @media (forced-colors: active) {
+    border: #{t.role("stroke-hairline")} solid CanvasText;
+  }
 }
 
 // M3's TONAL elevation, the other elevation channel and the only consumer of

@@ -185,14 +185,42 @@ $layout: (
   "z-tooltip": 70,
 );
 
+// Raised surfaces are drawn by a hairline ring and a soft shadow. The ring
+// (a 1px spread, so it costs no layout) is what makes a card, menu or dialog
+// read as raised: measured against the page, a shadow alone left a card's
+// edge at 1.10:1 in light and 1.05:1 in dark, where a shadow on a near-black
+// page does not show at all (test/elevation.js). In dark the ring is light
+// and the shadows are darker, for depth over lighter content.
+@function -level($light-shadows, $dark-shadows) {
+  @return (
+    light: list.join((0 0 0 1px rgba(0, 0, 0, 0.1),), $light-shadows),
+    dark: list.join((0 0 0 1px rgba(255, 255, 255, 0.12),), $dark-shadows),
+  );
+}
+
 $elevation: (
   "elevation-0": none,
-  "elevation-1": (0 1px 2px rgb(0 0 0 / 0.06)),
-  "elevation-2": (0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04)),
-  "elevation-3": (0 4px 12px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.04)),
-  "elevation-4": (0 8px 24px rgb(0 0 0 / 0.10), 0 2px 6px rgb(0 0 0 / 0.04)),
-  "elevation-5": (0 16px 40px rgb(0 0 0 / 0.14), 0 4px 10px rgb(0 0 0 / 0.05)),
-  // No tonal elevation: surfaces are raised by shadow and stroke only.
+  "elevation-1": -level(
+    (0 1px 2px rgb(0 0 0 / 0.06),),
+    (0 1px 2px rgb(0 0 0 / 0.4),)
+  ),
+  "elevation-2": -level(
+    (0 2px 6px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04)),
+    (0 2px 6px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.3))
+  ),
+  "elevation-3": -level(
+    (0 4px 12px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.05)),
+    (0 4px 12px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.3))
+  ),
+  "elevation-4": -level(
+    (0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.05)),
+    (0 8px 24px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.3))
+  ),
+  "elevation-5": -level(
+    (0 16px 40px rgb(0 0 0 / 0.16), 0 4px 10px rgb(0 0 0 / 0.06)),
+    (0 16px 40px rgb(0 0 0 / 0.6), 0 4px 10px rgb(0 0 0 / 0.3))
+  ),
+  // No tonal elevation: surfaces are raised by ring and shadow only.
   "elevation-tint-1": 0%,
   "elevation-tint-2": 0%,
   "elevation-tint-3": 0%,

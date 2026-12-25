@@ -312,12 +312,12 @@ $tokens: (
   }
   block-size: 100%;
   max-block-size: 100%;
-  border: none;
+  @include m.surface-outline;
   background-color: #{v("rail-modal-container-color")};
   #{t.prop("container-color")}: #{v("rail-modal-container-color")};
   border-start-end-radius: #{v("rail-modal-shape")};
   border-end-end-radius: #{v("rail-modal-shape")};
-  @include m.elevation(2);
+  @include m.elevation(2, "rail-modal");
 
   &::backdrop {
     background-color: color-mix(
