@@ -16,7 +16,7 @@ const { spawn } = require('child_process');
 
 const SUITES = [
   'static', 'docs', 'contrast', 'feedback', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence',
-  'motion', 'a11y', 'anatomy', 'overflow', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'visual',
+  'motion', 'a11y', 'anatomy', 'overflow', 'mobile', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'visual',
 ];
 const ALONE = new Set(['checklist', 'package', 'motion']);
 const MARK = '\u0000failures:';

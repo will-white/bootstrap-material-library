@@ -12,6 +12,9 @@ $tokens: (
   "tooltip-show-delay": 500ms,
   "tooltip-max-width": #{fn.rem(200)},
   "tooltip-rich-max-width": #{fn.rem(320)},
+  // MDC keeps a tooltip 8px from the viewport's edge (material-components-web
+  // mdc-tooltip constants.ts, MIN_VIEWPORT_TOOLTIP_THRESHOLD = 8).
+  "tooltip-viewport-margin": #{fn.rem(8)},
 );
 
 // Motion slots: slot -> (duration role, easing role).

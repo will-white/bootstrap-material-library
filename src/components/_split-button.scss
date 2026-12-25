@@ -385,7 +385,17 @@ $tokens: (
     margin: #{t.role("space-none")};
     margin-block-start: #{v("split-button-menu-offset")};
     position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block;
+    // Hung from the toggle's end edge, a menu wider than the room between
+    // it and the screen's start edge (a split button at the start of a
+    // phone's row) fits neither below nor above, so neither placement was
+    // taken and it ran off the bottom. Start-aligned comes next, and last,
+    // centred on the toggle across the whole width, shifted to fit.
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      block-end span-all,
+      block-start span-all;
   }
 }
 

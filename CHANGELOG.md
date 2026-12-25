@@ -46,12 +46,37 @@ All notable changes to m3x. The format follows
   functions and mixins is the module's public API; and every class a build
   draws is named in a document (`node test/docs.js --undocumented`).
   Example names that are not claims are in its commented `ALLOW` list.
+- `test/mobile.js`: at 320x568, 360x740 and 390x844 with touch, ltr and
+  rtl, in every theme, tooltips at the edges, split-button menus, modal
+  dialogs and sheets stay on the screen (dialogs with their last action
+  reachable), and no tab label runs out of its tab.
 
 ### Fixed
 
 - A partial `$bootstrap-dimensions` override (`("modal-width": 600)`)
   keeps the other defaults instead of failing with `Undefined operation`;
   an unknown key is a clear `@error`.
+- Tooltips stay on a phone's screen. A tooltip centred on a trigger near
+  either edge ran off it (at 320px a rich tooltip on an edge trigger lost
+  120px of its text). Where anchor positioning and `anchor-scope` exist, a
+  tooltip in an `.m3-tooltip-anchor` is now placed by the browser: above its
+  anchor and centred on it while there is room, shifted inward to keep the
+  new `--m3-tooltip-viewport-margin` (`--ui-tooltip-viewport-margin`) from
+  the screen's edges when there is not, no wider than the screen allows, and
+  flipped below when there is no room above. `--floating` tooltips take the
+  same margin and flip (one at the top of the screen covered its trigger).
+  Browsers without `anchor-scope` keep the absolute, centred tooltip. The
+  margin is Material's 8px (MDC's `MIN_VIEWPORT_TOOLTIP_THRESHOLD`),
+  Bootstrap's 0 (Popper's `preventOverflow` with no padding) and `space-2`
+  elsewhere. No motion changed.
+- Scrollable tabs scroll. A tab bar with more tabs than fit squeezed every
+  tab below its label's width, so labels overprinted their neighbours; a
+  tab now keeps its label's width and the bar scrolls, as M3's scrollable
+  tabs do. `--fixed` tabs still share the bar's width.
+- A split button's menu opened at the start of a row near the bottom of the
+  screen ran off the bottom: hung from the toggle's end edge it fit neither
+  below nor above, so no fallback was taken. It now also tries the
+  start-aligned placements, and last, centred across the whole width.
 
 ### Deprecated
 
@@ -59,6 +84,7 @@ All notable changes to m3x. The format follows
   `$emphasis-selected-state-layer-opacity` have had no effect since the shape
   families were replaced by M3's slot model. They still compile, and now warn
   when set; set the `--m3-sys-emphasis-*` tokens instead.
+
 
 ## 1.3.0
 

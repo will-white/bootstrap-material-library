@@ -2810,7 +2810,7 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs twenty-six suites against the built CSS, rebuilding `dist/`
+`npm test` runs twenty-seven suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, or `node test/run.js --jobs 2`; checklist, package and motion run alone first). Name suites to run
 only those, for example `node test/run.js a11y motion`. The full run takes
@@ -2960,6 +2960,15 @@ Across the themes:
   downwards), no element's own text runs out of its box, and a static
   dialog never scrolls its own content. Out-of-flow parts (badges,
   popovers, offscreen sheets) and hidden elements are not judged.
+- **mobile** (`test/mobile.js`): what floats over a phone screen stays on
+  it, at 320x568, 360x740 and 390x844 with touch, ltr and rtl: plain and
+  rich tooltips on triggers at either edge and in the middle (and a
+  `--floating` one at the top corner) stay inside the screen and off their
+  trigger; a split button's menu opened at either end of a row near the
+  bottom stays on screen; a modal dialog, a full-screen dialog and a bottom
+  sheet with more content than the screen holds fit it with their last
+  action reachable; and no label in a tab bar with more tabs than fit runs
+  out of its tab.
 - **states** (`test/states.js`): interaction feedback lands where the
   pointer is. On `test/fixtures/sink.html` with the suite's own specimens
   (`test/fixtures/states.html`), in light and dark, every disabled control is

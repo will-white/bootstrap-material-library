@@ -83,6 +83,9 @@ $tokens: (
   "dialog-container-color": -r("color-surface"),
   "sheet-side-width": fn.rem(400),
   "tooltip-max-width": fn.rem(200),
+  // Popper's preventOverflow, which Bootstrap's tooltip.js runs with no
+  // padding, keeps a tooltip inside its boundary flush to the edge.
+  "tooltip-viewport-margin": 0px,
   "snackbar-max-width": fn.rem(350),
 
   // Indicators: $progress-height 1rem; .spinner-border 2rem, .25em border at
