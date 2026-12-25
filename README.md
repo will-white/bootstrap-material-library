@@ -719,6 +719,24 @@ exists, documented, for consumers who want it or who need to match a Compose
 or Flutter surface. `test/spec.js` asserts the five opacities and the rendered
 composite at every level.
 
+**Forced colours.** Windows High Contrast and other forced-colour modes drop
+box-shadow and repaint fills to `Canvas`, which would leave a card, menu,
+dialog, tooltip, snackbar or picker with no edge at all. Every raised surface
+draws a hairline in `CanvasText` there (`m3.surface-outline()`), in every
+theme.
+
+**Other themes.** Each theme answers elevation -- and the dark mode where a
+shadow on a near-black page does not show -- the way its design system does:
+Fluent 2 with its own shadow per component (`$shadow4` cards, `$shadow16`
+menus and popovers, `$shadow8` toasts, `$shadow64` dialogs) and doubled
+alphas in dark; Carbon with layer colours and one drop shadow for floating
+layers (`$shadow` .3 in white, .8 in g100), modals and tiles flat; Bootstrap
+with `$box-shadow-sm`, `$box-shadow` and `$box-shadow-lg` (`.shadow-sm`,
+`.shadow`, `.shadow-lg`) and the translucent border on dropdowns, modals and
+popovers; Apple with lighter elevated backgrounds; Neutral with a hairline
+ring and a soft shadow. `test/elevation.js` measures every raised surface
+against its page in each theme, light and dark, and under forced colours.
+
 ---
 
 ## Motion and shape (M3 Expressive)
@@ -2081,6 +2099,16 @@ Across the themes:
   each colour role names its token per scheme (or the palette step an `AA`
   or `~` value uses), and the type ramp, motion, spacing, sizes, radii and
   shadows are checked against theirs.
+- **elevation** (`test/elevation.js`): every raised surface (card, menu,
+  dialog, rich tooltip, snackbar, FAB, `.dropdown-menu`, `.modal-content`,
+  `.popover`) in every theme, light and dark: the strongest contrast along
+  its edge -- fill, border or ring, or the shadow just outside -- against
+  the page must reach 1.08:1 (what the design systems' own surfaces reach;
+  M3's dark elevated card is 1.09:1), 1.25:1 for Neutral, and 3:1 under
+  forced colours; and the shadow each Fluent 2, Carbon and Bootstrap
+  surface renders is the one its system's package publishes
+  (`@fluentui/tokens`, `@carbon/styles` over `@carbon/themes`, Bootstrap's
+  `_variables.scss`), with Bootstrap's border on its floating surfaces.
 - **package** (`test/package.js`): every theme and its core build resolve
   through the package `exports` from a simulated install, every export
   target is in the tarball, and `@use "pkg:m3x/themes/<name>" with (...)`

@@ -259,6 +259,7 @@ $tokens: (
   background-color: var(--_container);
   #{t.prop("container-color")}: var(--_container);
   vertical-align: middle;
+  @include m.surface-outline($floating: false);
   @include m.elevation(3);
   @include m.motion((background-color, color, box-shadow) "color");
 

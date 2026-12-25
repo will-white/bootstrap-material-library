@@ -55,12 +55,13 @@ $tokens: (
   color: var(--_content);
   border-radius: #{v("card-shape")};
   overflow: clip;
-  @include m.elevation(1);
+  @include m.surface-outline($floating: false);
+  @include m.elevation(1, "card");
 }
 
 @mixin elevated {
   --_container: #{v("card-container-color")};
-  @include m.elevation(1);
+  @include m.elevation(1, "card");
 }
 
 @mixin filled {
@@ -90,7 +91,7 @@ $tokens: (
   @include m.motion((background-color, box-shadow) "color");
 
   @include m.hover {
-    @include m.elevation(2);
+    @include m.elevation(2, "card-hover");
   }
 }
 

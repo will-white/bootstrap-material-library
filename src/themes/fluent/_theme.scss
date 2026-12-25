@@ -207,13 +207,16 @@ $layout: map.merge(neutral.$layout, (
   );
 }
 
+// The five levels are the five shadows Fluent's components use ($shadow28
+// only rings an active avatar); each surface takes its own through an
+// `<slot>-elevation` choice (_components.scss).
 $elevation: (
   "elevation-0": none,
   "elevation-1": -shadow(2px, 1px, 2px), // $shadow2
   "elevation-2": -shadow(2px, 2px, 4px), // $shadow4: cards
-  "elevation-3": -shadow(2px, 8px, 16px), // $shadow16: menus, popovers
-  "elevation-4": -shadow(8px, 14px, 28px), // $shadow28
-  "elevation-5": -shadow(8px, 32px, 64px), // $shadow64: dialogs
+  "elevation-3": -shadow(2px, 4px, 8px), // $shadow8: tooltips, toasts, a hovered card
+  "elevation-4": -shadow(2px, 8px, 16px), // $shadow16: menus, popovers, listboxes
+  "elevation-5": -shadow(8px, 32px, 64px), // $shadow64: dialogs, overlay drawers
   "elevation-tint-1": 0%,
   "elevation-tint-2": 0%,
   "elevation-tint-3": 0%,

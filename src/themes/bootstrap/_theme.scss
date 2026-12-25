@@ -177,12 +177,22 @@ $layout: map.merge(neutral.$layout, (
   "opacity-scrim": 50%, // $modal-backdrop-opacity
 ));
 
+// Bootstrap has three shadows, the same in both colour modes
+// (_variables-dark.scss restates none of them): its dark mode separates a
+// dropdown, modal, popover or toast from the page by their
+// $border-color-translucent border instead (the `surface-outline-color`
+// choice, _components.scss). The compat layer reads --bs-box-shadow-sm,
+// --bs-box-shadow and --bs-box-shadow-lg from levels 1, 2 and 4, so the
+// ramp puts each where .shadow-sm, .shadow and .shadow-lg find it; menus
+// and popovers (level 2) and modals and toasts (level 3) take $box-shadow,
+// what $dropdown-box-shadow, $popover-box-shadow,
+// $modal-content-box-shadow-sm-up and $toast-box-shadow name.
 $elevation: (
   "elevation-0": none,
   "elevation-1": (0 0.125rem 0.25rem rgb(0 0 0 / 0.075)), // $box-shadow-sm
-  "elevation-2": (0 0.125rem 0.25rem rgb(0 0 0 / 0.075)),
+  "elevation-2": (0 0.5rem 1rem rgb(0 0 0 / 0.15)), // $box-shadow
   "elevation-3": (0 0.5rem 1rem rgb(0 0 0 / 0.15)), // $box-shadow
-  "elevation-4": (0 0.5rem 1rem rgb(0 0 0 / 0.15)),
+  "elevation-4": (0 1rem 3rem rgb(0 0 0 / 0.175)), // $box-shadow-lg
   "elevation-5": (0 1rem 3rem rgb(0 0 0 / 0.175)), // $box-shadow-lg
   "elevation-tint-1": 0%,
   "elevation-tint-2": 0%,

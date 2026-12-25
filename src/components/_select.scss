@@ -165,12 +165,12 @@ $tokens: (
       margin: #{t.role("space-none")};
       margin-block-start: #{t.role("space-1")};
       padding: #{t.role("space-2")} #{t.role("space-none")};
-      border: none;
+      @include m.surface-outline;
       border-radius: #{menu.v("menu-shape")};
       background-color: #{menu.v("menu-container-color")};
       color: #{menu.v("menu-content-color")};
       max-inline-size: #{menu.v("menu-max-width")};
-      @include m.elevation(2);
+      @include m.elevation(2, "menu");
 
       // The menu's enter and exit: drops in from just above and leaves the
       // same way, faster.

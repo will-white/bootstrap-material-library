@@ -80,7 +80,7 @@ $tokens: (
   background-color: #{v("sheet-container-color")};
   #{t.prop("container-color")}: #{v("sheet-container-color")};
   color: #{v("sheet-content-color")};
-  border: none;
+  @include m.surface-outline;
   padding: #{t.role("space-4")};
 }
 
@@ -96,7 +96,7 @@ $tokens: (
   border-start-start-radius: #{v("sheet-shape")};
   border-start-end-radius: #{v("sheet-shape")};
   max-block-size: 75%;
-  @include m.elevation(1);
+  @include m.elevation(1, "sheet");
 
   // The UA's <dialog> layout, restated because the box is owned (see dialog).
   display: block;

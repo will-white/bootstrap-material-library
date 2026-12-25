@@ -146,8 +146,10 @@ function fluent() {
     } else check(failures, `fluent ${role} (${tok})`, got, want);
     n++;
   }
-  // Elevation and scrim: both schemes.
-  const shadows = { 'elevation-1': 'shadow2', 'elevation-2': 'shadow4', 'elevation-3': 'shadow16', 'elevation-4': 'shadow28', 'elevation-5': 'shadow64' };
+  // Elevation and scrim: both schemes. The ramp is the five shadows Fluent's
+  // components draw ($shadow28 only rings an active avatar); each surface
+  // picks its level (test/elevation.js checks the rendered surfaces).
+  const shadows = { 'elevation-1': 'shadow2', 'elevation-2': 'shadow4', 'elevation-3': 'shadow8', 'elevation-4': 'shadow16', 'elevation-5': 'shadow64' };
   for (const [role, tok] of Object.entries(shadows)) {
     check(failures, `fluent ${role} light (${tok})`, get(role, 'light'), L[tok]);
     check(failures, `fluent ${role} dark (${tok})`, get(role, 'dark'), D[tok]);
@@ -296,7 +298,17 @@ function carbon() {
   }
   // $overlay rgba(0, 0, 0, .6) as the scrim's opacity.
   check(failures, 'carbon opacity-scrim (overlay)', get('opacity-scrim', 'light'), alphaPct(themes.white.overlay));
-  return { failures, n: n + 1 };
+  n++;
+  // Elevation: level 1 (a tile) is flat; every floating level is the
+  // box-shadow mixin (utilities/_box-shadow.scss: 0 2px 6px $shadow) over
+  // each theme's $shadow, rgba(0,0,0,.3) in white and .8 in g100.
+  const mixin = fs.readFileSync(path.join(ROOT, 'node_modules/@carbon/styles/scss/utilities/_box-shadow.scss'), 'utf8').match(/@mixin box-shadow\s*\{\s*box-shadow:\s*([^;]+);/)[1];
+  for (const [scheme, t] of [['light', themes.white], ['dark', themes.g100]]) {
+    check(failures, `carbon elevation-1 ${scheme} (a tile: flat)`, get('elevation-1', scheme) ?? get('elevation-1', 'light'), 'none');
+    for (const level of [2, 3, 4, 5]) check(failures, `carbon elevation-${level} ${scheme} (box-shadow, $shadow)`, get(`elevation-${level}`, scheme), mixin.replace('theme.$shadow', t.shadow).replace(/,\s*/g, ', '));
+    n += 5;
+  }
+  return { failures, n };
 }
 
 // --- Apple ----------------------------------------------------------------------

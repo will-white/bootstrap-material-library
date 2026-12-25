@@ -74,6 +74,13 @@ $tokens: (
   "card-shape": -r("radius-md"),
   "card-padding": fn.rem(16), // $card-spacer
 
+  // Floating surfaces (.dropdown-menu, .modal-content, .popover and the
+  // base's menus, dialogs, rich tooltips, pickers and sheets) draw
+  // $dropdown-border-color / $modal-content-border-color /
+  // $popover-border-color, all $border-color-translucent at $border-width;
+  // the theme's one border role stands in for it (test/likeness.js, card).
+  "surface-outline-color": -r("color-border-subtle"),
+
   // Overlays: $modal-md 500px, $modal-inner-padding 1rem, $border-radius-lg;
   // $tooltip-max-width 200px; $toast-max-width 350px; $offcanvas 400px.
   "dialog-min-width": fn.rem(280), // ~

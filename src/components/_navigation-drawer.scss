@@ -86,10 +86,10 @@ $tokens: (
   }
   block-size: 100%;
   max-block-size: 100%;
-  border: none;
+  @include m.surface-outline;
   border-start-end-radius: #{v("drawer-shape")};
   border-end-end-radius: #{v("drawer-shape")};
-  @include m.elevation(1);
+  @include m.elevation(1, "drawer-modal");
 
   &::backdrop {
     background-color: color-mix(

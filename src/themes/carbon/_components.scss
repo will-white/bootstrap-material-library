@@ -133,6 +133,12 @@ $tokens: (
   "dialog-max-width": fn.rem(768),
   "dialog-padding": fn.rem(16),
   "dialog-container-color": -r("color-surface-low"),
+  // Elevation: a modal sits flat on $overlay (.cds--modal-container has no
+  // box-shadow; only the AI-label variant draws one, @carbon/styles
+  // components/modal/_modal.scss), and a clickable tile answers a hover
+  // with $layer-hover alone (components/tile/_tile.scss).
+  "dialog-elevation": 0,
+  "card-hover-elevation": 0,
   "date-picker-container-color": -r("color-surface-low"), // .cds--date-picker calendar: $layer-01
   "time-picker-container-color": -r("color-surface-low"),
   "dialog-enter-offset": fn.rem(-24), // .cds--modal-container translate3d(0, -24px, 0)

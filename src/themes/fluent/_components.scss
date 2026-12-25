@@ -142,6 +142,29 @@ $tokens: (
   "card-shape": $-rounded,
   "card-padding": fn.rem(12),
 
+  // Elevation, per surface, on the theme's ramp (elevation-1..5 = $shadow2,
+  // 4, 8, 16, 64; _theme.scss). Each is the shadow the Fluent 2 component
+  // draws: Card (filled) $shadow4, $shadow8 while an interactive card is
+  // hovered (react-card useCardStyles); MenuList, Listbox and PopoverSurface
+  // $shadow16 (web-components menu-list, listbox; react-popover's
+  // PopoverSurface draws $shadow16's two drop shadows) -- a rich tooltip
+  // (Bootstrap's .popover), which may hold actions, is Fluent's Popover, not
+  // its text-only Tooltip; Toast $shadow8 (react-toast, the base's level 3
+  // already); Dialog and the overlay Drawer $shadow64 (web-components
+  // dialog, drawer).
+  "card-elevation": 2,
+  "card-hover-elevation": 3,
+  "menu-elevation": 4,
+  "search-panel-elevation": 4,
+  "color-palette-elevation": 4,
+  "date-picker-elevation": 4, // DatePicker's calendar opens in a Popover
+  "time-picker-elevation": 4,
+  "tooltip-rich-elevation": 4,
+  "dialog-elevation": 5,
+  "drawer-modal-elevation": 5,
+  "rail-modal-elevation": 5,
+  "sheet-elevation": 5,
+
   // Dialog: up to 600px, 24px padding, $borderRadiusXLarge, $shadow64, on
   // $colorNeutralBackground1. Tooltip: 240px, shown after 250ms. Toast:
   // 12px padding at $borderRadiusMedium.

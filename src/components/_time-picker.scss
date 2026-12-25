@@ -167,13 +167,15 @@ $tokens: (
   #{t.prop("container-color")}: #{v("time-picker-container-color")};
   color: #{v("time-picker-content-color")};
   border-radius: #{v("time-picker-shape")};
-  @include m.elevation(3);
+  @include m.surface-outline;
+  @include m.elevation(3, "time-picker");
 }
 
 // Nested in .m3-dialog: the dialog owns the chrome.
 @mixin modal {
   padding: #{t.role("space-none")};
   background-color: transparent;
+  border: none;
   border-radius: #{t.role("radius-none")};
   box-shadow: none;
 }
