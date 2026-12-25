@@ -1,7 +1,9 @@
 # m3x
 
 **Material 3 (Material You) as a pure CSS/Sass design system, built on modern CSS
-primitives, with a complete Bootstrap 5.3 interop surface.**
+primitives, with a complete Bootstrap 5.3 interop surface.** Material is the
+default of six build-time [themes](#themes); Neutral, Apple, Fluent 2,
+Bootstrap and Carbon build from the same components.
 
 - One implementation, two vocabularies: every component is authored once as Sass
   mixins; `.m3-*` classes and Bootstrap's class names are emitted from the *same*
@@ -22,16 +24,121 @@ primitives, with a complete Bootstrap 5.3 interop surface.**
   levels, spring easings, scroll-driven app bars, customizable selects,
   animated disclosures and adaptive layouts each tier up behind `@supports`
   or a media query, and every gate has a documented "without it" (see
-  *Browser support*).
+  [Browser support](#browser-support)).
+
+---
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Themes](#themes)
+- [Components](#components): [Actions](#actions) · [Communication](#communication) · [Containment](#containment) · [Navigation](#navigation) · [Selection](#selection) · [Text inputs](#text-inputs) · [Icon and disclosure](#icon-and-disclosure) · [Utility classes](#utility-classes)
+- Theming: [Color engine](#color-engine-oklch-tonal-palettes-from-one-seed) · [The four-tier variable architecture](#the-four-tier-variable-architecture) · [How to override](#how-to-override-in-recommended-order)
+- Foundations: [Typography](#typography) · [Elevation](#elevation) · [Motion and shape](#motion-and-shape-m3-expressive) · [Motion patterns](#motion-patterns) · [Shape](#shape) · [Icons](#icons-material-symbols) · [State system](#state-system)
+- [Spec conformance](#spec-conformance)
+- [Bootstrap interop](#bootstrap-interop)
+- [The cascade-layer contract](#the-cascade-layer-contract)
+- [Browser support](#browser-support)
+- [Accessibility floor](#accessibility-floor)
+- [Sass API](#sass-api): [Build](#build) · [Tests](#tests) · [Token export](#token-export)
+- [Notes on the built artifacts](#notes-on-the-built-artifacts)
+- Elsewhere: [docs/theming.md](docs/theming.md) (how themes work, migrating, writing your own), [docs/motion.md](docs/motion.md) (motion rules and exceptions), [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+## Quick start
+
+**1. Install.**
+
+```bash
+npm install m3x
+```
 
 The built stylesheets (`dist/`) ship in the npm package and are not kept in
 the repository: `npm install m3x` gets them, and in a clone `npm install`
 builds them (the `prepare` script; `npm run build` rebuilds, `npm test`
 rebuilds whatever is out of date before testing).
 
+**2. Load one theme.** Each theme is one stylesheet. Material keeps M3's own
+class and token names; the other five share the `ui` prefix.
+
+| Theme | Stylesheet | Classes | Sass entry |
+|---|---|---|---|
+| Material 3 | `m3x/m3x.css` | `.m3-*`, `--md-*`, `--m3-*` | `pkg:m3x` |
+| Neutral | `m3x/neutral.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/neutral` |
+| Apple | `m3x/apple.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/apple` |
+| Fluent 2 | `m3x/fluent.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/fluent` |
+| Bootstrap | `m3x/bootstrap.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/bootstrap` |
+| Carbon | `m3x/carbon.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/carbon` |
+
+Each also comes minified (`m3x/carbon.min.css`) and as a smaller core build
+without the Bootstrap layer (`m3x/carbon.core.css`; see [Themes](#themes)).
+With a bundler, import it; without one, link the file:
+
+```css
+@import url("m3x/m3x.css");
+```
+
+```html
+<link rel="stylesheet" href="node_modules/m3x/dist/m3x.css">
+```
+
+**3. Write markup.** Components are classes on semantic HTML, and nothing
+needs JavaScript:
+
+```html
+<main style="display: grid; gap: 16px; max-width: 28rem; padding: 24px">
+  <h1 class="m3-headline-medium">Account</h1>
+  <label class="m3-field m3-field--outlined">
+    <input class="m3-field__input" placeholder=" ">
+    <span class="m3-field__label">Display name</span>
+    <span class="m3-field__supporting">Shown on your profile</span>
+  </label>
+  <label class="m3-body-medium" style="display: flex; gap: 12px; align-items: center">
+    <input class="m3-switch" type="checkbox" checked> Email me updates
+  </label>
+  <div style="display: flex; gap: 8px">
+    <button class="m3-btn m3-btn--filled" type="button">Save</button>
+    <button class="m3-btn m3-btn--outlined" type="button">Cancel</button>
+  </div>
+</main>
+```
+
+In the other themes the same page is `.ui-headline-medium`, `.ui-field`,
+`.ui-switch`, `.ui-btn` and so on: replace `m3-` with `ui-`. Bootstrap 5.3
+markup works in every theme's full build as it is (`.btn.btn-primary`,
+`.form-control`, `.form-check-input`, the grid and the utilities; see
+[Bootstrap interop](#bootstrap-interop)).
+
+**4. Scheme, contrast and density** are attributes and one property, the
+same in every theme, on the root or on any element:
+
+```html
+<html data-theme="dark" data-contrast="high">  <!-- light | dark; standard | medium | high -->
+<section style="--m3-sys-density: -2">        <!-- 0 to -3; --ui-density in the other themes -->
+```
+
+Without `data-theme` the page follows the operating system's scheme, and
+without `data-contrast` its contrast preference.
+
+**5. Configure at build time (optional).** Through Sass's Node package
+importer (`--pkg-importer=node` on the command line,
+`new NodePackageImporter()` in the API):
+
+```scss
+@use "pkg:m3x" with ($seed: #00695c);  // Material from your own brand colour
+```
+
+```scss
+@use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field"));
+```
+
+The options are under [Sass API](#sass-api).
+
+**6. Look around.** In a clone, `npm install`, serve the repository root
+statically and open:
+
 ```bash
-npm i
-# then serve the repo root statically and open:
 #   demo/catalog.html   every component, every foundation, every modern-CSS
 #                       gate -- with live @supports badges reporting what your
 #                       browser does with each one
@@ -42,6 +149,12 @@ npm i
 #   demo/themes.html    every component in each of the six themes, with
 #                       scheme, contrast and density switches
 ```
+
+This README describes the Material build's names (`.m3-*`, `--md-*`,
+`--m3-*`); the other themes follow it with their own prefix and their own
+roles ([docs/theming.md](docs/theming.md#migration)).
+
+---
 
 ## Themes
 
@@ -105,12 +218,12 @@ Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 834 KB | 91 KB | 550 KB | 59 KB |
-| Neutral | 647 KB | 69 KB | 383 KB | 39 KB |
-| Apple | 668 KB | 71 KB | 402 KB | 41 KB |
-| Fluent 2 | 658 KB | 70 KB | 392 KB | 40 KB |
-| Bootstrap | 650 KB | 69 KB | 386 KB | 39 KB |
-| Carbon | 650 KB | 69 KB | 385 KB | 39 KB |
+| Material | 887 KB | 96 KB | 562 KB | 61 KB |
+| Neutral | 714 KB | 76 KB | 407 KB | 41 KB |
+| Apple | 735 KB | 77 KB | 426 KB | 43 KB |
+| Fluent 2 | 725 KB | 76 KB | 417 KB | 42 KB |
+| Bootstrap | 718 KB | 75 KB | 411 KB | 41 KB |
+| Carbon | 738 KB | 76 KB | 424 KB | 42 KB |
 
 **Building only the components you use.** `$components` names them; the
 build adds what they depend on (a dialog's buttons, a split button's or a
@@ -135,16 +248,16 @@ builds use the core entry. A button-only build, minified and gzipped:
 
 | Theme | `$components: ("button")` | gzip | core | gzip |
 |---|---|---|---|---|
-| Material | 342 KB | 45 KB | 188 KB | 27 KB |
-| Neutral | 200 KB | 26 KB | 57 KB | 8 KB |
-| Apple | 204 KB | 26 KB | 61 KB | 9 KB |
-| Fluent 2 | 202 KB | 26 KB | 59 KB | 8 KB |
-| Bootstrap | 204 KB | 25 KB | 61 KB | 8 KB |
-| Carbon | 201 KB | 25 KB | 58 KB | 8 KB |
+| Material | 358 KB | 48 KB | 189 KB | 28 KB |
+| Neutral | 220 KB | 28 KB | 61 KB | 9 KB |
+| Apple | 224 KB | 28 KB | 65 KB | 9 KB |
+| Fluent 2 | 223 KB | 28 KB | 64 KB | 9 KB |
+| Bootstrap | 226 KB | 28 KB | 67 KB | 9 KB |
+| Carbon | 224 KB | 28 KB | 64 KB | 9 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
 the type, shape and motion scales -- plus the shape library;
-`$enable-shape-library: false` takes its core button build to 160 KB. See
+`$enable-shape-library: false` takes its core button build to 161 KB. See
 [docs/theming.md](docs/theming.md#building-only-some-components).
 
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
@@ -155,173 +268,1191 @@ the motion rules and each theme's recorded exceptions.
 
 ---
 
-## Browser support
+## Components
 
-The support **floor is `@layer`** (Chrome/Edge 99, Firefox 97, Safari 15.4 --
-Baseline 2022). `@layer` is an unknown at-rule to anything older and cannot be
-cheaply polyfilled, so it defines the floor. Above the floor, features tier up
-via `@supports`:
+Every component is pure CSS on semantic HTML. Where M3 specifies behaviour
+that needs JavaScript, m3x resolves it to a native element or a CSS
+equivalent, and the component's section says what is left to you.
 
-| Capability | Gate | Without it |
+A few entries are marked **m3x extension**. Those are *not* M3 components:
+they are pieces this library adds because a CSS-first Bootstrap-interop
+library needs them, and nothing in M3's catalog covers them. They are built
+from M3's tokens and follow its state and shape system, but do not go looking
+for them in the spec.
+
+Every component below has the same parts: a one-line summary, a table of
+its **classes**, its **tokens**, its **Bootstrap** counterpart and **what is
+yours** (what CSS cannot do and your markup or script must), then a minimal
+markup example and any anatomy notes. Classes are written in Material's
+prefix; in the other themes `.m3-` is `.ui-` and `--m3-` is `--ui-`. Each
+component's full token list, with defaults, is the comment block at the top
+of its partial in `src/components/`; [Button variable API](#button-variable-api-the-canonical-example)
+reproduces the button's. `demo/catalog.html` shows every class live.
+
+| Group | Components |
+|---|---|
+| [Actions](#actions) | [Button](#button) · [Icon button](#icon-button) · [Button group](#button-group) · [Split button](#split-button) · [FAB](#fab) · [FAB menu](#fab-menu) · [Segmented button](#segmented-button) |
+| [Communication](#communication) | [Badge](#badge) · [Progress](#progress) · [Loading indicator](#loading-indicator) · [Snackbar](#snackbar) · [Tooltip](#tooltip) |
+| [Containment](#containment) | [Card](#card) · [Carousel](#carousel) · [Dialog](#dialog) · [Divider](#divider) · [List](#list) · [Sheet](#sheet) |
+| [Navigation](#navigation) | [Navigation bar](#navigation-bar) · [Navigation rail](#navigation-rail) · [Navigation drawer](#navigation-drawer) · [Adaptive layout](#adaptive-layout) · [Tabs](#tabs) · [Top app bar](#top-app-bar) · [Bottom app bar](#bottom-app-bar) · [Toolbar](#toolbar) |
+| [Selection](#selection) | [Checkbox, radio, switch](#checkbox-radio-switch) · [Chip](#chip) · [Menu](#menu) · [Slider](#slider) · [Date picker](#date-picker) · [Time picker](#time-picker) · [Color palette](#color-palette) |
+| [Text inputs](#text-inputs) | [Text field](#text-field) · [Select](#select) · [Date/time inputs](#datetime-inputs) · [Search](#search) |
+| [Icon and disclosure](#icon-and-disclosure) | [Icon](#icon) · [Disclosure](#disclosure) |
+| [Utility classes](#utility-classes) | typescale, colour, elevation, shape, islands, motion patterns |
+
+### Actions
+
+#### Button
+
+M3 Expressive's common button: five colour variants, five sizes, and a
+corner that morphs on press and selection.
+
+| | |
+|---|---|
+| Classes | `.m3-btn` + `--filled` / `--tonal` (alias `--filled-tonal`) / `--elevated` / `--outlined` / `--text`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; `--square`; `.m3-btn-check` (a hidden checkbox or radio before a `label.m3-btn`, the toggle); `.m3-btn-group` (a plain connected row) |
+| Tokens | `--m3-btn-*` (`src/components/_button.scss`; the table under [Button variable API](#button-variable-api-the-canonical-example)) |
+| Bootstrap | `.btn`, `.btn-*`, `.btn-outline-*`, `.btn-sm` / `.btn-lg`, `.btn-check`: `primary` renders filled, `secondary` tonal, the others re-point the filled colours |
+| Yours | nothing: toggles are `aria-pressed` or a checked `.m3-btn-check` |
+
+```html
+<button class="m3-btn m3-btn--filled" type="button">Save</button>
+<button class="m3-btn m3-btn--outlined m3-btn--medium" type="button">
+  <span class="m3-icon" aria-hidden="true">add</span>New
+</button>
+<button class="m3-btn m3-btn--tonal" type="button" aria-pressed="true">Starred</button>
+```
+
+The size ramp and the shape morphs are under
+[Spec conformance](#spec-conformance) and
+[Motion and shape](#motion-and-shape-m3-expressive).
+
+#### Icon button
+
+| | |
+|---|---|
+| Classes | `.m3-icon-btn` (standard) + `--filled` / `--tonal` / `--outlined`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; `--square`; `.m3-btn-check` before a `label.m3-icon-btn` |
+| Tokens | `--m3-icon-btn-*` (`src/components/_icon-button.scss`) |
+| Bootstrap | `.btn-close` renders as an icon button with a CSS-drawn cross |
+| Yours | an `aria-label`; `aria-pressed` for a toggle (the corner morphs and the icon fills) |
+
+```html
+<button class="m3-icon-btn" type="button" aria-label="Favourite" aria-pressed="false">
+  <span class="m3-icon" aria-hidden="true">favorite</span>
+</button>
+<button class="m3-icon-btn m3-icon-btn--tonal m3-icon-btn--small" type="button" aria-label="Edit">
+  <span class="m3-icon" aria-hidden="true">edit</span>
+</button>
+```
+
+#### Button group
+
+| | |
+|---|---|
+| Classes | `.m3-button-group` + `--connected`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; members are `.m3-btn`, `.m3-icon-btn`, or `.m3-btn-check` inputs before `label`s |
+| Tokens | `--m3-button-group-*` (`src/components/_button-group.scss`) |
+| Bootstrap | `.btn-group` renders as a connected group (the checked member takes the primary colour), `.btn-group-vertical` stacks, `.btn-check` |
+| Yours | nothing: a selected member is `aria-pressed`, `.active` or a checked `.m3-btn-check` |
+
+In a connected group an icon button's 48dp hit area keeps its block-axis
+overhang but stops at the seam.
+
+```html
+<fieldset class="m3-button-group m3-button-group--connected">
+  <input class="m3-btn-check" type="radio" name="align" id="align-left" checked>
+  <label class="m3-btn m3-btn--outlined" for="align-left">Left</label>
+  <input class="m3-btn-check" type="radio" name="align" id="align-center">
+  <label class="m3-btn m3-btn--outlined" for="align-center">Center</label>
+</fieldset>
+```
+
+#### Split button
+
+| | |
+|---|---|
+| Classes | `.m3-split-button` + `--tonal` / `--outlined` / `--elevated`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; `__action` and `__toggle` (each on a `.m3-btn`); `__option` (a radio in a menu item) and `__label` (one per option, in the action) |
+| Tokens | `--m3-split-button-*` (`src/components/_split-button.scss`) |
+| Bootstrap | a `.btn-group` holding a `.btn` and a `.dropdown-toggle-split` renders as the split button; Bootstrap's `aria-expanded` on the toggle drives the open morph |
+| Yours | what the action does; the menu opens through `popovertarget` |
+
+```html
+<div class="m3-split-button m3-split-button--tonal">
+  <button class="m3-btn m3-split-button__action" type="button">Save</button>
+  <button class="m3-btn m3-split-button__toggle" type="button"
+          popovertarget="save-menu" aria-label="More save options"></button>
+  <div class="m3-menu" id="save-menu" popover>
+    <button class="m3-menu__item" type="button">Save as draft</button>
+    <button class="m3-menu__item" type="button">Save and close</button>
+  </div>
+</div>
+```
+
+The two halves are independently enabled buttons on one pill, with M3's
+paddings, seam corners and a 48dp trailing half. While the menu is open (or
+the toggle carries `aria-expanded="true"`) the toggle morphs to a circle
+with a pressed state layer and its chevron flips.
+
+To let the menu choose what the action does, make the menu items `<label>`s
+around `.m3-split-button__option` radios and put one
+`.m3-split-button__label` span per option in the action: the checked
+option's label shows (the first while none is checked).
+
+#### FAB
+
+| | |
+|---|---|
+| Classes | `.m3-fab` + `--small` / `--medium` / `--large`; colours `--primary` / `--secondary` / `--tertiary` / `--surface`; `--extended` with a `__label`; `--fixed` (pinned to the viewport's end corner) |
+| Tokens | `--m3-fab-*` (`src/components/_fab.scss`) |
+| Bootstrap | none |
+| Yours | an `aria-label` on an icon-only FAB |
+
+```html
+<button class="m3-fab" type="button" aria-label="Compose">
+  <span class="m3-icon" aria-hidden="true">edit</span>
+</button>
+<button class="m3-fab m3-fab--extended m3-fab--tertiary" type="button">
+  <span class="m3-icon" aria-hidden="true">add</span>
+  <span class="m3-fab__label">New message</span>
+</button>
+```
+
+#### FAB menu
+
+| | |
+|---|---|
+| Classes | `.m3-fab-menu` with `__fab` (on a `.m3-fab`), `__items` (a `[popover]`), `__item`, `__label` |
+| Tokens | `--m3-fab-menu-*` (`src/components/_fab-menu.scss`) |
+| Bootstrap | none |
+| Yours | nothing: the FAB is the `popovertarget` of the items and flips to its open look through `:has()`; anchored above the FAB where anchor positioning exists |
+
+```html
+<div class="m3-fab-menu">
+  <button class="m3-fab m3-fab-menu__fab" type="button" popovertarget="new-menu" aria-label="New">
+    <span class="m3-icon" aria-hidden="true">add</span>
+  </button>
+  <div class="m3-fab-menu__items" id="new-menu" popover role="menu">
+    <button class="m3-fab-menu__item" type="button" role="menuitem">
+      <span class="m3-icon" aria-hidden="true">mail</span>
+      <span class="m3-fab-menu__label">Message</span>
+    </button>
+    <button class="m3-fab-menu__item" type="button" role="menuitem">
+      <span class="m3-fab-menu__label">Upload</span>
+    </button>
+  </div>
+</div>
+```
+
+#### Segmented button
+
+| | |
+|---|---|
+| Classes | `.m3-segmented` with `__segment`, `__input`, `__label` |
+| Tokens | `--m3-segmented-*` (`src/components/_segmented-button.scss`) |
+| Bootstrap | none |
+| Yours | nothing: radios make a single choice, checkboxes a multiple one; the selected segment shows the check |
+
+```html
+<fieldset class="m3-segmented">
+  <label class="m3-segmented__segment">
+    <input class="m3-segmented__input" type="radio" name="view" checked>
+    <span class="m3-segmented__label">Day</span>
+  </label>
+  <label class="m3-segmented__segment">
+    <input class="m3-segmented__input" type="radio" name="view">
+    <span class="m3-segmented__label">Week</span>
+  </label>
+</fieldset>
+```
+
+### Communication
+
+#### Badge
+
+| | |
+|---|---|
+| Classes | `.m3-badge` + `--dot`; `.m3-badge-anchor` (a wrapper you put around what the badge marks) |
+| Tokens | `--m3-badge-*` (`src/components/_badge.scss`) |
+| Bootstrap | `.badge`; `.text-bg-*` re-points the badge tokens |
+| Yours | the count |
+
+```html
+<span class="m3-badge-anchor">
+  <button class="m3-icon-btn" type="button" aria-label="Inbox, 3 new">
+    <span class="m3-icon" aria-hidden="true">inbox</span>
+  </button>
+  <span class="m3-badge">3</span>
+</span>
+```
+
+#### Progress
+
+| | |
+|---|---|
+| Classes | `.m3-progress` with `__bar`, + `--indeterminate` / `--wavy`; `.m3-progress-circle` + `--wavy`; `.m3-spinner` |
+| Tokens | `--m3-progress-*`, the value as `--m3-progress-value` (0 to 100) (`src/components/_progress.scss`) |
+| Bootstrap | `.progress` / `.progress-bar` keep Bootstrap's 1rem bar and its centred label (`--m3-progress-bootstrap-*`); `.progress-stacked`; `.spinner-border` / `.spinner-grow` |
+| Yours | the value, on `--m3-progress-value` (and `aria-valuenow`) |
+
+```html
+<div class="m3-progress" role="progressbar" aria-label="Upload" aria-valuenow="60"
+     style="--m3-progress-value: 60">
+  <div class="m3-progress__bar"></div>
+</div>
+<div class="m3-progress-circle m3-progress-circle--wavy" role="progressbar"
+     aria-label="Sync" aria-valuenow="60" style="--m3-progress-value: 60"></div>
+```
+
+#### Loading indicator
+
+| | |
+|---|---|
+| Classes | `.m3-loading-indicator` + `--contained` / `--small` / `--large` |
+| Tokens | `--m3-loading-indicator-*` (`src/components/_loading-indicator.scss`) |
+| Bootstrap | none |
+| Yours | an accessible name |
+
+```html
+<div class="m3-loading-indicator m3-loading-indicator--contained" role="progressbar" aria-label="Loading"></div>
+```
+
+The shapes it morphs through are polygons computed at build time and drawn
+with `clip-path`; under reduced motion it stands still.
+
+#### Snackbar
+
+| | |
+|---|---|
+| Classes | `.m3-snackbar` + `--fixed`; `__text`, `__action`, `__close`, `__slot` (your own content) |
+| Tokens | `--m3-snackbar-*` (`src/components/_snackbar.scss`) |
+| Bootstrap | `.toast` renders on the inverse surface; `.text-bg-*` fills it |
+| Yours | showing and hiding it, and when |
+
+```html
+<div class="m3-snackbar" role="status">
+  <div class="m3-snackbar__text">Photo saved</div>
+  <button class="m3-snackbar__action" type="button">Undo</button>
+  <button class="m3-snackbar__close" type="button" aria-label="Dismiss"></button>
+</div>
+```
+
+#### Tooltip
+
+| | |
+|---|---|
+| Classes | `.m3-tooltip` + `--rich` (with `__title`) / `--floating`; `.m3-tooltip-anchor` (a wrapper around the trigger) |
+| Tokens | `--m3-tooltip-*`, including `--m3-tooltip-show-delay` (`src/components/_tooltip.scss`) |
+| Bootstrap | `.tooltip`, `.popover` (as a rich tooltip; arrows are dropped, M3 has none) |
+| Yours | nothing for the anchor pattern: it shows on hover after the delay and at once on keyboard focus |
+
+```html
+<span class="m3-tooltip-anchor">
+  <button class="m3-btn m3-btn--text" type="button">Save</button>
+  <span class="m3-tooltip" role="tooltip">Saves the draft</span>
+</span>
+```
+
+Positioning uses anchor positioning behind `@supports`; without it the
+tooltip is hidden rather than misplaced.
+
+### Containment
+
+#### Card
+
+| | |
+|---|---|
+| Classes | `.m3-card` (elevated) + `--elevated` / `--filled` / `--outlined` / `--interactive`; `__media`, `__slot` (your content), `__actions` |
+| Tokens | `--m3-card-*` (`src/components/_card.scss`) |
+| Bootstrap | `.card` and its parts render as an outlined card; `.card-body` is the slot; `.card-group`, `.card-img-overlay` |
+| Yours | nothing |
+
+```html
+<article class="m3-card m3-card--outlined">
+  <div class="m3-card__slot">
+    <h3 class="m3-title-medium">Storage</h3>
+    <p class="m3-body-medium">12 GB of 15 GB used.</p>
+  </div>
+  <div class="m3-card__actions">
+    <button class="m3-btn m3-btn--text" type="button">Manage</button>
+  </div>
+</article>
+```
+
+The slot is a donut scope: the card's chrome typography stops at its edge,
+so the typography of your content inside is yours. A whole-card link is
+`<a class="m3-card m3-card--interactive">`; buttons inside an interactive
+card keep their own hover and press, and the card's does not fire under
+them.
+
+#### Carousel
+
+| | |
+|---|---|
+| Classes | `.m3-carousel` + `--multi-browse` / `--hero` / `--uncontained`; `__item`; `__indicators` with `__indicator`s |
+| Tokens | `--m3-carousel-*` (`src/components/_carousel.scss`) |
+| Bootstrap | `.carousel` (its own markup, driven by Bootstrap's JS) |
+| Yours | `tabindex="0"` on the track; autoplay, if you want it |
+
+```html
+<div class="m3-carousel" tabindex="0" role="group" aria-label="Photos">
+  <div class="m3-carousel__item"><img src="a.jpg" alt="Harbour at dusk"></div>
+  <div class="m3-carousel__item"><img src="b.jpg" alt="Market stalls"></div>
+</div>
+```
+
+M3 has four carousel layouts. Three of them are layout, and all three are
+here as one class on the track — the item markup never changes.
+
+| Class | Layout | Item width |
 |---|---|---|
-| Static sRGB scheme | none (floor) | -- (dark mode via `prefers-color-scheme` only) |
-| `light-dark()` scheme switching | `@supports (color: light-dark(#000, #fff))` | media-query dark scheme; `[data-theme]` forcing unavailable |
-| OKLCH palettes | `@supports (color: oklch(0% 0 0)) and (color: light-dark(#000, #fff))` | build-time sRGB equivalents |
-| Runtime seed retheming | `@supports (color: oklch(from red l c h))` | Sass-precomputed palette stands |
-| Contrast levels (`prefers-contrast: more`, `[data-contrast]`) | none: emitted per tier, static + media pairs first, `light-dark()` pairs above | -- (a tier-1 browser switches levels through the same static/media pairing as its base scheme) |
-| Spring easings as `linear()` curves | `@supports (transition-timing-function: linear(0, 1))` | cubic-bezier stand-ins at the same durations |
-| Hover states | `@media (hover: hover)` (universal) | -- (touch screens never keep a hover stuck on) |
-| Scroll-driven top app bar | `@supports (animation-timeline: scroll())` | the resting look; `.m3-top-app-bar--scrolled` applies the tint from a class you toggle |
-| Customizable `<select>` picker | `@supports (appearance: base-select)` | the styled native select (CSS chevron, native picker) |
-| Animated disclosure, `auto` sizes | `@supports selector(::details-content)` and `@supports (interpolate-size: allow-keywords)` | instant open/close, exactly like a bare `<details>` |
-| Auto-growing textareas | `@supports (field-sizing: content)` | the `rows` attribute / the field's minimum height |
-| Cut corner family (`corner-shape`) | `@supports (corner-shape: bevel)` | the same radii, drawn as M3's rounded corners |
-| Dense toolbar overflow | `@container` (Baseline 2023) | groups never collapse; `__more` stays hidden |
-| `@scope` refinements | none -- see below | slightly less isolation, identical rendering |
-| Anchor-positioned tooltips/menus, Popover menus, `:has()` selection states | per-feature `@supports`; every `:has()` / `:popover-open` rule stands alone in its selector list | hidden gracefully / static fallback / the non-`:has()` state |
-| Time picker dial | `@supports (inline-size: calc(sin(30deg) * 1px))` | the dial is not emitted at all; the input mode is unaffected |
-| Container transform | `@supports (view-transition-name: none)`, then `view-transition-name: auto` or `--m3-sys-view-transition-name` | the element does not participate; the navigation is instant |
-| Automatic text-field slot reservation | one `:has()` rule per slot | write the `.m3-field--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` modifier, which sets exactly the same value |
+| `.m3-carousel` | one large item, snapped to the centre | `--m3-carousel-item-width` (75%) |
+| `--multi-browse` | large, medium and small visible at once | 60% / 35% / `clamp(40px, 12%, 56px)`, cycling |
+| `--hero` | one large centred item, a small one either side | the track less a small item and a gap on each side |
+| `--uncontained` | uniform items running off the edge | `--m3-carousel-uncontained-width` (40%) |
 
-`@scope` (Chrome 118, Safari 17.4, Firefox 140) carries **refinement, never
-load-bearing structure**: donut slot protection, low-specificity internals, and
-token islands. Browsers without it drop those blocks wholesale and every
-component still renders correctly. `@scope` blocks are never gated behind
-`@supports` -- the `at-rule()` query is newer than `@scope` itself and would
-only shrink support further.
+The fourth, full-screen, is one item filling the viewport and scrolling
+vertically — a page layout rather than a component variant.
 
----
+Put `tabindex="0"` on the track. A scroll container is not in the tab order by
+default, so without it the arrow-key scrolling the browser already implements
+is unreachable and a keyboard user never sees past the first item; CSS cannot
+add an attribute for you. For the same reason the scrollbar is hidden only
+under `(pointer: coarse)`, where dragging is native — a horizontal scroller
+that hides its bar is inert to a mouse, since a vertical wheel does not scroll
+it and nothing on screen says it scrolls at all. Everywhere else the track
+keeps a thin bar tinted `--m3-carousel-scrollbar-color`.
 
-## The cascade-layer contract
+Multi-browse comes out of one declaration: `grid-auto-columns` takes a track
+*list* that repeats, so `large medium small` gives the whole strip its
+rhythm however many items it holds. The small item is clamped between M3's
+published `MinSmallItemSize` (40dp) and `MaxSmallItemSize` (56dp).
 
-The **first statement** of the compiled CSS is exactly:
+**What is not here.** In M3 the item sizes *morph* as you scroll — a small
+item grows into the large slot as it reaches the centre. That is a per-frame
+function of scroll offset; these four are the resting arrangement each layout
+settles into, which is what actually distinguishes them.
 
-```css
-@layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
+#### Dialog
+
+| | |
+|---|---|
+| Classes | `.m3-dialog` (on `<dialog>`) + `--fullscreen` / `--static` (an in-flow surface, for documentation pages); `__icon` (hero icon), `__title`, `__content`, `__actions` |
+| Tokens | `--m3-dialog-*` (`src/components/_dialog.scss`) |
+| Bootstrap | `.modal` and its parts (opened by Bootstrap's JS; `.show` / `.fade` honoured) |
+| Yours | `showModal()` and `close()` |
+
+```html
+<dialog class="m3-dialog" id="discard">
+  <span class="m3-dialog__icon"><span class="m3-icon" aria-hidden="true">delete</span></span>
+  <h2 class="m3-dialog__title">Discard draft?</h2>
+  <div class="m3-dialog__content">The message will be deleted.</div>
+  <div class="m3-dialog__actions">
+    <button class="m3-btn m3-btn--text" type="button">Cancel</button>
+    <button class="m3-btn m3-btn--text" type="button">Discard</button>
+  </div>
+</dialog>
 ```
 
-1. `reset` -- minimal modern reset (box-sizing, margin zeroing, media defaults,
-   `:focus-visible` groundwork). Nothing opinionated.
-2. `bootstrap` -- **reserved and left empty by the library.** Consumers who
-   still ship real Bootstrap import it here so every later layer beats it:
+A hero icon centres the headline with it, through `:has()`; without one the
+headline stays start-aligned.
 
-   ```css
-   @layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
-   @import url("bootstrap.min.css") layer(bootstrap);
-   @import url("m3x.css");
-   ```
+#### Divider
 
-3. `tokens` -- all `@property` registrations and every tier-1/2/3 custom
-   property (M3 system tokens, palettes, component tokens, motion, shape,
-   spacing, elevation, state opacities).
-4. `bootstrap-compat` -- remaps `--bs-*` variables onto M3 tokens and emits the
-   full Bootstrap component re-skin. Compiled only when enabled. Sits **after**
-   `bootstrap` so its definitions win. Split into `own` and `rules` sub-layers
-   (see *Box ownership* below).
-5. `base` -- element defaults: body typography, headings on the M3 typescale,
-   links, `::selection`, scrollbar color, `accent-color`. Element rules
-   target *unclassed* elements (`h2:where(:not([class]))`, ...) at zero added
-   specificity, so class-carrying markup in the earlier `bootstrap-compat`
-   layer keeps control of its own typography and link styling.
-6. `components` -- the full M3 catalog (`own` + `rules` sub-layers).
-7. `utilities` -- typescale classes (baseline and emphasized),
-   color/surface/shape/elevation utilities, M3's transition patterns,
-   token-island context classes, the Bootstrap utility API and helpers
-   (`own` + `rules` sub-layers).
-8. `overrides` -- **declared, always empty, owned by downstream consumers.**
-   The library never writes into it.
+| | |
+|---|---|
+| Classes | `.m3-divider` + `--inset` / `--middle` / `--vertical` |
+| Tokens | `--m3-divider-*` (`src/components/_divider.scss`) |
+| Bootstrap | none (`.vr` is a helper) |
+| Yours | nothing |
 
-### Consumer escape hatches (in precedence order)
-
-- **(a) Unlayered CSS wins, zero config.** Per the cascade spec, anything you
-  write *outside* any layer beats **all** library layers. Your existing
-  stylesheet already overrides m3x.
-- **(b) `@layer overrides { ... }`** is the disciplined path if you run your
-  own layered architecture -- it is the last library-declared layer, so it
-  beats everything the library ships while staying inside the layer system.
-
-**`@scope` and the contract:** scoping proximity ranks *below* both layers and
-specificity in the cascade. `@scope` blocks (always authored inside their
-proper layer) can never leapfrog the layer order or defeat your `overrides` /
-unlayered styles.
-
-Advanced consumers who manage the layer order themselves can suppress the
-library's order statement with `$emit-layer-statement: false`.
-
-### Box ownership
-
-Every piece of component chrome -- a button, a card container, a list item's
-headline, a switch's handle, a touch target -- owns its **complete resting
-box**: every property a stylesheet can visibly set. Nothing about a
-component's resting look is left to the UA stylesheet or to whatever the host
-page declares in a lower layer (a reset, a legacy theme, stock Bootstrap in
-the reserved layer). The contract splits by inheritance:
-
-- **Non-inherited properties are reset** to their neutral value: position and
-  insets, z-index, float, sizes and min/max sizes, margin, padding, overflow,
-  flex and grid item properties, gap, columns, aspect-ratio, border, radius,
-  border-image, outline, background (every longhand), shadow, opacity,
-  transforms, filters, clip-path, mask, blend mode, isolation, will-change,
-  contain, animation, transition, appearance, resize, object-fit/position,
-  user-select, touch-action, text decoration, text-overflow, vertical-align.
-- **Inherited text properties are neutral on chrome.** Chrome text never
-  inherits the page's italics, small caps, transforms, shadows, indents,
-  spacing, hyphenation or list markers; the face itself is owned by the
-  typescale wherever chrome carries text.
-- **The rest is inherited on purpose, explicitly:** color, cursor, visibility,
-  pointer-events, caret and accent color, color-scheme, image-rendering. A
-  part follows its component root, the root follows the page, and a host
-  rule aimed at the element itself has no effect.
-- **Generated content is owned too.** `::before`/`::after` of every chrome
-  element reset to `content: none`; the marks, chevrons, dividers and touch
-  targets m3x draws set `content` after that and explicitly inherit font,
-  color and cursor, so a host `*::after` rule cannot repaint them.
-- **`display` is stated by every chrome rule** (it is the one visual
-  property with no neutral value).
-
-Two consequences worth knowing:
-
-- **Density is the only vertical authority.** Controls set `padding-block: 0`
-  and take their height from `calc(token + var(--m3-sys-density) * 4px)`. A host
-  rule such as `.btn { padding: 6px 12px }` in the `bootstrap` layer changes
-  nothing; padding is horizontal only.
-- **Content regions inherit on purpose.** Slots and bodies (`.m3-card__slot`,
-  `.card-body`, `.m3-list-item__slot`, `.offcanvas-body`, ...) reset their
-  non-inherited box and re-inherit everything else, so the typography of
-  *your* content inside them stays yours.
-
-Not chrome, and deliberately not owned beyond what they set: wrappers placed
-on your own elements (`.m3-badge-anchor`, `.m3-tooltip-anchor`) and layout
-scaffolding (`.container*`, `.row`, `.col*`).
-
-Mechanically, each layer that carries chrome (`bootstrap-compat`,
-`components`, `utilities`) is split into two sub-layers:
-
-```css
-@layer components {
-  @layer own, rules;
-  @layer rules { /* every component rule */ }
-  @layer own   {
-    .m3-btn, .m3-card, .m3-list-item__headline, ... { /* one shared reset */ }
-    .m3-btn::before, .m3-btn::after, ... { content: none; /* ... */ }
-  }
-}
+```html
+<hr class="m3-divider">
+<hr class="m3-divider m3-divider--inset">
 ```
 
-`rules` beats `own` regardless of specificity or source order, so the reset can
-never clobber a library rule, and it costs one rule per layer instead of one
-per component. Rules you write directly into `@layer components { }` beat both
-sub-layers (a layer's own declarations rank above its sub-layers); unlayered
-CSS and `overrides` beat everything, as before.
+#### List
 
-This is verified by a differential audit in headless Chromium: every
-component, every re-skinned Bootstrap class, and open dialogs, sheets and
-popovers are rendered once cleanly and once under a hostile host -- a
-universal `*, *::before, *::after` rule that sets a visibly wrong value for
-every property in the contract (`display`, `content` and the
-inherited-by-design properties are aimed at leaf chrome so legitimate
-inheritance is never confused with a leak), plus stock Bootstrap 5.3, both in
-the `bootstrap` layer. 449 elements, 0 leaked declarations.
+| | |
+|---|---|
+| Classes | `.m3-list` + `--dividers` / `--inset`; `__subheader`; `.m3-list-item` + `--two-line` / `--three-line` / `--interactive`; `__leading` (+ `--avatar` / `--image` / `--video`), `__body` with `__overline` / `__headline` / `__supporting`, `__trailing` (+ `--meta`), `__slot` (your content) |
+| Tokens | `--m3-list-*`, `--m3-list-item-*` (`src/components/_list.scss`) |
+| Bootstrap | `.list-group`, `-numbered`, `-horizontal(-*)`; `.active` is the selected state |
+| Yours | nothing; trailing controls (a checkbox, a switch) are the other components, selected separately in a `$components` build |
+
+```html
+<ul class="m3-list m3-list--dividers">
+  <li class="m3-list__subheader">Recent</li>
+  <li class="m3-list-item m3-list-item--two-line">
+    <span class="m3-list-item__leading m3-list-item__leading--avatar">A</span>
+    <span class="m3-list-item__body">
+      <span class="m3-list-item__headline">Ada Lovelace</span>
+      <span class="m3-list-item__supporting">Notes on the engine</span>
+    </span>
+    <span class="m3-list-item__trailing m3-list-item__trailing--meta">2h</span>
+  </li>
+</ul>
+```
+
+#### Sheet
+
+| | |
+|---|---|
+| Classes | `.m3-sheet--bottom` and `.m3-sheet--side` (modal, on `<dialog>`), `.m3-sheet--side-standard` (in flow, on `<aside>`); `__handle`, `__slot` (your content) |
+| Tokens | `--m3-sheet-*` (`src/components/_sheet.scss`) |
+| Bootstrap | `.offcanvas` and the responsive `.offcanvas-sm` ... `-xxl` |
+| Yours | `showModal()` and `close()` for the modal sheets |
+
+```html
+<dialog class="m3-sheet--bottom">
+  <div class="m3-sheet__handle"></div>
+  <div class="m3-sheet__slot">
+    <h2 class="m3-title-large">Share</h2>
+    <p class="m3-body-medium">Choose who can see this.</p>
+  </div>
+</dialog>
+```
+
+### Navigation
+
+#### Navigation bar
+
+| | |
+|---|---|
+| Classes | `.m3-nav-bar` + `--fixed`; `__item`, `__icon` |
+| Tokens | `--m3-nav-bar-*` (`src/components/_navigation-bar.scss`) |
+| Bootstrap | none |
+| Yours | `aria-current="page"` on the active destination (its icon fills) |
+
+```html
+<nav class="m3-nav-bar" aria-label="Primary">
+  <a class="m3-nav-bar__item" href="/" aria-current="page">
+    <span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">home</span></span>Home
+  </a>
+  <a class="m3-nav-bar__item" href="/search">
+    <span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">search</span></span>Search
+  </a>
+</nav>
+```
+
+#### Navigation rail
+
+| | |
+|---|---|
+| Classes | `.m3-rail` + `--expanded` / `--modal` (on `<dialog>`) / `--fixed`; `__header`, `__item`, `__icon` |
+| Tokens | `--m3-rail-*`, among them `--m3-rail-expanded-width` and `--m3-rail-expanded-item-height` (`src/components/_navigation-rail.scss`) |
+| Bootstrap | none |
+| Yours | `aria-current` on the active destination; `showModal()` for the modal rail |
+
+M3 Expressive's rail has three forms and an optional header, and the markup
+is the same for all of them — only the class on the container changes, so a
+rail can swap form at a breakpoint without touching its HTML.
+
+| | Class | Width | Item |
+|---|---|---|---|
+| Collapsed | `.m3-rail` | 96px | label under its icon on a 56×32 pill |
+| Expanded | `.m3-rail--expanded` | 220–360px | label beside its icon on a 56px indicator spanning the row |
+| Modal | `.m3-rail--modal` on a `<dialog>` | as expanded | as expanded, over a scrim |
+
+**Header.** `.m3-rail__header` is M3's leading slot: a menu button, a FAB, or
+both, above the destinations with M3's `HeaderSpaceMinimum` (40px) between
+them.
+
+```html
+<aside class="m3-rail m3-rail--expanded" aria-label="Primary">
+  <div class="m3-rail__header">
+    <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
+    <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button>
+  </div>
+  <a class="m3-rail__item" href="/" aria-current="page">
+    <span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox
+  </a>
+  <a class="m3-rail__item" href="/starred"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
+</aside>
+```
+
+**Vertical rhythm.** M3 hangs the collapsed rail from the top: 44px of top
+space (`TopSpace`) with nothing below it, 4px between destinations
+(`ItemVerticalSpace`), and 64px minimum per destination (`ContainerHeight`).
+The expanded rail closes that gap to zero — its rows are each their own 56px
+indicator, so a gap between them would read as a break in a list rather than
+spacing. The active label is `secondary` (`ItemActiveLabelText`), not
+`on-surface`.
+
+**What moves when it expands.** In the collapsed rail the active indicator is
+the pill around the icon; in the expanded rail M3's horizontal item is one
+56px row carrying icon and label together, so the indicator moves onto the
+item and the icon goes back to being a plain 24px glyph box. Both read the
+same state-layer opacity, which lives on the item, so hover, focus and press
+tint whichever box is currently the indicator.
+
+`--m3-rail-expanded-width` is clamped to M3's published 220px minimum and
+360px maximum, so re-pointing it moves the width *inside* the spec rather
+than past it.
+
+**Modal.** `.m3-rail--modal` goes on a native `<dialog>` and is opened with
+`showModal()` from your own code — the same contract `.m3-drawer--modal` has.
+M3 gives it its own container role (`surface-container`), level 2 and a large
+trailing corner, and it slides in over a scrim under
+`prefers-reduced-motion: no-preference`.
+
+#### Navigation drawer
+
+| | |
+|---|---|
+| Classes | `.m3-drawer` + `--modal` (on `<dialog>`); `__headline`, `__item`, `__badge` |
+| Tokens | `--m3-drawer-*` (`src/components/_navigation-drawer.scss`) |
+| Bootstrap | none (a navbar's `.offcanvas` is a [sheet](#sheet)) |
+| Yours | `aria-current` (or `.active`) on the active destination; `showModal()` for the modal drawer |
+
+```html
+<aside class="m3-drawer" aria-label="Mail">
+  <h2 class="m3-drawer__headline">Mail</h2>
+  <a class="m3-drawer__item" href="#inbox" aria-current="page">Inbox <span class="m3-drawer__badge">24</span></a>
+  <a class="m3-drawer__item" href="#sent">Sent</a>
+</aside>
+```
+
+#### Adaptive layout
+
+| | |
+|---|---|
+| Classes | `.m3-adaptive-layout` with `.m3-adaptive-nav` (`__item`, `__icon`, `__label`); `.m3-pane-layout` + `--list-detail` / `--supporting-pane` / `--feed`, `.m3-pane`; `.m3-only-<size>` / `.m3-hide-<size>` for `compact`, `medium`, `expanded`, `large`, `extra-large` |
+| Tokens | `--m3-layout-*`, `--m3-pane-*` (`src/components/_layout.scss`); the size classes are `$window-size-classes` |
+| Bootstrap | none (the grid is separate) |
+| Yours | which pane a compact window shows |
+
+The navigation is a bar in a compact window, a rail from medium and a drawer
+from large, by viewport media queries at M3's window size classes.
+
+```html
+<div class="m3-adaptive-layout">
+  <nav class="m3-adaptive-nav" aria-label="Primary">
+    <a class="m3-adaptive-nav__item" href="#inbox" aria-current="page">
+      <span class="m3-adaptive-nav__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>
+      <span class="m3-adaptive-nav__label">Inbox</span>
+    </a>
+  </nav>
+  <main class="m3-pane-layout m3-pane-layout--list-detail">
+    <section class="m3-pane">List</section>
+    <section class="m3-pane m3-hide-compact">Detail</section>
+  </main>
+</div>
+```
+
+`demo/adaptive.html` shows the switch, the collapsing large app bar and a
+list-detail layout.
+
+#### Tabs
+
+| | |
+|---|---|
+| Classes | `.m3-tabs` + `--secondary` / `--fixed` (equal-width tabs); `__tab`; `__input` (a radio before each tab label) |
+| Tokens | `--m3-tabs-*` (`src/components/_tabs.scss`) |
+| Bootstrap | `.nav-tabs`, `.nav-pills`, `.nav-underline`, `.tab-content` |
+| Yours | switching the panes (or use the radio form and `:has()`) |
+
+```html
+<div class="m3-tabs" role="tablist">
+  <button class="m3-tabs__tab" type="button" role="tab" aria-selected="true">Mail <span class="m3-badge">24</span></button>
+  <button class="m3-tabs__tab" type="button" role="tab">Chat</button>
+</div>
+```
+
+The active tab is `aria-selected="true"`, `.active`, or the label after a
+checked `.m3-tabs__input`. A `.m3-badge` or `.m3-badge-anchor` inside a tab
+sits in the tab's own row.
+
+#### Top app bar
+
+| | |
+|---|---|
+| Classes | `.m3-top-app-bar` (small) + `--center` / `--medium` / `--large`; `--sticky`; `--scrolled` (the tint, as a class); `__title` |
+| Tokens | `--m3-top-app-bar-*` (`src/components/_top-app-bar.scss`) |
+| Bootstrap | `.navbar` and its parts; the toggler icon is CSS-drawn |
+| Yours | `--scrolled` where scroll-driven animations are unsupported; mark a back arrow `.m3-icon--mirror` |
+
+```html
+<header class="m3-top-app-bar m3-top-app-bar--sticky">
+  <button class="m3-icon-btn" type="button" aria-label="Back"><span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_back</span></button>
+  <h1 class="m3-top-app-bar__title">Settings</h1>
+</header>
+```
+
+A sticky bar tints when the page scrolls under it, and a sticky medium or
+large bar collapses to the small height, both through scroll-driven
+animations.
+
+#### Bottom app bar
+
+| | |
+|---|---|
+| Classes | `.m3-bottom-app-bar` + `--fixed`; `__trailing` (the FAB's slot) |
+| Tokens | `--m3-bottom-app-bar-*` (`src/components/_bottom-app-bar.scss`) |
+| Bootstrap | none |
+| Yours | nothing |
+
+```html
+<footer class="m3-bottom-app-bar">
+  <button class="m3-icon-btn" type="button" aria-label="Archive"><span class="m3-icon" aria-hidden="true">archive</span></button>
+  <div class="m3-bottom-app-bar__trailing">
+    <button class="m3-fab" type="button" aria-label="New"><span class="m3-icon" aria-hidden="true">add</span></button>
+  </div>
+</footer>
+```
+
+#### Toolbar
+
+| | |
+|---|---|
+| Classes | `.m3-toolbar` + `--floating` / `--docked` / `--standard` / `--vibrant` / `--vertical` / `--fixed`; `--dense` (the editor bar) with `__group` (+ `--priority-low` / `--priority-medium`), `__dropdown`, `__choice` (+ `__option` / `__label`), `__select`, `__stepper` + `__stepper-input`, `__color` + `__swatch`, `__spacer`, `__more` |
+| Tokens | `--m3-toolbar-*`, `--m3-toolbar-dense-*` (`src/components/_toolbar.scss`) |
+| Bootstrap | `.btn-toolbar` stays a wrapping flex row; Bootstrap's groups, selects and buttons inside a dense bar compact through its tokens |
+| Yours | what the overflow menu lists |
+
+```html
+<div class="m3-toolbar m3-toolbar--floating" role="toolbar" aria-label="Format">
+  <button class="m3-icon-btn" type="button" aria-label="Bold"><span class="m3-icon" aria-hidden="true">format_bold</span></button>
+  <button class="m3-icon-btn" type="button" aria-label="Italic"><span class="m3-icon" aria-hidden="true">format_italic</span></button>
+  <button class="m3-fab m3-fab--small" type="button" aria-label="Add"><span class="m3-icon" aria-hidden="true">add</span></button>
+</div>
+```
+
+##### Dense toolbar (editor bar)
+
+`.m3-toolbar--dense` is the formatting-bar shape of a slide or document
+editor: one 40px pill, 28px controls two pixels apart, hairlines between
+groups, compact native selects and popover menus, a stepper, color swatches,
+and an overflow button. It is not an M3 component of its own; it is the M3
+toolbar at maximum density, so the bar pins `--m3-sys-density` to `0` inside
+itself and re-points the tokens every control reads:
+
+- `--m3-sys-target-size` becomes the control size. Two pixels apart, a 48dp hit
+  area would sit over the neighbors and take their clicks; desktop editor bars
+  are the one place M3 accepts the smaller target.
+- `--m3-icon-btn-*` and `--m3-btn-*` sizes, icon sizes, and shapes become the
+  dense tokens (`--m3-toolbar-dense-control-size` 28px, `-icon-size` 20px,
+  `-control-shape` corner-extra-small), so `.m3-icon-btn`, `.m3-btn`,
+  `.m3-btn-check` and Bootstrap's `.btn`, `.btn-group`, `.btn-check`,
+  `.dropdown-toggle` compact with no extra classes. Bootstrap's `.form-select`
+  inside the bar takes the `.m3-toolbar__select` look (compat layer).
+- Toggled controls (`aria-pressed="true"`, or a checked `.m3-btn-check` before
+  its `label.m3-icon-btn`) get the `--m3-toolbar-dense-selected-*` rectangle
+  (secondary-container by default) through the icon button's
+  `--m3-icon-btn-selected-container-color` token.
+
+```html
+<div class="m3-toolbar m3-toolbar--dense" role="toolbar" aria-label="Format">
+  <div class="m3-toolbar__group">
+    <button class="m3-icon-btn" type="button" aria-label="Undo"><span class="m3-icon" aria-hidden="true">undo</span></button>
+    <button class="m3-icon-btn" type="button" aria-label="Redo"><span class="m3-icon" aria-hidden="true">redo</span></button>
+  </div>
+  <div class="m3-toolbar__group m3-toolbar__group--priority-low">
+    <select class="m3-toolbar__select" aria-label="Font"><option>Arial</option></select>
+    <div class="m3-toolbar__stepper" role="group" aria-label="Font size">
+      <button class="m3-icon-btn" type="button" aria-label="Decrease"><span class="m3-icon" aria-hidden="true">remove</span></button>
+      <input class="m3-toolbar__stepper-input" type="number" value="11" aria-label="Font size">
+      <button class="m3-icon-btn" type="button" aria-label="Increase"><span class="m3-icon" aria-hidden="true">add</span></button>
+    </div>
+  </div>
+  <span class="m3-toolbar__spacer"></span>
+  <button class="m3-icon-btn m3-toolbar__more" type="button" aria-label="More"><span class="m3-icon" aria-hidden="true">more_vert</span></button>
+</div>
+```
+
+Sub-elements: `__group` (adjacent groups draw the hairline themselves),
+`__dropdown` (a text button with a trailing chevron; make it the
+`popovertarget` of a following `.m3-menu[popover]` and the chevron flips while
+the menu is open, or drive `aria-expanded`), `__select` on a native `<select>`,
+`__stepper` around two icon buttons and a `__stepper-input`, `__swatch` on an
+icon button (the color bar under the icon reads `--m3-toolbar-swatch-color`
+set on the element), `__spacer`, and `__more`. A `.m3-split-button` inside
+the bar compacts through its own tokens into the list-button shape of an
+editor bar: an icon-button leading half that applies the action (a toggle
+when it carries `aria-pressed`) and a 14px trailing sliver that opens the
+style menu, both uncontained like the bar's icon buttons, with the menu
+hanging under the whole control. A `.m3-menu[popover]` invoked from inside the bar hangs below its
+invoker, start-aligned, where anchor positioning exists. Select chevrons
+(`.m3-toolbar__select`, `.m3-select`, `.form-select`) point up while the native picker
+is showing, in browsers with `:open`.
+
+**Choices.** `.m3-toolbar__choice` wraps a `__dropdown` and a `.m3-menu` whose items are
+`<label>`s around `__option` radios; the checked option's `__label` span shows
+in the dropdown (the first while none is checked), the same zero-JS mechanism
+as the split button's option pattern. Two forms:
+
+- `<div class="m3-toolbar__choice">` with a `popovertarget` dropdown and a
+  `.m3-menu[popover]`: the Popover API opens it, the chevron flips through
+  `:has(+ .m3-menu:popover-open)`, and anchor positioning hangs it under the
+  dropdown (a centered popover where anchor positioning is missing).
+- `<details class="m3-toolbar__choice">` with a `<summary class="m3-toolbar__dropdown">`
+  and a plain `.m3-menu`: the disclosure opens and closes it, `[open]` flips
+  the chevron, and the menu drops below it as an absolutely positioned box.
+  This form needs only `<details>` and `:has()`, so it behaves the same in
+  Firefox, Safari and Chromium; give sibling choices the same `name` so
+  opening one closes the others. Menus past the `__spacer` align to the end.
+
+A native `.m3-toolbar__select` keeps the operating-system picker and the best keyboard
+and touch behavior, but its chevron can only flip through `:open`, which
+Chromium has and Firefox and Safari do not yet. Pick the `<details>` choice
+when the flip matters everywhere.
+
+**Colors.** `.m3-toolbar__color` wraps a `__swatch` button (its `popovertarget`) and a
+`.m3-color-palette` popover. The bar under the icon follows the checked
+swatch: the palette's `__theme` and `__standard` groups are painted by
+position from the `$color-palette` Sass map, and the same map emits one
+`:has()` rule per color on the wrapper, so the markup carries no colors. A
+`.m3-color-palette__swatch--none` swatch clears the bar; the `__custom` swatch is a native
+color input that shows its own value but cannot reach the bar without script.
+Picking a swatch leaves the popover open until light dismiss, because labels
+are not popover invokers.
+
+Priority collapse is CSS-only: the bar is a container-query context, groups
+marked `.m3-toolbar__group--priority-low` hide below the `"low"` width and
+`__group--priority-medium` below `"medium"`, and `__more` shows once the first
+tier is hidden. The widths are Sass config (`$toolbar-dense-collapse`, default
+68rem / 56rem, sized for a full formatting bar; tune them to your content),
+since container queries cannot read custom properties. The overflow menu's
+contents are yours to author.
+
+### Selection
+
+#### Checkbox, radio, switch
+
+| | |
+|---|---|
+| Classes | `.m3-checkbox`, `.m3-radio`, `.m3-switch`, each on its native `<input>` |
+| Tokens | `--m3-checkbox-*`, `--m3-radio-*`, `--m3-switch-*` (`src/components/_checkbox.scss`, `_radio.scss`, `_switch.scss`), among them the state-layer colours `--m3-{radio,switch}-state-layer-color` and `--m3-{radio,switch}-selected-state-layer-color`, and `--m3-switch-pressed-handle-size` |
+| Bootstrap | `.form-check` / `.form-check-input` (checkbox and radio), `.form-switch` |
+| Yours | `indeterminate`, which only script can set |
+
+```html
+<label><input type="checkbox" class="m3-checkbox" checked> Remember me</label>
+<label><input type="radio" class="m3-radio" name="plan" checked> Monthly</label>
+<label><input type="checkbox" role="switch" class="m3-switch" checked> Wi-Fi</label>
+```
+
+#### Chip
+
+| | |
+|---|---|
+| Classes | `.m3-chip` + `--assist` / `--suggestion` / `--filter` / `--input` / `--elevated`; `__avatar`, `__input` (the checkbox of a filter or input chip), `__label`, `__remove` |
+| Tokens | `--m3-chip-*` (`src/components/_chip.scss`) |
+| Bootstrap | none |
+| Yours | what the remove button does |
+
+```html
+<button class="m3-chip m3-chip--assist" type="button">Add to calendar</button>
+<label class="m3-chip m3-chip--filter">
+  <input class="m3-chip__input" type="checkbox" checked>
+  <span class="m3-chip__label">Unread</span>
+</label>
+```
+
+#### Menu
+
+| | |
+|---|---|
+| Classes | `.m3-menu` (on a `[popover]`) + `--static` (in flow) / `--submenu`; `__header`, `__item` (+ `--submenu`), `__shortcut` |
+| Tokens | `--m3-menu-*` (`src/components/_menu.scss`) |
+| Bootstrap | `.dropdown-menu`, `.dropdown-item` and the dropdown wrappers (opened by Bootstrap's JS) |
+| Yours | nothing for a plain menu (`popovertarget` opens it); the anchor name of a cascading one |
+
+```html
+<button class="m3-btn m3-btn--text" type="button" popovertarget="account-menu">Account</button>
+<div class="m3-menu" id="account-menu" popover>
+  <span class="m3-menu__header">Signed in as Ada</span>
+  <button class="m3-menu__item" type="button">Profile <span class="m3-menu__shortcut">Ctrl P</span></button>
+  <a class="m3-menu__item" href="/sign-out">Sign out</a>
+</div>
+```
+
+Positioning uses the Popover API and anchor positioning; without them the
+menu is hidden gracefully or opens centred.
+
+**Cascading menus** are the Popover API's, not a script's: the parent item is
+the `popovertarget` of a nested `.m3-menu`. CSS cannot pair an anchor with
+its positioned element on its own, so the anchor name is yours on both ends —
+and without anchor positioning the child opens centred, which is a placement
+rather than a break.
+
+```html
+<button class="m3-menu__item m3-menu__item--submenu"
+        popovertarget="share" style="anchor-name: --share-anchor">
+  Share <span class="m3-menu__shortcut">Ctrl S</span>
+</button>
+<div class="m3-menu m3-menu--submenu" id="share" popover
+     style="--m3-menu-anchor: --share-anchor">…</div>
+```
+
+#### Slider
+
+| | |
+|---|---|
+| Classes | `.m3-slider` (on `input[type="range"]`) + `--ticks` / `--centered`; `__label` (the value indicator, an `<output>`); `.m3-slider-field` (a wrapper) + `--range` / `--vertical` / `--label-persistent` |
+| Tokens | `--m3-slider-*`; the handle's place as `--m3-slider-value`, `--m3-slider-start`, `--m3-slider-end`; the value indicator's `--m3-slider-label-{container-color,color,gap,padding-block,padding-inline,shape}` (`src/components/_slider.scss`) |
+| Bootstrap | `.form-range` |
+| Yours | for the value indicator, centred and range forms: the value as a percentage, and the label's text |
+
+The slider follows the current M3 spec -- a 16px track, a bar handle and a
+stop indicator -- and fills its active track with CSS alone in every
+engine. The plain `.m3-slider` is one handle on a horizontal track, and
+needs no JavaScript at all. M3's other three forms — a value indicator, a centered
+track, a two-handle range — all need to know *where the handle is*, and CSS
+cannot read an input's value. So they take a percentage, exactly as
+`.m3-progress` already takes `--m3-progress-value`:
+
+```html
+<div class="m3-slider-field" style="--m3-slider-value: 40">
+  <input type="range" class="m3-slider" min="0" max="100" value="40" aria-label="Volume">
+  <output class="m3-slider__label">40</output>
+</div>
+```
+
+```js
+slider.addEventListener('input', (e) => {
+  field.style.setProperty('--m3-slider-value', e.target.value);
+  label.textContent = e.target.value;
+});
+```
+
+**Value indicator.** `.m3-slider__label` is M3's value indicator: an
+`inverse-surface` pill in `label-large`, centred on the handle and sitting
+12dp above the track (M3's `ValueIndicatorActiveBottomSpace`). It appears
+while the handle is being moved — pressed or keyboard-focused — and the field
+reserves its row so a slider never jumps or overlaps what sits above it. Add
+`.m3-slider-field--label-persistent` to keep it visible.
+
+**Centered.** `.m3-slider--centered` fills from the track's midpoint out to
+the handle in whichever direction it sits, for a value with a natural zero
+(balance, an EQ band, an exposure trim), and moves the stop indicator to that
+origin. Reads `--m3-slider-value`.
+
+**Range.** `.m3-slider-field--range` is M3's two-handle slider. CSS has no
+two-thumb range input, so it is two overlapping inputs in one grid cell: the
+first draws the track and the band between `--m3-slider-start` and
+`--m3-slider-end`, the second contributes only its handle. Both handles are
+draggable — the inputs pass pointer events through to them — at the cost of
+click-to-jump on the track, which would otherwise always land on whichever
+input happens to be on top. Give each handle its own `<output>` with its own
+inline `--m3-slider-value` and both labels track their handles.
+
+```html
+<div class="m3-slider-field m3-slider-field--range"
+     style="--m3-slider-start: 20; --m3-slider-end: 70">
+  <input type="range" class="m3-slider" value="20" aria-label="Minimum">
+  <input type="range" class="m3-slider" value="70" aria-label="Maximum">
+</div>
+```
+
+**Vertical.** `.m3-slider-field--vertical` is M3 Expressive's vertical
+slider, `--m3-slider-length` tall (240px by default), minimum at the bottom
+in LTR and RTL alike. It **rotates the laid-out slider** rather than
+re-deriving its geometry for `writing-mode: vertical-*`: every part of the
+horizontal drawing — the track's gap padding, the handle's `clip-path`, the
+mask's rounded caps, the fill shadow's reach — is expressed along one axis,
+the vendor pseudo-elements do not agree about which way their own boxes turn,
+and rotating means the browser is still driving a plain horizontal range
+input, so dragging, keyboard steps and the value all behave. The value
+indicator is horizontal-only.
+
+```html
+<div class="m3-slider-field m3-slider-field--vertical" style="--m3-slider-length: 10rem">
+  <input type="range" class="m3-slider" value="40" aria-label="Level">
+</div>
+```
+
+#### Date picker
+
+| | |
+|---|---|
+| Classes | `.m3-date-picker` + `--docked` / `--modal` (inside a `.m3-dialog`) / `--range`; `__header`, `__headline`, `__supporting`, `__input`, `__nav` with `__menu` and `__arrows`, `__grid` with `__weekday`s and `__day`s (+ `--today` / `--selected` / `--outside` / `--range` / `--range-start` / `--range-end`, or `[aria-selected]` and `:disabled`), `__years` with `__year`s (+ `--today`), `__actions` |
+| Tokens | `--m3-date-picker-*` (`src/components/_date-picker.scss`) |
+| Bootstrap | none |
+| Yours | the calendar's contents: month navigation, selection and which view is showing are your script's or a form's |
+
+```html
+<div class="m3-date-picker" role="group" aria-label="Choose date">
+  <div class="m3-date-picker__nav">
+    <button class="m3-date-picker__menu" type="button" aria-haspopup="menu" aria-expanded="false">August 2026</button>
+    <span class="m3-date-picker__arrows">
+      <button class="m3-icon-btn" type="button" aria-label="Previous month"><span class="m3-icon" aria-hidden="true">chevron_left</span></button>
+      <button class="m3-icon-btn" type="button" aria-label="Next month"><span class="m3-icon" aria-hidden="true">chevron_right</span></button>
+    </span>
+  </div>
+  <div class="m3-date-picker__grid" role="grid">
+    <span class="m3-date-picker__weekday" aria-hidden="true">S</span>
+    <!-- ...seven weekdays, then the days... -->
+    <button class="m3-date-picker__day m3-date-picker__day--outside" type="button" tabindex="-1">26</button>
+    <button class="m3-date-picker__day m3-date-picker__day--today" type="button" aria-current="date">17</button>
+    <button class="m3-date-picker__day" type="button" aria-selected="true">20</button>
+  </div>
+  <div class="m3-date-picker__actions">
+    <button class="m3-btn m3-btn--text" type="button">Cancel</button>
+    <button class="m3-btn m3-btn--text" type="button">OK</button>
+  </div>
+</div>
+```
+
+The previous/next arrows are mirrored by the component in right-to-left.
+**The year view** (`.m3-date-picker__years` of `__year` buttons) is the
+same surface with the calendar swapped for a scrolling three-column grid of
+years. Which view is showing is yours — CSS has no notion of which year the
+calendar is on.
+
+#### Time picker
+
+| | |
+|---|---|
+| Classes | `.m3-time-picker` + `--modal`; `__label`, `__fields` with `__field`s (+ `--selected`) holding an `__input` and a `__hint`, `__separator`, `__period` with `__period-option`s (`__period-input` + `__period-label`), `__dial` with `__dial-hand` and `__dial-number`s, `__actions` |
+| Tokens | `--m3-time-picker-*` (`src/components/_time-picker.scss`) |
+| Bootstrap | none |
+| Yours | switching between the input and dial modes; dragging the hand (the dial is click-to-select) |
+
+```html
+<div class="m3-time-picker" role="group" aria-label="Select time">
+  <span class="m3-time-picker__label">Select time</span>
+  <div class="m3-time-picker__fields">
+    <label class="m3-time-picker__field">
+      <input class="m3-time-picker__input" inputmode="numeric" value="07" aria-label="Hour">
+      <span class="m3-time-picker__hint">Hour</span>
+    </label>
+    <span class="m3-time-picker__separator" aria-hidden="true">:</span>
+    <label class="m3-time-picker__field">
+      <input class="m3-time-picker__input" inputmode="numeric" value="30" aria-label="Minute">
+      <span class="m3-time-picker__hint">Minute</span>
+    </label>
+    <fieldset class="m3-time-picker__period" aria-label="Period">
+      <label class="m3-time-picker__period-option">
+        <input class="m3-time-picker__period-input" type="radio" name="period" checked>
+        <span class="m3-time-picker__period-label">AM</span>
+      </label>
+      <label class="m3-time-picker__period-option">
+        <input class="m3-time-picker__period-input" type="radio" name="period">
+        <span class="m3-time-picker__period-label">PM</span>
+      </label>
+    </fieldset>
+  </div>
+</div>
+```
+
+**The dial** is twelve real radio inputs laid out on a circle
+with CSS trigonometry, so picking an hour is a click on a form control and a
+plain `<form>` still submits it. The numbers' order in the markup *is* their
+position on the face — the first is one o'clock — so nothing carries an angle
+in the HTML, and the hand follows the checked radio through `:has()`.
+
+```html
+<div class="m3-time-picker__dial">
+  <span class="m3-time-picker__dial-hand"></span>
+  <label class="m3-time-picker__dial-number">
+    <input type="radio" name="hour" value="1"><span>1</span>
+  </label>
+  <!-- twelve of them, in order -->
+</div>
+```
+
+`sin()` and `cos()` arrived after this library's `@layer` support floor and
+without them every number would stack on the dial's centre, so the whole face
+is behind `@supports` rather than degraded. What the CSS dial does **not** do
+is M3's drag: you click a number rather than sweeping the hand round to it.
+Dragging is a pointer-tracking problem, not a styling one.
+
+#### Color palette
+
+**m3x extension.** The swatch picker the [dense toolbar](#dense-toolbar-editor-bar)
+needs; M3 has no such component.
+
+| | |
+|---|---|
+| Classes | `.m3-color-palette` (on a `[popover]`) with `__label`s, `__theme` / `__standard` / `__grid` groups of `__swatch` labels (each around a hidden radio; + `--none`), and `__custom` (around a native colour input) |
+| Tokens | `--m3-color-palette-*` (`src/components/_color-palette.scss`); the swatch colours are `$color-palette`, by position |
+| Bootstrap | none |
+| Yours | carrying the custom input's value anywhere (script) |
+
+The markup is under *Colors* in the [dense toolbar](#dense-toolbar-editor-bar)
+section and in the partial's header.
+
+### Text inputs
+
+#### Text field
+
+| | |
+|---|---|
+| Classes | `.m3-field` + `--filled` / `--outlined`, and `--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` (below); `__input`, `__label`, `__supporting`, `__counter`, `__leading`, `__trailing`, `__prefix`, `__suffix` |
+| Tokens | `--m3-field-*` (`src/components/_text-field.scss`) |
+| Bootstrap | `.form-control` (filled) and its sizes, `.form-floating` (the same markup shape: input, then label), `.input-group`; `.is-invalid` / `.was-validated` |
+| Yours | the counter's number; a long affix's width |
+
+Beyond the input, the label and the supporting text, M3's text field has a
+leading icon, a trailing icon, a prefix, a suffix and a character counter.
+All five are optional, and all five are elements you add:
+
+```html
+<label class="m3-field m3-field--outlined m3-field--leading-icon m3-field--trailing-icon">
+  <input class="m3-field__input" placeholder=" ">
+  <span class="m3-field__label">Search</span>
+  <span class="m3-field__leading"><span class="m3-icon">search</span></span>
+  <span class="m3-field__trailing">
+    <button class="m3-icon-btn" type="button" aria-label="Clear">
+      <span class="m3-icon">close</span>
+    </button>
+  </span>
+  <span class="m3-field__supporting">Supporting text</span>
+  <span class="m3-field__counter">0/50</span>
+</label>
+```
+
+The input keeps drawing its own container — that is what lets Bootstrap's
+bare `.form-control` inherit the whole look — so the slots are positioned
+into it rather than laid out beside it, and the space they take is reserved
+by growing the input's padding.
+
+**Geometry.** M3 sets a leading icon 12dp in from the container edge and
+starts the text 16dp after it, so the text starts at 52dp
+(`--m3-field-icon-slot`); the slot itself is a 48dp touch target flush with
+the edge, which is the same geometry as Android's 48dp icon view plus its 4dp
+margin. That 52dp *replaces* the 16dp a plain field uses rather than adding
+to it. A prefix or suffix then reserves `--m3-field-affix-size` inside
+whatever the icon left, so a field can carry both.
+
+**Reserving the space.** Two mechanisms set the same values:
+
+| | |
+|---|---|
+| `.m3-field--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` modifiers | work at the library's `@layer` support floor |
+| one `:has()` rule per slot | does it automatically above the floor |
+
+So the modifier is only required for Firefox < 121 and Chrome < 105; write it
+if you support those, leave it off if you don't. Setting both is harmless —
+they set the same value.
+
+**An affix's width is a token, not its content width.** Nothing in CSS can
+hand an absolutely positioned element's width to a sibling's padding, and the
+input has to stay the container for the Bootstrap surface to work.
+`--m3-field-affix-size` defaults to 24px, which fits one glyph (`$`, `@`,
+`#`); re-point it for a longer one:
+
+```css
+.url-field { --m3-field-affix-size: 5.5rem; }  /* "https://" */
+```
+
+**Error state** reaches the trailing icon and the counter as well as the
+label and supporting text, through the same three selectors as everything
+else (`:user-invalid`, `.is-invalid`, `.was-validated :invalid`).
+
+**The counter's number is yours.** CSS cannot count characters; the element
+is styled and placed at the end of the supporting row, and your script (or
+your server) writes the text into it.
+
+#### Select
+
+| | |
+|---|---|
+| Classes | `.m3-select` (on a native `<select>`, outlined) + `--filled` |
+| Tokens | `--m3-select-*` (`src/components/_select.scss`) |
+| Bootstrap | `.form-select` and its sizes |
+| Yours | nothing |
+
+```html
+<select class="m3-select" aria-label="Sort by">
+  <option>Newest</option>
+  <option>Oldest</option>
+</select>
+```
+
+Under `appearance: base-select` the picker is an M3 menu (also for
+`.form-select` and the dense toolbar's select); elsewhere it is the native
+option list. The chevron is CSS either way.
+
+#### Date/time inputs
+
+| | |
+|---|---|
+| Classes | `.m3-datetime` (on a native `type="date"`, `"time"`, `"datetime-local"`, `"month"` or `"week"` input, outlined) + `--filled` |
+| Tokens | `--m3-datetime-*` (`src/components/_datetime.scss`) |
+| Bootstrap | `.form-control` on the same inputs |
+| Yours | nothing; the popup calendar or clock is the browser's |
+
+```html
+<input type="date" class="m3-datetime" aria-label="Start date">
+```
+
+#### Search
+
+| | |
+|---|---|
+| Classes | `.m3-search` with `__input`, `__leading`, `__trailing`, `__panel` (suggestions, shown while the search has focus or as a `[popover]`) |
+| Tokens | `--m3-search-*` (`src/components/_search.scss`) |
+| Bootstrap | none |
+| Yours | the suggestions |
+
+```html
+<form class="m3-search" role="search">
+  <span class="m3-search__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
+  <input type="search" class="m3-search__input" placeholder="Search settings" aria-label="Search settings">
+  <button class="m3-search__trailing" type="reset" aria-label="Clear"><span class="m3-icon" aria-hidden="true">close</span></button>
+</form>
+```
+
+The leading and trailing slots are the text field's 48px box, nudged 4px so
+the icon reads at M3's 16px.
+
+### Icon and disclosure
+
+#### Icon
+
+| | |
+|---|---|
+| Classes | `.m3-icon` + `--filled` / `--mirror` |
+| Tokens | `--m3-icon-*` (`--m3-icon-font`, `-fill`, `-weight`, `-grade`, `-optical-size`; `src/components/_icon.scss`) |
+| Bootstrap | none |
+| Yours | loading the icon font |
+
+[Icons](#icons-material-symbols) covers the font, sizing, fill and
+direction.
+
+#### Disclosure
+
+**m3x extension.** M3 has no disclosure component; this is a native
+`<details>` dressed in M3's tokens.
+
+| | |
+|---|---|
+| Classes | `.m3-disclosure` on `<details>` |
+| Tokens | `--m3-disclosure-*` (`src/components/_disclosure.scss`) |
+| Bootstrap | none; `.accordion` is styled natively from tokens and keeps Bootstrap's own markup and JS |
+| Yours | nothing; a shared `name` makes a group exclusive |
+
+```html
+<details class="m3-disclosure" name="faq">
+  <summary>Shipping</summary>
+  <p>Orders leave within two working days.</p>
+</details>
+```
+
+It opens and closes with an animated `::details-content` where supported,
+and instantly, like a bare `<details>`, elsewhere.
+
+### Utility classes
+
+Not components, and in every build whatever `$components` selects:
+
+| Classes | What |
+|---|---|
+| `.m3-{display,headline,title,body,label}-{large,medium,small}` and `.m3-{display,headline,title,body,label}-{large,medium,small}-emphasized` | the fifteen typescale styles and their emphasized cuts ([Typography](#typography)) |
+| `.m3-bg-<role>`, `.m3-text-<role>` | a colour role as background (with its `on-` partner as text) or as text: `primary`, `secondary`, `tertiary`, `error`, their `-container`s, `on-primary`, the surfaces (`surface`, `surface-dim`, `surface-bright`, `surface-container-lowest` ... `-highest`, `inverse-surface`), `on-surface`, `on-surface-variant`, `outline`, `inverse-primary`, and the extended `success` / `warning` / `info` |
+| `.m3-elevation-{0,1,2,3,4,5}`, `.m3-surface-tint-{0,1,2,3,4,5}` | the two elevation channels ([Elevation](#elevation)) |
+| `.m3-shape-<slot>` | a slot of the shape scale as `border-radius`: `none`, `extra-small`, `small`, `medium`, `large`, `extra-large`, `full` ([Shape](#shape)) |
+| `.m3-shape-<name>` | the 35 shapes of the shape library, as `clip-path` ([The shape library](#the-shape-library)) |
+| `.m3-island--inverse`, `--primary`, `--tertiary` | token islands: a region whose roles are re-pointed ([Where a default lives](#where-a-default-lives-and-why-it-matters)) |
+| `.m3-motion-{fade-through,shared-x,shared-y,shared-z,fade}` and `.m3-motion-{fade-through,shared-x,shared-y,shared-z,fade}-out`; `.m3-motion--reverse`; `.m3-container-transform`; `.m3-view-transition`, `.m3-view-transition-{fade-through,shared-x}` | the transition patterns ([Motion patterns](#motion-patterns)) |
+| `.m3-theme-transition` | interpolated scheme and seed changes ([Theme transitions](#theme-transitions)) |
+
+The other themes name the colour utilities after their own roles:
+`.ui-bg-accent`, `.ui-bg-accent-container`, `.ui-bg-on-accent`,
+`.ui-bg-danger`, `.ui-bg-danger-container`, `.ui-bg-surface-low` /
+`-lowest` / `-high` / `-highest`, `.ui-text-accent`, `.ui-text-danger`,
+`.ui-text-inverse-accent`, `.ui-text-text`, `.ui-text-text-muted`,
+`.ui-text-border`; and their shape scale as
+`.ui-radius-{none,xs,sm,md,lg,xl,full}`.
 
 ---
 
@@ -600,6 +1731,30 @@ components.
 | `--m3-btn-outlined-label-color` | `primary` | |
 | `--m3-btn-outlined-outline-color` | `outline` | |
 | `--m3-btn-text-label-color` | `primary` | |
+
+---
+
+## How to override (in recommended order)
+
+1. **Retheme globally**: set `--md-seed` (relative-color browsers) or any
+   system token: `:root { --md-sys-color-primary: oklch(0.5 0.1 150); }`.
+1b. **Retheme a region**: the same system tokens on any ancestor. Component
+   defaults resolve on the component, so a role, a surface, a shape or a
+   library global re-pointed on a wrapper reaches everything inside it --
+   `.hero { --md-sys-color-primary: oklch(0.5 0.1 150); }` retints the buttons,
+   chips and cards in that region, and nests.
+2. **Component tokens** per type, per region, or per instance:
+   `.sidebar { --m3-card-shape: var(--md-sys-shape-corner-none); }` or
+   `<button style="--m3-btn-height: 3rem">`. These beat any system token
+   re-pointed above them, at any depth.
+3. **`@layer overrides { ... }`** -- the disciplined path for layered setups.
+4. **Unlayered CSS always wins** -- your plain stylesheet already outranks
+   every m3x layer; no config needed.
+5. **Sass `with (...)`** -- `@use "m3x/src" with ($seed: #00695c, $prefix: "md",
+   $components: ("button", "card", "text-field"));` for build-time control.
+6. **Your `var(--bs-primary)` still works** -- the compat layer redefines every
+   `--bs-*` variable on top of M3 tokens, and it lives in a later layer than
+   real Bootstrap, so legacy reads resolve to the M3 scheme automatically.
 
 ---
 
@@ -916,8 +2071,8 @@ for avatars, media frames, badges and empty states. The scale rounds a
 container's *corners*; the library replaces its *outline*.
 
 ```html
-<img class="m3-shape-cookie-9" src="…" alt="">
-<div class="m3-shape-heart"></div>
+<img class="m3-shape-cookie-9" src="avatar.jpg" alt="Ada" width="64" height="64">
+<div class="m3-shape-heart" style="width: 48px; height: 48px; background: var(--md-sys-color-primary)"></div>
 ```
 
 ```scss
@@ -936,7 +2091,8 @@ plus a per-vertex corner radius — in androidx's `MaterialShapes.kt`, not as
 paths. `scripts/shapes.js` is a port of that: it builds each shape's vertex
 list exactly as Compose does, rounds every corner with the arc its radius
 asks for, walks the outline at a constant arc length, and writes 56 samples
-out as percentages. `npm run shapes` regenerates `src/_shape-library.scss`,
+out as percentages. `npm run shapes` regenerates
+`src/themes/material/_shape-library.scss`,
 and `npm run build` runs it first.
 
 Percentages, not `path()`: `clip-path: path()` takes absolute user units, so
@@ -950,8 +2106,8 @@ it. Without it those corners are plain circular arcs rather than M3's
 slightly softer transition — visible under magnification, not at UI sizes.
 The alternative was leaving nine shapes out.
 
-The library is the largest single block of CSS m3x emits (~29KB, about 4% of
-the bundle). `$enable-shape-library: false` drops the lot.
+The library is the largest single block of CSS m3x emits (~28KB minified,
+about 3% of the bundle). `$enable-shape-library: false` drops the lot.
 
 `.m3-shape-<name>` (the library, a `clip-path`) and `.m3-shape-<slot>` (the
 scale, a `border-radius`) share a prefix because M3 calls both of them shape.
@@ -1392,444 +2548,176 @@ shape system; none is an M3 component.
 
 ---
 
-## How to override (in recommended order)
+## The cascade-layer contract
 
-1. **Retheme globally**: set `--md-seed` (relative-color browsers) or any
-   system token: `:root { --md-sys-color-primary: oklch(0.5 0.1 150); }`.
-1b. **Retheme a region**: the same system tokens on any ancestor. Component
-   defaults resolve on the component, so a role, a surface, a shape or a
-   library global re-pointed on a wrapper reaches everything inside it --
-   `.hero { --md-sys-color-primary: oklch(0.5 0.1 150); }` retints the buttons,
-   chips and cards in that region, and nests.
-2. **Component tokens** per type, per region, or per instance:
-   `.sidebar { --m3-card-shape: var(--md-sys-shape-corner-none); }` or
-   `<button style="--m3-btn-height: 3rem">`. These beat any system token
-   re-pointed above them, at any depth.
-3. **`@layer overrides { ... }`** -- the disciplined path for layered setups.
-4. **Unlayered CSS always wins** -- your plain stylesheet already outranks
-   every m3x layer; no config needed.
-5. **Sass `with (...)`** -- `@use "m3x/src" with ($seed: #00695c, $prefix: "md",
-   $components: ("button", "card", "text-field"));` for build-time control.
-6. **Your `var(--bs-primary)` still works** -- the compat layer redefines every
-   `--bs-*` variable on top of M3 tokens, and it lives in a later layer than
-   real Bootstrap, so legacy reads resolve to the M3 scheme automatically.
-
----
-
-## Component catalog (all pure CSS on semantic HTML)
-
-Where M3 specifies JS-driven behavior, m3x resolves it to a native-element or
-pure-CSS equivalent -- divergences are listed.
-
-A few entries are marked **m3x extension**. Those are *not* M3 components:
-they are pieces this library adds because a CSS-first Bootstrap-interop
-library needs them, and nothing in M3's catalog covers them. They are built
-from M3's tokens and follow its state and shape system, but do not go looking
-for them in the spec.
-
-| Component | Classes | Divergence from JS-driven M3 |
-|---|---|---|
-| Buttons | `.m3-btn` + `--filled/--tonal/--elevated/--outlined/--text`, sizes `--xs/--small/--medium/--large/--xl`, `--square` | pressed / selected shape morphs on springs |
-| Icon buttons | `.m3-icon-btn` + variants, sizes `--xs/--small/--medium/--large/--xl`, `--square` | toggle state via `aria-pressed` (shape morph + icon fill) |
-| Button groups | `.m3-button-group` + `--connected`, sizes `--xs..--xl`, `.m3-btn-check` hidden inputs | selected via `aria-pressed`, `.active`, or a checked `.m3-btn-check`; in a connected group an icon button's 48dp hit area keeps its block-axis overhang but stops at the seam |
-| Split button | `.m3-split-button` (`__action` + `__toggle` on `.m3-btn`) + `--tonal/--outlined/--elevated`, sizes `--xs/--medium/--large/--xl`; `__option` radios in `<label>` menu items + `__label` spans let the menu choose the leading action | two independently enabled buttons on one pill (spec paddings, seam corners, 48dp trailing half); the toggle is the `popovertarget` of a `.m3-menu[popover]`, and while it is open (or `aria-expanded="true"`) it morphs to a circle with a pressed state layer and its chevron flips |
-| Toolbar | `.m3-toolbar` + `--floating/--docked/--standard/--vibrant/--vertical/--fixed`; `--dense` editor bar with `__group` (+ `--priority-low/--priority-medium`), `__dropdown`, `__choice` (+ `__option`/`__label`), `__select`, `__stepper` + `__stepper-input`, `__color` + `__swatch`, `__spacer`, `__more` | dense groups collapse through container queries on the bar; what the overflow menu lists is yours |
-| Color palette | `.m3-color-palette` on `[popover]` with `__label`, `__theme`/`__standard`/`__grid` groups of `__swatch` labels (hidden radios), `__swatch--none`, `__custom` (native color input) | **m3x extension** -- the swatch picker the dense toolbar needs; M3 has no such component. Swatch colors come from `$color-palette` by position; a toolbar swatch button's bar follows the checked swatch; the custom input's value needs script to reach the bar |
-| FAB / extended FAB | `.m3-fab` + `--small/--medium/--large/--extended/--fixed`, colors `--primary/--secondary/--tertiary/--surface` | -- |
-| FAB menu | `.m3-fab-menu` (`__fab` + `__items[popover]` of `__item`s) | opens through `popovertarget`; the FAB flips to its open look through `:has()`; anchored above the FAB where anchor positioning exists |
-| Loading indicator | `.m3-loading-indicator` + `--contained/--small/--large` | shape-morphing loader (build-time polygons, `clip-path`); static under reduced motion |
-| Segmented buttons | `.m3-segmented` on real radios/checkboxes | -- |
-| Badges | `.m3-badge`, `--dot`, `.m3-badge-anchor` | -- |
-| Progress | `.m3-progress`, `.m3-progress-circle`, `.m3-spinner`, `--wavy` variants | value via `--m3-progress-value` |
-| Snackbar | `.m3-snackbar` (+ `--fixed`) | show/hide timing is yours |
-| Tooltips | `.m3-tooltip`, `--rich`, `.m3-tooltip-anchor` | anchor positioning behind `@supports`, hidden gracefully otherwise |
-| Cards | `.m3-card` + variants, donut-scoped chrome | -- |
-| Carousel | `.m3-carousel` + `--multi-browse`, `--hero`, `--uncontained` | CSS scroll-snap, no autoplay; the layouts are M3's resting arrangements, not its scroll-driven size morphing |
-| Dialogs | `.m3-dialog` on native `<dialog>` (+ `--fullscreen`, `--static` for an in-flow surface), `__icon` hero slot | consumer calls `showModal()`; a hero icon centres the headline with it, through `:has()` |
-| Divider | `.m3-divider` on `<hr>` | -- |
-| Lists | `.m3-list` (+ `--dividers`, `--inset`), `.m3-list__subheader`, `.m3-list-item` (one to three lines, donut) with `__overline`, `__leading--avatar/--image/--video`, `__trailing--meta`, trailing controls | -- |
-| Bottom/side sheets | `.m3-sheet--bottom/--side` on `<dialog>`, `--side-standard` on `<aside>` | modal variants via `showModal()` |
-| Navigation bar/rail/drawer | `.m3-nav-bar`, `.m3-rail` (+ `__header`, `--expanded`, `--modal`, `--fixed`), `.m3-drawer` (+ `--modal`) | active via `aria-current`; active icons fill (`--m3-icon-fill: 1`); the modal rail and drawer open with `showModal()` |
-| Adaptive layout | `.m3-adaptive-layout` + `.m3-adaptive-nav` (`__item`, `__icon`, `__label`: navigation bar / rail / drawer by window size class), `.m3-pane-layout` + `--list-detail/--supporting-pane/--feed`, `.m3-pane`, `.m3-only-*` / `.m3-hide-*` | viewport media queries at M3's window size classes (`$window-size-classes`); which pane a compact window shows is yours |
-| Icon | `.m3-icon` (+ `--filled`) for Material Symbols variable fonts | you load the font (subset it with `icon_names`); `opsz` follows the icon size, selected controls set `--m3-icon-fill: 1` and the FILL axis animates; a missing font is an empty box, not a clipped word |
-| Disclosure | `details.m3-disclosure` (+ `name` for exclusive groups) | **m3x extension** -- M3 has no disclosure component; this is a native `<details>` dressed in M3's tokens, with animated `::details-content` where supported |
-| Tabs | `.m3-tabs` (aria/`.active` or real radio inputs); `.m3-badge` / `.m3-badge-anchor` inside a tab | pane switching is yours |
-| Top/bottom app bars | `.m3-top-app-bar` + size variants + `--sticky` (+ `--scrolled` class), `.m3-bottom-app-bar` | a sticky bar tints on scroll and a sticky medium/large bar collapses to the small height through scroll-driven animations; elsewhere toggle `--scrolled` yourself |
-| Checkbox / radio / switch | `.m3-checkbox`, `.m3-radio`, `.m3-switch` | `:indeterminate` styled; set it from your code |
-| Chips | `.m3-chip` + assist/filter/input/suggestion, `__avatar` | filter/input ride real checkboxes; remove button styling only |
-| Menus | `.m3-menu` on `[popover]` + `__shortcut`, `__item--submenu`, `--submenu` | positioning via Popover API; hidden gracefully without it; a cascading submenu is a nested popover, and you pair it with its parent through an anchor name |
-| Sliders | `.m3-slider` on `input[type="range"]` (current M3 spec: 16px track, bar handle, stop indicator) + `--ticks`, `--centered`; `.m3-slider-field` with `__label`, `--range`, `--vertical` | active-track fill is CSS-only in both engines; the value label's text and the percentage that places it are yours (see below) |
-| Date/time inputs | `.m3-datetime` on native date/time inputs | the native popup calendar/clock is the browser's |
-| Date picker | `.m3-date-picker` (docked; `--modal` inside `.m3-dialog`; `--range`) with `__nav` (its `__arrows` mirror in rtl), `__grid`, `__day` states (`--today`, `[aria-selected]`, `--outside`, `:disabled`, range start/end), and `__years` / `__year` for the year-selection view | the calendar surface only: month navigation, selection and which view is showing are your script's or a form's |
-| Time picker | `.m3-time-picker` (input and dial modes; `--modal`) with hour/minute fields, the AM/PM selector, and `__dial` / `__dial-number` / `__dial-hand` | the dial is twelve real radios on a circle, so it is click-to-select: M3's drag needs pointer tracking, not styling |
-| Text fields | `.m3-field` filled/outlined, floating label, supporting text, leading/trailing icon, prefix/suffix, character counter | the counter's number is your script's; an affix's width is a token (see below) |
-| Search | `.m3-search` (+ `[popover]`/focus panel), `__leading`, `__trailing` | -- |
-| Select | `.m3-select` on native `<select>` | the picker is an M3 menu under `appearance: base-select` (also `.form-select` and the dense toolbar select); native option list elsewhere, CSS chevron either way |
-
----
-
-### Carousel layouts
-
-M3 has four carousel layouts. Three of them are layout, and all three are
-here as one class on the track — the item markup never changes.
-
-| Class | Layout | Item width |
-|---|---|---|
-| `.m3-carousel` | one large item, snapped to the centre | `--m3-carousel-item-width` (75%) |
-| `--multi-browse` | large, medium and small visible at once | 60% / 35% / `clamp(40px, 12%, 56px)`, cycling |
-| `--hero` | one large centred item, a small one either side | the track less a small item and a gap on each side |
-| `--uncontained` | uniform items running off the edge | `--m3-carousel-uncontained-width` (40%) |
-
-The fourth, full-screen, is one item filling the viewport and scrolling
-vertically — a page layout rather than a component variant.
-
-Put `tabindex="0"` on the track. A scroll container is not in the tab order by
-default, so without it the arrow-key scrolling the browser already implements
-is unreachable and a keyboard user never sees past the first item; CSS cannot
-add an attribute for you. For the same reason the scrollbar is hidden only
-under `(pointer: coarse)`, where dragging is native — a horizontal scroller
-that hides its bar is inert to a mouse, since a vertical wheel does not scroll
-it and nothing on screen says it scrolls at all. Everywhere else the track
-keeps a thin bar tinted `--m3-carousel-scrollbar-color`.
-
-Multi-browse comes out of one declaration: `grid-auto-columns` takes a track
-*list* that repeats, so `large medium small` gives the whole strip its
-rhythm however many items it holds. The small item is clamped between M3's
-published `MinSmallItemSize` (40dp) and `MaxSmallItemSize` (56dp).
-
-**What is not here.** In M3 the item sizes *morph* as you scroll — a small
-item grows into the large slot as it reaches the centre. That is a per-frame
-function of scroll offset; these four are the resting arrangement each layout
-settles into, which is what actually distinguishes them.
-
----
-
-### Navigation rail anatomy
-
-M3 Expressive's rail has three forms and an optional header, and the markup
-is the same for all of them — only the class on the container changes, so a
-rail can swap form at a breakpoint without touching its HTML.
-
-| | Class | Width | Item |
-|---|---|---|---|
-| Collapsed | `.m3-rail` | 96px | label under its icon on a 56×32 pill |
-| Expanded | `.m3-rail--expanded` | 220–360px | label beside its icon on a 56px indicator spanning the row |
-| Modal | `.m3-rail--modal` on a `<dialog>` | as expanded | as expanded, over a scrim |
-
-**Header.** `.m3-rail__header` is M3's leading slot: a menu button, a FAB, or
-both, above the destinations with M3's `HeaderSpaceMinimum` (40px) between
-them.
-
-```html
-<aside class="m3-rail m3-rail--expanded" aria-label="Primary">
-  <div class="m3-rail__header">
-    <button class="m3-icon-btn" type="button" aria-label="Menu">…</button>
-    <button class="m3-fab m3-fab--small" type="button" aria-label="Compose">…</button>
-  </div>
-  <a class="m3-rail__item" href="/" aria-current="page">
-    <span class="m3-rail__icon">…</span>Inbox
-  </a>
-  <a class="m3-rail__item" href="/starred"><span class="m3-rail__icon">…</span>Starred</a>
-</aside>
-```
-
-**Vertical rhythm.** M3 hangs the collapsed rail from the top: 44px of top
-space (`TopSpace`) with nothing below it, 4px between destinations
-(`ItemVerticalSpace`), and 64px minimum per destination (`ContainerHeight`).
-The expanded rail closes that gap to zero — its rows are each their own 56px
-indicator, so a gap between them would read as a break in a list rather than
-spacing. The active label is `secondary` (`ItemActiveLabelText`), not
-`on-surface`.
-
-**What moves when it expands.** In the collapsed rail the active indicator is
-the pill around the icon; in the expanded rail M3's horizontal item is one
-56px row carrying icon and label together, so the indicator moves onto the
-item and the icon goes back to being a plain 24px glyph box. Both read the
-same state-layer opacity, which lives on the item, so hover, focus and press
-tint whichever box is currently the indicator.
-
-`--m3-rail-expanded-width` is clamped to M3's published 220px minimum and
-360px maximum, so re-pointing it moves the width *inside* the spec rather
-than past it.
-
-**Modal.** `.m3-rail--modal` goes on a native `<dialog>` and is opened with
-`showModal()` from your own code — the same contract `.m3-drawer--modal` has.
-M3 gives it its own container role (`surface-container`), level 2 and a large
-trailing corner, and it slides in over a scrim under
-`prefers-reduced-motion: no-preference`.
-
----
-
-### Slider anatomy
-
-The plain `.m3-slider` is one handle on a horizontal track, and needs no
-JavaScript at all. M3's other three forms — a value indicator, a centered
-track, a two-handle range — all need to know *where the handle is*, and CSS
-cannot read an input's value. So they take a percentage, exactly as
-`.m3-progress` already takes `--m3-progress-value`:
-
-```html
-<div class="m3-slider-field" style="--m3-slider-value: 40">
-  <input type="range" class="m3-slider" min="0" max="100" value="40">
-  <output class="m3-slider__label">40</output>
-</div>
-```
-
-```js
-slider.addEventListener('input', (e) => {
-  field.style.setProperty('--m3-slider-value', e.target.value);
-  label.textContent = e.target.value;
-});
-```
-
-**Value indicator.** `.m3-slider__label` is M3's value indicator: an
-`inverse-surface` pill in `label-large`, centred on the handle and sitting
-12dp above the track (M3's `ValueIndicatorActiveBottomSpace`). It appears
-while the handle is being moved — pressed or keyboard-focused — and the field
-reserves its row so a slider never jumps or overlaps what sits above it. Add
-`.m3-slider-field--label-persistent` to keep it visible.
-
-**Centered.** `.m3-slider--centered` fills from the track's midpoint out to
-the handle in whichever direction it sits, for a value with a natural zero
-(balance, an EQ band, an exposure trim), and moves the stop indicator to that
-origin. Reads `--m3-slider-value`.
-
-**Range.** `.m3-slider-field--range` is M3's two-handle slider. CSS has no
-two-thumb range input, so it is two overlapping inputs in one grid cell: the
-first draws the track and the band between `--m3-slider-start` and
-`--m3-slider-end`, the second contributes only its handle. Both handles are
-draggable — the inputs pass pointer events through to them — at the cost of
-click-to-jump on the track, which would otherwise always land on whichever
-input happens to be on top. Give each handle its own `<output>` with its own
-inline `--m3-slider-value` and both labels track their handles.
-
-```html
-<div class="m3-slider-field m3-slider-field--range"
-     style="--m3-slider-start: 20; --m3-slider-end: 70">
-  <input type="range" class="m3-slider" value="20" aria-label="Minimum">
-  <input type="range" class="m3-slider" value="70" aria-label="Maximum">
-</div>
-```
-
-**Vertical.** `.m3-slider-field--vertical` is M3 Expressive's vertical
-slider, `--m3-slider-length` tall (240px by default), minimum at the bottom
-in LTR and RTL alike. It **rotates the laid-out slider** rather than
-re-deriving its geometry for `writing-mode: vertical-*`: every part of the
-horizontal drawing — the track's gap padding, the handle's `clip-path`, the
-mask's rounded caps, the fill shadow's reach — is expressed along one axis,
-the vendor pseudo-elements do not agree about which way their own boxes turn,
-and rotating means the browser is still driving a plain horizontal range
-input, so dragging, keyboard steps and the value all behave. The value
-indicator is horizontal-only.
-
-```html
-<div class="m3-slider-field m3-slider-field--vertical" style="--m3-slider-length: 10rem">
-  <input type="range" class="m3-slider" value="40" aria-label="Level">
-</div>
-```
-
----
-
-### The other anatomy slots
-
-M3 defines parts of several components that the library was missing. Each is
-an element you add; none changes the markup that was already working.
-
-| Component | Slots |
-|---|---|
-| Menu | `.m3-menu__shortcut` (trailing supporting text), `.m3-menu__item--submenu` + `.m3-menu--submenu` (cascading) |
-| Search | `.m3-search__leading`, `.m3-search__trailing` (the text field's 48px box, nudged 4px so the icon reads at M3's 16px) |
-| Dialog | `.m3-dialog__icon` (hero icon) |
-| Tabs | a `.m3-badge` or `.m3-badge-anchor` inside a tab |
-| Chip | `.m3-chip__avatar` (leading, 24px round) |
-| Date picker | `.m3-date-picker__years` / `__year` (year-selection view) |
-| Time picker | `.m3-time-picker__dial` / `__dial-number` / `__dial-hand` (dial mode) |
-
-**Cascading menus** are the Popover API's, not a script's: the parent item is
-the `popovertarget` of a nested `.m3-menu`. CSS cannot pair an anchor with
-its positioned element on its own, so the anchor name is yours on both ends —
-and without anchor positioning the child opens centred, which is a placement
-rather than a break.
-
-```html
-<button class="m3-menu__item m3-menu__item--submenu"
-        popovertarget="share" style="anchor-name: --share-anchor">
-  Share <span class="m3-menu__shortcut">Ctrl S</span>
-</button>
-<div class="m3-menu m3-menu--submenu" id="share" popover
-     style="--m3-menu-anchor: --share-anchor">…</div>
-```
-
-**The time picker's dial** is twelve real radio inputs laid out on a circle
-with CSS trigonometry, so picking an hour is a click on a form control and a
-plain `<form>` still submits it. The numbers' order in the markup *is* their
-position on the face — the first is one o'clock — so nothing carries an angle
-in the HTML, and the hand follows the checked radio through `:has()`.
-
-```html
-<div class="m3-time-picker__dial">
-  <span class="m3-time-picker__dial-hand"></span>
-  <label class="m3-time-picker__dial-number">
-    <input type="radio" name="hour" value="1"><span>1</span>
-  </label>
-  <!-- twelve of them, in order -->
-</div>
-```
-
-`sin()` and `cos()` arrived after this library's `@layer` support floor and
-without them every number would stack on the dial's centre, so the whole face
-is behind `@supports` rather than degraded. What the CSS dial does **not** do
-is M3's drag: you click a number rather than sweeping the hand round to it.
-Dragging is a pointer-tracking problem, not a styling one.
-
-**The date picker's year view** is the same surface with the calendar swapped
-for a scrolling three-column grid of years. Which view is showing is yours —
-CSS has no notion of which year the calendar is on.
-
----
-
-### Text field anatomy
-
-Beyond the input, the label and the supporting text, M3's text field has a
-leading icon, a trailing icon, a prefix, a suffix and a character counter.
-All five are optional, and all five are elements you add:
-
-```html
-<label class="m3-field m3-field--outlined m3-field--leading-icon m3-field--trailing-icon">
-  <input class="m3-field__input" placeholder=" ">
-  <span class="m3-field__label">Search</span>
-  <span class="m3-field__leading"><span class="m3-icon">search</span></span>
-  <span class="m3-field__trailing">
-    <button class="m3-icon-btn" type="button" aria-label="Clear">
-      <span class="m3-icon">close</span>
-    </button>
-  </span>
-  <span class="m3-field__supporting">Supporting text</span>
-  <span class="m3-field__counter">0/50</span>
-</label>
-```
-
-The input keeps drawing its own container — that is what lets Bootstrap's
-bare `.form-control` inherit the whole look — so the slots are positioned
-into it rather than laid out beside it, and the space they take is reserved
-by growing the input's padding.
-
-**Geometry.** M3 sets a leading icon 12dp in from the container edge and
-starts the text 16dp after it, so the text starts at 52dp
-(`--m3-field-icon-slot`); the slot itself is a 48dp touch target flush with
-the edge, which is the same geometry as Android's 48dp icon view plus its 4dp
-margin. That 52dp *replaces* the 16dp a plain field uses rather than adding
-to it. A prefix or suffix then reserves `--m3-field-affix-size` inside
-whatever the icon left, so a field can carry both.
-
-**Reserving the space.** Two mechanisms set the same values:
-
-| | |
-|---|---|
-| `--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` modifiers | work at the library's `@layer` support floor |
-| one `:has()` rule per slot | does it automatically above the floor |
-
-So the modifier is only required for Firefox < 121 and Chrome < 105; write it
-if you support those, leave it off if you don't. Setting both is harmless —
-they set the same value.
-
-**An affix's width is a token, not its content width.** Nothing in CSS can
-hand an absolutely positioned element's width to a sibling's padding, and the
-input has to stay the container for the Bootstrap surface to work.
-`--m3-field-affix-size` defaults to 24px, which fits one glyph (`$`, `@`,
-`#`); re-point it for a longer one:
+The **first statement** of the compiled CSS is exactly:
 
 ```css
-.url-field { --m3-field-affix-size: 5.5rem; }  /* "https://" */
+@layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
 ```
 
-**Error state** reaches the trailing icon and the counter as well as the
-label and supporting text, through the same three selectors as everything
-else (`:user-invalid`, `.is-invalid`, `.was-validated :invalid`).
+1. `reset` -- minimal modern reset (box-sizing, margin zeroing, media defaults,
+   `:focus-visible` groundwork). Nothing opinionated.
+2. `bootstrap` -- **reserved and left empty by the library.** Consumers who
+   still ship real Bootstrap import it here so every later layer beats it:
 
-**The counter's number is yours.** CSS cannot count characters; the element
-is styled and placed at the end of the supporting row, and your script (or
-your server) writes the text into it.
+   ```css
+   @layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
+   @import url("bootstrap.min.css") layer(bootstrap);
+   @import url("m3x.css");
+   ```
+
+3. `tokens` -- all `@property` registrations and every tier-1/2/3 custom
+   property (M3 system tokens, palettes, component tokens, motion, shape,
+   spacing, elevation, state opacities).
+4. `bootstrap-compat` -- remaps `--bs-*` variables onto M3 tokens and emits the
+   full Bootstrap component re-skin. Compiled only when enabled. Sits **after**
+   `bootstrap` so its definitions win. Split into `own` and `rules` sub-layers
+   (see *Box ownership* below).
+5. `base` -- element defaults: body typography, headings on the M3 typescale,
+   links, `::selection`, scrollbar color, `accent-color`. Element rules
+   target *unclassed* elements (`h2:where(:not([class]))`, ...) at zero added
+   specificity, so class-carrying markup in the earlier `bootstrap-compat`
+   layer keeps control of its own typography and link styling.
+6. `components` -- the full M3 catalog (`own` + `rules` sub-layers).
+7. `utilities` -- typescale classes (baseline and emphasized),
+   color/surface/shape/elevation utilities, M3's transition patterns,
+   token-island context classes, the Bootstrap utility API and helpers
+   (`own` + `rules` sub-layers).
+8. `overrides` -- **declared, always empty, owned by downstream consumers.**
+   The library never writes into it.
+
+### Consumer escape hatches (in precedence order)
+
+- **(a) Unlayered CSS wins, zero config.** Per the cascade spec, anything you
+  write *outside* any layer beats **all** library layers. Your existing
+  stylesheet already overrides m3x.
+- **(b) `@layer overrides { ... }`** is the disciplined path if you run your
+  own layered architecture -- it is the last library-declared layer, so it
+  beats everything the library ships while staying inside the layer system.
+
+**`@scope` and the contract:** scoping proximity ranks *below* both layers and
+specificity in the cascade. `@scope` blocks (always authored inside their
+proper layer) can never leapfrog the layer order or defeat your `overrides` /
+unlayered styles.
+
+Advanced consumers who manage the layer order themselves can suppress the
+library's order statement with `$emit-layer-statement: false`.
+
+### Box ownership
+
+Every piece of component chrome -- a button, a card container, a list item's
+headline, a switch's handle, a touch target -- owns its **complete resting
+box**: every property a stylesheet can visibly set. Nothing about a
+component's resting look is left to the UA stylesheet or to whatever the host
+page declares in a lower layer (a reset, a legacy theme, stock Bootstrap in
+the reserved layer). The contract splits by inheritance:
+
+- **Non-inherited properties are reset** to their neutral value: position and
+  insets, z-index, float, sizes and min/max sizes, margin, padding, overflow,
+  flex and grid item properties, gap, columns, aspect-ratio, border, radius,
+  border-image, outline, background (every longhand), shadow, opacity,
+  transforms, filters, clip-path, mask, blend mode, isolation, will-change,
+  contain, animation, transition, appearance, resize, object-fit/position,
+  user-select, touch-action, text decoration, text-overflow, vertical-align.
+- **Inherited text properties are neutral on chrome.** Chrome text never
+  inherits the page's italics, small caps, transforms, shadows, indents,
+  spacing, hyphenation or list markers; the face itself is owned by the
+  typescale wherever chrome carries text.
+- **The rest is inherited on purpose, explicitly:** color, cursor, visibility,
+  pointer-events, caret and accent color, color-scheme, image-rendering. A
+  part follows its component root, the root follows the page, and a host
+  rule aimed at the element itself has no effect.
+- **Generated content is owned too.** `::before`/`::after` of every chrome
+  element reset to `content: none`; the marks, chevrons, dividers and touch
+  targets m3x draws set `content` after that and explicitly inherit font,
+  color and cursor, so a host `*::after` rule cannot repaint them.
+- **`display` is stated by every chrome rule** (it is the one visual
+  property with no neutral value).
+
+Two consequences worth knowing:
+
+- **Density is the only vertical authority.** Controls set `padding-block: 0`
+  and take their height from `calc(token + var(--m3-sys-density) * 4px)`. A host
+  rule such as `.btn { padding: 6px 12px }` in the `bootstrap` layer changes
+  nothing; padding is horizontal only.
+- **Content regions inherit on purpose.** Slots and bodies (`.m3-card__slot`,
+  `.card-body`, `.m3-list-item__slot`, `.offcanvas-body`, ...) reset their
+  non-inherited box and re-inherit everything else, so the typography of
+  *your* content inside them stays yours.
+
+Not chrome, and deliberately not owned beyond what they set: wrappers placed
+on your own elements (`.m3-badge-anchor`, `.m3-tooltip-anchor`) and layout
+scaffolding (`.container*`, `.row`, `.col*`).
+
+Mechanically, each layer that carries chrome (`bootstrap-compat`,
+`components`, `utilities`) is split into two sub-layers:
+
+```css
+@layer components {
+  @layer own, rules;
+  @layer rules { /* every component rule */ }
+  @layer own   {
+    .m3-btn, .m3-card, .m3-list-item__headline, ... { /* one shared reset */ }
+    .m3-btn::before, .m3-btn::after, ... { content: none; /* ... */ }
+  }
+}
+```
+
+`rules` beats `own` regardless of specificity or source order, so the reset can
+never clobber a library rule, and it costs one rule per layer instead of one
+per component. Rules you write directly into `@layer components { }` beat both
+sub-layers (a layer's own declarations rank above its sub-layers); unlayered
+CSS and `overrides` beat everything, as before.
+
+This is verified by a differential audit in headless Chromium: every
+component, every re-skinned Bootstrap class, and open dialogs, sheets and
+popovers are rendered once cleanly and once under a hostile host -- a
+universal `*, *::before, *::after` rule that sets a visibly wrong value for
+every property in the contract (`display`, `content` and the
+inherited-by-design properties are aimed at leaf chrome so legitimate
+inheritance is never confused with a leak), plus stock Bootstrap 5.3, both in
+the `bootstrap` layer. Over a thousand elements (1,073 at 1.3.0), 0 leaked
+declarations.
 
 ---
 
-### Dense toolbar (editor bar)
+## Browser support
 
-`.m3-toolbar--dense` is the formatting-bar shape of a slide or document
-editor: one 40px pill, 28px controls two pixels apart, hairlines between
-groups, compact native selects and popover menus, a stepper, color swatches,
-and an overflow button. It is not an M3 component of its own; it is the M3
-toolbar at maximum density, so the bar pins `--m3-sys-density` to `0` inside
-itself and re-points the tokens every control reads:
+The support **floor is `@layer`** (Chrome/Edge 99, Firefox 97, Safari 15.4 --
+Baseline 2022). `@layer` is an unknown at-rule to anything older and cannot be
+cheaply polyfilled, so it defines the floor. Above the floor, features tier up
+via `@supports`:
 
-- `--m3-sys-target-size` becomes the control size. Two pixels apart, a 48dp hit
-  area would sit over the neighbors and take their clicks; desktop editor bars
-  are the one place M3 accepts the smaller target.
-- `--m3-icon-btn-*` and `--m3-btn-*` sizes, icon sizes, and shapes become the
-  dense tokens (`--m3-toolbar-dense-control-size` 28px, `-icon-size` 20px,
-  `-control-shape` corner-extra-small), so `.m3-icon-btn`, `.m3-btn`,
-  `.m3-btn-check` and Bootstrap's `.btn`, `.btn-group`, `.btn-check`,
-  `.dropdown-toggle` compact with no extra classes. Bootstrap's `.form-select`
-  inside the bar takes the `__select` look (compat layer).
-- Toggled controls (`aria-pressed="true"`, or a checked `.m3-btn-check` before
-  its `label.m3-icon-btn`) get the `--m3-toolbar-dense-selected-*` rectangle
-  (secondary-container by default) through the icon button's
-  `--m3-icon-btn-selected-container-color` token.
+| Capability | Gate | Without it |
+|---|---|---|
+| Static sRGB scheme | none (floor) | -- (dark mode via `prefers-color-scheme` only) |
+| `light-dark()` scheme switching | `@supports (color: light-dark(#000, #fff))` | media-query dark scheme; `[data-theme]` forcing unavailable |
+| OKLCH palettes | `@supports (color: oklch(0% 0 0)) and (color: light-dark(#000, #fff))` | build-time sRGB equivalents |
+| Runtime seed retheming | `@supports (color: oklch(from red l c h))` | Sass-precomputed palette stands |
+| Contrast levels (`prefers-contrast: more`, `[data-contrast]`) | none: emitted per tier, static + media pairs first, `light-dark()` pairs above | -- (a tier-1 browser switches levels through the same static/media pairing as its base scheme) |
+| Spring easings as `linear()` curves | `@supports (transition-timing-function: linear(0, 1))` | cubic-bezier stand-ins at the same durations |
+| Hover states | `@media (hover: hover)` (universal) | -- (touch screens never keep a hover stuck on) |
+| Scroll-driven top app bar | `@supports (animation-timeline: scroll())` | the resting look; `.m3-top-app-bar--scrolled` applies the tint from a class you toggle |
+| Customizable `<select>` picker | `@supports (appearance: base-select)` | the styled native select (CSS chevron, native picker) |
+| Animated disclosure, `auto` sizes | `@supports selector(::details-content)` and `@supports (interpolate-size: allow-keywords)` | instant open/close, exactly like a bare `<details>` |
+| Auto-growing textareas | `@supports (field-sizing: content)` | the `rows` attribute / the field's minimum height |
+| Cut corner family (`corner-shape`) | `@supports (corner-shape: bevel)` | the same radii, drawn as M3's rounded corners |
+| Dense toolbar overflow | `@container` (Baseline 2023) | groups never collapse; `.m3-toolbar__more` stays hidden |
+| `@scope` refinements | none -- see below | slightly less isolation, identical rendering |
+| Anchor-positioned tooltips/menus, Popover menus, `:has()` selection states | per-feature `@supports`; every `:has()` / `:popover-open` rule stands alone in its selector list | hidden gracefully / static fallback / the non-`:has()` state |
+| Time picker dial | `@supports (inline-size: calc(sin(30deg) * 1px))` | the dial is not emitted at all; the input mode is unaffected |
+| Container transform | `@supports (view-transition-name: none)`, then `view-transition-name: auto` or `--m3-sys-view-transition-name` | the element does not participate; the navigation is instant |
+| Automatic text-field slot reservation | one `:has()` rule per slot | write the `.m3-field--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` modifier, which sets exactly the same value |
 
-Sub-elements: `__group` (adjacent groups draw the hairline themselves),
-`__dropdown` (a text button with a trailing chevron; make it the
-`popovertarget` of a following `.m3-menu[popover]` and the chevron flips while
-the menu is open, or drive `aria-expanded`), `__select` on a native `<select>`,
-`__stepper` around two icon buttons and a `__stepper-input`, `__swatch` on an
-icon button (the color bar under the icon reads `--m3-toolbar-swatch-color`
-set on the element), `__spacer`, and `__more`. A `.m3-split-button` inside
-the bar compacts through its own tokens into the list-button shape of an
-editor bar: an icon-button leading half that applies the action (a toggle
-when it carries `aria-pressed`) and a 14px trailing sliver that opens the
-style menu, both uncontained like the bar's icon buttons, with the menu
-hanging under the whole control. A `.m3-menu[popover]` invoked from inside the bar hangs below its
-invoker, start-aligned, where anchor positioning exists. Select chevrons
-(`__select`, `.m3-select`, `.form-select`) point up while the native picker
-is showing, in browsers with `:open`.
+`@scope` (Chrome 118, Safari 17.4, Firefox 140) carries **refinement, never
+load-bearing structure**: donut slot protection, low-specificity internals, and
+token islands. Browsers without it drop those blocks wholesale and every
+component still renders correctly. `@scope` blocks are never gated behind
+`@supports` -- the `at-rule()` query is newer than `@scope` itself and would
+only shrink support further.
 
-**Choices.** `__choice` wraps a `__dropdown` and a `.m3-menu` whose items are
-`<label>`s around `__option` radios; the checked option's `__label` span shows
-in the dropdown (the first while none is checked), the same zero-JS mechanism
-as the split button's option pattern. Two forms:
-
-- `<div class="m3-toolbar__choice">` with a `popovertarget` dropdown and a
-  `.m3-menu[popover]`: the Popover API opens it, the chevron flips through
-  `:has(+ .m3-menu:popover-open)`, and anchor positioning hangs it under the
-  dropdown (a centered popover where anchor positioning is missing).
-- `<details class="m3-toolbar__choice">` with a `<summary class="m3-toolbar__dropdown">`
-  and a plain `.m3-menu`: the disclosure opens and closes it, `[open]` flips
-  the chevron, and the menu drops below it as an absolutely positioned box.
-  This form needs only `<details>` and `:has()`, so it behaves the same in
-  Firefox, Safari and Chromium; give sibling choices the same `name` so
-  opening one closes the others. Menus past the `__spacer` align to the end.
-
-A native `__select` keeps the operating-system picker and the best keyboard
-and touch behavior, but its chevron can only flip through `:open`, which
-Chromium has and Firefox and Safari do not yet. Pick the `<details>` choice
-when the flip matters everywhere.
-
-**Colors.** `__color` wraps a `__swatch` button (its `popovertarget`) and a
-`.m3-color-palette` popover. The bar under the icon follows the checked
-swatch: the palette's `__theme` and `__standard` groups are painted by
-position from the `$color-palette` Sass map, and the same map emits one
-`:has()` rule per color on the wrapper, so the markup carries no colors. A
-`__swatch--none` swatch clears the bar; the `__custom` swatch is a native
-color input that shows its own value but cannot reach the bar without script.
-Picking a swatch leaves the popover open until light dismiss, because labels
-are not popover invokers.
-
-Priority collapse is CSS-only: the bar is a container-query context, groups
-marked `__group--priority-low` hide below the `"low"` width and
-`__group--priority-medium` below `"medium"`, and `__more` shows once the first
-tier is hidden. The widths are Sass config (`$toolbar-dense-collapse`, default
-68rem / 56rem, sized for a full formatting bar; tune them to your content),
-since container queries cannot read custom properties. The overflow menu's
-contents are yours to author.
+---
 
 ## Accessibility floor
 
@@ -1854,11 +2742,14 @@ no `@import`).
   $contrast: "standard",           // baked contrast level: standard | medium | high
   $custom-colors: (),              // ("brand": #ff6f00) -> harmonized --md-extended-color-brand roles + utilities
   $motion-scheme: "expressive",    // spring physics set: expressive | standard
-  $enable-shape-library: true,     // M3 Expressive's 35 decorative shapes as clip-path polygons (~29KB)
-  $emphasis-pressed-state-layer-opacity: 16%,   // press feedback in colour, for when a flattened shape scale leaves no corner to morph
-  $emphasis-selected-state-layer-opacity: 12%,  // selection feedback likewise (both tokens unset by default)
+  $enable-shape-library: true,     // M3 Expressive's 35 decorative shapes as clip-path polygons (~28KB)
+  $emphasis-pressed-state-layer-opacity: 16%,   // declared but not read by the build (1.3.0): set the
+  $emphasis-selected-state-layer-opacity: 12%,  // --m3-sys-emphasis-* tokens instead (see The emphasis channel)
   $window-size-classes: (...),     // compact 0 / medium 600px / expanded 840px / large 1200px / extra-large 1600px
   $icon-blank-fallback: true,      // embedded 332-byte blank face behind --m3-icon-font (missing icon font renders nothing)
+  $font-family-plain: (Roboto, system-ui, sans-serif),  // --md-ref-typeface-plain (never bundled or fetched)
+  $font-family-brand: (Roboto, system-ui, sans-serif),  // --md-ref-typeface-brand
+  $root-font-size: 16,             // the px-to-rem divisor for M3's px values
   $prefix: "m3",                   // class prefix + the library's own token tiers (--m3-sys-*, --m3-<component>-*)
   $sys-prefix: "md",               // the M3 tier: --md-ref-*, --md-sys-*, --md-extended-*, --md-seed
   $legacy-global-aliases: true,    // also emit the pre-1.0 global names (--m3-space-4 beside --m3-sys-space-4)
@@ -1871,6 +2762,11 @@ no `@import`).
   $grid-breakpoints: (...),        // xs 0 / sm 576px / ... / xxl 1400px
   $container-max-widths: (...),    // sm 540px / ... / xxl 1320px
   $grid-columns: 12,
+  $bootstrap-font-sizes: (...),    // the RFS heading and .fs-* sizes, (fluid, fixed) per level 1-6
+  $bootstrap-mark-padding: 0.1875em, // reboot's <mark> padding
+  $bootstrap-small-font-size: 0.875em, // reboot's <small> size
+  $bootstrap-dimensions: (...),    // --bs-modal-width, -offcanvas-height, -toast-width, ... in px (give the whole map)
+  $bootstrap-font-monospace: (...), // --bs-font-monospace
   $toolbar-dense-collapse: ("low": 68rem, "medium": 56rem), // dense toolbar collapse widths
   $color-palette: ("theme": (...), "standard": (...)), // palette swatches by position
   $bootstrap-reskin-scope: null,   // e.g. "[data-m3]" for migration zones
@@ -1905,16 +2801,16 @@ the `own` sub-layer.
 npm i
 npm run build    # every theme: dist/<theme>.css, .min.css, source maps, .tokens.json (Material also as dist/m3x.*)
 npm run build -- carbon   # one theme
-npm run shapes   # regenerate src/_shape-library.scss (build runs this first)
+npm run shapes   # regenerate src/themes/material/_shape-library.scss (build runs this first)
 npm run watch    # rebuilds every theme on change (npm run watch -- carbon: one)
 npm run pages    # static site of the theme demo in site/ (deployed from main)
-npm run tokens   # regenerate the token export from dist/m3x.css
-npm test         # contrast assertions, box-ownership + stock-parity audits, hit areas
+npm run tokens   # regenerate dist/m3x.tokens.json from dist/m3x.css (npm run tokens -- carbon: another theme's)
+npm test         # every test suite (see Tests below)
 ```
 
 ### Tests
 
-`npm test` runs twenty-four suites against the built CSS, rebuilding `dist/`
+`npm test` runs twenty-six suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, or `node test/run.js --jobs 2`; checklist, package and motion run alone first). Name suites to run
 only those, for example `node test/run.js a11y motion`. The full run takes
@@ -2026,6 +2922,15 @@ the last group runs on every theme:
 
 Across the themes:
 
+- **docs** (`test/docs.js`, no browser): the documentation names only what
+  exists. Every class, custom property, Sass variable, mixin and function,
+  repository path, package specifier, npm script and suite named in this
+  README, `docs/*.md`, the newest `CHANGELOG.md` section and the demo pages
+  is checked against the builds, `src/` and `package.json`; links land on a
+  heading; the Sass examples compile; the size figures are within 4% of the
+  build (`node test/docs.js --sizes` prints the tables); and every class a
+  build draws is named somewhere. Example names that are not claims are in
+  its commented `ALLOW` list.
 - **static** (`test/static.js`, no browser): the base names no design
   system's tokens or values and branches on no theme name, and every custom
   property a built stylesheet uses without a fallback is declared somewhere.
@@ -2154,13 +3059,17 @@ gets exported.
 - The top-level layer order statement is unchanged; `bootstrap-compat`,
   `components` and `utilities` additionally declare `own` and `rules`
   sub-layers (see *Box ownership*).
-- `!important` appears only on `[hidden]`, plus the `.text-bg-*` text colors
-  when `$enable-bootstrap-important-parity` is on.
+- `!important` appears only on `[hidden]`. With
+  `$enable-bootstrap-important-parity` on, the declarations it re-emits
+  carry it too: the `.text-bg-*` text colours and the colour utilities
+  stock Bootstrap marks important (`.text-*`, `.bg-*`, `.border-*`,
+  `.link-*` with its hover and focus), see *Running alongside real
+  Bootstrap*.
 - `dist/m3x.tokens.json` is regenerated by `npm run build` (see *Token
   export*).
 - `dist/m3x.css` (expanded) contains zero `rgba()`/`hsla()` anywhere. In
   `dist/m3x.min.css`, Dart Sass's compressed mode re-serializes the
-  `transparent` keyword as `rgba(0,0,0,0)` in a handful of structural
+  `transparent` keyword as `rgba(0,0,0,0)` in structural
   declarations (tap-highlight, transparent backgrounds/borders); these are
   never state layers or disabled treatments and render identically.
 

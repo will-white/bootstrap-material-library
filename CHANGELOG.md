@@ -4,6 +4,49 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- README: a Quick start (install, load a theme, a first page, scheme,
+  contrast and density, Sass configuration, the demos) and a table of
+  contents at the top. The component catalog is now one section per
+  component, each in the same shape -- classes, tokens, Bootstrap
+  counterpart, what is yours, a markup example -- with the anatomy notes
+  (carousel layouts, rail, slider, text field, dense toolbar, menus, date
+  and time pickers) under their component, and a Utility classes section.
+  Sections are reordered for a reader (components, then theming,
+  foundations, interop, the layer contract, browser support), with nothing
+  removed.
+- Documentation corrected against the code: the size tables (every build
+  had grown 5-10% since they were written), the shape library's size (~28KB,
+  about 3%) and the no-shape-library button build (161 KB); the shape
+  library's path (`src/themes/material/_shape-library.scss`); the number of
+  test suites; the box-ownership audit's element count; which declarations
+  `$enable-bootstrap-important-parity` marks `!important`; `npm run tokens`
+  and `npm test`'s one-line descriptions; the Sass API block now lists every
+  `!default` in `src/_config.scss` (`$font-family-plain`,
+  `$font-family-brand`, `$root-font-size` and the `$bootstrap-*` contract
+  were missing) and says that `$emphasis-pressed-state-layer-opacity` /
+  `$emphasis-selected-state-layer-opacity` are not read by the build;
+  `docs/theming.md` names the wavy progress classes in full,
+  `docs/motion.md` the review-file pattern, and the catalog demo's interop
+  table names `.m3-sheet--side`, a class that exists, for `.offcanvas`.
+
+### Added
+
+- **docs** test suite (`test/docs.js`, no browser): every class, custom
+  property, Sass variable, mixin and function, repository path, package
+  specifier, npm script and suite named in README.md, `docs/*.md`, the
+  newest CHANGELOG section and the demo pages exists in the builds, `src/`
+  or `package.json`; links land on a heading; the Sass examples compile
+  (and emit what their comments name); the size figures are within 4% of
+  the build (`node test/docs.js --sizes` prints the tables); the README's
+  Sass API block matches `src/_config.scss` and its list of forwarded
+  functions and mixins is the module's public API; and every class a build
+  draws is named in a document (`node test/docs.js --undocumented`).
+  Example names that are not claims are in its commented `ALLOW` list.
+
 ## 1.3.0
 
 ### Added

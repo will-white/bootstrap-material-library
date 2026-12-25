@@ -143,7 +143,7 @@ them gets a plainer form of the same component rather than Material's:
 | `loading-indicator-shapes` (clip-path polygons) | M3 Expressive morph: square, flower, circle, clover | a turning ring with an open quarter |
 | `progress-slide-scales` / `progress-slide-segment` | full bar on a translate + scaleX loop (0.4, 0.6, 0.4) | a segment of the given fraction that only translates |
 | `progress-pulse-from-scale` | 0 (Bootstrap `.spinner-grow`) | the theme's own start (Neutral 0.9) |
-| `progress-wave-amplitude` (token) | wavy linear and circular variants | `--wavy` renders flat |
+| `progress-wave-amplitude` (token) | wavy linear and circular variants | `.<p>-progress--wavy` and `.<p>-progress-circle--wavy` render flat |
 | `slider-thumb-width-pressed` (token) | the 4dp handle narrows to 2dp | no width change |
 | `slider-thumb-round` | not given: a bar handle | given (Neutral and every theme built on its components): the handle is clipped to a circle, so the active-fill shadow cannot paint its box corners |
 

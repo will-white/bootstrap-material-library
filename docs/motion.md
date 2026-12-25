@@ -159,7 +159,7 @@ otherwise; Material, Fluent 2, Bootstrap and Carbon follow their own specs.
   floating label's transforms, and that a dialog only fades under reduced
   motion.
 - Each phase that touches motion ends with a `review-animations` pass on its
-  diff, recorded in `docs/motion-reviews/phase-N.md`.
+  diff, recorded in `docs/motion-reviews/phase-<n>.md`.
 - The suite is strict: every finding is either fixed or an exception below.
   (`docs/motion-reviews/known-issues.md`, the migration backlog, was cleared
   and removed in phase 3; the suite still honours the file if it reappears.)
