@@ -47,6 +47,19 @@ All notable changes to m3x. The format follows
   draws is named in a document (`node test/docs.js --undocumented`).
   Example names that are not claims are in its commented `ALLOW` list.
 
+### Fixed
+
+- A partial `$bootstrap-dimensions` override (`("modal-width": 600)`)
+  keeps the other defaults instead of failing with `Undefined operation`;
+  an unknown key is a clear `@error`.
+
+### Deprecated
+
+- `$emphasis-pressed-state-layer-opacity` and
+  `$emphasis-selected-state-layer-opacity` have had no effect since the shape
+  families were replaced by M3's slot model. They still compile, and now warn
+  when set; set the `--m3-sys-emphasis-*` tokens instead.
+
 ## 1.3.0
 
 ### Added

@@ -2743,7 +2743,7 @@ no `@import`).
   $custom-colors: (),              // ("brand": #ff6f00) -> harmonized --md-extended-color-brand roles + utilities
   $motion-scheme: "expressive",    // spring physics set: expressive | standard
   $enable-shape-library: true,     // M3 Expressive's 35 decorative shapes as clip-path polygons (~28KB)
-  $emphasis-pressed-state-layer-opacity: 16%,   // declared but not read by the build (1.3.0): set the
+  $emphasis-pressed-state-layer-opacity: 16%,   // deprecated, no effect (a changed value warns): set the
   $emphasis-selected-state-layer-opacity: 12%,  // --m3-sys-emphasis-* tokens instead (see The emphasis channel)
   $window-size-classes: (...),     // compact 0 / medium 600px / expanded 840px / large 1200px / extra-large 1600px
   $icon-blank-fallback: true,      // embedded 332-byte blank face behind --m3-icon-font (missing icon font renders nothing)
@@ -2765,7 +2765,7 @@ no `@import`).
   $bootstrap-font-sizes: (...),    // the RFS heading and .fs-* sizes, (fluid, fixed) per level 1-6
   $bootstrap-mark-padding: 0.1875em, // reboot's <mark> padding
   $bootstrap-small-font-size: 0.875em, // reboot's <small> size
-  $bootstrap-dimensions: (...),    // --bs-modal-width, -offcanvas-height, -toast-width, ... in px (give the whole map)
+  $bootstrap-dimensions: (...),    // --bs-modal-width, -offcanvas-height, -toast-width, ... in px (a partial map keeps the other defaults)
   $bootstrap-font-monospace: (...), // --bs-font-monospace
   $toolbar-dense-collapse: ("low": 68rem, "medium": 56rem), // dense toolbar collapse widths
   $color-palette: ("theme": (...), "standard": (...)), // palette swatches by position

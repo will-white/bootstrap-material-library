@@ -4,6 +4,7 @@
 //   @use "m3x/src" with ($seed: #00695c, $prefix: "md");
 // ============================================================================
 
+@use "sass:map";
 @use "catalog";
 
 // Class + custom-property prefix for the library's own tokens and component
@@ -89,8 +90,14 @@ $motion-scheme: "expressive" !default;
 //   --m3-sys-emphasis-selected-container-color       the color that tint moves
 //                                                    toward; defaults to the
 //                                                    control's content color
+// Deprecated and read by nothing (the shape families that set
+// the emphasis channel from them were replaced by M3's slot model). Kept so
+// an existing `with (...)` still compiles; a changed value warns.
 $emphasis-pressed-state-layer-opacity: 16% !default;
 $emphasis-selected-state-layer-opacity: 12% !default;
+@if $emphasis-pressed-state-layer-opacity != 16% or $emphasis-selected-state-layer-opacity != 12% {
+  @warn "m3x: $emphasis-pressed-state-layer-opacity and $emphasis-selected-state-layer-opacity have no effect; set --m3-sys-emphasis-pressed-state-layer-opacity / --m3-sys-emphasis-selected-state-layer-opacity on :root (or any ancestor) instead.";
+}
 
 // M3 window size classes (min widths): the adaptive layout media queries.
 $window-size-classes: (
@@ -162,7 +169,7 @@ $bootstrap-font-sizes: (
 $bootstrap-mark-padding: 0.1875em !default;
 // Bootstrap's component dimensions (in px, emitted in rem) and monospace stack (its own --bs-* names,
 // so per-instance overrides keep working). Source: bootstrap/scss/_variables.scss.
-$bootstrap-dimensions: (
+$-bootstrap-dimension-defaults: (
   "modal-width": 500,
   "modal-width-sm": 300,
   "modal-width-lg": 800,
@@ -171,7 +178,16 @@ $bootstrap-dimensions: (
   "toast-width": 350,
   "pagination-size": 40,
   "progress-height": 16,
-) !default;
+);
+$bootstrap-dimensions: $-bootstrap-dimension-defaults !default;
+// A partial override (("modal-width": 600)) keeps the other defaults; an
+// unknown key is a typo, not a new dimension.
+@each $key, $value in $bootstrap-dimensions {
+  @if not map.has-key($-bootstrap-dimension-defaults, $key) {
+    @error "m3x: $bootstrap-dimensions has no key \"#{$key}\" (known: #{map.keys($-bootstrap-dimension-defaults)}).";
+  }
+}
+$bootstrap-dimensions: map.merge($-bootstrap-dimension-defaults, $bootstrap-dimensions);
 $bootstrap-font-monospace: (ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
   "Liberation Mono", "Courier New", monospace) !default;
 $bootstrap-small-font-size: 0.875em !default;
