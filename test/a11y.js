@@ -465,8 +465,12 @@ async function run() {
   const jobs = list.flatMap((theme, i) => MODES.map((mode) => ({ theme, port: servers[i].port, mode })));
   const queue = [...jobs];
   const width = Math.max(1, +process.env.A11Y_JOBS || 2 * os.cpus().length);
-  // Unthrottled frames: each shot waits for a frame, not for vsync.
-  const browsers = await Promise.all(Array.from({ length: width }, () => launch({ args: ['--disable-frame-rate-limit'] })));
+  // Frames at the display's rate: a shot waits for vsync, but unthrottled
+  // (--disable-frame-rate-limit) the browser and GPU process spend about
+  // three times the CPU per shot (measured: 95 against 57 CPU-seconds
+  // for one theme), which is the whole run's bottleneck with other suites
+  // alongside. Browsers waiting on vsync overlap instead.
+  const browsers = await Promise.all(Array.from({ length: width }, () => launch()));
   try {
     await Promise.all(browsers.map(async (browser) => {
       while (queue.length) {

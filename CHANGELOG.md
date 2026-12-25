@@ -32,6 +32,17 @@ All notable changes to m3x. The format follows
   `docs/theming.md` names the wavy progress classes in full,
   `docs/motion.md` the review-file pattern, and the catalog demo's interop
   table names `.m3-sheet--side`, a class that exists, for `.offcanvas`.
+- `npm test` runs in about half the time, checking the same things:
+  `test/run.js` starts the longest suites first; `test/states.js` takes its
+  shots straight from the compositor with partial raster off (a partially
+  re-rasterised rounded corner read a few pixels off on Apple's disabled
+  filled select), stops shooting a state once a shot matches the resting
+  look (the closest pair has decided already) and runs six pages at a time; `test/feedback.js` reuses a tab per worker and scheme
+  instead of a new browser context per page; `test/a11y.js` shoots at the
+  display's frame rate, which costs far less CPU than unthrottled frames;
+  and `test/components.js` compiles in sass-embedded's native compiler (a
+  new devDependency, used only at sass's own version), falling back to
+  worker threads running sass.
 
 ### Added
 

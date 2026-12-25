@@ -2830,9 +2830,10 @@ npm test         # every test suite (see Tests below)
 
 `npm test` runs twenty-eight suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
-process (four at a time, or `node test/run.js --jobs 2`; checklist, package and motion run alone first). Name suites to run
-only those, for example `node test/run.js a11y motion`. The full run takes
-about thirteen minutes on four cores. The ones below check Material;
+process (four at a time, the longest first, or `node test/run.js --jobs 2`;
+checklist, package and motion run alone first). Name suites to run only
+those, for example `node test/run.js a11y motion`. The full run takes about
+seven minutes on four cores. The ones below check Material;
 the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
@@ -3040,7 +3041,9 @@ Across the themes:
   it in the fixture and the catalog demo, Bootstrap's too with the Bootstrap
   layer) exactly as the full build does, light and dark -- the proof of
   each component's dependency list; an unknown name fails with the list of
-  valid ones. Its few hundred Sass builds run on a pool of worker threads.
+  valid ones. Its few hundred Sass builds run in sass-embedded's native
+  compiler (a devDependency, used when its version is sass's), or else on a
+  pool of worker threads.
 - **checklist** (`test/checklist.js`, no browser): every directory in
   `src/themes` is built and tested, and each theme has its core entry, its
   `dist/` files, a Sources header (and an UNOFFICIAL notice where it is
