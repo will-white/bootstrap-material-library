@@ -106,6 +106,72 @@ Side-anchored surfaces slide from their inline-start or -end edge: the
 `m.inline-sign` mixin sets `--_inline-sign` to -1 under `:dir(rtl)` so the
 slide mirrors with the logical insets.
 
+### Anchored surfaces fade in place
+
+A popover placed by CSS anchor positioning with `position-try-fallbacks`
+lands wherever the browser finds room: below its trigger or, flipped, above
+it; start- or end-aligned; beside it, for a submenu. A fixed entrance
+cannot follow that choice. The menu's 4px drop moved *toward* its trigger
+whenever the menu opened above it, and the FAB menu's rise did the same
+when it opened below the FAB (rules 5 and 8). CSS gives the surface no
+way to know which side it is on:
+
+- An anchored container query (`container-type: anchored` with
+  `@container anchored(fallback: flip-block)`) is the only way to ask which
+  fallback the browser took. It styles the surface's descendants and
+  pseudo-elements, never the surface itself, so it cannot move the box. It
+  is also Chromium-only: in Chromium 158 it matches; Firefox 155 and WebKit
+  26.6 (Safari 26.6), which both place with anchor positioning, compute
+  `container-type: anchored` as `normal`.
+- An `@position-try` rule can set insets, margins, sizes, self-alignment
+  and `position-area`, and nothing else. In all three engines it ignores
+  `translate`, and it ignores custom properties.
+- `transform-origin` takes no `anchor()` (`CSS.supports` is false in all
+  three engines).
+- A margin flips with the try tactic, but a transitioned margin is a
+  layout animation (rule 7). It does not behave the same across engines
+  either: Firefox animates a flipped margin, while Chromium and WebKit drop
+  the transition once a fallback applies.
+
+So every rule that anchors a surface with fallbacks includes
+`m.enter-in-place`, which sets `--_enter-travel: 0`. The travel of
+`menu.popover-entry` and the FAB menu's entrance is multiplied by
+`m.$enter-travel`, so the surface only fades, both ways, on its own enter
+and exit timing: it moves neither toward its trigger nor away from it. A
+select's picker is always anchored by the UA (`position-try-order:
+most-block-size` puts it on the side with the most room), so it takes
+`popover-entry($travel: false)` and fades with no travel at all. Surfaces
+that do not take fallbacks keep their travel: a menu the UA centres when
+nothing anchors it, the dense toolbar's `<details>` choice menu (always
+below the bar) and the drawers and sheets. Reduced motion was already a
+fade.
+
+| Surface | Placement and fallbacks | Entrance |
+|---|---|---|
+| Split-button menu | `block-end span-inline-start`; `flip-block`, `flip-inline`, both, `block-end span-all`, `block-start span-all` | fades in place (was: drop) |
+| Submenu (`.{p}-menu--submenu`) | `inline-end span-block-end`; `flip-inline`, `flip-block` | fades in place (was: a drop across its item) |
+| Dense toolbar menus and colour palette, and a split control's menu in the bar | `block-end span-inline-end` (`span-inline-start` past the spacer); `flip-block`, `flip-inline` | fades in place (was: drop) |
+| FAB menu | `block-start span-inline-start`; `flip-block` | fades in place (was: rise) |
+| Select picker (`::picker(select)`) | the UA's `self-end span-self-end` and its fallbacks | fades in place (was: drop) |
+| Tooltips, plain and rich (`.{p}-tooltip-anchor` and `.{p}-tooltip--floating`) | `block-start`; `flip-block` | fade only (unchanged) |
+| Menu, colour palette with no anchor | centred by the UA | drop (unchanged) |
+| Bootstrap `.dropdown-menu`, `.tooltip`, `.popover` | positioned by Bootstrap's JavaScript (Popper) | none, or a fade (unchanged) |
+
+This follows each system's own motion, which tracks the side the menu
+lands on and has no fixed direction to keep. M3's menu surface scales from
+the corner nearest its anchor, and material-components-web chooses that
+corner from the measured placement (`@material/menu-surface`
+`MDCMenuSurfaceFoundation.autoposition` → `setTransformOrigin`). Fluent 2
+slides a menu in from its trigger's side: `@fluentui/react-positioning`
+`getPlacementSlideDirections` sets `--fui-positioning-slide-direction-x/-y`
+from the resolved placement, and `MenuSurfaceMotion` reads them with a `0px`
+fallback, so a surface with no known placement only fades. Carbon's menus
+and popovers have no entrance of their own, and Bootstrap's dropdowns have
+none either. Fading in place drops M3's and Fluent's movement where CSS
+cannot tell the surface which way to move. No value from either system
+changes: the fade keeps each theme's `popover-fade` (or enter) and
+`popover-exit` timing.
+
 ### Other behaviours
 
 - **Tooltips** wait for `--<prefix>-tooltip-show-delay` (theme token
@@ -155,7 +221,14 @@ otherwise; Material, Fluent 2, Bootstrap and Carbon follow their own specs.
   Bootstrap's `.modal` and `.offcanvas`, the latter in RTL as well) and
   checks that the surface animates out before `display` flips, that the exit
   is faster than the entrance, and that a closed side surface rests beyond
-  its own edge. It also checks the tooltip delay and keyboard reveal, the
+  its own edge. It opens every anchored surface (the split-button menu, a
+  submenu, the dense toolbar's menu, palette and split menu, the FAB menu,
+  a rich tooltip and the select's picker) where each placement it can take
+  is forced, the preferred one and each fallback, in left-to-right and
+  right-to-left (`placement` findings). For each, it freezes the entrance at
+  its first and last frames and the exit at its last, and fails if any
+  edge moves toward the trigger on the way in or away from it on the way
+  out, or if the surface moves across the trigger. It also checks the tooltip delay and keyboard reveal, the
   floating label's transforms, and that a dialog only fades under reduced
   motion.
 - Each phase that touches motion ends with a `review-animations` pass on its

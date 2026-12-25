@@ -1254,6 +1254,22 @@ $inline-sign: var(--_inline-sign, 1);
   }
 }
 
+// 1 where a surface's entrance travels, 0 where it fades in place: multiply
+// the travel of a popover's entrance (and so its exit) by it. A surface
+// placed by CSS anchor positioning with position-try-fallbacks can land on
+// either side of its trigger, and nothing tells the surface which side the
+// browser chose: an anchored container query (`container-type: anchored`,
+// Chromium only) styles the surface's descendants, never the surface, and
+// an @position-try rule ignores translate, transforms and custom
+// properties. A fixed travel would then move toward the trigger whenever
+// the surface flips, so every rule that anchors a surface with fallbacks
+// includes enter-in-place, and the surface only fades: neither toward its
+// trigger nor away from it.
+$enter-travel: var(--_enter-travel, 1);
+@mixin enter-in-place {
+  --_enter-travel: 0;
+}
+
 // The resting value of a property a surface animates.
 @function -rest($property) {
   @if $property == opacity {

@@ -168,10 +168,19 @@ $tokens: (
 // leaves back the way it came, faster. Include on the closed [popover]
 // selector; the open state is its own :popover-open rule (contract rule 10:
 // :popover-open never shares a selector list).
-//   $kind  "popover" (menus and popovers), or a more specific slot family
-//          that falls back to the popover's: "picker" for a select's list,
-//          so a theme can time a listbox apart from a menu.
-@mixin popover-entry($open: "&:popover-open", $kind: "popover") {
+//
+// The drop is for a popover with no trigger to grow from (the UA centres
+// an un-anchored one) or one that always opens below its trigger. Where a
+// rule anchors the popover with fallbacks that can put it above or beside
+// its trigger, that rule includes m.enter-in-place and the popover only
+// fades, since the drop cannot follow the side the browser chose (see
+// m.$enter-travel).
+//   $kind    "popover" (menus and popovers), or a more specific slot family
+//            that falls back to the popover's: "picker" for a select's list,
+//            so a theme can time a listbox apart from a menu.
+//   $travel  false for a surface that is always anchored with fallbacks
+//            (a select's picker): it fades in place, with no travel at all.
+@mixin popover-entry($open: "&:popover-open", $kind: "popover", $travel: true) {
   $fade: "popover-fade";
   $move: "popover-move";
   $exit: "popover-exit";
@@ -182,13 +191,23 @@ $tokens: (
     $exit: ("#{$kind}-exit", "popover-exit");
     $slot: ($kind, "popover");
   }
-  @include m.surface-motion(
-    $slot,
-    (opacity: #{t.role("opacity-hidden")}, translate: 0 calc(-1 * #{t.role("space-1")})),
-    $open: $open,
-    $enter: ((opacity) "enter" $fade, (translate) "enter" $move),
-    $exit-slot: $exit
-  );
+  @if $travel {
+    @include m.surface-motion(
+      $slot,
+      (opacity: #{t.role("opacity-hidden")}, translate: 0 calc(-1 * #{m.$enter-travel} * #{t.role("space-1")})),
+      $open: $open,
+      $enter: ((opacity) "enter" $fade, (translate) "enter" $move),
+      $exit-slot: $exit
+    );
+  } @else {
+    @include m.surface-motion(
+      $slot,
+      (opacity: #{t.role("opacity-hidden")}),
+      $open: $open,
+      $enter: ((opacity) "enter" $fade,),
+      $exit-slot: $exit
+    );
+  }
 }
 
 // M3's trailing supporting text on a menu item: a keyboard shortcut, a
@@ -234,6 +253,9 @@ $tokens: (
   position-anchor: #{$anchor};
   position-area: inline-end span-block-end;
   position-try-fallbacks: flip-inline, flip-block;
+  // Beside its item on whichever side fits: it fades in place rather than
+  // dropping down across the item (see popover-entry).
+  @include m.enter-in-place;
 }
 
 @mixin classes {

@@ -141,16 +141,21 @@ $tokens: (
     inset: auto;
     margin: #{t.role("space-none")};
     margin-block: #{v("fab-menu-offset")};
+    // Above the fab, or below it when there is no room: it fades in place
+    // rather than rising toward the fab when it flips (see popover-entry).
+    @include m.enter-in-place;
   }
 }
 
 // Enter and exit for the open stack: it rises into place, fading, and
 // settles back down on close, faster. Include on the closed [popover]
-// selector (the open state is its own :popover-open rule).
+// selector (the open state is its own :popover-open rule). Where the stack
+// is anchored to the fab it can flip below it, so there it fades in place
+// (items-anchored; m.$enter-travel): the rise is the un-anchored stack's.
 @mixin popover-entry {
   @include m.surface-motion(
     "fab-menu",
-    (opacity: #{t.role("opacity-hidden")}, translate: 0 #{t.role("space-1")}),
+    (opacity: #{t.role("opacity-hidden")}, translate: 0 calc(#{m.$enter-travel} * #{t.role("space-1")})),
     $open: "&:popover-open"
   );
 }

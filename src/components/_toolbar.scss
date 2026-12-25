@@ -432,6 +432,9 @@ $tokens: (
       margin-block-start: #{v("toolbar-dense-menu-offset")};
       position-area: block-end span-inline-end;
       position-try-fallbacks: flip-block, flip-inline;
+      // It may open above the bar: it fades in place rather than dropping
+      // toward it (see menu.popover-entry).
+      @include m.enter-in-place;
     }
   }
 

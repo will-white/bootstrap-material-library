@@ -4,6 +4,31 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Anchored popovers no longer move toward their trigger when the browser
+  flips them. The split-button menu dropped 4px into place even when it
+  opened above its toggle. The dense toolbar's menus, colour palette and
+  split menu did the same, and the select's picker did it when it opened
+  above the select. The FAB menu rose toward the FAB when it opened below
+  it, and a submenu dropped down across its item on either side. CSS cannot
+  tell a surface which `position-try-fallbacks` placement the browser
+  chose: an anchored container query styles only the surface's
+  descendants, and only in Chromium, and `@position-try` cannot set a
+  translate. So every surface anchored with fallbacks now fades in place,
+  in and out, on its theme's own timing (new `m.enter-in-place` and
+  `m.$enter-travel`; `menu.popover-entry` takes `$travel`). Menus with no
+  anchor, which the UA centres, keep their drop. Reduced motion is
+  unchanged (a fade). `docs/motion.md`, "Anchored surfaces fade in place",
+  lists every anchored surface and its fallbacks.
+- `test/motion.js` opens each anchored surface (split-button menu, submenu,
+  dense toolbar menu, palette and split menu, FAB menu, rich tooltip,
+  select picker) where each of its placements is forced, in LTR and RTL. It
+  fails if the entrance moves toward the trigger, the exit moves away from
+  it, or the surface moves across it.
+
 ## 1.4.0
 
 ### Changed

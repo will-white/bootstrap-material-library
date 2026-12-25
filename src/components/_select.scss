@@ -172,9 +172,11 @@ $tokens: (
       max-inline-size: #{menu.v("menu-max-width")};
       @include m.elevation(2, "menu");
 
-      // The menu's enter and exit: drops in from just above and leaves the
-      // same way, faster.
-      @include menu.popover-entry($kind: "picker");
+      // The menu's enter and exit, faded in place: the UA anchors the
+      // picker below the select or, with the most room there, above it
+      // (position-try-fallbacks, position-try-order: most-block-size), and
+      // a drop could not follow that choice (see menu.popover-entry).
+      @include menu.popover-entry($kind: "picker", $travel: false);
     }
 
     // The CSS-drawn chevron on the control stays; the UA glyph goes.

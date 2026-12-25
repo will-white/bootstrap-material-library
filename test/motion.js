@@ -21,6 +21,10 @@
 //          before display becomes none (it animates OUT, not just in)
 //   speed  the exit is faster than the entrance
 //   edge   a closed sliding surface rests beyond its edge, in RTL too
+//   placement  an anchored surface, forced into each placement it can take
+//          (the preferred one and each position-try fallback), in LTR and
+//          RTL, enters out from its trigger or in place and exits back
+//          toward it, never across it (see placementFindings)
 // and per behaviour (see behaviourFindings): tooltip delay and keyboard
 // reveal, the floating label's transforms, reduced-motion surfaces.
 //
@@ -297,6 +301,197 @@ async function surfaceFindings(theme, browser, port, sheet) {
   return out;
 }
 
+// --- browser: anchored surfaces grow from where the browser put them ---------
+// A popover placed by CSS anchor positioning can land on either side of its
+// trigger (position-try-fallbacks), and the browser alone knows which. Each
+// case below puts the trigger where one placement is forced -- the preferred
+// one, and each fallback -- in left-to-right and right-to-left, opens the
+// surface, and freezes its entrance at its first and last frames (the
+// transitions are paused and seeked, so nothing here depends on timing). On
+// the axis that points from the trigger to the surface, every edge must
+// start at or nearer the trigger than it ends (the surface moves out from
+// the trigger, or not at all); across that axis its centre must not move.
+// The exit is checked the same way, mirrored: it may only retreat toward
+// the trigger. A case that does not land where it means to is a test-setup
+// finding, so a layout change cannot quietly stop a fallback being covered.
+//
+// `side` is where the surface must land, logically (block-end, block-start,
+// inline-end, inline-start); `align`, for surfaces below or above, is which
+// of the trigger's inline edges the surface lines up with (start, end) or
+// "spread" for the span-all fallbacks. `at` places the trigger's wrapper.
+const corner = {
+  ts: 'top:8px;inset-inline-start:8px', te: 'top:8px;inset-inline-end:8px',
+  bs: 'bottom:8px;inset-inline-start:8px', be: 'bottom:8px;inset-inline-end:8px',
+  tm: 'top:8px;inset-inline:0;margin-inline:auto;inline-size:max-content', bm: 'bottom:8px;inset-inline:0;margin-inline:auto;inline-size:max-content',
+};
+const WIDE = { width: 800, height: 420 };
+const NARROW = { width: 360, height: 420 };
+const items = (p, n = 3) => Array.from({ length: n }, (_, i) => `<button class="${p}-menu__item" type="button">Item ${i + 1}</button>`).join('');
+const split = (p, w) => `<div class="${p}-split-button"><button class="${p}-btn ${p}-split-button__action" type="button">Send</button><button class="${p}-btn ${p}-split-button__toggle" type="button" popovertarget="s" id="trigger" aria-label="More"></button><div class="${p}-menu" id="s" popover style="inline-size:${w}px;min-inline-size:0;max-inline-size:none">${items(p)}</div></div>`;
+const submenu = (p) => `<div class="${p}-menu ${p}-menu--static" style="inline-size:160px;min-inline-size:0"><button class="${p}-menu__item ${p}-menu__item--submenu" type="button" popovertarget="s" id="trigger" style="anchor-name:--sub">Share</button>${items(p, 1)}</div><div class="${p}-menu ${p}-menu--submenu" id="s" popover style="--${p}-menu-anchor:--sub;inline-size:220px;min-inline-size:0;max-inline-size:none">${items(p, 4)}</div>`;
+const toolbar = (p, inner) => `<div class="${p}-toolbar ${p}-toolbar--dense" role="toolbar" aria-label="T" style="inline-size:max-content"><div class="${p}-toolbar__group">${inner}</div></div>`;
+const tbMenu = (p) => toolbar(p, `<button class="${p}-toolbar__dropdown" popovertarget="s" id="trigger">Editing</button><div class="${p}-menu" id="s" popover style="inline-size:240px;min-inline-size:0;max-inline-size:none">${items(p)}</div>`);
+const tbPalette = (p) => toolbar(p, `<span class="${p}-toolbar__color"><button class="${p}-icon-btn ${p}-toolbar__swatch" aria-label="Color" popovertarget="s" id="trigger"><svg viewBox="0 0 24 24"></svg></button><div class="${p}-color-palette" id="s" popover><div class="${p}-color-palette__grid"><label class="${p}-color-palette__swatch"><input type="radio" name="c" aria-label="A"></label></div></div></span>`);
+const tbSplit = (p) => toolbar(p, `<div class="${p}-split-button" id="trigger"><button class="${p}-icon-btn ${p}-split-button__action" aria-label="List"><svg viewBox="0 0 24 24"></svg></button><button class="${p}-btn ${p}-split-button__toggle" popovertarget="s" aria-label="Styles"></button><div class="${p}-menu" id="s" popover style="inline-size:240px;min-inline-size:0;max-inline-size:none">${items(p)}</div></div>`);
+const fab = (p) => `<div class="${p}-fab-menu" id="trigger"><button class="${p}-fab ${p}-fab-menu__fab" popovertarget="s" aria-label="Actions">+</button><div class="${p}-fab-menu__items" id="s" popover>${[1, 2, 3].map((i) => `<button class="${p}-fab-menu__item" type="button"><span class="${p}-fab-menu__label">Action ${i}</span></button>`).join('')}</div></div>`;
+const tooltip = (p) => `<span class="${p}-tooltip-anchor" style="--${p}-tooltip-show-delay:0ms"><button id="trigger">Go</button><span class="${p}-tooltip ${p}-tooltip--rich" role="tooltip" id="s">A rich tooltip with a few words of help</span></span>`;
+const PLACEMENTS = [
+  { name: 'split-button', has: 'split-button__toggle', html: (p) => split(p, 260), cases: [
+    { name: 'preferred', at: 'te', view: WIDE, side: 'block-end', align: 'end' },
+    { name: 'flip-block', at: 'be', view: WIDE, side: 'block-start', align: 'end' },
+    { name: 'flip-inline', at: 'ts', view: WIDE, side: 'block-end', align: 'start' },
+    { name: 'flip-both', at: 'bs', view: WIDE, side: 'block-start', align: 'start' },
+  ] },
+  { name: 'split-button-span', has: 'split-button__toggle', html: (p) => split(p, 300), cases: [
+    { name: 'span-all-below', at: 'tm', view: NARROW, side: 'block-end', align: 'spread' },
+    { name: 'span-all-above', at: 'bm', view: NARROW, side: 'block-start', align: 'spread' },
+  ] },
+  { name: 'submenu', has: 'menu--submenu', html: submenu, cases: [
+    { name: 'preferred', at: 'ts', view: WIDE, side: 'inline-end' },
+    { name: 'flip-inline', at: 'te', view: WIDE, side: 'inline-start' },
+    { name: 'flip-block', at: 'bs', view: WIDE, side: 'inline-end' },
+  ] },
+  { name: 'toolbar-menu', has: 'toolbar--dense', html: tbMenu, cases: [
+    { name: 'preferred', at: 'ts', view: WIDE, side: 'block-end', align: 'start' },
+    { name: 'flip-block', at: 'bs', view: WIDE, side: 'block-start', align: 'start' },
+    { name: 'flip-inline', at: 'te', view: WIDE, side: 'block-end', align: 'end' },
+  ] },
+  { name: 'toolbar-palette', has: 'toolbar__color', html: tbPalette, cases: [
+    { name: 'preferred', at: 'ts', view: WIDE, side: 'block-end' },
+    { name: 'flip-block', at: 'bs', view: WIDE, side: 'block-start' },
+  ] },
+  { name: 'toolbar-split', has: 'toolbar--dense', html: tbSplit, cases: [
+    { name: 'preferred', at: 'ts', view: WIDE, side: 'block-end' },
+    { name: 'flip-block', at: 'bs', view: WIDE, side: 'block-start' },
+  ] },
+  { name: 'fab-menu', has: 'fab-menu__items', html: fab, cases: [
+    { name: 'preferred', at: 'be', view: WIDE, side: 'block-start' },
+    { name: 'flip-block', at: 'te', view: WIDE, side: 'block-end' },
+  ] },
+  { name: 'tooltip', has: 'tooltip-anchor', hover: true, html: tooltip, cases: [
+    { name: 'preferred', at: 'bm', view: WIDE, side: 'block-start' },
+    { name: 'flip-block', at: 'tm', view: WIDE, side: 'block-end' },
+  ] },
+  // The select's picker is a pseudo-element with no box to measure: its
+  // side is known from the setup (the UA's position-try-order is
+  // most-block-size), and only its translate is read.
+  { name: 'select-picker', has: 'select', picker: true, html: (p) => `<select class="${p}-select" id="trigger"><option>One</option><option>Two</option><option>Three</option></select>`, cases: [
+    { name: 'below', at: 'ts', view: WIDE, side: 'block-end' },
+    { name: 'above', at: 'bs', view: WIDE, side: 'block-start' },
+  ] },
+];
+
+async function placementFindings(theme, browser, port, sheet) {
+  const out = [];
+  const p = theme.prefix;
+  const add = (detail, why) => out.push({ key: `${theme.name}:placement:${detail}`, why });
+  const page = await browser.newPage({ viewport: WIDE, reducedMotion: 'no-preference' });
+  try {
+    for (const s of PLACEMENTS) {
+      if (!sheet.includes(`.${p}-${s.has}`)) continue;
+      for (const c of s.cases) for (const dir of ['ltr', 'rtl']) {
+        const id = `${s.name}-${c.name}-${dir}`;
+        await page.setViewportSize(c.view);
+        await page.goto(`http://127.0.0.1:${port}/blank.html`);
+        await page.mouse.move(0, 0);
+        await page.evaluate(({ html, dir, at }) => {
+          document.documentElement.dir = dir;
+          document.body.innerHTML = `<div style="position:fixed;${at}">${html}</div>`;
+        }, { html: s.html(p), dir, at: corner[c.at] });
+        if (s.picker && !(await page.evaluate(() => CSS.supports('appearance', 'base-select')))) continue;
+        if (s.hover) await page.hover('#trigger');
+        else if (s.picker) await page.click('#trigger');
+        else await page.evaluate(() => document.querySelector('[popovertarget="s"]').click());
+        // Freeze the surface's own transitions at a point (`at` maps each
+        // to a time) and measure its box. The select's picker is a
+        // pseudo-element whose transitions are not exposed to script and
+        // whose box cannot be measured, so its translate is read frame by
+        // frame instead: the first frame, the settled value, and the frame
+        // of the exit farthest from rest.
+        const measure = (at) => page.evaluate(async ({ picker, at }) => {
+          const sel = document.getElementById('trigger');
+          const t = sel.getBoundingClientRect();
+          const trigger = { top: t.top, bottom: t.bottom, left: t.left, right: t.right };
+          if (picker) {
+            const read = () => {
+              const v = getComputedStyle(sel, '::picker(select)').translate;
+              const [x = 0, y = 0] = v === 'none' ? [] : v.split(' ').map(parseFloat);
+              return { top: y, bottom: y, left: x, right: x, shown: true };
+            };
+            if (at === 'first') return { ...read(), n: 1, trigger };
+            const rows = [];
+            const t0 = performance.now();
+            while (performance.now() - t0 < 900) {
+              rows.push(read());
+              await new Promise((r) => requestAnimationFrame(r));
+            }
+            const rest = rows[rows.length - 1];
+            const far = rows.reduce((m, r) => (Math.hypot(r.left - rest.left, r.top - rest.top) > Math.hypot(m.left - rest.left, m.top - rest.top) ? r : m), rest);
+            return { ...(at === 'finish' ? rest : far), n: rows.length, trigger };
+          }
+          const el = document.getElementById('s');
+          getComputedStyle(el).opacity; // start any pending transition
+          const mine = el.getAnimations();
+          for (const a of mine) {
+            a.pause();
+            if (at === 'finish') a.finish();
+            else a.currentTime = at === 'first' ? 0 : Math.max(0, a.effect.getComputedTiming().endTime - 1);
+          }
+          const b = el.getBoundingClientRect();
+          const shown = getComputedStyle(el).display !== 'none' && b.width > 0;
+          return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown, n: mine.length, trigger };
+        }, { picker: !!s.picker, at });
+        const S = await measure('first');
+        const F = await measure('finish');
+        if (s.hover) await page.mouse.move(0, 0);
+        else if (s.picker) await page.keyboard.press('Escape');
+        else await page.evaluate(() => document.getElementById('s').hidePopover());
+        // The exit, frozen a millisecond before it ends.
+        const E = await measure('last');
+        const T = F.trigger;
+        const rtl = dir === 'rtl';
+        // Where it landed, logically.
+        let side = c.side;
+        if (!s.picker) {
+          const phys = F.top >= T.bottom - 1 ? 'below' : F.bottom <= T.top + 1 ? 'above' : F.left >= T.right - 1 ? 'right' : F.right <= T.left + 1 ? 'left' : 'over';
+          side = { below: 'block-end', above: 'block-start', right: rtl ? 'inline-start' : 'inline-end', left: rtl ? 'inline-end' : 'inline-start', over: 'over' }[phys];
+          let align = null;
+          if (c.align) {
+            const near = (a, b) => Math.abs(a - b) < 1.5;
+            const startEdge = rtl ? near(F.right, T.right) : near(F.left, T.left);
+            const endEdge = rtl ? near(F.left, T.left) : near(F.right, T.right);
+            align = endEdge && !startEdge ? 'end' : startEdge && !endEdge ? 'start' : 'spread';
+          }
+          if (side !== c.side || (c.align && align !== c.align)) {
+            add(`${id}-setup`, `test setup: ${s.name} ${c.name} (${dir}) landed ${side}${align ? `/${align}` : ''}, not ${c.side}${c.align ? `/${c.align}` : ''}`);
+            continue;
+          }
+        }
+        // Along the axis from the trigger out to the surface: +1 where
+        // larger coordinates are farther from the trigger.
+        const block = side.startsWith('block');
+        const out1 = side === 'block-end' ? 1 : side === 'block-start' ? -1 : (side === 'inline-end') !== rtl ? 1 : -1;
+        const [lo, hi, a1, a2] = block ? ['top', 'bottom', 'left', 'right'] : ['left', 'right', 'top', 'bottom'];
+        const toward = (from, to) => Math.max(out1 * (from[lo] - to[lo]), out1 * (from[hi] - to[hi]));
+        const across = (u, v) => Math.abs((u[a1] + u[a2]) / 2 - (v[a1] + v[a2]) / 2);
+        const fmt = (b) => `${Math.round(b[lo])}..${Math.round(b[hi])}`;
+        // Entering, an edge that starts farther out than it ends moves in,
+        // toward the trigger.
+        if (toward(S, F) > 0.5) add(`${id}-enter`, `${s.name} placed ${side} of its trigger (${c.name}, ${dir}) enters toward the trigger: ${block ? 'y' : 'x'} ${fmt(S)} -> ${fmt(F)}`);
+        else if (across(S, F) > 0.5) add(`${id}-enter-across`, `${s.name} placed ${side} of its trigger (${c.name}, ${dir}) enters sideways, across its trigger, by ${across(S, F).toFixed(1)}px`);
+        // Leaving, an edge that ends farther out than the open surface's
+        // moves away: the exit does not retrace the entrance.
+        if (E.shown && toward(E, F) > 0.5) add(`${id}-exit`, `${s.name} placed ${side} of its trigger (${c.name}, ${dir}) leaves away from the trigger: ${block ? 'y' : 'x'} ${fmt(F)} -> ${fmt(E)}`);
+        else if (E.shown && across(F, E) > 0.5) add(`${id}-exit-across`, `${s.name} placed ${side} of its trigger (${c.name}, ${dir}) leaves sideways, across its trigger, by ${across(F, E).toFixed(1)}px`);
+        if (process.env.MOTION_PLACEMENT) console.log(`  ${theme.name} ${id}: ${side} anims ${S.n}/${E.n} start ${fmt(S)} end ${fmt(F)} exit ${E.shown ? fmt(E) : '-'}`);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+  return out;
+}
+
 // --- browser: behaviours the improvements promise -----------------------------
 //   tooltip   keyboard focus reveals at once (no delay, no fade), even with
 //             the pointer on the anchor; pointer hover waits for
@@ -468,7 +663,7 @@ async function run() {
         await page.goto(`http://127.0.0.1:${server.port}/page.html`);
         const cssom = await collect(page);
         await page.close();
-        const findings = [...staticFindings(theme, cssom), ...(await surfaceFindings(theme, browser, server.port, sheet)), ...(await behaviourFindings(theme, browser, server.port, sheet))];
+        const findings = [...staticFindings(theme, cssom), ...(await surfaceFindings(theme, browser, server.port, sheet)), ...(await behaviourFindings(theme, browser, server.port, sheet)), ...(await placementFindings(theme, browser, server.port, sheet))];
         return { theme, cssom, findings };
       } finally {
         server.close();
@@ -494,7 +689,7 @@ async function run() {
   return failures;
 }
 
-module.exports = { run, staticFindings, collect };
+module.exports = { run, staticFindings, collect, placementFindings };
 if (require.main === module) {
   const list = process.argv.includes('--list');
   run().then((f) => {

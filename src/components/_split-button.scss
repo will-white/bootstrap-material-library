@@ -77,8 +77,9 @@
 // Menu placement: a popover's implicit anchor is its invoker, so where CSS
 // anchor positioning is supported the menu opens under the toggle,
 // end-aligned, flipping above when there is no room (a refinement that is
-// safe to lose). Elsewhere the menu keeps the menu partial's un-anchored
-// placement; position it with your own insets.
+// safe to lose), and fades in place, since a drop could not follow the flip.
+// Elsewhere the menu keeps the menu partial's un-anchored placement and
+// entrance; position it with your own insets.
 // ============================================================================
 
 @use "../config" as c;
@@ -396,6 +397,10 @@ $tokens: (
       flip-block flip-inline,
       block-end span-all,
       block-start span-all;
+    // Above or below, start- or end-aligned: the menu fades in place rather
+    // than dropping toward the toggle when it opens above it (see
+    // menu.popover-entry).
+    @include m.enter-in-place;
   }
 }
 
