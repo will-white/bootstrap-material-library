@@ -153,3 +153,27 @@ exceptions row. None of them changes what ships for the surfaces in scope.
 | Low (test) | `test/motion.js:391, 401, 433-444` | 1 (motion has a purpose: it must exist to be judged) | No guard that an entrance animated: `S.n` can be 0 (`bootstrap tooltip-flip-block-ltr: anims 0/2` in the run), and then `S == F` passes. A missing class (`sheet.includes`) or no `base-select` skips silently. | Assert `n > 0` and a lower opacity at `first` than at `finish` for every non-instant case. Print a skipped count. |
 | Nit (test) | `test/motion.js:421` | 6 | The picker's `'first'` is a live read after `click()`, not a paused frame, so it sees part of the travel (material read `-2` of `-4`). A very fast theme could read `0`. It caught every theme on the mutated build. | Sample from before the click, or add `transition-delay` in the fixture, to pin frame 0. |
 | Nit | `docs/motion.md:126-133` | none | The claims about Firefox 155 and WebKit 26.6 (`container-type: anchored` computing to `normal`; Firefox animating a flipped margin) were not verified here. Only Chromium 158 was probed, and it agreed on every Chromium claim. | None needed for this change. Re-verify if a later change depends on them. |
+
+## Follow-up (after the review)
+
+All four non-nit findings are fixed in the commit after the review:
+
+1. The picker's exit is judged on the frame it ends on (`rest`), not the
+   frame farthest from it. Run against the pre-fix source, the suite now
+   also fails `select-picker-above-exit` in every theme (246 placement
+   failures, was 236 with the picker exit unable to fire).
+2. `--_enter-travel` is registered with `@property` (`inherits: false`,
+   initial 1) in every build, so a free popover nested in an anchored menu
+   keeps its own travel.
+3. docs/motion.md's exceptions table has a `*` row for rule 5 on anchored
+   surfaces.
+4. A missing surface class, or a browser without `base-select`, is now a
+   `-setup` finding instead of a silent skip, and a surface with a
+   transition whose entrance ran no animation is a `-setup` finding. That
+   check found 7 vacuous cases on its first run: the popover was opened in
+   one round trip and read in the next, so a short fade could finish in
+   between under load. The popover now opens inside the measuring task;
+   the suite passes with no setup findings.
+
+The nits (the picker's first frame is a live read; the Firefox and WebKit
+claims in the prose) stand as notes.

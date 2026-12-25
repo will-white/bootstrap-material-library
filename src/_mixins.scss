@@ -1269,6 +1269,15 @@ $enter-travel: var(--_enter-travel, 1);
 @mixin enter-in-place {
   --_enter-travel: 0;
 }
+// Registered non-inheriting, so the flag stays on the anchored surface: a
+// free popover nested inside an anchored menu keeps its own travel.
+@mixin enter-travel-property {
+  @property --_enter-travel {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+}
 
 // The resting value of a property a surface animates.
 @function -rest($property) {

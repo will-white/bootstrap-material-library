@@ -388,7 +388,9 @@ async function placementFindings(theme, browser, port, sheet) {
   const page = await browser.newPage({ viewport: WIDE, reducedMotion: 'no-preference' });
   try {
     for (const s of PLACEMENTS) {
-      if (!sheet.includes(`.${p}-${s.has}`)) continue;
+      // Every theme's default build draws every surface: a missing one is
+      // a setup failure, not a skip, so a case cannot silently drop out.
+      if (!sheet.includes(`.${p}-${s.has}`)) { add(`${s.name}-setup`, `.${p}-${s.has} is not in the build`); continue; }
       for (const c of s.cases) for (const dir of ['ltr', 'rtl']) {
         const id = `${s.name}-${c.name}-${dir}`;
         await page.setViewportSize(c.view);
@@ -398,17 +400,19 @@ async function placementFindings(theme, browser, port, sheet) {
           document.documentElement.dir = dir;
           document.body.innerHTML = `<div style="position:fixed;${at}">${html}</div>`;
         }, { html: s.html(p), dir, at: corner[c.at] });
-        if (s.picker && !(await page.evaluate(() => CSS.supports('appearance', 'base-select')))) continue;
+        if (s.picker && !(await page.evaluate(() => CSS.supports('appearance', 'base-select')))) { add(`${id}-setup`, 'the test browser has no appearance: base-select, so the picker case cannot run'); continue; }
+        // A popover opens inside the measuring task (below), so its
+        // entrance cannot finish between opening and reading it.
         if (s.hover) await page.hover('#trigger');
         else if (s.picker) await page.click('#trigger');
-        else await page.evaluate(() => document.querySelector('[popovertarget="s"]').click());
         // Freeze the surface's own transitions at a point (`at` maps each
         // to a time) and measure its box. The select's picker is a
         // pseudo-element whose transitions are not exposed to script and
         // whose box cannot be measured, so its translate is read frame by
         // frame instead: the first frame, the settled value, and the frame
         // of the exit farthest from rest.
-        const measure = (at) => page.evaluate(async ({ picker, at }) => {
+        const measure = (at, open = false) => page.evaluate(async ({ picker, at, open }) => {
+          if (open) document.querySelector('[popovertarget="s"]').click();
           const sel = document.getElementById('trigger');
           const t = sel.getBoundingClientRect();
           const trigger = { top: t.top, bottom: t.bottom, left: t.left, right: t.right };
@@ -425,9 +429,11 @@ async function placementFindings(theme, browser, port, sheet) {
               rows.push(read());
               await new Promise((r) => requestAnimationFrame(r));
             }
+            // The settled value: after opening, the open state; after the
+            // exit, the frame the exit ended on, which the check compares
+            // with the open state.
             const rest = rows[rows.length - 1];
-            const far = rows.reduce((m, r) => (Math.hypot(r.left - rest.left, r.top - rest.top) > Math.hypot(m.left - rest.left, m.top - rest.top) ? r : m), rest);
-            return { ...(at === 'finish' ? rest : far), n: rows.length, trigger };
+            return { ...rest, n: rows.length, trigger };
           }
           const el = document.getElementById('s');
           getComputedStyle(el).opacity; // start any pending transition
@@ -439,9 +445,13 @@ async function placementFindings(theme, browser, port, sheet) {
           }
           const b = el.getBoundingClientRect();
           const shown = getComputedStyle(el).display !== 'none' && b.width > 0;
-          return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown, n: mine.length, trigger };
-        }, { picker: !!s.picker, at });
-        const S = await measure('first');
+          const timed = getComputedStyle(el).transitionDuration.split(',').some((d) => parseFloat(d) > 0);
+          return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown, n: mine.length, timed, trigger };
+        }, { picker: !!s.picker, at, open });
+        const S = await measure('first', !s.hover && !s.picker);
+        // A surface with a transition whose entrance played nothing would
+        // read the same box at its first and last frames and pass vacuously.
+        if (!s.picker && S.timed && !S.n) add(`${id}-setup`, 'the surface has a transition but no entrance animation ran');
         const F = await measure('finish');
         if (s.hover) await page.mouse.move(0, 0);
         else if (s.picker) await page.keyboard.press('Escape');

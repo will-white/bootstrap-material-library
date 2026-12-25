@@ -17,6 +17,7 @@
 @use "tokens/motion";
 @use "tokens/state";
 @use "../../components/icon";
+@use "../../mixins" as m;
 
 // $icon: whether the icon component's tokens are in the build.
 @mixin emit($icon: true) {
@@ -26,6 +27,7 @@
   @include spacing.properties;
   @include elevation.properties;
   @include state.properties;
+  @include m.enter-travel-property;
   @if $icon {
     @include icon.properties;
   }

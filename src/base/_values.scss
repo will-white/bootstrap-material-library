@@ -36,6 +36,7 @@
 // components read these roles at the point of use.
 // ============================================================================
 
+@use "../mixins" as m;
 @use "sass:list";
 @use "sass:map";
 @use "sass:meta";
@@ -163,6 +164,7 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
 @mixin emit($icon: true) {
   $roles: t.values();
   $schemed: -schemed($roles);
+  @include m.enter-travel-property;
 
   // The icon's @property and its blank fallback face, as Material's tokens
   // emit them: without the face, an icon whose font has not loaded shows
