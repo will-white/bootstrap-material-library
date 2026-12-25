@@ -2963,7 +2963,7 @@ Across the themes:
 - **mobile** (`test/mobile.js`): what floats over a phone screen stays on
   it, at 320x568, 360x740 and 390x844 with touch, ltr and rtl: plain and
   rich tooltips on triggers at either edge and in the middle (and a
-  `--floating` one at the top corner) stay inside the screen and off their
+  `.m3-tooltip--floating` one at the top corner) stay inside the screen and off their
   trigger; a split button's menu opened at either end of a row near the
   bottom stays on screen; a modal dialog, a full-screen dialog and a bottom
   sheet with more content than the screen holds fit it with their last

@@ -72,7 +72,7 @@ All notable changes to m3x. The format follows
 - Scrollable tabs scroll. A tab bar with more tabs than fit squeezed every
   tab below its label's width, so labels overprinted their neighbours; a
   tab now keeps its label's width and the bar scrolls, as M3's scrollable
-  tabs do. `--fixed` tabs still share the bar's width.
+  tabs do. `.m3-tabs--fixed` tabs still share the bar's width.
 - A split button's menu opened at the start of a row near the bottom of the
   screen ran off the bottom: hung from the toggle's end edge it fit neither
   below nor above, so no fallback was taken. It now also tries the
