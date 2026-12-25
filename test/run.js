@@ -23,7 +23,7 @@ const ALONE = new Set(['checklist', 'package', 'motion']);
 // The longest suites start first (measured, most CPU first), so the run
 // does not end on one of them running alone; the rest follow in SUITES
 // order.
-const FIRST = ['a11y', 'states', 'components', 'feedback', 'browsers', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
+const FIRST = ['a11y', 'states', 'components', 'feedback', 'docs', 'browsers', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
 const MARK = '\u0000failures:';
 
 // In a child: run one suite and report its failures on the last line.
