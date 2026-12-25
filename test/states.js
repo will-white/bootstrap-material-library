@@ -108,8 +108,15 @@ function changedPixels(a, b) {
   return n;
 }
 
+// A shot of `clip` (viewport coordinates) straight from the compositor:
+// what page.screenshot() takes, without its per-shot preparation (it
+// restyles the whole fixture twice a shot to hide carets and sync
+// animations; carets are hidden once for the whole page in check(), and
+// nothing animates). Each shot waits for a new frame.
 async function shot(page, clip) {
-  return PNG.sync.read(await page.screenshot({ clip }));
+  const { cdp, scroll } = page.__shot;
+  const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, captureBeyondViewport: false, clip: { ...clip, x: clip.x + scroll.x, y: clip.y + scroll.y, scale: 1 } });
+  return PNG.sync.read(Buffer.from(data, 'base64'));
 }
 
 async function probe(page, item, kinds, label, failures) {
@@ -117,6 +124,7 @@ async function probe(page, item, kinds, label, failures) {
   await face.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
   const bb = await face.boundingBox();
+  page.__shot.scroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
   const vp = page.viewportSize();
   const pad = 8;
   // Whole pixels: a clip on a fractional edge resamples, and the edge
@@ -146,12 +154,24 @@ async function probe(page, item, kinds, label, failures) {
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
   const states = [['hover', null]];
   if (kinds.includes('press')) states.push(['press', 'down']);
+  // The fewest changed pixels between any shot in a state and any resting
+  // shot decides (below). Once a pair matches exactly that is 0 whatever
+  // the other shots hold, so a state stops shooting there; a state that
+  // never matches takes every shot and is judged on all of them.
+  const closest = (shots) => {
+    let px = Infinity;
+    for (const now of shots) for (const r of restPx) if (px) px = Math.min(px, changedPixels(r, now));
+    return px;
+  };
   const seen = [];
   for (const [state, act] of states) {
     if (act === 'down') await page.mouse.down();
     const now = await page.evaluate(paint, [item.n, PAINT]);
     const shots = [];
-    for (let k = 0; k < 5; k++) shots.push(await shot(page, clip));
+    for (let k = 0; k < 5; k++) {
+      shots.push(await shot(page, clip));
+      if (!closest(shots.slice(-1))) break;
+    }
     seen.push({ state, d: diffPaint(rest, now), shots });
   }
   if (kinds.includes('press')) await page.mouse.up();
@@ -163,11 +183,11 @@ async function probe(page, item, kinds, label, failures) {
   // an ancestor's anti-aliased rounded edge, measured on a search bar's
   // pill and a filled select) stays after the pointer leaves, so the shots
   // after match the hovered ones. A change must also hold from frame to
-  // frame: the closest pair of shots decides.
-  for (let k = 0; k < 3; k++) restPx.push(await shot(page, clip));
+  // frame: the closest pair of shots decides. (The shots after are needed
+  // only by a state no shot before has matched.)
+  if (seen.some(({ shots }) => closest(shots))) for (let k = 0; k < 3; k++) restPx.push(await shot(page, clip));
   for (const { state, d, shots } of seen) {
-    let px = Infinity;
-    for (const now of shots) for (const r of restPx) px = Math.min(px, changedPixels(r, now));
+    const px = closest(shots);
     if (d.length || px) failures.push(`${label} ${item.name} changes on ${state}${px ? ` (${px} px)` : ''}${d.length ? ': ' + d.slice(0, 4).join('; ') + (d.length > 4 ? ` (+${d.length - 4})` : '') : ''}`);
   }
 }
@@ -224,6 +244,11 @@ async function check(browser, theme, port, scheme) {
   try {
     await page.goto(`http://127.0.0.1:${port}/page.html`, { timeout: 120000 });
     await page.evaluate((s) => document.documentElement.setAttribute('data-theme', s), scheme);
+    // What page.screenshot() made sure of before each shot, here once for
+    // the page: fonts loaded, and no caret (its caret: 'hide').
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    await page.addStyleTag({ content: 'input, textarea, [contenteditable] { caret-color: transparent !important; }' });
+    page.__shot = { cdp: await ctx.newCDPSession(page), scroll: { x: 0, y: 0 } };
     const list = await page.evaluate(tag);
     for (const item of list.disabled) await probe(page, item, ['hover', 'press'], `${label} disabled`, failures);
     for (const item of list.readonly) await probe(page, item, ['hover'], `${label} read-only`, failures);
@@ -292,7 +317,14 @@ async function run() {
   const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8').replace('<section id="utils">', `${extra}<section id="utils">`);
   const failures = [];
   const list = themes.built();
-  const browser = await launch();
+  // Every invalidated tile re-rasterised whole: a partial raster draws an
+  // anti-aliased rounded edge that crosses the invalidated rect a shade
+  // off (measured: a disabled filled select's corners, Apple, 3-5 px that
+  // differ between the resting, hovered and left-again shots, once shots
+  // no longer restyle the page). A real hover or pressed style still
+  // repaints, and still shows. Frames stay at the display's rate:
+  // unthrottled, the same select failed on every run.
+  const browser = await launch({ args: ['--disable-partial-raster'] });
   try {
     const servers = [];
     const queue = [];
@@ -304,9 +336,12 @@ async function run() {
       servers.push(server);
       for (const scheme of SCHEMES) queue.push({ theme, scheme, port: server.port });
     }
-    // A few pages at a time: a dozen at once starve each other's loads.
+    // Six pages at a time: each spends most of its time waiting for a
+    // frame (measured, one machine: 80s with three, 49s with six, 43s
+    // with all twelve, which starve each other's loads and cost the most
+    // CPU).
     const done = [];
-    await Promise.all(Array.from({ length: 3 }, async () => {
+    await Promise.all(Array.from({ length: 6 }, async () => {
       while (queue.length) {
         const job = queue.shift();
         done.push({ ...job, f: await check(browser, job.theme, job.port, job.scheme) });

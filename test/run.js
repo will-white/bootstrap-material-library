@@ -3,7 +3,8 @@
 //
 // Suites run in child processes, several at once (--jobs N, default the CPU
 // count, at most 4; --jobs 1 runs them one after another), each suite's
-// output printed whole when it finishes. Three suites run alone, first:
+// output printed whole when it finishes, the longest started first. Three
+// suites run alone, first:
 // checklist and package because they touch shared state (checklist writes a
 // temporary theme into src/themes, package runs npm pack, which runs the
 // prepare build), and motion because it samples transitions frame by frame
@@ -19,6 +20,10 @@ const SUITES = [
   'motion', 'a11y', 'anatomy', 'overflow', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'visual',
 ];
 const ALONE = new Set(['checklist', 'package', 'motion']);
+// The longest suites start first (measured, most CPU first), so the run
+// does not end on one of them running alone; the rest follow in SUITES
+// order.
+const FIRST = ['a11y', 'states', 'components', 'feedback', 'browsers', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
 const MARK = '\u0000failures:';
 
 // In a child: run one suite and report its failures on the last line.
@@ -75,7 +80,8 @@ function runSuite(name) {
   };
 
   for (const name of list.filter((n) => ALONE.has(n))) report(await runSuite(name));
-  const queue = list.filter((n) => !ALONE.has(n));
+  const rank = (n) => (FIRST.includes(n) ? FIRST.indexOf(n) : FIRST.length);
+  const queue = list.filter((n) => !ALONE.has(n)).sort((a, b) => rank(a) - rank(b));
   await Promise.all(
     Array.from({ length: Math.min(jobs, queue.length) }, async () => {
       while (queue.length) report(await runSuite(queue.shift()));

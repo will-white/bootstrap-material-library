@@ -165,10 +165,22 @@ function install([sel, skip, glyph]) {
   return controls.length;
 }
 
-async function pass(browser, theme, server, colorScheme, url) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme });
-  const page = await context.newPage();
-  await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
+// A tab per worker and scheme, reused from page to page: a new document
+// starts with no hover, focus or press, and the pointer is parked outside
+// the viewport between pages (as in a fresh tab, it is over nothing).
+async function tab(browser, tabs, colorScheme) {
+  if (!tabs[colorScheme]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme });
+    const page = await context.newPage();
+    await page.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
+    tabs[colorScheme] = page;
+  }
+  const page = tabs[colorScheme];
+  await page.mouse.move(-1, -1);
+  return page;
+}
+
+async function pass(page, theme, server, colorScheme, url) {
   await page.goto(`http://127.0.0.1:${server.port}${url}`, { waitUntil: 'load' });
   const n = await page.evaluate(install, [themes.adapt(CONTROLS, theme), themes.adapt(SKIP, theme), themes.adapt(GLYPH, theme)]);
   const failures = [];
@@ -193,7 +205,6 @@ async function pass(browser, theme, server, colorScheme, url) {
       });
     }
   }
-  await context.close();
   return { failures, measured, unreachable };
 }
 
@@ -231,15 +242,21 @@ async function run() {
         pages.forEach((_, k) => jobs.push({ theme, server, colorScheme, url: `/s${k}.html` }));
       }
     }
-    // A few pages at once: each pass waits on input events about half the
-    // time.
+    // Six pages at once: each pass waits on input events about half the
+    // time (measured, one machine: 29s with three, 23s with six, the same
+    // CPU).
     const results = new Array(jobs.length);
     let next = 0;
-    await Promise.all(Array.from({ length: 3 }, async () => {
-      while (next < jobs.length) {
-        const k = next++;
-        const j = jobs[k];
-        results[k] = await pass(browser, j.theme, j.server, j.colorScheme, j.url);
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      const tabs = {};
+      try {
+        while (next < jobs.length) {
+          const k = next++;
+          const j = jobs[k];
+          results[k] = await pass(await tab(browser, tabs, j.colorScheme), j.theme, j.server, j.colorScheme, j.url);
+        }
+      } finally {
+        for (const page of Object.values(tabs)) await page.context().close();
       }
     }));
     const tally = new Map();

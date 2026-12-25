@@ -1,13 +1,60 @@
-// A pool of worker threads that compile Sass. `sass` compiles synchronously,
-// so a suite that needs hundreds of builds runs them os.cpus().length at a
-// time instead of one after another. compile(source, options) resolves with
-// the CSS or rejects with Sass's error message; jobs start in the order they
-// are queued.
+// Compiles Sass for a suite that needs hundreds of builds, os.cpus().length
+// at a time instead of one after another. compile(source, options)
+// resolves with the CSS or rejects with Sass's error message; jobs start in
+// the order they are queued.
+//
+// With sass-embedded installed at the same version as sass (a
+// devDependency), compiles run in its native Dart compiler: a few times
+// faster than sass's JavaScript build, and the same Dart Sass release, so
+// the same CSS byte for byte (test/components.js holds the default build to
+// dist/, which scripts/build.js makes with sass). Otherwise, or with
+// SASS_POOL=js, they run in worker threads that each load sass
+// (test/lib/sass-worker.js).
 const os = require('os');
 const path = require('path');
 const { Worker } = require('worker_threads');
 
-function pool(size = os.cpus().length) {
+const ROOT = path.resolve(__dirname, '../..');
+
+function embedded() {
+  if (process.env.SASS_POOL === 'js') return null;
+  try {
+    const se = require('sass-embedded');
+    const version = (info) => String(info).split('\t')[1];
+    return version(se.info) === version(require('sass').info) ? se : null;
+  } catch {
+    return null;
+  }
+}
+
+function nativePool(se, size) {
+  const compiler = se.initAsyncCompiler();
+  const queue = [];
+  let running = 0;
+  const pump = () => {
+    while (running < size && queue.length) {
+      const { source, options, resolve, reject } = queue.shift();
+      running++;
+      compiler
+        .then((c) => c.compileStringAsync(source, { loadPaths: [ROOT], silenceDeprecations: ['if-function'], ...options }))
+        .then(({ css }) => resolve(css), (e) => reject(new Error(e.message.replace(/^Error: /, ''))))
+        .finally(() => { running--; pump(); });
+    }
+  };
+  return {
+    compile(source, options = {}) {
+      return new Promise((resolve, reject) => {
+        queue.push({ source, options, resolve, reject });
+        pump();
+      });
+    },
+    async close() {
+      await (await compiler).dispose();
+    },
+  };
+}
+
+function workerPool(size) {
   const queue = [];
   const pending = new Map();
   const idle = [];
@@ -23,7 +70,7 @@ function pool(size = os.cpus().length) {
     }
   };
 
-  for (let i = 0; i < Math.max(1, size); i++) {
+  for (let i = 0; i < size; i++) {
     const worker = new Worker(path.join(__dirname, 'sass-worker.js'));
     worker.on('message', ({ id, css, error }) => {
       const job = pending.get(id);
@@ -55,6 +102,11 @@ function pool(size = os.cpus().length) {
       return Promise.all(workers.map((w) => w.terminate()));
     },
   };
+}
+
+function pool(size = os.cpus().length) {
+  const se = embedded();
+  return se ? nativePool(se, Math.max(1, size)) : workerPool(Math.max(1, size));
 }
 
 module.exports = { pool };

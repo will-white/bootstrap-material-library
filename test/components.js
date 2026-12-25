@@ -37,7 +37,8 @@
 //
 // It also checks the catalog itself: one entry per src/components partial.
 //
-// Sass compiles run on a pool of worker threads (test/lib/sass-pool.js), and
+// Sass compiles run a few at a time in sass-embedded's native compiler, or
+// on worker threads without it (test/lib/sass-pool.js), and
 // pages paint in a few tabs of one browser while the builds they need are
 // still compiling.
 const fs = require('fs');
