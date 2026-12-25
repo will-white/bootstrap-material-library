@@ -12,6 +12,8 @@
 //   --m3-tooltip-max-width             200px               plain max width
 //   --m3-tooltip-rich-max-width        320px               rich max width
 //   --m3-tooltip-rich-padding          space-4 (16px)      rich container pad
+//   --m3-tooltip-viewport-margin       8px                 least room kept
+//                                                          to a screen edge
 //
 // Markup (reveal works everywhere -- hover or keyboard focus on the anchor):
 //   <span class="m3-tooltip-anchor">
@@ -62,6 +64,10 @@ $tokens: (
   "tooltip-max-width": null,
   "tooltip-rich-max-width": null,
   "tooltip-rich-padding": #{t.ref("space-4")},
+  // The least room a tooltip keeps to the edges of the screen where the
+  // browser places it (anchor positioning): a trigger at the screen's edge
+  // shifts its tooltip inward rather than cutting it off.
+  "tooltip-viewport-margin": #{t.ref("space-2")},
 );
 
 @function v($name) {
@@ -127,6 +133,41 @@ $tokens: (
   @include m.motion((opacity, visibility) "exit" "tooltip-exit");
 }
 
+// Where the browser can place it (anchor positioning, with anchor-scope so
+// each anchor's tooltip finds its own anchor), the tooltip is fixed to the
+// viewport instead: above its anchor, centred on it while there is room,
+// shifted inward to keep tooltip-viewport-margin from either edge of the
+// screen when there is not (a trigger at the edge of a phone), and flipped
+// below when there is no room above. A centred box with an absolute offset
+// has no way to know where the screen ends: at 320px a rich tooltip on an
+// edge trigger ran 120px off it. Only placement changes; the reveal is the
+// same opacity and visibility fade.
+@mixin anchor-host {
+  @supports (anchor-scope: all) {
+    anchor-name: --#{c.$prefix}-tooltip-host;
+    anchor-scope: --#{c.$prefix}-tooltip-host;
+  }
+}
+
+@mixin in-viewport($max-width) {
+  position: fixed;
+  inset: auto;
+  translate: none;
+  position-anchor: --#{c.$prefix}-tooltip-host;
+  @include -placed($max-width);
+}
+
+// Above the anchor, centred, kept inside the screen; shared with --floating.
+@mixin -placed($max-width) {
+  position-area: block-start;
+  justify-self: anchor-center;
+  margin: #{t.role("space-none")};
+  margin-inline: #{v("tooltip-viewport-margin")};
+  margin-block-end: #{t.role("space-1")};
+  max-inline-size: min(#{$max-width}, 100% - 2 * #{v("tooltip-viewport-margin")});
+  position-try-fallbacks: flip-block;
+}
+
 // $delay: wait before showing (pointer hover).
 @mixin revealed($delay: null) {
   opacity: #{t.role("opacity-full")};
@@ -154,8 +195,7 @@ $tokens: (
     display: block;
     position: fixed;
     position-anchor: --#{c.$prefix}-tooltip-anchor;
-    position-area: block-start;
-    margin-block-end: #{t.role("space-1")};
+    @include -placed(v("tooltip-max-width"));
   }
 }
 
@@ -176,10 +216,21 @@ $tokens: (
 
   .#{$p}-tooltip-anchor {
     @include anchor;
+    @include anchor-host;
   }
 
   .#{$p}-tooltip-anchor > .#{$p}-tooltip {
     @include anchored;
+  }
+
+  @supports (anchor-scope: all) {
+    .#{$p}-tooltip-anchor > .#{$p}-tooltip {
+      @include in-viewport(v("tooltip-max-width"));
+    }
+
+    .#{$p}-tooltip-anchor > .#{$p}-tooltip--rich {
+      max-inline-size: min(#{v("tooltip-rich-max-width")}, 100% - 2 * #{v("tooltip-viewport-margin")});
+    }
   }
 
   // Pointer hover shows after the theme's delay, and only on devices that
@@ -219,5 +270,11 @@ $tokens: (
 
   .#{$p}-tooltip--floating {
     @include floating;
+  }
+
+  @supports (anchor-name: --#{$p}-t) {
+    .#{$p}-tooltip--floating.#{$p}-tooltip--rich {
+      max-inline-size: min(#{v("tooltip-rich-max-width")}, 100% - 2 * #{v("tooltip-viewport-margin")});
+    }
   }
 }

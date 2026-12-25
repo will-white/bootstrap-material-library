@@ -110,6 +110,11 @@ $tokens: (
   --_content: #{v("tabs-label-color")};
 
   position: relative;
+  // The bar scrolls (M3's scrollable tabs): a tab keeps its label's width
+  // rather than shrinking under it, so on a phone a sixth tab scrolls into
+  // view instead of every label overprinting its neighbours. --fixed tabs
+  // share the bar's width instead.
+  flex-shrink: 0;
   @include m.control-height(v("tabs-height"));
   padding-inline: #{t.role("space-4")};
   display: inline-flex;
