@@ -31,6 +31,13 @@
 //     <span class="m3-chip__label">Input</span>
 //     <button class="m3-chip__remove" type="button" aria-label="Remove"></button>
 //   </label>
+//
+// A chip is one line (M3: Android's Chip "does not support multi-line
+// text", Material Web ellipsizes its label; Carbon's tag truncates) and
+// never wider than the box it sits in: a label that does not fit is cut at
+// the chip's edge. Wrap it in .m3-chip__text to end it in an ellipsis:
+//   <button class="m3-chip m3-chip--assist"><span class="m3-chip__text">Add to calendar</span></button>
+//   <span class="m3-chip__label"><span class="m3-chip__text">Filter</span></span>
 // ============================================================================
 
 @use "../config" as c;
@@ -73,6 +80,9 @@ $tokens: (
   align-items: center;
   gap: #{t.role("space-2")};
   @include m.control-height(v("chip-height"));
+  max-inline-size: 100%;
+  white-space: nowrap;
+  overflow-x: clip;
   border-radius: #{v("chip-shape")};
   // A theme may draw chips as filled tags (Carbon): no outline, a fill and
   // a smaller label. These are theme choices, not tokens.
@@ -168,8 +178,11 @@ $tokens: (
     flex: 1;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center; // an overflowing bare label keeps its start
     gap: #{t.role("space-2")};
+    min-inline-size: #{t.role("space-none")};
+    overflow-x: clip;
+    white-space: nowrap;
     padding-inline: #{v("chip-padding-inline")};
     border-radius: inherit;
     block-size: 100%;
@@ -300,6 +313,10 @@ $tokens: (
 
   .#{$p}-chip__avatar {
     @include avatar;
+  }
+
+  .#{$p}-chip__text {
+    @include m.truncate;
   }
 
   .#{$p}-chip--assist {

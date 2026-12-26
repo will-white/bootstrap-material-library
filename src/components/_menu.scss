@@ -83,8 +83,10 @@ $tokens: (
   // matters: a <ul> menu would otherwise keep the list reboot's indent, which
   // is a longhand and outranks the shared `padding: 0` ownership shorthand.
   padding: #{t.role("space-2")} #{t.role("space-none")};
-  min-inline-size: #{v("menu-min-width")};
-  max-inline-size: #{v("menu-max-width")};
+  // Never wider than the screen, however large the text: at 200% the
+  // minimum and maximum widths alone are wider than a phone.
+  min-inline-size: min(#{v("menu-min-width")}, 100vw);
+  max-inline-size: min(#{v("menu-max-width")}, 100vw);
   @include m.elevation(2, "menu");
 
   // Dividers between items: spacing only; the divider component owns the
@@ -99,6 +101,9 @@ $tokens: (
 @mixin static-variant {
   display: block;
   position: static;
+  // In the flow it fits the box it sits in, as anything in the flow does.
+  min-inline-size: min(#{v("menu-min-width")}, 100%);
+  max-inline-size: min(#{v("menu-max-width")}, 100%);
 }
 
 // One menu item (<button> or <a>), full-width, state-layered.
@@ -113,6 +118,8 @@ $tokens: (
   inline-size: 100%;
   @include m.control-min-height(v("menu-item-height"));
   padding-inline: #{v("menu-item-padding-inline")};
+  // A label longer than the menu wraps (an unbroken one too: the reset's
+  // overflow-wrap) and the item grows from its minimum height with it.
   border: none;
   text-align: start;
   text-decoration: none;
@@ -192,14 +199,17 @@ $tokens: (
 }
 
 // M3's trailing supporting text on a menu item: a keyboard shortcut, a
-// count, a unit. It is pushed to the trailing edge and never wraps.
+// count, a unit. It is pushed to the trailing edge and keeps one line until
+// it would take more than half the item (a long shortcut at 200% text on a
+// phone), where it wraps rather than squeezing the label out.
 @mixin shortcut {
   @include m.own-box;
   display: block;
+  flex: none;
+  max-inline-size: 50%;
   margin-inline-start: auto;
   padding-inline-start: #{t.role("space-4")};
   color: #{v("menu-shortcut-color")};
-  white-space: nowrap;
   @include m.typescale("label-large");
 }
 

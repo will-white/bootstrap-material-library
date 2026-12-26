@@ -38,6 +38,14 @@
 // The active destination is marked with aria-current="page" (preferred) or
 // the .active interop class; both render identically.
 //
+// A label wider than the rail is cut at the item's edge; wrap it in
+// .m3-rail__label to end it in an ellipsis instead, one line as M3 sets it
+// (Android's NavigationRailView shares NavigationBarView's labelMaxLines 1):
+//   <a class="m3-rail__item" href="/browse">
+//     <span class="m3-rail__icon">...</span>
+//     <span class="m3-rail__label">Browse</span>
+//   </a>
+//
 // HEADER (M3's optional leading slot: a menu button, a FAB, or both):
 //   <aside class="m3-rail" aria-label="Primary">
 //     <div class="m3-rail__header">
@@ -133,11 +141,14 @@ $tokens: (
   text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center; // an overflowing bare label keeps its start
   justify-content: center;
   gap: #{t.role("space-1")};
   inline-size: 100%;
   min-block-size: #{v("rail-item-height")};
+  // A label wider than the rail stays on its line, inside the rail.
+  overflow-x: clip;
+  white-space: nowrap;
   color: #{v("rail-label-color")};
   text-decoration: none;
   cursor: pointer;
@@ -354,6 +365,10 @@ $tokens: (
 
   .#{$p}-rail__icon {
     @include icon;
+  }
+
+  .#{$p}-rail__label {
+    @include m.truncate;
   }
 
   .#{$p}-rail__header {

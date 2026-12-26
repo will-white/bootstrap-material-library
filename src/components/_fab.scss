@@ -192,15 +192,16 @@ $tokens: (
 
 @mixin extended {
   width: auto;
+  max-inline-size: 100%;
   padding-inline: #{v("fab-padding-inline")};
   gap: #{v("fab-icon-gap")};
 
+  // One line (M3: the extended FAB's android:maxLines 1), ending in an
+  // ellipsis where the FAB would otherwise run out of its box.
   .#{c.$prefix}-fab__label {
-    @include m.own-box;
-    display: inline;
+    @include m.truncate;
     @include m.typescale("label-large");
     color: inherit;
-    white-space: nowrap;
   }
 }
 

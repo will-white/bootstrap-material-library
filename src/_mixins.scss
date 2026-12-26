@@ -805,7 +805,14 @@ $-own-pseudo-selectors: ();
   text-emphasis: none;
   white-space: normal;
   hyphens: manual;
-  overflow-wrap: break-word; // the library's own reset value, not the host's
+  // The library's own reset value, not the host's. `anywhere`, not
+  // `break-word`: both break an unbroken word (a URL, an e-mail address, a
+  // German compound) only where it cannot fit its line, but only `anywhere`
+  // lets the box holding it shrink to fit (it counts toward min-content), so
+  // bare text in a flex row -- a list row, a drawer item, a menu item, a
+  // button -- wraps inside its component instead of pushing it out of the
+  // page.
+  overflow-wrap: anywhere;
   word-break: normal;
   list-style: none;
   quotes: auto;
@@ -971,6 +978,21 @@ $-own-pseudo-selectors: ();
     width: max(100%, #{t.role("target-size")});
     height: max(100%, #{t.role("target-size")});
   }
+}
+
+// One line of text ending in an ellipsis where it does not fit: a part
+// whose design is a single line (a segment's, a destination's or a chip's
+// label, a field's floating label). It shrinks with its flex or grid parent
+// (min-inline-size), never past the parent (max-inline-size). Text that may
+// wrap is never truncated: the component grows instead.
+@mixin truncate {
+  @include own-box;
+  display: block;
+  min-inline-size: #{t.role("space-none")};
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 // Invisible-but-real input covering its wrapping label (segmented buttons,

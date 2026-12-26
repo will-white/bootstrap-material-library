@@ -488,6 +488,8 @@ $-themes: (
     // the bar's own buttons; a split toggle's (0,3,0) width still wins).
     .#{c.$prefix}-toolbar--dense :where(.btn) {
       @include button.no-min-inline-size;
+      // One row that clips what does not fit: a label keeps its line.
+      white-space: nowrap;
     }
   }
 

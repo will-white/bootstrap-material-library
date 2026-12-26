@@ -56,10 +56,14 @@ $tokens: (
 @mixin container {
   @include m.own-box;
   display: flex;
+  // When the message cannot keep a few words' width beside the action and
+  // the close button (a long action, large text on a phone), they move to a
+  // line of their own below it, as M3 sets a long action.
+  flex-wrap: wrap;
   align-items: center;
   gap: #{t.role("space-2")};
   @include m.control-min-height(v("snackbar-min-height"));
-  max-inline-size: #{v("snackbar-max-width")};
+  max-inline-size: min(#{v("snackbar-max-width")}, 100%);
   padding-inline: #{t.role("space-4")};
   background-color: #{v("snackbar-container-color")};
   #{t.prop("container-color")}: #{v("snackbar-container-color")};
@@ -78,6 +82,8 @@ $tokens: (
   @include m.typescale("body-medium");
   color: #{v("snackbar-content-color")};
   flex: 1;
+  // A few words: six times the label space, which scales with the text.
+  min-inline-size: min(100%, #{t.role("space-4")} * 6);
   padding-block: #{t.role("space-3")};
 }
 
@@ -92,6 +98,7 @@ $tokens: (
   --_content: #{v("snackbar-action-color")};
 
   flex-shrink: 0;
+  margin-inline-start: auto;
   border: none;
   @include m.control-height(v("snackbar-action-height"));
   padding-inline: #{t.role("space-2")};

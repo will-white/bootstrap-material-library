@@ -216,6 +216,9 @@ $tokens: (
   // display-large is wider than its field-width grows the box rather than
   // clipping the time.
   min-inline-size: min-content;
+  // The width it asks for, stated: the input sizes to its digits, so it no
+  // longer asks for the field's width itself.
+  inline-size: #{v("time-picker-field-width")};
   max-inline-size: #{v("time-picker-field-width")};
   cursor: text;
 }
@@ -234,8 +237,13 @@ $tokens: (
 
   display: block;
   inline-size: 100%;
-  // Two digits, in the box's own type: what a narrowed field keeps.
+  // Two digits, in the box's own type: what a narrowed field keeps. Where
+  // an input can size to its value, the field never narrows below the
+  // digits themselves either, so WCAG's text-spacing override (0.12em
+  // between letters) still shows both.
   min-inline-size: 2ch;
+  field-sizing: content;
+
   block-size: #{v("time-picker-field-height")};
   padding: #{t.role("space-none")};
   border: none;
@@ -311,7 +319,10 @@ $tokens: (
   align-items: center;
   justify-content: center;
   flex: none;
-  inline-size: #{t.role("space-5")};
+  // A minimum width: the colon's box widens with a user's letter spacing
+  // rather than running into the digits. Its height stays the field's, so
+  // the colon stays centred on the digits whatever its line height.
+  min-inline-size: #{t.role("space-5")};
   block-size: #{v("time-picker-field-height")};
   color: #{v("time-picker-separator-color")};
   user-select: none;
@@ -328,7 +339,9 @@ $tokens: (
   display: flex;
   flex-direction: column;
   flex: none;
-  inline-size: #{v("time-picker-period-width")};
+  // M3's 52dp at least; wider where AM and PM are longer words (German
+  // "vorm." / "nachm.").
+  min-inline-size: #{v("time-picker-period-width")};
   block-size: #{v("time-picker-field-height")};
   margin-inline-start: #{t.role("space-3")};
   border: #{v("time-picker-period-outline-width")} solid
@@ -392,6 +405,7 @@ $tokens: (
     flex: 1 1 auto;
     align-self: stretch;
     border-radius: inherit;
+    padding-inline: #{t.role("space-2")};
     text-align: center;
     white-space: nowrap;
     pointer-events: none;

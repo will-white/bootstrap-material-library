@@ -25,6 +25,13 @@
 //     </label>
 //   </fieldset>
 //
+// A group never grows wider than the box it sits in: its segments shrink and
+// a label that no longer fits is cut at the segment's edge, never drawn over
+// its neighbour. Wrap the text in .m3-segmented__text to end it in an
+// ellipsis instead (M3, Apple and Carbon truncate a segment's label rather
+// than wrap it); the accessible name keeps the whole label:
+//   <span class="m3-segmented__label"><span class="m3-segmented__text">Week</span></span>
+//
 // The hidden input covers its whole segment, so :hover/:focus/:active land on
 // the input and drive the visible label span through sibling selectors. The
 // container keeps overflow visible so focus rings are never clipped; the
@@ -72,6 +79,7 @@ $tokens: (
   @include m.own-box;
   display: inline-flex;
   vertical-align: middle;
+  max-inline-size: 100%;
   margin: #{t.role("space-none")};
   padding: #{t.role("space-none")};
   border: #{v("segmented-outline-width")} solid
@@ -95,6 +103,9 @@ $tokens: (
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  // Shrinks below its label's width rather than pushing the group out of
+  // its box; the label is cut (or ellipsized, with __text) instead.
+  min-inline-size: #{t.role("space-none")};
   @include m.control-height(v("segmented-height"));
   cursor: pointer;
   user-select: none;
@@ -149,10 +160,12 @@ $tokens: (
 
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center; // an overflowing bare label keeps its start
     gap: #{t.role("space-2")};
     flex: 1 1 auto;
     align-self: stretch;
+    min-inline-size: #{t.role("space-none")};
+    overflow-x: clip;
     padding-inline: #{v("segmented-padding-inline")};
     pointer-events: none;
     color: var(--_content);
@@ -175,6 +188,11 @@ $tokens: (
 
   #{$input}:checked + #{$label}::before {
     display: inline-block;
+  }
+
+  // The label's text, one line, ending in an ellipsis when it does not fit.
+  .#{c.$prefix}-segmented__text {
+    @include m.truncate;
   }
 
   #{$input}:checked + #{$label} {
@@ -235,7 +253,9 @@ $-segments: 8;
   .#{$p}-segmented {
     display: inline-grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    // Equal columns that may shrink below their labels (which then
+    // truncate), so the track never runs out of its box.
+    grid-auto-columns: minmax(#{t.role("space-none")}, 1fr);
     padding: #{t.role("stroke-thick")};
     background-color: #{t.role("color-surface-high")};
   }
