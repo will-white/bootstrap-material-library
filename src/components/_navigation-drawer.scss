@@ -11,19 +11,21 @@
 //   --m3-drawer-active-color            on-secondary-container
 //   --m3-drawer-shape                   corner-large (modal trailing corners)
 //
-// Markup (standard, in the page flow):
-//   <aside class="m3-drawer">
-//     <h2 class="m3-drawer__headline">Mail</h2>
-//     <a class="m3-drawer__item active" href="#inbox">
+// Markup (standard, in the page flow: a navigation landmark, so a <nav>,
+// not a complementary <aside>):
+//   <nav class="m3-drawer" aria-labelledby="mail-nav">
+//     <h2 class="m3-drawer__headline" id="mail-nav">Mail</h2>
+//     <a class="m3-drawer__item" href="#inbox" aria-current="page">
 //       Inbox <span class="m3-drawer__badge">24</span>
 //     </a>
 //     <a class="m3-drawer__item" href="#sent">Sent</a>
-//   </aside>
+//   </nav>
 //
 // Markup (modal, opened with dialog.showModal() from the consumer's code):
-//   <dialog class="m3-drawer--modal"> ...same content... </dialog>
+//   <dialog class="m3-drawer--modal" aria-label="Mail"> ...same content... </dialog>
 //
-// Active item: .active or [aria-current="page"].
+// Active item: [aria-current="page"] (announced) or .active (the interop
+// class: it paints the same, but a screen reader hears nothing).
 // ============================================================================
 
 @use "../config" as c;

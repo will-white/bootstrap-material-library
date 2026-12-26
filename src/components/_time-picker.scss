@@ -99,7 +99,7 @@
 //
 // Modal: inside .m3-dialog the dialog owns container, shape, elevation and
 // padding, so --modal strips those from the picker:
-//   <dialog class="m3-dialog">
+//   <dialog class="m3-dialog" aria-label="Select time">
 //     <div class="m3-time-picker m3-time-picker--modal" ...>...</div>
 //   </dialog>
 // ============================================================================

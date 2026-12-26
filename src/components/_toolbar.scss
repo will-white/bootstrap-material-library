@@ -62,11 +62,16 @@
 //     <button class="m3-btn m3-btn--text">Share</button>
 //     <button class="m3-fab m3-fab--small" aria-label="Add"><svg ...></svg></button>
 //   </div>
-//   <div class="m3-toolbar m3-toolbar--docked m3-toolbar--vibrant" role="toolbar">
+//   <div class="m3-toolbar m3-toolbar--docked m3-toolbar--vibrant" role="toolbar"
+//        aria-label="Actions">
 //     ...
 //   </div>
 //   <div class="m3-toolbar m3-toolbar--vertical" role="toolbar"
-//        aria-orientation="vertical">...</div>
+//        aria-orientation="vertical" aria-label="Tools">...</div>
+//
+// role="toolbar" asks for APG's keyboard -- one tab stop, arrow keys between
+// the controls -- which is your script's; without it, role="group" says the
+// same with every control its own tab stop.
 //
 // Markup (dense editor bar):
 //   <div class="m3-toolbar m3-toolbar--dense" role="toolbar" aria-label="Format">

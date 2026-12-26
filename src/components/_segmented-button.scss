@@ -13,8 +13,9 @@
 //   --m3-segmented-selected-label-stroke     none     track anatomy: the
 //                                            selected label's added stroke
 //
-// Markup (real inputs, zero JS; radios = single select, checkboxes = multi):
-//   <fieldset class="m3-segmented">
+// Markup (real inputs, zero JS; radios = single select, checkboxes = multi;
+// the group is named, with aria-label or a <legend>):
+//   <fieldset class="m3-segmented" aria-label="View">
 //     <label class="m3-segmented__segment">
 //       <input class="m3-segmented__input" type="radio" name="view" checked>
 //       <span class="m3-segmented__label">Day</span>

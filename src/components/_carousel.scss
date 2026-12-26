@@ -91,6 +91,9 @@ $tokens: (
   scroll-snap-type: x mandatory;
   scroll-padding-inline: #{t.role("space-4")};
   overscroll-behavior-x: contain;
+  // The track is a tab stop (tabindex="0", the markup contract above): the
+  // keyboard scrolls it, so focus must show on it like on any control.
+  @include m.focus-ring;
 
   // A horizontal scroller with no scrollbar is inert to a mouse: a vertical
   // wheel does not scroll it, and with the bar gone nothing says it scrolls

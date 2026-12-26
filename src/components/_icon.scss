@@ -32,7 +32,7 @@
 // axis in right-to-left text, as Material's bidirectionality guidance
 // asks. The modifier works on an inline <svg> too. Symbols that depict
 // something real (a clock, a checkmark, media play) stay as drawn.
-//   <span class="m3-icon m3-icon--mirror">arrow_back</span>
+//   <span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_back</span>
 // The date picker's previous/next arrows are mirrored by the component.
 // ============================================================================
 

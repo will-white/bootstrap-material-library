@@ -28,10 +28,11 @@
 //   --m3-slider-ticks                 10     tick INTERVALS drawn by
 //                                     .m3-slider--ticks (see below)
 //
-// Markup:
-//   <input type="range" class="m3-slider" min="0" max="100" value="40">
+// Markup (named by a <label> or aria-label):
+//   <input type="range" class="m3-slider" min="0" max="100" value="40"
+//          aria-label="Volume">
 //   <input type="range" class="m3-slider m3-slider--ticks"
-//          min="0" max="100" step="10" value="70">
+//          min="0" max="100" step="10" value="70" aria-label="Brightness">
 //
 // Tick marks are purely visual: .m3-slider--ticks tiles one dot per
 // interval across the track, so --m3-slider-ticks must equal

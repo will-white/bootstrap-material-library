@@ -17,13 +17,13 @@ const { spawn } = require('child_process');
 
 const SUITES = [
   'static', 'docs', 'contrast', 'feedback', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence',
-  'motion', 'a11y', 'anatomy', 'overflow', 'mobile', 'text', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual',
+  'motion', 'a11y', 'aria', 'anatomy', 'overflow', 'mobile', 'text', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual',
 ];
 const ALONE = new Set(['checklist', 'package', 'motion']);
 // The longest suites start first (measured, most CPU first), so the run
 // does not end on one of them running alone; the rest follow in SUITES
 // order.
-const FIRST = ['a11y', 'states', 'components', 'feedback', 'docs', 'browsers', 'print', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
+const FIRST = ['a11y', 'states', 'components', 'feedback', 'docs', 'browsers', 'print', 'aria', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
 const MARK = '\u0000failures:';
 
 // In a child: run one suite and report its failures on the last line.

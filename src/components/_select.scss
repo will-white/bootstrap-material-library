@@ -19,12 +19,12 @@
 // writing mode), so a :dir(rtl) rule measures it from the left instead and
 // it stays in the padding-inline-end it reserves, at the inline end.
 //
-// Markup:
-//   <select class="m3-select">
+// Markup (named by a <label> or aria-label):
+//   <select class="m3-select" aria-label="Letter">
 //     <option>Alpha</option>
 //     <option>Beta</option>
 //   </select>
-//   <select class="m3-select m3-select--filled">...</select>
+//   <select class="m3-select m3-select--filled" aria-label="Letter">...</select>
 //
 // Reused by the Bootstrap compat layer for .form-select.
 //

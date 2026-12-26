@@ -26,10 +26,12 @@
 //     <span class="m3-chip__label">Filter</span>
 //   </label>
 //
+//   An input chip's checkbox is named by its label span (aria-labelledby),
+//   or it takes in the remove button's name too; the button names its chip:
 //   <label class="m3-chip m3-chip--input">
-//     <input class="m3-chip__input" type="checkbox">
-//     <span class="m3-chip__label">Input</span>
-//     <button class="m3-chip__remove" type="button" aria-label="Remove"></button>
+//     <input class="m3-chip__input" type="checkbox" aria-labelledby="chip-1">
+//     <span class="m3-chip__label" id="chip-1">Input</span>
+//     <button class="m3-chip__remove" type="button" aria-label="Remove Input"></button>
 //   </label>
 //
 // A chip is one line (M3: Android's Chip "does not support multi-line

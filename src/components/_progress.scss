@@ -20,24 +20,27 @@
 //                                          track (linear); closes at value 0
 //   --m3-progress-circle-gap        6deg   the same gap on the circle
 //
-// Markup:
-//   <div class="m3-progress" role="progressbar" aria-valuenow="60"
-//        aria-valuemin="0" aria-valuemax="100" style="--m3-progress-value: 60">
-//     <div class="m3-progress__bar"></div>
-//   </div>
-//   <div class="m3-progress m3-progress--indeterminate">
-//     <div class="m3-progress__bar"></div>
-//   </div>
-//   <div class="m3-progress-circle" role="progressbar"
-//        style="--m3-progress-value: 60"></div>
-//   <div class="m3-spinner" role="status"></div>
-//   <div class="m3-progress m3-progress--wavy" role="progressbar"
+// Markup (every indicator is a named role="progressbar"; a determinate one
+// states the value it draws in aria-valuenow, an indeterminate one none):
+//   <div class="m3-progress" role="progressbar" aria-label="Upload"
 //        aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"
 //        style="--m3-progress-value: 60">
 //     <div class="m3-progress__bar"></div>
 //   </div>
+//   <div class="m3-progress m3-progress--indeterminate" role="progressbar"
+//        aria-label="Loading">
+//     <div class="m3-progress__bar"></div>
+//   </div>
+//   <div class="m3-progress-circle" role="progressbar" aria-label="Sync"
+//        aria-valuenow="60" style="--m3-progress-value: 60"></div>
+//   <div class="m3-spinner" role="progressbar" aria-label="Loading"></div>
+//   <div class="m3-progress m3-progress--wavy" role="progressbar"
+//        aria-label="Upload" aria-valuenow="60" aria-valuemin="0"
+//        aria-valuemax="100" style="--m3-progress-value: 60">
+//     <div class="m3-progress__bar"></div>
+//   </div>
 //   <div class="m3-progress-circle m3-progress-circle--wavy" role="progressbar"
-//        style="--m3-progress-value: 60"></div>
+//        aria-label="Sync" aria-valuenow="60" style="--m3-progress-value: 60"></div>
 //
 // Wavy variants (M3 Expressive): --wavy on the linear track masks the bar to
 // a wave of circular arcs (amplitude and wavelength tokens; the stroke keeps

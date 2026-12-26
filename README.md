@@ -91,12 +91,13 @@ needs JavaScript:
 <main style="display: grid; gap: 16px; max-width: 28rem; padding: 24px">
   <h1 class="m3-headline-medium">Account</h1>
   <label class="m3-field m3-field--outlined">
-    <input class="m3-field__input" placeholder=" ">
-    <span class="m3-field__label">Display name</span>
-    <span class="m3-field__supporting">Shown on your profile</span>
+    <input class="m3-field__input" placeholder=" "
+           aria-labelledby="name-label" aria-describedby="name-help">
+    <span class="m3-field__label" id="name-label">Display name</span>
+    <span class="m3-field__supporting" id="name-help">Shown on your profile</span>
   </label>
   <label class="m3-body-medium" style="display: flex; gap: 12px; align-items: center">
-    <input class="m3-switch" type="checkbox" checked> Email me updates
+    <input class="m3-switch" type="checkbox" role="switch" checked> Email me updates
   </label>
   <div style="display: flex; gap: 8px">
     <button class="m3-btn m3-btn--filled" type="button">Save</button>
@@ -352,13 +353,13 @@ The size ramp and the shape morphs are under
 | Classes | `.m3-button-group` + `--connected`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; members are `.m3-btn`, `.m3-icon-btn`, or `.m3-btn-check` inputs before `label`s |
 | Tokens | `--m3-button-group-*` (`src/components/_button-group.scss`) |
 | Bootstrap | `.btn-group` renders as a connected group (the checked member takes the primary colour), `.btn-group-vertical` stacks, `.btn-check` |
-| Yours | nothing: a selected member is `aria-pressed`, `.active` or a checked `.m3-btn-check` |
+| Yours | a name for the group (`aria-label`, or a `<legend>`); a selected member is `aria-pressed`, `.active` or a checked `.m3-btn-check` |
 
 In a connected group an icon button's 48dp hit area keeps its block-axis
 overhang but stops at the seam.
 
 ```html
-<fieldset class="m3-button-group m3-button-group--connected">
+<fieldset class="m3-button-group m3-button-group--connected" aria-label="Alignment">
   <input class="m3-btn-check" type="radio" name="align" id="align-left" checked>
   <label class="m3-btn m3-btn--outlined" for="align-left">Left</label>
   <input class="m3-btn-check" type="radio" name="align" id="align-center">
@@ -423,19 +424,19 @@ option's label shows (the first while none is checked).
 | Classes | `.m3-fab-menu` with `__fab` (on a `.m3-fab`), `__items` (a `[popover]`), `__item`, `__label` |
 | Tokens | `--m3-fab-menu-*` (`src/components/_fab-menu.scss`) |
 | Bootstrap | none |
-| Yours | nothing: the FAB is the `popovertarget` of the items and flips to its open look through `:has()`; anchored above the FAB where anchor positioning exists |
+| Yours | nothing: the FAB is the `popovertarget` of the items (the popover gives it `aria-expanded`) and flips to its open look through `:has()`; anchored above the FAB where anchor positioning exists. The items are plain buttons, not `role="menu"`: a menu role promises arrow-key focus management that needs script |
 
 ```html
 <div class="m3-fab-menu">
   <button class="m3-fab m3-fab-menu__fab" type="button" popovertarget="new-menu" aria-label="New">
     <span class="m3-icon" aria-hidden="true">add</span>
   </button>
-  <div class="m3-fab-menu__items" id="new-menu" popover role="menu">
-    <button class="m3-fab-menu__item" type="button" role="menuitem">
+  <div class="m3-fab-menu__items" id="new-menu" popover>
+    <button class="m3-fab-menu__item" type="button">
       <span class="m3-icon" aria-hidden="true">mail</span>
       <span class="m3-fab-menu__label">Message</span>
     </button>
-    <button class="m3-fab-menu__item" type="button" role="menuitem">
+    <button class="m3-fab-menu__item" type="button">
       <span class="m3-fab-menu__label">Upload</span>
     </button>
   </div>
@@ -449,10 +450,10 @@ option's label shows (the first while none is checked).
 | Classes | `.m3-segmented` with `__segment`, `__input`, `__label`; `__text` (optional: the label's text, ellipsized) |
 | Tokens | `--m3-segmented-*` (`src/components/_segmented-button.scss`) |
 | Bootstrap | none |
-| Yours | nothing: radios make a single choice, checkboxes a multiple one; the selected segment shows the check |
+| Yours | a name for the group (`aria-label`, or a `<legend>`): radios make a single choice, checkboxes a multiple one; the selected segment shows the check |
 
 ```html
-<fieldset class="m3-segmented">
+<fieldset class="m3-segmented" aria-label="View">
   <label class="m3-segmented__segment">
     <input class="m3-segmented__input" type="radio" name="view" checked>
     <span class="m3-segmented__label">Day</span>
@@ -481,14 +482,14 @@ the whole label.
 | Classes | `.m3-badge` + `--dot`; `.m3-badge-anchor` (a wrapper you put around what the badge marks) |
 | Tokens | `--m3-badge-*` (`src/components/_badge.scss`) |
 | Bootstrap | `.badge`; `.text-bg-*` re-points the badge tokens |
-| Yours | the count |
+| Yours | the count, in the marked control's name too (`aria-label="Inbox, 3 new"`): the badge itself is `aria-hidden`, or a screen reader reads a bare "3" after the control |
 
 ```html
 <span class="m3-badge-anchor">
   <button class="m3-icon-btn" type="button" aria-label="Inbox, 3 new">
     <span class="m3-icon" aria-hidden="true">inbox</span>
   </button>
-  <span class="m3-badge">3</span>
+  <span class="m3-badge" aria-hidden="true">3</span>
 </span>
 ```
 
@@ -499,11 +500,14 @@ the whole label.
 | Classes | `.m3-progress` with `__bar`, + `--indeterminate` / `--wavy`; `.m3-progress-circle` + `--wavy`; `.m3-spinner` |
 | Tokens | `--m3-progress-*`, the value as `--m3-progress-value` (0 to 100) (`src/components/_progress.scss`) |
 | Bootstrap | `.progress` / `.progress-bar` keep Bootstrap's 1rem bar and its centred label (`--m3-progress-bootstrap-*`); `.progress-stacked`; `.spinner-border` / `.spinner-grow` |
-| Yours | the value, on `--m3-progress-value` (and `aria-valuenow`) |
+| Yours | an accessible name, and the value on both `--m3-progress-value` and `aria-valuenow` (an indeterminate bar states none) |
 
 ```html
 <div class="m3-progress" role="progressbar" aria-label="Upload" aria-valuenow="60"
      style="--m3-progress-value: 60">
+  <div class="m3-progress__bar"></div>
+</div>
+<div class="m3-progress m3-progress--indeterminate" role="progressbar" aria-label="Loading">
   <div class="m3-progress__bar"></div>
 </div>
 <div class="m3-progress-circle m3-progress-circle--wavy" role="progressbar"
@@ -533,7 +537,7 @@ with `clip-path`; under reduced motion it stands still.
 | Classes | `.m3-snackbar` + `--fixed`; `__text`, `__action`, `__close`, `__slot` (your own content) |
 | Tokens | `--m3-snackbar-*` (`src/components/_snackbar.scss`) |
 | Bootstrap | `.toast` renders on the inverse surface; `.text-bg-*` fills it |
-| Yours | showing and hiding it, and when |
+| Yours | showing and hiding it, and when; keep the `role="status"` element in the page and put the message into it, since a live region added along with its text is often not announced (`role="alert"` for one that needs attention) |
 
 ```html
 <div class="m3-snackbar" role="status">
@@ -550,12 +554,12 @@ with `clip-path`; under reduced motion it stands still.
 | Classes | `.m3-tooltip` + `--rich` (with `__title`) / `--floating`; `.m3-tooltip-anchor` (a wrapper around the trigger) |
 | Tokens | `--m3-tooltip-*`, including `--m3-tooltip-show-delay` (`src/components/_tooltip.scss`) |
 | Bootstrap | `.tooltip`, `.popover` (as a rich tooltip; arrows are dropped, M3 has none) |
-| Yours | nothing for the anchor pattern: it shows on hover after the delay and at once on keyboard focus |
+| Yours | `aria-describedby` on the trigger, naming the tooltip (APG Tooltip); it shows on hover after the delay and at once on keyboard focus |
 
 ```html
 <span class="m3-tooltip-anchor">
-  <button class="m3-btn m3-btn--text" type="button">Save</button>
-  <span class="m3-tooltip" role="tooltip">Saves the draft</span>
+  <button class="m3-btn m3-btn--text" type="button" aria-describedby="save-tip">Save</button>
+  <span class="m3-tooltip" role="tooltip" id="save-tip">Saves the draft</span>
 </span>
 ```
 
@@ -598,12 +602,12 @@ them.
 | Classes | `.m3-carousel` + `--multi-browse` / `--hero` / `--uncontained`; `__item`; `__indicators` with `__indicator`s |
 | Tokens | `--m3-carousel-*` (`src/components/_carousel.scss`) |
 | Bootstrap | `.carousel` (its own markup, driven by Bootstrap's JS) |
-| Yours | `tabindex="0"` on the track; autoplay, if you want it |
+| Yours | `tabindex="0"` on the track; its name (APG Carousel: a `region` with `aria-roledescription="carousel"`, each item a `group` "slide"); autoplay, if you want it, with a pause button |
 
 ```html
-<div class="m3-carousel" tabindex="0" role="group" aria-label="Photos">
-  <div class="m3-carousel__item"><img src="a.jpg" alt="Harbour at dusk"></div>
-  <div class="m3-carousel__item"><img src="b.jpg" alt="Market stalls"></div>
+<div class="m3-carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photos">
+  <div class="m3-carousel__item" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="a.jpg" alt="Harbour at dusk"></div>
+  <div class="m3-carousel__item" role="group" aria-roledescription="slide" aria-label="2 of 2"><img src="b.jpg" alt="Market stalls"></div>
 </div>
 ```
 
@@ -646,12 +650,12 @@ settles into, which is what actually distinguishes them.
 | Classes | `.m3-dialog` (on `<dialog>`) + `--fullscreen` / `--static` (an in-flow surface, for documentation pages); `__icon` (hero icon), `__title`, `__content`, `__actions` |
 | Tokens | `--m3-dialog-*` (`src/components/_dialog.scss`) |
 | Bootstrap | `.modal` and its parts (opened by Bootstrap's JS; `.show` / `.fade` honoured) |
-| Yours | `showModal()` and `close()` |
+| Yours | `showModal()` and `close()`; `aria-labelledby` naming the title (APG Dialog) |
 
 ```html
-<dialog class="m3-dialog" id="discard">
+<dialog class="m3-dialog" id="discard" aria-labelledby="discard-title">
   <span class="m3-dialog__icon"><span class="m3-icon" aria-hidden="true">delete</span></span>
-  <h2 class="m3-dialog__title">Discard draft?</h2>
+  <h2 class="m3-dialog__title" id="discard-title">Discard draft?</h2>
   <div class="m3-dialog__content">The message will be deleted.</div>
   <div class="m3-dialog__actions">
     <button class="m3-btn m3-btn--text" type="button">Cancel</button>
@@ -684,7 +688,7 @@ headline stays start-aligned.
 | Classes | `.m3-list` + `--dividers` / `--inset`; `__subheader`; `.m3-list-item` + `--two-line` / `--three-line` / `--interactive`; `__leading` (+ `--avatar` / `--image` / `--video`), `__body` with `__overline` / `__headline` / `__supporting`, `__trailing` (+ `--meta`), `__slot` (your content) |
 | Tokens | `--m3-list-*`, `--m3-list-item-*` (`src/components/_list.scss`) |
 | Bootstrap | `.list-group`, `-numbered`, `-horizontal(-*)`; `.active` is the selected state |
-| Yours | nothing; trailing controls (a checkbox, a switch) are the other components, selected separately in a `$components` build |
+| Yours | nothing; trailing controls (a checkbox, a switch) are the other components, selected separately in a `$components` build. `--interactive` goes on an `<a>` or `<button>` item (in a `<div class="m3-list">`, since a `<ul>` holds only `<li>`s), never on a row nothing can focus |
 
 ```html
 <ul class="m3-list m3-list--dividers">
@@ -707,13 +711,13 @@ headline stays start-aligned.
 | Classes | `.m3-sheet--bottom` and `.m3-sheet--side` (modal, on `<dialog>`), `.m3-sheet--side-standard` (in flow, on `<aside>`); `__handle`, `__slot` (your content) |
 | Tokens | `--m3-sheet-*` (`src/components/_sheet.scss`) |
 | Bootstrap | `.offcanvas` and the responsive `.offcanvas-sm` ... `-xxl` |
-| Yours | `showModal()` and `close()` for the modal sheets |
+| Yours | `showModal()` and `close()` for the modal sheets; `aria-labelledby` naming the title |
 
 ```html
-<dialog class="m3-sheet--bottom">
+<dialog class="m3-sheet--bottom" aria-labelledby="share-title">
   <div class="m3-sheet__handle"></div>
   <div class="m3-sheet__slot">
-    <h2 class="m3-title-large">Share</h2>
+    <h2 class="m3-title-large" id="share-title">Share</h2>
     <p class="m3-body-medium">Choose who can see this.</p>
   </div>
 </dialog>
@@ -756,7 +760,7 @@ the same `.m3-rail__label`.
 | Classes | `.m3-rail` + `--expanded` / `--modal` (on `<dialog>`) / `--fixed`; `__header`, `__item`, `__icon`, `__label` (optional: the label, ellipsized, as the navigation bar's) |
 | Tokens | `--m3-rail-*`, among them `--m3-rail-expanded-width` and `--m3-rail-expanded-item-height` (`src/components/_navigation-rail.scss`) |
 | Bootstrap | none |
-| Yours | `aria-current` on the active destination; `showModal()` for the modal rail |
+| Yours | `aria-current` on the active destination; `showModal()` for the modal rail. The rail is a `<nav>` (a modal one holds a `<nav>`), not an `<aside>`: an `<aside>` is a complementary landmark, and a screen reader's list of navigation regions would not find it |
 
 M3 Expressive's rail has three forms and an optional header, and the markup
 is the same for all of them — only the class on the container changes, so a
@@ -773,7 +777,7 @@ both, above the destinations with M3's `HeaderSpaceMinimum` (40px) between
 them.
 
 ```html
-<aside class="m3-rail m3-rail--expanded" aria-label="Primary">
+<nav class="m3-rail m3-rail--expanded" aria-label="Primary">
   <div class="m3-rail__header">
     <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
     <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button>
@@ -782,7 +786,7 @@ them.
     <span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox
   </a>
   <a class="m3-rail__item" href="/starred"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
-</aside>
+</nav>
 ```
 
 **Vertical rhythm.** M3 hangs the collapsed rail from the top: 44px of top
@@ -817,14 +821,14 @@ trailing corner, and it slides in over a scrim under
 | Classes | `.m3-drawer` + `--modal` (on `<dialog>`); `__headline`, `__item`, `__badge` |
 | Tokens | `--m3-drawer-*` (`src/components/_navigation-drawer.scss`) |
 | Bootstrap | none (a navbar's `.offcanvas` is a [sheet](#sheet)) |
-| Yours | `aria-current` (or `.active`) on the active destination; `showModal()` for the modal drawer |
+| Yours | `aria-current="page"` on the active destination (`.active` paints the same but is not announced); `showModal()` for the modal drawer. The drawer is a `<nav>`, as the rail |
 
 ```html
-<aside class="m3-drawer" aria-label="Mail">
-  <h2 class="m3-drawer__headline">Mail</h2>
+<nav class="m3-drawer" aria-labelledby="mail-nav">
+  <h2 class="m3-drawer__headline" id="mail-nav">Mail</h2>
   <a class="m3-drawer__item" href="#inbox" aria-current="page">Inbox <span class="m3-drawer__badge">24</span></a>
   <a class="m3-drawer__item" href="#sent">Sent</a>
-</aside>
+</nav>
 ```
 
 #### Adaptive layout
@@ -864,17 +868,23 @@ list-detail layout.
 | Classes | `.m3-tabs` + `--secondary` / `--fixed` (equal-width tabs); `__tab`; `__input` (a radio before each tab label) |
 | Tokens | `--m3-tabs-*` (`src/components/_tabs.scss`) |
 | Bootstrap | `.nav-tabs`, `.nav-pills`, `.nav-underline`, `.tab-content` |
-| Yours | switching the panes (or use the radio form and `:has()`) |
+| Yours | switching the panes and the APG keyboard (arrow keys between tabs, the selected tab the one tab stop), or use the radio form and `:has()`, which needs neither |
 
 ```html
-<div class="m3-tabs" role="tablist">
-  <button class="m3-tabs__tab" type="button" role="tab" aria-selected="true">Mail <span class="m3-badge">24</span></button>
-  <button class="m3-tabs__tab" type="button" role="tab">Chat</button>
+<div class="m3-tabs" role="tablist" aria-label="Messages">
+  <button class="m3-tabs__tab" type="button" role="tab" id="tab-mail" aria-selected="true"
+          aria-controls="panel-mail">Mail <span class="m3-badge">24</span></button>
+  <button class="m3-tabs__tab" type="button" role="tab" id="tab-chat" aria-selected="false"
+          aria-controls="panel-chat" tabindex="-1">Chat</button>
 </div>
+<div role="tabpanel" id="panel-mail" aria-labelledby="tab-mail" tabindex="0">…</div>
+<div role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden>…</div>
 ```
 
 The active tab is `aria-selected="true"`, `.active`, or the label after a
-checked `.m3-tabs__input`. A `.m3-badge` or `.m3-badge-anchor` inside a tab
+checked `.m3-tabs__input`; only `aria-selected` and the checked radio are
+announced, so `.active` alone draws a selection a screen reader does not
+hear. A `.m3-badge` or `.m3-badge-anchor` inside a tab
 sits in the tab's own row.
 
 #### Top app bar
@@ -922,7 +932,7 @@ animations.
 | Classes | `.m3-toolbar` + `--floating` / `--docked` / `--standard` / `--vibrant` / `--vertical` / `--fixed`; `--dense` (the editor bar) with `__group` (+ `--priority-low` / `--priority-medium`), `__dropdown`, `__choice` (+ `__option` / `__label`), `__select`, `__stepper` + `__stepper-input`, `__color` + `__swatch`, `__spacer`, `__more` |
 | Tokens | `--m3-toolbar-*`, `--m3-toolbar-dense-*` (`src/components/_toolbar.scss`) |
 | Bootstrap | `.btn-toolbar` stays a wrapping flex row; Bootstrap's groups, selects and buttons inside a dense bar compact through its tokens |
-| Yours | what the overflow menu lists |
+| Yours | what the overflow menu lists; a name (`aria-label`); and, for `role="toolbar"`, the APG keyboard: one tab stop, arrow keys between controls. Without that script every control is its own tab stop, which works, but `role="group"` then describes it better |
 
 ```html
 <div class="m3-toolbar m3-toolbar--floating" role="toolbar" aria-label="Format">
@@ -1038,7 +1048,7 @@ contents are yours to author.
 | Classes | `.m3-checkbox`, `.m3-radio`, `.m3-switch`, each on its native `<input>` |
 | Tokens | `--m3-checkbox-*`, `--m3-radio-*`, `--m3-switch-*` (`src/components/_checkbox.scss`, `_radio.scss`, `_switch.scss`), among them the state-layer colours `--m3-{radio,switch}-state-layer-color` and `--m3-{radio,switch}-selected-state-layer-color`, and `--m3-switch-pressed-handle-size` |
 | Bootstrap | `.form-check` / `.form-check-input` (checkbox and radio), `.form-switch` |
-| Yours | `indeterminate`, which only script can set |
+| Yours | `indeterminate`, which only script can set; `role="switch"` on a switch, which is announced as a checkbox without it |
 
 ```html
 <label><input type="checkbox" class="m3-checkbox" checked> Remember me</label>
@@ -1053,13 +1063,18 @@ contents are yours to author.
 | Classes | `.m3-chip` + `--assist` / `--suggestion` / `--filter` / `--input` / `--elevated`; `__avatar`, `__input` (the checkbox of a filter or input chip), `__label`, `__remove`, `__text` (optional: the label's text, ellipsized) |
 | Tokens | `--m3-chip-*` (`src/components/_chip.scss`) |
 | Bootstrap | none |
-| Yours | what the remove button does |
+| Yours | what the remove button does, and its name (`aria-label="Remove Ada"`; an input chip's checkbox is named by its label span through `aria-labelledby`, or it would take in the button's name) |
 
 ```html
 <button class="m3-chip m3-chip--assist" type="button">Add to calendar</button>
 <label class="m3-chip m3-chip--filter">
   <input class="m3-chip__input" type="checkbox" checked>
   <span class="m3-chip__label">Unread</span>
+</label>
+<label class="m3-chip m3-chip--input">
+  <input class="m3-chip__input" type="checkbox" aria-labelledby="chip-ada">
+  <span class="m3-chip__label" id="chip-ada">Ada</span>
+  <button class="m3-chip__remove" type="button" aria-label="Remove Ada"></button>
 </label>
 ```
 
@@ -1186,26 +1201,26 @@ indicator is horizontal-only.
 
 | | |
 |---|---|
-| Classes | `.m3-date-picker` + `--docked` / `--modal` (inside a `.m3-dialog`) / `--range`; `__header`, `__headline`, `__supporting`, `__input`, `__nav` with `__menu` and `__arrows`, `__grid` with `__weekday`s and `__day`s (+ `--today` / `--selected` / `--outside` / `--range` / `--range-start` / `--range-end`, or `[aria-selected]` and `:disabled`), `__years` with `__year`s (+ `--today`), `__actions` |
+| Classes | `.m3-date-picker` + `--docked` / `--modal` (inside a `.m3-dialog`) / `--range`; `__header`, `__headline`, `__supporting`, `__input`, `__nav` with `__menu` and `__arrows`, `__grid` with `__weekday`s and `__day`s (+ `--today` / `--selected` / `--outside` / `--range` / `--range-start` / `--range-end`, or `[aria-current="date"]`, `[aria-pressed]` (or `[aria-selected]` in a scripted grid) and `:disabled`), `__years` with `__year`s (+ `--today` or `[aria-current="date"]`; `[aria-pressed]` selects), `__actions` |
 | Tokens | `--m3-date-picker-*` (`src/components/_date-picker.scss`) |
 | Bootstrap | none |
-| Yours | the calendar's contents: month navigation, selection and which view is showing are your script's or a form's |
+| Yours | the calendar's contents: month navigation, selection and which view is showing are your script's or a form's. The month is a group of toggle buttons (`aria-pressed` on the selected day, `aria-current="date"` on today, each day's full date as its `aria-label`), not an ARIA grid, which promises arrow-key navigation only a script can keep |
 
 ```html
 <div class="m3-date-picker" role="group" aria-label="Choose date">
   <div class="m3-date-picker__nav">
-    <button class="m3-date-picker__menu" type="button" aria-haspopup="menu" aria-expanded="false">August 2026</button>
+    <button class="m3-date-picker__menu" type="button" aria-expanded="false">August 2026</button>
     <span class="m3-date-picker__arrows">
       <button class="m3-icon-btn" type="button" aria-label="Previous month"><span class="m3-icon" aria-hidden="true">chevron_left</span></button>
       <button class="m3-icon-btn" type="button" aria-label="Next month"><span class="m3-icon" aria-hidden="true">chevron_right</span></button>
     </span>
   </div>
-  <div class="m3-date-picker__grid" role="grid">
+  <div class="m3-date-picker__grid" role="group" aria-label="August 2026">
     <span class="m3-date-picker__weekday" aria-hidden="true">S</span>
     <!-- ...seven weekdays, then the days... -->
-    <button class="m3-date-picker__day m3-date-picker__day--outside" type="button" tabindex="-1">26</button>
-    <button class="m3-date-picker__day m3-date-picker__day--today" type="button" aria-current="date">17</button>
-    <button class="m3-date-picker__day" type="button" aria-selected="true">20</button>
+    <button class="m3-date-picker__day m3-date-picker__day--outside" type="button" tabindex="-1" aria-label="July 26">26</button>
+    <button class="m3-date-picker__day m3-date-picker__day--today" type="button" aria-current="date" aria-label="August 17">17</button>
+    <button class="m3-date-picker__day" type="button" aria-pressed="true" aria-label="August 20">20</button>
   </div>
   <div class="m3-date-picker__actions">
     <button class="m3-btn m3-btn--text" type="button">Cancel</button>
@@ -1263,7 +1278,7 @@ position on the face — the first is one o'clock — so nothing carries an angl
 in the HTML, and the hand follows the checked radio through `:has()`.
 
 ```html
-<div class="m3-time-picker__dial">
+<div class="m3-time-picker__dial" role="radiogroup" aria-label="Hour">
   <span class="m3-time-picker__dial-hand"></span>
   <label class="m3-time-picker__dial-number">
     <input type="radio" name="hour" value="1"><span>1</span>
@@ -1302,7 +1317,7 @@ section and in the partial's header.
 | Classes | `.m3-field` + `--filled` / `--outlined`, and `--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` (below); `__input`, `__label`, `__supporting`, `__counter`, `__leading`, `__trailing`, `__prefix`, `__suffix` |
 | Tokens | `--m3-field-*` (`src/components/_text-field.scss`) |
 | Bootstrap | `.form-control` (filled) and its sizes, `.form-floating` (the same markup shape: input, then label), `.input-group`; `.is-invalid` / `.was-validated` |
-| Yours | the counter's number; a long affix's width |
+| Yours | the counter's number; a long affix's width; `aria-labelledby` and `aria-describedby` on the input when the field carries supporting text, a counter or a button (a wrapping `<label>` names the input with all of its text) |
 
 Beyond the input, the label and the supporting text, M3's text field has a
 leading icon, a trailing icon, a prefix, a suffix and a character counter.
@@ -1310,16 +1325,17 @@ All five are optional, and all five are elements you add:
 
 ```html
 <label class="m3-field m3-field--outlined m3-field--leading-icon m3-field--trailing-icon">
-  <input class="m3-field__input" placeholder=" ">
-  <span class="m3-field__label">Search</span>
-  <span class="m3-field__leading"><span class="m3-icon">search</span></span>
+  <input class="m3-field__input" placeholder=" " maxlength="50"
+         aria-labelledby="q-label" aria-describedby="q-help q-count">
+  <span class="m3-field__label" id="q-label">Search</span>
+  <span class="m3-field__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
   <span class="m3-field__trailing">
     <button class="m3-icon-btn" type="button" aria-label="Clear">
-      <span class="m3-icon">close</span>
+      <span class="m3-icon" aria-hidden="true">close</span>
     </button>
   </span>
-  <span class="m3-field__supporting">Supporting text</span>
-  <span class="m3-field__counter">0/50</span>
+  <span class="m3-field__supporting" id="q-help">Supporting text</span>
+  <span class="m3-field__counter" id="q-count">0/50</span>
 </label>
 ```
 
@@ -2768,6 +2784,11 @@ contrast holds; `prefers-reduced-motion` is respected globally (every animated
 declaration is gated); a `forced-colors: active` block lets system colors
 through on controls; hit targets are >= 48x48px via pseudo-element expansion on
 small controls (icon buttons, checkbox, radio, switch, carousel indicators).
+CSS cannot announce anything, so each component's markup example is its
+accessibility contract: it follows the WAI-ARIA Authoring Practices, its
+**Yours** row says what is left to your markup or script, and
+`test/aria.js` checks every example with axe-core and the library's own
+APG checks.
 
 ---
 
@@ -2889,7 +2910,7 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs thirty suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty-one suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package and motion run alone first). Name suites to run only
@@ -3025,6 +3046,20 @@ Across the themes:
   away, fails. Bootstrap's own 25% ring is held to its design at standard
   contrast. Every pointer target meets WCAG 2.2's 24px, or the design
   system's own minimum where it asks for more.
+- **aria** (`test/aria.js`): the markup the library documents is its
+  accessibility contract, so it is held to the WAI-ARIA Authoring Practices
+  and HTML-AAM in Material and Neutral, light and dark: axe-core's full rule
+  set on `test/fixtures/sink.html`, `demo/index.html`, `demo/catalog.html`
+  and the theme demo, and on every `html` example in this README and every
+  markup example in a partial's header, each rendered alone; plus the
+  library's own checks: a dialog is named, a tooltip is its trigger's
+  `aria-describedby`, a tab names its panel, no menu or grid role promises
+  arrow keys a CSS library cannot ship, a ligature icon is `aria-hidden`, a
+  wrapping `<label>` does not fold supporting text or a nested button into
+  a control's name, a snackbar is a live region, a progress bar announces
+  the value it draws, a group or toolbar is named, a rail or drawer is a
+  `<nav>`, and a switch is `role="switch"`. Exceptions are in its commented
+  `ALLOW` list, and an entry that matches nothing fails.
 - **anatomy** (`test/anatomy.js`): the geometry an anatomy variant adds lines
   up with the markup it decorates: a sliding segmented thumb sits under the
   checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span

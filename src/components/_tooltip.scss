@@ -17,15 +17,15 @@
 //
 // Markup (reveal works everywhere -- hover or keyboard focus on the anchor):
 //   <span class="m3-tooltip-anchor">
-//     <button class="m3-btn">Save</button>
-//     <span class="m3-tooltip" role="tooltip">Saves the draft</span>
+//     <button class="m3-btn" aria-describedby="save-tip">Save</button>
+//     <span class="m3-tooltip" role="tooltip" id="save-tip">Saves the draft</span>
 //   </span>
 //
 // Rich tooltip (stays open while hovered, since it remains inside the
 // anchor's hover area):
 //   <span class="m3-tooltip-anchor">
-//     <button class="m3-btn">Info</button>
-//     <div class="m3-tooltip m3-tooltip--rich" role="tooltip">
+//     <button class="m3-btn" aria-describedby="info-tip">Info</button>
+//     <div class="m3-tooltip m3-tooltip--rich" role="tooltip" id="info-tip">
 //       <div class="m3-tooltip__title">Rich tooltip</div>
 //       Supporting text with more detail.
 //     </div>
@@ -37,8 +37,9 @@
 // (position-area: block-start) and escapes clipping ancestors; in browsers
 // without support the --floating tooltip is display: none -- a graceful
 // no-tooltip fallback, never a misplaced box.
-//   <button class="m3-btn" style="anchor-name: --m3-tooltip-anchor">Go</button>
-//   <span class="m3-tooltip m3-tooltip--floating" role="tooltip">Hint</span>
+//   <button class="m3-btn" style="anchor-name: --m3-tooltip-anchor"
+//           aria-describedby="go-tip">Go</button>
+//   <span class="m3-tooltip m3-tooltip--floating" role="tooltip" id="go-tip">Hint</span>
 // ============================================================================
 
 @use "../config" as c;

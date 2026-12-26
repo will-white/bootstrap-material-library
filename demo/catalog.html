@@ -61,7 +61,9 @@
 
     .cat-swatches { display: grid; gap: var(--m3-sys-space-2); grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); }
     .cat-swatch { display: grid; gap: 0.125rem; padding: var(--m3-sys-space-3); border-radius: var(--md-sys-shape-corner-medium); min-block-size: 4.5rem; align-content: end; }
-    .cat-swatch code { font-size: 0.6875rem; opacity: 0.85; }
+    .cat-swatch code { font-size: 0.6875rem; color: inherit; }
+    /* Bootstrap's code colour is the page's tertiary, which the inverse island does not re-point. */
+    .cat-note--island code { color: inherit; }
     .cat-ramp { display: flex; border-radius: var(--md-sys-shape-corner-small); overflow: hidden; }
     .cat-ramp > span { flex: 1 1 0; min-block-size: 2.75rem; display: grid; place-content: center; font-size: 0.625rem; font-family: var(--bs-font-monospace); }
 
@@ -356,9 +358,9 @@
     <div class="cat-swatch" style="background-color: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface-variant);"><span class="m3-label-large">Surface variant</span><code>--md-sys-color-surface-variant</code></div>
     <div class="cat-swatch" style="background-color: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);"><span class="m3-label-large">Inverse surface</span><code>--md-sys-color-inverse-surface</code></div>
     <div class="cat-swatch" style="background-color: var(--md-sys-color-inverse-primary); color: var(--md-sys-color-inverse-surface);"><span class="m3-label-large">Inverse primary</span><code>--md-sys-color-inverse-primary</code></div>
-    <div class="cat-swatch" style="background-color: var(--md-sys-color-outline); color: var(--md-sys-color-surface);"><span class="m3-label-large">Outline</span><code>--md-sys-color-outline</code></div>
+    <div class="cat-swatch" style="background-color: var(--md-sys-color-outline); color: var(--md-ref-palette-neutral0);"><span class="m3-label-large">Outline</span><code>--md-sys-color-outline</code></div>
     <div class="cat-swatch" style="background-color: var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface);"><span class="m3-label-large">Outline variant</span><code>--md-sys-color-outline-variant</code></div>
-    <div class="cat-swatch" style="background-color: var(--md-sys-color-scrim); color: var(--md-sys-color-surface);"><span class="m3-label-large">Scrim</span><code>--md-sys-color-scrim</code></div>
+    <div class="cat-swatch" style="background-color: var(--md-sys-color-scrim); color: var(--md-ref-palette-neutral100);"><span class="m3-label-large">Scrim</span><code>--md-sys-color-scrim</code></div>
     </div>
   </div>
   <div class="cat-item cat-item--wide">
@@ -415,7 +417,7 @@
         <span style="background-color: var(--md-ref-palette-secondary20); color: var(--md-ref-palette-neutral100);">20</span>
         <span style="background-color: var(--md-ref-palette-secondary30); color: var(--md-ref-palette-neutral100);">30</span>
         <span style="background-color: var(--md-ref-palette-secondary40); color: var(--md-ref-palette-neutral100);">40</span>
-        <span style="background-color: var(--md-ref-palette-secondary50); color: var(--md-ref-palette-neutral100);">50</span>
+        <span style="background-color: var(--md-ref-palette-secondary50); color: var(--md-ref-palette-neutral0);">50</span>
         <span style="background-color: var(--md-ref-palette-secondary60); color: var(--md-ref-palette-neutral0);">60</span>
         <span style="background-color: var(--md-ref-palette-secondary70); color: var(--md-ref-palette-neutral0);">70</span>
         <span style="background-color: var(--md-ref-palette-secondary80); color: var(--md-ref-palette-neutral0);">80</span>
@@ -447,7 +449,7 @@
         <span style="background-color: var(--md-ref-palette-neutral20); color: var(--md-ref-palette-neutral100);">20</span>
         <span style="background-color: var(--md-ref-palette-neutral30); color: var(--md-ref-palette-neutral100);">30</span>
         <span style="background-color: var(--md-ref-palette-neutral40); color: var(--md-ref-palette-neutral100);">40</span>
-        <span style="background-color: var(--md-ref-palette-neutral50); color: var(--md-ref-palette-neutral100);">50</span>
+        <span style="background-color: var(--md-ref-palette-neutral50); color: var(--md-ref-palette-neutral0);">50</span>
         <span style="background-color: var(--md-ref-palette-neutral60); color: var(--md-ref-palette-neutral0);">60</span>
         <span style="background-color: var(--md-ref-palette-neutral70); color: var(--md-ref-palette-neutral0);">70</span>
         <span style="background-color: var(--md-ref-palette-neutral80); color: var(--md-ref-palette-neutral0);">80</span>
@@ -463,7 +465,7 @@
         <span style="background-color: var(--md-ref-palette-neutral-variant20); color: var(--md-ref-palette-neutral100);">20</span>
         <span style="background-color: var(--md-ref-palette-neutral-variant30); color: var(--md-ref-palette-neutral100);">30</span>
         <span style="background-color: var(--md-ref-palette-neutral-variant40); color: var(--md-ref-palette-neutral100);">40</span>
-        <span style="background-color: var(--md-ref-palette-neutral-variant50); color: var(--md-ref-palette-neutral100);">50</span>
+        <span style="background-color: var(--md-ref-palette-neutral-variant50); color: var(--md-ref-palette-neutral0);">50</span>
         <span style="background-color: var(--md-ref-palette-neutral-variant60); color: var(--md-ref-palette-neutral0);">60</span>
         <span style="background-color: var(--md-ref-palette-neutral-variant70); color: var(--md-ref-palette-neutral0);">70</span>
         <span style="background-color: var(--md-ref-palette-neutral-variant80); color: var(--md-ref-palette-neutral0);">80</span>
@@ -495,7 +497,7 @@
         <span style="background-color: var(--md-ref-palette-success20); color: var(--md-ref-palette-neutral100);">20</span>
         <span style="background-color: var(--md-ref-palette-success30); color: var(--md-ref-palette-neutral100);">30</span>
         <span style="background-color: var(--md-ref-palette-success40); color: var(--md-ref-palette-neutral100);">40</span>
-        <span style="background-color: var(--md-ref-palette-success50); color: var(--md-ref-palette-neutral100);">50</span>
+        <span style="background-color: var(--md-ref-palette-success50); color: var(--md-ref-palette-neutral0);">50</span>
         <span style="background-color: var(--md-ref-palette-success60); color: var(--md-ref-palette-neutral0);">60</span>
         <span style="background-color: var(--md-ref-palette-success70); color: var(--md-ref-palette-neutral0);">70</span>
         <span style="background-color: var(--md-ref-palette-success80); color: var(--md-ref-palette-neutral0);">80</span>
@@ -511,7 +513,7 @@
         <span style="background-color: var(--md-ref-palette-warning20); color: var(--md-ref-palette-neutral100);">20</span>
         <span style="background-color: var(--md-ref-palette-warning30); color: var(--md-ref-palette-neutral100);">30</span>
         <span style="background-color: var(--md-ref-palette-warning40); color: var(--md-ref-palette-neutral100);">40</span>
-        <span style="background-color: var(--md-ref-palette-warning50); color: var(--md-ref-palette-neutral100);">50</span>
+        <span style="background-color: var(--md-ref-palette-warning50); color: var(--md-ref-palette-neutral0);">50</span>
         <span style="background-color: var(--md-ref-palette-warning60); color: var(--md-ref-palette-neutral0);">60</span>
         <span style="background-color: var(--md-ref-palette-warning70); color: var(--md-ref-palette-neutral0);">70</span>
         <span style="background-color: var(--md-ref-palette-warning80); color: var(--md-ref-palette-neutral0);">80</span>
@@ -527,7 +529,7 @@
         <span style="background-color: var(--md-ref-palette-info20); color: var(--md-ref-palette-neutral100);">20</span>
         <span style="background-color: var(--md-ref-palette-info30); color: var(--md-ref-palette-neutral100);">30</span>
         <span style="background-color: var(--md-ref-palette-info40); color: var(--md-ref-palette-neutral100);">40</span>
-        <span style="background-color: var(--md-ref-palette-info50); color: var(--md-ref-palette-neutral100);">50</span>
+        <span style="background-color: var(--md-ref-palette-info50); color: var(--md-ref-palette-neutral0);">50</span>
         <span style="background-color: var(--md-ref-palette-info60); color: var(--md-ref-palette-neutral0);">60</span>
         <span style="background-color: var(--md-ref-palette-info70); color: var(--md-ref-palette-neutral0);">70</span>
         <span style="background-color: var(--md-ref-palette-info80); color: var(--md-ref-palette-neutral0);">80</span>
@@ -720,7 +722,7 @@
     <div class="cat-specimen">
       <button class="m3-btn m3-btn--filled" type="button">Press me</button>
       <button class="m3-btn m3-btn--tonal m3-btn--large" type="button">Large</button>
-      <button class="m3-icon-btn m3-icon-btn--filled" type="button" aria-label="Favourite"><span class="m3-icon">favorite</span></button>
+      <button class="m3-icon-btn m3-icon-btn--filled" type="button" aria-label="Favourite"><span class="m3-icon" aria-hidden="true">favorite</span></button>
     </div>
     <table class="cat-table">
       <tr><th>token</th><th>duration</th></tr>
@@ -888,8 +890,8 @@
       <code>&lt;number&gt;</code>. Typing them makes them <em>interpolable</em>: a theme change can be transitioned,
       a corner can spring, and an outlined icon can fill on select.</p>
     <div class="cat-specimen">
-      <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="true" data-toggle aria-label="Toggle fill"><span class="m3-icon">favorite</span></button>
-      <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="false" data-toggle aria-label="Toggle fill"><span class="m3-icon">bookmark</span></button>
+      <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="true" data-toggle aria-label="Toggle fill"><span class="m3-icon" aria-hidden="true">favorite</span></button>
+      <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="false" data-toggle aria-label="Toggle fill"><span class="m3-icon" aria-hidden="true">bookmark</span></button>
       <span class="m3-body-small cat-note">click &mdash; <code>--m3-icon-fill</code> animates 0&nbsp;&rarr;&nbsp;1</span>
     </div>
   </div>
@@ -972,12 +974,12 @@
       styles the surface and reads <code>:popover-open</code> for the invoker&rsquo;s open state.</p>
     <div class="cat-specimen">
       <button class="m3-btn m3-btn--outlined" type="button" popovertarget="cat-pop">Open menu</button>
-      <div class="m3-menu" id="cat-pop" popover role="menu">
+      <div class="m3-menu" id="cat-pop" popover>
         <div class="m3-menu__header">Move to</div>
-        <button class="m3-menu__item" type="button" role="menuitem"><span class="m3-icon">archive</span>Archive</button>
-        <button class="m3-menu__item" type="button" role="menuitem"><span class="m3-icon">inbox</span>Inbox</button>
+        <button class="m3-menu__item" type="button"><span class="m3-icon" aria-hidden="true">archive</span>Archive</button>
+        <button class="m3-menu__item" type="button"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox</button>
         <hr class="m3-divider">
-        <button class="m3-menu__item" type="button" role="menuitem"><span class="m3-icon">delete</span>Trash</button>
+        <button class="m3-menu__item" type="button"><span class="m3-icon" aria-hidden="true">delete</span>Trash</button>
       </div>
     </div>
   </div>
@@ -999,8 +1001,8 @@
       background, Escape to close. The scrim is <code>::backdrop</code> at M3&rsquo;s 32% scrim opacity.</p>
     <div class="cat-specimen">
       <button class="m3-btn m3-btn--filled" type="button" command="show-modal" commandfor="cat-dialog">Open dialog</button>
-      <dialog class="m3-dialog" id="cat-dialog">
-        <h2 class="m3-dialog__title">Empty trash?</h2>
+      <dialog class="m3-dialog" id="cat-dialog" aria-labelledby="cat-dialog-title">
+        <h2 class="m3-dialog__title" id="cat-dialog-title">Empty trash?</h2>
         <div class="m3-dialog__content"><p class="m3-body-medium">142 conversations will be deleted forever.</p></div>
         <div class="m3-dialog__actions">
           <button class="m3-btn m3-btn--text" type="button" command="close" commandfor="cat-dialog">Cancel</button>
@@ -1087,7 +1089,7 @@
       <span class="cat-support" data-feature="scroll-timeline"></span></header>
     <p class="cat-note m3-body-small">A sticky large app bar collapses to the small height and its headline fades,
       driven by <code>animation-timeline: scroll(nearest block)</code>. Scroll the frame.</p>
-    <div class="cat-frame cat-frame--scroll">
+    <div class="cat-frame cat-frame--scroll" tabindex="0" role="region" aria-label="Scrolling app bar">
       <header class="m3-top-app-bar m3-top-app-bar--sticky m3-top-app-bar--large">
         <h2 class="m3-top-app-bar__title">Inbox</h2>
       </header>
@@ -1116,23 +1118,23 @@
     <div style="resize: horizontal; overflow: auto; min-inline-size: min(18rem, 100%); max-inline-size: 100%; padding-block-end: var(--m3-sys-space-3);">
       <div class="m3-toolbar m3-toolbar--dense">
         <div class="m3-toolbar__group">
-          <button class="m3-icon-btn" type="button" aria-label="Undo"><span class="m3-icon m3-icon--mirror">arrow_back</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Redo"><span class="m3-icon m3-icon--mirror">arrow_forward</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Undo"><span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_back</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Redo"><span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_forward</span></button>
         </div>
         <div class="m3-toolbar__group">
-          <button class="m3-icon-btn" type="button" aria-pressed="true" data-toggle aria-label="Bold"><span class="m3-icon">format_bold</span></button>
-          <button class="m3-icon-btn" type="button" aria-pressed="false" data-toggle aria-label="Italic"><span class="m3-icon">format_italic</span></button>
-          <button class="m3-icon-btn" type="button" aria-pressed="false" data-toggle aria-label="Underline"><span class="m3-icon">format_underlined</span></button>
+          <button class="m3-icon-btn" type="button" aria-pressed="true" data-toggle aria-label="Bold"><span class="m3-icon" aria-hidden="true">format_bold</span></button>
+          <button class="m3-icon-btn" type="button" aria-pressed="false" data-toggle aria-label="Italic"><span class="m3-icon" aria-hidden="true">format_italic</span></button>
+          <button class="m3-icon-btn" type="button" aria-pressed="false" data-toggle aria-label="Underline"><span class="m3-icon" aria-hidden="true">format_underlined</span></button>
         </div>
         <div class="m3-toolbar__group m3-toolbar__group--priority-medium">
           <select class="m3-toolbar__select" aria-label="Zoom"><option>100%</option><option>75%</option><option>50%</option></select>
         </div>
         <div class="m3-toolbar__group m3-toolbar__group--priority-low">
-          <button class="m3-icon-btn" type="button" aria-label="Insert image"><span class="m3-icon">attach_file</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Link"><span class="m3-icon">share</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Insert image"><span class="m3-icon" aria-hidden="true">attach_file</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Link"><span class="m3-icon" aria-hidden="true">share</span></button>
         </div>
         <div class="m3-toolbar__spacer"></div>
-        <button class="m3-icon-btn m3-toolbar__more" type="button" aria-label="More"><span class="m3-icon">more_vert</span></button>
+        <button class="m3-icon-btn m3-toolbar__more" type="button" aria-label="More"><span class="m3-icon" aria-hidden="true">more_vert</span></button>
       </div>
     </div>
   </div>
@@ -1166,8 +1168,8 @@
       a conic gradient with transparent gap stops, and the slider&rsquo;s handle clips its own gap ring with a
       <code>clip-path</code>. No SVG, no extra elements.</p>
     <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
-      <div class="m3-progress" style="--m3-progress-value: 62;" role="progressbar" aria-valuenow="62"><div class="m3-progress__bar"></div></div>
-      <div class="m3-progress m3-progress--wavy" style="--m3-progress-value: 38;" role="progressbar" aria-valuenow="38"><div class="m3-progress__bar"></div></div>
+      <div class="m3-progress" style="--m3-progress-value: 62;" role="progressbar" aria-label="Linear progress" aria-valuenow="62"><div class="m3-progress__bar"></div></div>
+      <div class="m3-progress m3-progress--wavy" style="--m3-progress-value: 38;" role="progressbar" aria-label="Wavy progress" aria-valuenow="38"><div class="m3-progress__bar"></div></div>
       <input class="m3-slider" type="range" value="45" aria-label="Value">
     </div>
   </div>
@@ -1196,9 +1198,9 @@
       <code>.is-invalid</code> is emitted byte-identical to <code>:user-invalid</code> for Bootstrap parity.</p>
     <div class="cat-specimen">
       <label class="m3-field m3-field--outlined" style="inline-size: 15rem;">
-        <input class="m3-field__input" type="email" required placeholder=" ">
-        <span class="m3-field__label">Recovery email</span>
-        <span class="m3-field__supporting">Required</span>
+        <input class="m3-field__input" type="email" required placeholder=" " aria-labelledby="cf-1" aria-describedby="cf-1-help">
+        <span class="m3-field__label" id="cf-1">Recovery email</span>
+        <span class="m3-field__supporting" id="cf-1-help">Required</span>
       </label>
     </div>
   </div>
@@ -1287,7 +1289,7 @@
   <div class="cat-cards">
     <div class="cat-item cat-item--wide m3-island--inverse" style="padding: var(--m3-sys-space-5);">
       <header><h3 class="m3-title-medium">.m3-island--inverse</h3></header>
-      <p class="cat-note m3-body-small" style="color: inherit; opacity: 0.85;">An inverse hero. The island moves
+      <p class="cat-note m3-body-small cat-note--island" style="color: inherit; opacity: 0.85;">An inverse hero. The island moves
         <code>primary</code> to <code>inverse-primary</code> &mdash; and <code>on-primary</code> with it, or a filled
         control would keep a label mixed for an accent it no longer has.</p>
       <div class="cat-specimen" style="background-color: var(--md-sys-color-surface-container-low);">
@@ -1357,10 +1359,10 @@
         <button class="m3-btn m3-btn--text" type="button">Text</button>
       </div>
       <div class="cat-specimen">
-        <button class="m3-btn m3-btn--filled" type="button"><span class="m3-icon">send</span>Send</button>
-        <button class="m3-btn m3-btn--tonal" type="button"><span class="m3-icon">save</span>Save</button>
-        <button class="m3-btn m3-btn--outlined" type="button"><span class="m3-icon">download</span>Export</button>
-        <a class="m3-btn m3-btn--text" href="#actions"><span class="m3-icon m3-icon--mirror">chevron_right</span>As a link</a>
+        <button class="m3-btn m3-btn--filled" type="button"><span class="m3-icon" aria-hidden="true">send</span>Send</button>
+        <button class="m3-btn m3-btn--tonal" type="button"><span class="m3-icon" aria-hidden="true">save</span>Save</button>
+        <button class="m3-btn m3-btn--outlined" type="button"><span class="m3-icon" aria-hidden="true">download</span>Export</button>
+        <a class="m3-btn m3-btn--text" href="#actions"><span class="m3-icon m3-icon--mirror" aria-hidden="true">chevron_right</span>As a link</a>
       </div>
       <div class="cat-specimen">
         <button class="m3-btn m3-btn--filled" type="button" disabled>Filled</button>
@@ -1396,23 +1398,23 @@
       <p class="cat-note m3-body-small">Same five-rung ramp, a 48dp hit area whatever the visible size, and
         <code>aria-pressed</code> for toggles &mdash; a selected toggle fills its icon and morphs its shape.</p>
       <div class="cat-specimen">
-        <button class="m3-icon-btn" type="button" aria-label="Standard"><span class="m3-icon">star</span></button>
-        <button class="m3-icon-btn m3-icon-btn--filled" type="button" aria-label="Filled"><span class="m3-icon">star</span></button>
-        <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-label="Tonal"><span class="m3-icon">star</span></button>
-        <button class="m3-icon-btn m3-icon-btn--outlined" type="button" aria-label="Outlined"><span class="m3-icon">star</span></button>
-        <button class="m3-icon-btn m3-icon-btn--square" type="button" aria-label="Square"><span class="m3-icon">star</span></button>
-        <button class="m3-icon-btn m3-icon-btn--filled" type="button" aria-label="Disabled" disabled><span class="m3-icon">star</span></button>
+        <button class="m3-icon-btn" type="button" aria-label="Standard"><span class="m3-icon" aria-hidden="true">star</span></button>
+        <button class="m3-icon-btn m3-icon-btn--filled" type="button" aria-label="Filled"><span class="m3-icon" aria-hidden="true">star</span></button>
+        <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-label="Tonal"><span class="m3-icon" aria-hidden="true">star</span></button>
+        <button class="m3-icon-btn m3-icon-btn--outlined" type="button" aria-label="Outlined"><span class="m3-icon" aria-hidden="true">star</span></button>
+        <button class="m3-icon-btn m3-icon-btn--square" type="button" aria-label="Square"><span class="m3-icon" aria-hidden="true">star</span></button>
+        <button class="m3-icon-btn m3-icon-btn--filled" type="button" aria-label="Disabled" disabled><span class="m3-icon" aria-hidden="true">star</span></button>
       </div>
       <div class="cat-specimen" style="align-items: flex-end;">
-        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--xs" type="button" aria-label="xs"><span class="m3-icon">edit</span></button><small class="m3-label-small">32</small></div>
-        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--small" type="button" aria-label="small"><span class="m3-icon">edit</span></button><small class="m3-label-small">40</small></div>
-        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--medium" type="button" aria-label="medium"><span class="m3-icon">edit</span></button><small class="m3-label-small">56</small></div>
-        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--large" type="button" aria-label="large"><span class="m3-icon">edit</span></button><small class="m3-label-small">96</small></div>
-        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--xl" type="button" aria-label="xl"><span class="m3-icon">edit</span></button><small class="m3-label-small">136</small></div>
+        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--xs" type="button" aria-label="xs"><span class="m3-icon" aria-hidden="true">edit</span></button><small class="m3-label-small">32</small></div>
+        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--small" type="button" aria-label="small"><span class="m3-icon" aria-hidden="true">edit</span></button><small class="m3-label-small">40</small></div>
+        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--medium" type="button" aria-label="medium"><span class="m3-icon" aria-hidden="true">edit</span></button><small class="m3-label-small">56</small></div>
+        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--large" type="button" aria-label="large"><span class="m3-icon" aria-hidden="true">edit</span></button><small class="m3-label-small">96</small></div>
+        <div class="cat-labelled"><button class="m3-icon-btn m3-icon-btn--filled m3-icon-btn--xl" type="button" aria-label="xl"><span class="m3-icon" aria-hidden="true">edit</span></button><small class="m3-label-small">136</small></div>
       </div>
       <div class="cat-specimen">
-        <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="true" data-toggle aria-label="Selected toggle"><span class="m3-icon">favorite</span></button>
-        <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="false" data-toggle aria-label="Unselected toggle"><span class="m3-icon">favorite</span></button>
+        <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="true" data-toggle aria-label="Selected toggle"><span class="m3-icon" aria-hidden="true">favorite</span></button>
+        <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-pressed="false" data-toggle aria-label="Unselected toggle"><span class="m3-icon" aria-hidden="true">favorite</span></button>
         <span class="m3-body-small cat-note">click either &mdash; fill and shape both animate</span>
       </div>
     </div>
@@ -1421,17 +1423,17 @@
       <header><h3 class="m3-title-medium">Floating action buttons</h3>
         <span class="cat-api"><code>.m3-fab</code><code>--small</code><code>--medium</code><code>--large</code><code>--extended</code><code>--primary</code><code>--secondary</code><code>--tertiary</code><code>--surface</code></span></header>
       <div class="cat-specimen" style="align-items: flex-end;">
-        <div class="cat-labelled"><button class="m3-fab m3-fab--small" type="button" aria-label="Small"><span class="m3-icon">add</span></button><small class="m3-label-small">small 40</small></div>
-        <div class="cat-labelled"><button class="m3-fab" type="button" aria-label="Default"><span class="m3-icon">add</span></button><small class="m3-label-small">default 56</small></div>
-        <div class="cat-labelled"><button class="m3-fab m3-fab--medium" type="button" aria-label="Medium"><span class="m3-icon">add</span></button><small class="m3-label-small">medium 80</small></div>
-        <div class="cat-labelled"><button class="m3-fab m3-fab--large" type="button" aria-label="Large"><span class="m3-icon">add</span></button><small class="m3-label-small">large 96</small></div>
+        <div class="cat-labelled"><button class="m3-fab m3-fab--small" type="button" aria-label="Small"><span class="m3-icon" aria-hidden="true">add</span></button><small class="m3-label-small">small 40</small></div>
+        <div class="cat-labelled"><button class="m3-fab" type="button" aria-label="Default"><span class="m3-icon" aria-hidden="true">add</span></button><small class="m3-label-small">default 56</small></div>
+        <div class="cat-labelled"><button class="m3-fab m3-fab--medium" type="button" aria-label="Medium"><span class="m3-icon" aria-hidden="true">add</span></button><small class="m3-label-small">medium 80</small></div>
+        <div class="cat-labelled"><button class="m3-fab m3-fab--large" type="button" aria-label="Large"><span class="m3-icon" aria-hidden="true">add</span></button><small class="m3-label-small">large 96</small></div>
       </div>
       <div class="cat-specimen">
-        <button class="m3-fab m3-fab--primary" type="button" aria-label="Primary"><span class="m3-icon">edit</span></button>
-        <button class="m3-fab m3-fab--secondary" type="button" aria-label="Secondary"><span class="m3-icon">edit</span></button>
-        <button class="m3-fab m3-fab--tertiary" type="button" aria-label="Tertiary"><span class="m3-icon">edit</span></button>
-        <button class="m3-fab m3-fab--surface" type="button" aria-label="Surface"><span class="m3-icon">edit</span></button>
-        <button class="m3-fab m3-fab--extended" type="button"><span class="m3-icon">edit</span><span class="m3-fab__label">Compose</span></button>
+        <button class="m3-fab m3-fab--primary" type="button" aria-label="Primary"><span class="m3-icon" aria-hidden="true">edit</span></button>
+        <button class="m3-fab m3-fab--secondary" type="button" aria-label="Secondary"><span class="m3-icon" aria-hidden="true">edit</span></button>
+        <button class="m3-fab m3-fab--tertiary" type="button" aria-label="Tertiary"><span class="m3-icon" aria-hidden="true">edit</span></button>
+        <button class="m3-fab m3-fab--surface" type="button" aria-label="Surface"><span class="m3-icon" aria-hidden="true">edit</span></button>
+        <button class="m3-fab m3-fab--extended" type="button"><span class="m3-icon" aria-hidden="true">edit</span><span class="m3-fab__label">Compose</span></button>
       </div>
     </div>
 
@@ -1441,11 +1443,11 @@
       <p class="cat-note m3-body-small">A FAB that opens a popover of labelled actions, anchored to itself.</p>
       <div class="cat-specimen cat-specimen--tall">
         <div class="m3-fab-menu">
-          <button class="m3-fab m3-fab-menu__fab" type="button" popovertarget="cat-fabmenu" aria-label="Create"><span class="m3-icon">add</span></button>
-          <div class="m3-fab-menu__items" id="cat-fabmenu" popover role="menu">
-            <button class="m3-fab-menu__item" type="button" role="menuitem" popovertarget="cat-fabmenu" popovertargetaction="hide"><span class="m3-icon">edit</span><span class="m3-fab-menu__label">Compose</span></button>
-            <button class="m3-fab-menu__item" type="button" role="menuitem" popovertarget="cat-fabmenu" popovertargetaction="hide"><span class="m3-icon">schedule</span><span class="m3-fab-menu__label">Schedule</span></button>
-            <button class="m3-fab-menu__item" type="button" role="menuitem" popovertarget="cat-fabmenu" popovertargetaction="hide"><span class="m3-icon">label</span><span class="m3-fab-menu__label">New label</span></button>
+          <button class="m3-fab m3-fab-menu__fab" type="button" popovertarget="cat-fabmenu" aria-label="Create"><span class="m3-icon" aria-hidden="true">add</span></button>
+          <div class="m3-fab-menu__items" id="cat-fabmenu" popover>
+            <button class="m3-fab-menu__item" type="button" popovertarget="cat-fabmenu" popovertargetaction="hide"><span class="m3-icon" aria-hidden="true">edit</span><span class="m3-fab-menu__label">Compose</span></button>
+            <button class="m3-fab-menu__item" type="button" popovertarget="cat-fabmenu" popovertargetaction="hide"><span class="m3-icon" aria-hidden="true">schedule</span><span class="m3-fab-menu__label">Schedule</span></button>
+            <button class="m3-fab-menu__item" type="button" popovertarget="cat-fabmenu" popovertargetaction="hide"><span class="m3-icon" aria-hidden="true">label</span><span class="m3-fab-menu__label">New label</span></button>
           </div>
         </div>
       </div>
@@ -1543,21 +1545,21 @@
         <span class="cat-api"><code>.m3-toolbar</code><code>--floating</code><code>--docked</code><code>--vibrant</code><code>--vertical</code><code>--dense</code></span></header>
       <div class="cat-specimen cat-specimen--stack cat-specimen--scroll" style="justify-items: stretch;">
         <div class="m3-toolbar m3-toolbar--floating">
-          <button class="m3-icon-btn" type="button" aria-label="Bold"><span class="m3-icon">format_bold</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Italic"><span class="m3-icon">format_italic</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Underline"><span class="m3-icon">format_underlined</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Bold"><span class="m3-icon" aria-hidden="true">format_bold</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Italic"><span class="m3-icon" aria-hidden="true">format_italic</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Underline"><span class="m3-icon" aria-hidden="true">format_underlined</span></button>
           <button class="m3-btn m3-btn--text" type="button">Share</button>
-          <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-label="Add"><span class="m3-icon">add</span></button>
+          <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-label="Add"><span class="m3-icon" aria-hidden="true">add</span></button>
         </div>
         <div class="m3-toolbar m3-toolbar--standard">
-          <button class="m3-icon-btn" type="button" aria-label="Undo"><span class="m3-icon m3-icon--mirror">arrow_back</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Redo"><span class="m3-icon m3-icon--mirror">arrow_forward</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Delete"><span class="m3-icon">delete</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Share"><span class="m3-icon">share</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Undo"><span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_back</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Redo"><span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_forward</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Delete"><span class="m3-icon" aria-hidden="true">delete</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Share"><span class="m3-icon" aria-hidden="true">share</span></button>
         </div>
         <div class="m3-toolbar m3-toolbar--vibrant m3-toolbar--docked">
-          <button class="m3-icon-btn" type="button" aria-label="Bold"><span class="m3-icon">format_bold</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Italic"><span class="m3-icon">format_italic</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Bold"><span class="m3-icon" aria-hidden="true">format_bold</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Italic"><span class="m3-icon" aria-hidden="true">format_italic</span></button>
           <button class="m3-btn m3-btn--text" type="button">Done</button>
         </div>
       </div>
@@ -1579,11 +1581,11 @@
         <span class="m3-badge">999+</span>
         <span class="m3-badge m3-badge--dot"></span>
         <span class="m3-badge-anchor">
-          <button class="m3-icon-btn" type="button" aria-label="Notifications"><span class="m3-icon">notifications</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Notifications"><span class="m3-icon" aria-hidden="true">notifications</span></button>
           <span class="m3-badge">4</span>
         </span>
         <span class="m3-badge-anchor">
-          <button class="m3-icon-btn" type="button" aria-label="Mail"><span class="m3-icon">mail</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Mail"><span class="m3-icon" aria-hidden="true">mail</span></button>
           <span class="m3-badge m3-badge--dot"></span>
         </span>
       </div>
@@ -1653,7 +1655,7 @@
         actions, and takes 16px of container padding.</p>
       <div class="cat-specimen cat-specimen--tall cat-specimen--middle">
         <span class="m3-tooltip-anchor">
-          <button class="m3-icon-btn" type="button" aria-label="Refresh" aria-describedby="cat-tip-1"><span class="m3-icon">refresh</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Refresh" aria-describedby="cat-tip-1"><span class="m3-icon" aria-hidden="true">refresh</span></button>
           <span class="m3-tooltip" role="tooltip" id="cat-tip-1">Last synced 2 minutes ago</span>
         </span>
         <span class="m3-tooltip-anchor">
@@ -1719,10 +1721,10 @@
         <li class="m3-list-item m3-list-item--interactive">
           <span class="m3-list-item__leading m3-list-item__leading--avatar" aria-hidden="true">R</span>
           <span class="m3-list-item__body"><span class="m3-list-item__headline">One-line row</span></span>
-          <span class="m3-list-item__trailing"><span class="m3-icon m3-icon--mirror">chevron_right</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-icon m3-icon--mirror" aria-hidden="true">chevron_right</span></span>
         </li>
         <li class="m3-list-item m3-list-item--two-line m3-list-item--interactive">
-          <span class="m3-list-item__leading" aria-hidden="true"><span class="m3-icon">mail</span></span>
+          <span class="m3-list-item__leading" aria-hidden="true"><span class="m3-icon" aria-hidden="true">mail</span></span>
           <span class="m3-list-item__body">
             <span class="m3-list-item__headline">Two-line row</span>
             <span class="m3-list-item__supporting">Supporting text in the on-surface-variant role.</span>
@@ -1763,24 +1765,24 @@
           <button class="m3-btn m3-btn--filled" type="button" command="show-modal" commandfor="cat-dlg-2">Open modal</button>
           <button class="m3-btn m3-btn--outlined" type="button" command="show-modal" commandfor="cat-dlg-3">Full screen</button>
         </div>
-        <dialog class="m3-dialog" id="cat-dlg-2">
-          <h2 class="m3-dialog__title">Reset settings?</h2>
+        <dialog class="m3-dialog" id="cat-dlg-2" aria-labelledby="cat-dlg-2-title">
+          <h2 class="m3-dialog__title" id="cat-dlg-2-title">Reset settings?</h2>
           <div class="m3-dialog__content"><p class="m3-body-medium">Every preference returns to its default. This cannot be undone.</p></div>
           <div class="m3-dialog__actions">
             <button class="m3-btn m3-btn--text" type="button" command="close" commandfor="cat-dlg-2">Cancel</button>
             <button class="m3-btn m3-btn--filled" type="button" command="close" commandfor="cat-dlg-2">Reset</button>
           </div>
         </dialog>
-        <dialog class="m3-dialog m3-dialog--fullscreen" id="cat-dlg-3">
-          <h2 class="m3-dialog__title">Full-screen dialog</h2>
+        <dialog class="m3-dialog m3-dialog--fullscreen" id="cat-dlg-3" aria-labelledby="cat-dlg-3-title">
+          <h2 class="m3-dialog__title" id="cat-dlg-3-title">Full-screen dialog</h2>
           <div class="m3-dialog__content"><p class="m3-body-medium">Used on compact windows where a basic dialog would crowd the screen.</p></div>
           <div class="m3-dialog__actions">
             <button class="m3-btn m3-btn--text" type="button" command="close" commandfor="cat-dlg-3">Close</button>
           </div>
         </dialog>
         <p class="cat-note m3-body-small">Rendered in flow with <code>--static</code>:</p>
-        <dialog class="m3-dialog m3-dialog--static" open>
-          <h2 class="m3-dialog__title">Empty trash?</h2>
+        <dialog class="m3-dialog m3-dialog--static" open aria-labelledby="cat-dlg-static-title">
+          <h2 class="m3-dialog__title" id="cat-dlg-static-title">Empty trash?</h2>
           <div class="m3-dialog__content"><p class="m3-body-medium">142 conversations will be deleted forever.</p></div>
           <div class="m3-dialog__actions">
             <button class="m3-btn m3-btn--text" type="button">Cancel</button>
@@ -1798,17 +1800,17 @@
           <button class="m3-btn m3-btn--tonal" type="button" command="show-modal" commandfor="cat-sheet-b">Bottom sheet</button>
           <button class="m3-btn m3-btn--tonal" type="button" command="show-modal" commandfor="cat-sheet-s">Side sheet</button>
         </div>
-        <dialog class="m3-sheet--bottom" id="cat-sheet-b">
+        <dialog class="m3-sheet--bottom" id="cat-sheet-b" aria-labelledby="cat-sheet-b-title">
           <div class="m3-sheet__handle"></div>
           <div class="m3-sheet__slot">
-            <h2 class="m3-title-large">Share</h2>
+            <h2 class="m3-title-large" id="cat-sheet-b-title">Share</h2>
             <p class="m3-body-medium">A modal bottom sheet is a native dialog with a drag handle.</p>
             <button class="m3-btn m3-btn--text" type="button" command="close" commandfor="cat-sheet-b">Close</button>
           </div>
         </dialog>
-        <dialog class="m3-sheet--side" id="cat-sheet-s">
+        <dialog class="m3-sheet--side" id="cat-sheet-s" aria-labelledby="cat-sheet-s-title">
           <div class="m3-sheet__slot">
-            <h2 class="m3-title-large">Details</h2>
+            <h2 class="m3-title-large" id="cat-sheet-s-title">Details</h2>
             <p class="m3-body-medium">Side sheets slide in from the inline end.</p>
             <button class="m3-btn m3-btn--text" type="button" command="close" commandfor="cat-sheet-s">Close</button>
           </div>
@@ -1845,7 +1847,7 @@
         <div class="m3-carousel__item m3-bg-surface-container-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-default">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1"></button>
+        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1864,7 +1866,7 @@
         <div class="m3-carousel__item m3-bg-surface-container-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-multi">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1"></button>
+        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1879,7 +1881,7 @@
         <div class="m3-carousel__item m3-bg-surface-container-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-hero">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1"></button>
+        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1894,7 +1896,7 @@
         <div class="m3-carousel__item m3-bg-surface-container-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-uncontained">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1"></button>
+        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1916,14 +1918,14 @@
         <span class="cat-api"><code>.m3-top-app-bar</code><code>--center</code><code>--medium</code><code>--large</code><code>--sticky</code><code>--scrolled</code><code>.navbar</code></span></header>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
         <header class="m3-top-app-bar">
-          <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon">menu</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
           <h3 class="m3-top-app-bar__title">Small</h3>
-          <button class="m3-icon-btn" type="button" aria-label="More"><span class="m3-icon">more_vert</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="More"><span class="m3-icon" aria-hidden="true">more_vert</span></button>
         </header>
         <header class="m3-top-app-bar m3-top-app-bar--center">
-          <button class="m3-icon-btn" type="button" aria-label="Back"><span class="m3-icon m3-icon--mirror">arrow_back</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Back"><span class="m3-icon m3-icon--mirror" aria-hidden="true">arrow_back</span></button>
           <h3 class="m3-top-app-bar__title">Center-aligned</h3>
-          <button class="m3-icon-btn" type="button" aria-label="Settings"><span class="m3-icon">settings</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Settings"><span class="m3-icon" aria-hidden="true">settings</span></button>
         </header>
         <header class="m3-top-app-bar m3-top-app-bar--medium">
           <h3 class="m3-top-app-bar__title">Medium</h3>
@@ -1939,10 +1941,10 @@
         <span class="cat-api"><code>.m3-bottom-app-bar</code></span></header>
       <div class="cat-specimen" style="align-items: stretch; padding: 0;">
         <div class="m3-bottom-app-bar" style="position: static; inline-size: 100%;">
-          <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon">menu</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Star"><span class="m3-icon">star</span></button>
-          <button class="m3-icon-btn" type="button" aria-label="Archive"><span class="m3-icon">archive</span></button>
-          <span class="m3-bottom-app-bar__trailing"><button class="m3-fab m3-fab--secondary" type="button" aria-label="Compose"><span class="m3-icon">edit</span></button></span>
+          <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Star"><span class="m3-icon" aria-hidden="true">star</span></button>
+          <button class="m3-icon-btn" type="button" aria-label="Archive"><span class="m3-icon" aria-hidden="true">archive</span></button>
+          <span class="m3-bottom-app-bar__trailing"><button class="m3-fab m3-fab--secondary" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button></span>
         </div>
       </div>
     </div>
@@ -1954,10 +1956,10 @@
         indicator behind it.</p>
       <div class="cat-specimen" style="align-items: stretch; padding: 0;">
         <nav class="m3-nav-bar" style="position: static; inline-size: 100%;" aria-label="Primary">
-          <a class="m3-nav-bar__item active" href="#navigation" aria-current="page"><span class="m3-nav-bar__icon"><span class="m3-icon">inbox</span></span>Inbox</a>
-          <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon">star</span></span>Starred</a>
-          <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon">send</span></span>Sent</a>
-          <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon">settings</span></span>Settings</a>
+          <a class="m3-nav-bar__item active" href="#navigation" aria-current="page"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
+          <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">send</span></span>Sent</a>
+          <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">settings</span></span>Settings</a>
         </nav>
       </div>
     </div>
@@ -1972,31 +1974,31 @@
         56&times;32 pill to beside it on a 56px indicator that spans the row, so a rail can change form at a
         breakpoint without changing its HTML.</p>
       <div class="cat-specimen" style="padding: 0; align-items: flex-start;">
-        <aside class="m3-rail" style="position: static;" aria-label="Primary">
-          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon">inbox</span></span>Inbox</a>
-          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">star</span></span>Starred</a>
-          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">archive</span></span>Archive</a>
-        </aside>
-        <aside class="m3-rail" style="position: static;" aria-label="Primary with header">
+        <nav class="m3-rail" style="position: static;" aria-label="Primary rail">
+          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
+          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">archive</span></span>Archive</a>
+        </nav>
+        <nav class="m3-rail" style="position: static;" aria-label="Primary with header">
           <div class="m3-rail__header">
-            <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon">menu</span></button>
-            <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon">edit</span></button>
+            <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
+            <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button>
           </div>
-          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon">inbox</span></span>Inbox</a>
-          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">star</span></span>Starred</a>
-          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">archive</span></span>Archive</a>
-        </aside>
+          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
+          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">archive</span></span>Archive</a>
+        </nav>
       </div>
       <div class="cat-specimen" style="padding: 0; align-items: flex-start;">
-        <aside class="m3-rail m3-rail--expanded" style="position: static;" aria-label="Expanded">
+        <nav class="m3-rail m3-rail--expanded" style="position: static;" aria-label="Expanded">
           <div class="m3-rail__header">
-            <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon">menu</span></button>
-            <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon">edit</span></button>
+            <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
+            <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button>
           </div>
-          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon">inbox</span></span>Inbox</a>
-          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">star</span></span>Starred</a>
-          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon">archive</span></span>Archive</a>
-        </aside>
+          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
+          <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">archive</span></span>Archive</a>
+        </nav>
       </div>
       <p class="cat-note m3-body-small"><code>.m3-rail--modal</code> is that expanded rail on a native
         <code>&lt;dialog&gt;</code>: surface-container, level&nbsp;2, a large trailing corner and a scrim, opened
@@ -2007,14 +2009,14 @@
       <header><h3 class="m3-title-medium">Navigation drawer</h3>
         <span class="cat-api"><code>.m3-drawer</code><code>--modal</code><code>.m3-drawer__badge</code><code>.offcanvas</code></span></header>
       <div class="cat-specimen" style="padding: 0;">
-        <aside class="m3-drawer" style="position: static;" aria-label="Mail">
+        <nav class="m3-drawer" style="position: static;" aria-label="Mail">
           <div class="m3-drawer__headline">Mail</div>
-          <a class="m3-drawer__item active" href="#navigation" aria-current="page"><span class="m3-icon">inbox</span>Inbox<span class="m3-drawer__badge">24</span></a>
-          <a class="m3-drawer__item" href="#navigation"><span class="m3-icon">star</span>Starred</a>
-          <a class="m3-drawer__item" href="#navigation"><span class="m3-icon">drafts</span>Drafts<span class="m3-drawer__badge">3</span></a>
+          <a class="m3-drawer__item active" href="#navigation" aria-current="page"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox<span class="m3-drawer__badge">24</span></a>
+          <a class="m3-drawer__item" href="#navigation"><span class="m3-icon" aria-hidden="true">star</span>Starred</a>
+          <a class="m3-drawer__item" href="#navigation"><span class="m3-icon" aria-hidden="true">drafts</span>Drafts<span class="m3-drawer__badge">3</span></a>
           <hr class="m3-divider">
-          <a class="m3-drawer__item" href="#navigation"><span class="m3-icon">settings</span>Settings</a>
-        </aside>
+          <a class="m3-drawer__item" href="#navigation"><span class="m3-icon" aria-hidden="true">settings</span>Settings</a>
+        </nav>
       </div>
     </div>
 
@@ -2030,9 +2032,9 @@
           <button class="m3-tabs__tab" type="button">Archive</button>
         </nav>
         <nav class="m3-tabs" aria-label="Folders with icons">
-          <button class="m3-tabs__tab active" type="button" aria-current="page"><span class="m3-icon">inbox</span>Inbox</button>
-          <button class="m3-tabs__tab" type="button"><span class="m3-icon">star</span>Starred</button>
-          <button class="m3-tabs__tab" type="button"><span class="m3-icon">archive</span>Archive</button>
+          <button class="m3-tabs__tab active" type="button" aria-current="page"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox</button>
+          <button class="m3-tabs__tab" type="button"><span class="m3-icon" aria-hidden="true">star</span>Starred</button>
+          <button class="m3-tabs__tab" type="button"><span class="m3-icon" aria-hidden="true">archive</span>Archive</button>
         </nav>
         <nav class="m3-tabs m3-tabs--secondary" aria-label="Secondary tabs">
           <button class="m3-tabs__tab active" type="button" aria-current="page">All</button>
@@ -2051,13 +2053,13 @@
         control; at 48px it is a real touch target either way.</p>
       <div class="cat-specimen cat-specimen--tall" style="align-items: stretch;">
         <form class="m3-search" role="search">
-          <span class="m3-search__leading"><span class="m3-icon">search</span></span>
+          <span class="m3-search__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
           <input class="m3-search__input" type="search" placeholder="Search mail">
-          <button class="m3-search__trailing" type="reset" aria-label="Clear"><span class="m3-icon">close</span></button>
+          <button class="m3-search__trailing" type="reset" aria-label="Clear"><span class="m3-icon" aria-hidden="true">close</span></button>
           <div class="m3-search__panel">
             <ul class="m3-list">
-              <li class="m3-list-item"><span class="m3-list-item__leading"><span class="m3-icon">schedule</span></span><span class="m3-list-item__body"><span class="m3-list-item__headline">from:billing</span></span></li>
-              <li class="m3-list-item"><span class="m3-list-item__leading"><span class="m3-icon">schedule</span></span><span class="m3-list-item__body"><span class="m3-list-item__headline">has:attachment</span></span></li>
+              <li class="m3-list-item"><span class="m3-list-item__leading"><span class="m3-icon" aria-hidden="true">schedule</span></span><span class="m3-list-item__body"><span class="m3-list-item__headline">from:billing</span></span></li>
+              <li class="m3-list-item"><span class="m3-list-item__leading"><span class="m3-icon" aria-hidden="true">schedule</span></span><span class="m3-list-item__body"><span class="m3-list-item__headline">has:attachment</span></span></li>
             </ul>
           </div>
         </form>
@@ -2102,9 +2104,9 @@
       <p class="cat-note m3-body-small">52&times;32dp track. The state layer rides the handle, which grows to 28dp
         while pressed.</p>
       <div class="cat-specimen cat-specimen--stack">
-        <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-3);"><input class="m3-switch" type="checkbox" checked> On</label>
-        <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-3);"><input class="m3-switch" type="checkbox"> Off</label>
-        <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-3);"><input class="m3-switch" type="checkbox" checked disabled> Disabled</label>
+        <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-3);"><input class="m3-switch" type="checkbox" role="switch" checked> On</label>
+        <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-3);"><input class="m3-switch" type="checkbox" role="switch"> Off</label>
+        <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-3);"><input class="m3-switch" type="checkbox" role="switch" checked disabled> Disabled</label>
       </div>
     </div>
 
@@ -2167,12 +2169,12 @@
       <div class="cat-specimen">
         <span class="m3-chip m3-chip--input"><span class="m3-chip__avatar">RC</span>Riley Chen</span>
         <span class="m3-chip m3-chip--assist">Assist</span>
-        <span class="m3-chip m3-chip--assist"><span class="m3-icon">calendar_today</span>Add to calendar</span>
+        <span class="m3-chip m3-chip--assist"><span class="m3-icon" aria-hidden="true">calendar_today</span>Add to calendar</span>
         <span class="m3-chip m3-chip--suggestion">Suggestion</span>
         <span class="m3-chip m3-chip--assist m3-chip--elevated">Elevated</span>
         <label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox" checked><span class="m3-chip__label">Unread</span></label>
         <label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox"><span class="m3-chip__label">Has attachment</span></label>
-        <label class="m3-chip m3-chip--input"><input class="m3-chip__input" type="checkbox"><span class="m3-chip__label">Riley Chen</span><button class="m3-chip__remove" type="button" aria-label="Remove"></button></label>
+        <label class="m3-chip m3-chip--input"><input class="m3-chip__input" type="checkbox" aria-labelledby="cat-chip-riley"><span class="m3-chip__label" id="cat-chip-riley">Riley Chen</span><button class="m3-chip__remove" type="button" aria-label="Remove Riley Chen"></button></label>
         <button class="m3-chip m3-chip--assist" type="button" disabled>Disabled</button>
       </div>
     </div>
@@ -2193,11 +2195,11 @@
         </div>
         <div class="m3-menu m3-menu--static">
           <div class="m3-menu__header">Move to</div>
-          <button class="m3-menu__item" type="button"><span class="m3-icon">archive</span>Archive</button>
-          <button class="m3-menu__item" type="button"><span class="m3-icon">inbox</span>Inbox</button>
+          <button class="m3-menu__item" type="button"><span class="m3-icon" aria-hidden="true">archive</span>Archive</button>
+          <button class="m3-menu__item" type="button"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox</button>
           <hr class="m3-divider">
-          <button class="m3-menu__item" type="button"><span class="m3-icon">delete</span>Trash</button>
-          <button class="m3-menu__item" type="button" disabled><span class="m3-icon">folder</span>Unavailable</button>
+          <button class="m3-menu__item" type="button"><span class="m3-icon" aria-hidden="true">delete</span>Trash</button>
+          <button class="m3-menu__item" type="button" disabled><span class="m3-icon" aria-hidden="true">folder</span>Unavailable</button>
         </div>
       </div>
     </div>
@@ -2324,20 +2326,20 @@
         selection and swapping the calendar for the year view are your form&rsquo;s job.</p>
       <div class="cat-specimen cat-specimen--center">
         <div class="m3-date-picker m3-date-picker--docked">
-          <div class="m3-date-picker__years"><button class="m3-date-picker__year" type="button">2020</button><button class="m3-date-picker__year" type="button">2021</button><button class="m3-date-picker__year" type="button">2022</button><button class="m3-date-picker__year" type="button">2023</button><button class="m3-date-picker__year" type="button">2024</button><button class="m3-date-picker__year" type="button">2025</button><button class="m3-date-picker__year m3-date-picker__year--today" type="button" aria-selected="true">2026</button><button class="m3-date-picker__year" type="button">2027</button><button class="m3-date-picker__year" type="button">2028</button><button class="m3-date-picker__year" type="button">2029</button><button class="m3-date-picker__year" type="button">2030</button><button class="m3-date-picker__year" type="button">2031</button><button class="m3-date-picker__year" type="button">2032</button><button class="m3-date-picker__year" type="button">2033</button><button class="m3-date-picker__year" type="button">2034</button></div>
+          <div class="m3-date-picker__years"><button class="m3-date-picker__year" type="button">2020</button><button class="m3-date-picker__year" type="button">2021</button><button class="m3-date-picker__year" type="button">2022</button><button class="m3-date-picker__year" type="button">2023</button><button class="m3-date-picker__year" type="button">2024</button><button class="m3-date-picker__year" type="button">2025</button><button class="m3-date-picker__year m3-date-picker__year--today" type="button" aria-current="date" aria-pressed="true">2026</button><button class="m3-date-picker__year" type="button">2027</button><button class="m3-date-picker__year" type="button">2028</button><button class="m3-date-picker__year" type="button">2029</button><button class="m3-date-picker__year" type="button">2030</button><button class="m3-date-picker__year" type="button">2031</button><button class="m3-date-picker__year" type="button">2032</button><button class="m3-date-picker__year" type="button">2033</button><button class="m3-date-picker__year" type="button">2034</button></div>
         </div>
       </div>
       <div class="cat-specimen cat-specimen--center">
         <div class="m3-date-picker m3-date-picker--docked">
           <div class="m3-date-picker__nav">
-            <button class="m3-date-picker__menu" type="button" aria-haspopup="menu" aria-expanded="false">August 2026</button>
+            <button class="m3-date-picker__menu" type="button" aria-expanded="false">August 2026</button>
             <span class="m3-date-picker__arrows">
               <button class="m3-icon-btn" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
               <button class="m3-icon-btn" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
             </span>
           </div>
-          <div class="m3-date-picker__grid">
-            <span class="m3-date-picker__weekday">S</span><span class="m3-date-picker__weekday">M</span><span class="m3-date-picker__weekday">T</span><span class="m3-date-picker__weekday">W</span><span class="m3-date-picker__weekday">T</span><span class="m3-date-picker__weekday">F</span><span class="m3-date-picker__weekday">S</span>
+          <div class="m3-date-picker__grid" role="group" aria-label="August 2026">
+            <span class="m3-date-picker__weekday" aria-hidden="true">S</span><span class="m3-date-picker__weekday" aria-hidden="true">M</span><span class="m3-date-picker__weekday" aria-hidden="true">T</span><span class="m3-date-picker__weekday" aria-hidden="true">W</span><span class="m3-date-picker__weekday" aria-hidden="true">T</span><span class="m3-date-picker__weekday" aria-hidden="true">F</span><span class="m3-date-picker__weekday" aria-hidden="true">S</span>
             <button class="m3-date-picker__day m3-date-picker__day--outside" type="button">26</button>
             <button class="m3-date-picker__day m3-date-picker__day--outside" type="button">27</button>
             <button class="m3-date-picker__day" type="button">28</button>
@@ -2347,13 +2349,13 @@
             <button class="m3-date-picker__day" type="button">1</button>
             <button class="m3-date-picker__day" type="button">2</button>
             <button class="m3-date-picker__day" type="button">3</button>
-            <button class="m3-date-picker__day m3-date-picker__day--today" type="button">4</button>
+            <button class="m3-date-picker__day m3-date-picker__day--today" type="button" aria-current="date">4</button>
             <button class="m3-date-picker__day" type="button">5</button>
             <button class="m3-date-picker__day m3-date-picker__day--range-start" type="button">6</button>
             <button class="m3-date-picker__day m3-date-picker__day--range" type="button">7</button>
             <button class="m3-date-picker__day m3-date-picker__day--range-end" type="button">8</button>
             <button class="m3-date-picker__day" type="button">9</button>
-            <button class="m3-date-picker__day m3-date-picker__day--selected" type="button">10</button>
+            <button class="m3-date-picker__day m3-date-picker__day--selected" type="button" aria-pressed="true">10</button>
             <button class="m3-date-picker__day" type="button">11</button>
             <button class="m3-date-picker__day" type="button" disabled>12</button>
             <button class="m3-date-picker__day" type="button">13</button>
@@ -2428,9 +2430,9 @@
           <span class="m3-field__label">Outlined, empty</span>
         </label>
         <label class="m3-field m3-field--outlined" style="flex: 1 1 14rem;">
-          <input class="m3-field__input" value="Riley Chen" placeholder=" ">
-          <span class="m3-field__label">Outlined, filled in</span>
-          <span class="m3-field__supporting">Supporting text</span>
+          <input class="m3-field__input" value="Riley Chen" placeholder=" " aria-labelledby="cf-2" aria-describedby="cf-2-help">
+          <span class="m3-field__label" id="cf-2">Outlined, filled in</span>
+          <span class="m3-field__supporting" id="cf-2-help">Supporting text</span>
         </label>
         <label class="m3-field m3-field--filled" style="flex: 1 1 14rem;">
           <input class="m3-field__input" value="Aurora" placeholder=" ">
@@ -2439,9 +2441,9 @@
       </div>
       <div class="cat-specimen" style="align-items: flex-start;">
         <label class="m3-field m3-field--outlined" style="flex: 1 1 14rem;">
-          <input class="m3-field__input" type="email" value="not-an-email" placeholder=" " required>
-          <span class="m3-field__label">Invalid</span>
-          <span class="m3-field__supporting">Enter a valid address.</span>
+          <input class="m3-field__input" type="email" value="not-an-email" placeholder=" " required aria-labelledby="cf-3" aria-describedby="cf-3-help">
+          <span class="m3-field__label" id="cf-3">Invalid</span>
+          <span class="m3-field__supporting" id="cf-3-help">Enter a valid address.</span>
         </label>
         <label class="m3-field m3-field--outlined" style="flex: 1 1 14rem;">
           <input class="m3-field__input" value="Read only" placeholder=" " readonly>
@@ -2466,28 +2468,28 @@
         does the same automatically above it, so the modifier is only needed for Firefox&nbsp;&lt;&nbsp;121.</p>
       <div class="cat-specimen" style="align-items: flex-start;">
         <label class="m3-field m3-field--outlined m3-field--leading-icon m3-field--trailing-icon" style="flex: 1 1 16rem;">
-          <input class="m3-field__input" value="Aurora" placeholder=" ">
-          <span class="m3-field__label">Leading + trailing</span>
-          <span class="m3-field__leading"><span class="m3-icon">search</span></span>
-          <span class="m3-field__trailing"><button class="m3-icon-btn" type="button" aria-label="Clear"><span class="m3-icon">close</span></button></span>
-          <span class="m3-field__supporting">Supporting text</span>
-          <span class="m3-field__counter">6/50</span>
+          <input class="m3-field__input" value="Aurora" placeholder=" " aria-labelledby="cf-4" aria-describedby="cf-4-help cf-4-count">
+          <span class="m3-field__label" id="cf-4">Leading + trailing</span>
+          <span class="m3-field__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
+          <span class="m3-field__trailing"><button class="m3-icon-btn" type="button" aria-label="Clear"><span class="m3-icon" aria-hidden="true">close</span></button></span>
+          <span class="m3-field__supporting" id="cf-4-help">Supporting text</span>
+          <span class="m3-field__counter" id="cf-4-count">6/50</span>
         </label>
         <label class="m3-field m3-field--filled m3-field--prefix m3-field--suffix" style="flex: 1 1 16rem;">
-          <input class="m3-field__input" value="12.50" placeholder=" " inputmode="decimal">
-          <span class="m3-field__label">Prefix + suffix</span>
+          <input class="m3-field__input" value="12.50" placeholder=" " inputmode="decimal" aria-labelledby="cf-5" aria-describedby="cf-5-help">
+          <span class="m3-field__label" id="cf-5">Prefix + suffix</span>
           <span class="m3-field__prefix">$</span>
           <span class="m3-field__suffix">kg</span>
-          <span class="m3-field__supporting">An affix reserves <code>--m3-field-affix-size</code>; re-point it for a longer one</span>
+          <span class="m3-field__supporting" id="cf-5-help">An affix reserves <code>--m3-field-affix-size</code>; re-point it for a longer one</span>
         </label>
         <label class="m3-field m3-field--outlined m3-field--leading-icon m3-field--prefix" style="flex: 1 1 16rem;">
-          <input class="m3-field__input" type="email" value="bad" placeholder=" " required>
-          <span class="m3-field__label">Icon + prefix, invalid</span>
-          <span class="m3-field__leading"><span class="m3-icon">alternate_email</span></span>
+          <input class="m3-field__input" type="email" value="bad" placeholder=" " required aria-labelledby="cf-6" aria-describedby="cf-6-help cf-6-count">
+          <span class="m3-field__label" id="cf-6">Icon + prefix, invalid</span>
+          <span class="m3-field__leading"><span class="m3-icon" aria-hidden="true">alternate_email</span></span>
           <span class="m3-field__prefix">@</span>
-          <span class="m3-field__trailing"><span class="m3-icon">error</span></span>
-          <span class="m3-field__supporting">Error reaches the trailing icon and the counter</span>
-          <span class="m3-field__counter">3/4</span>
+          <span class="m3-field__trailing"><span class="m3-icon" aria-hidden="true">error</span></span>
+          <span class="m3-field__supporting" id="cf-6-help">Error reaches the trailing icon and the counter</span>
+          <span class="m3-field__counter" id="cf-6-count">3/4</span>
         </label>
       </div>
     </div>
@@ -2566,7 +2568,7 @@
         <div class="cat-pair" style="flex: 1 1 16rem;"><small class="m3-label-medium">.card</small>
           <div class="card" style="max-inline-size: 22rem;">
             <div class="card-body">
-              <h5 class="card-title">Storage almost full</h5>
+              <h4 class="card-title">Storage almost full</h4>
               <p class="card-text">Free up space or upgrade to keep receiving mail.</p>
               <button class="btn btn-primary" type="button">Upgrade</button>
             </div>
@@ -2585,14 +2587,14 @@
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
         <div class="alert alert-warning" role="alert"><strong>Heads up.</strong> Vacation responder is on until Sep 12.</div>
         <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#interop">Mail</a></li><li class="breadcrumb-item"><a href="#interop">Settings</a></li><li class="breadcrumb-item active" aria-current="page">Filters</li></ol></nav>
-        <ul class="nav nav-pills"><li class="nav-item"><button class="nav-link active" type="button">All</button></li><li class="nav-item"><button class="nav-link" type="button">Unread</button></li></ul>
+        <ul class="nav nav-pills"><li class="nav-item"><button class="nav-link active" type="button" aria-current="true">All</button></li><li class="nav-item"><button class="nav-link" type="button">Unread</button></li></ul>
         <div class="list-group">
           <button class="list-group-item list-group-item-action" type="button">Filters</button>
-          <button class="list-group-item list-group-item-action active" type="button">Blocked senders</button>
+          <button class="list-group-item list-group-item-action active" type="button" aria-current="true">Blocked senders</button>
           <button class="list-group-item list-group-item-action" type="button">Forwarding</button>
         </div>
-        <nav aria-label="Pages"><ul class="pagination"><li class="page-item"><button class="page-link" type="button">&lsaquo;</button></li><li class="page-item active"><button class="page-link" type="button">1</button></li><li class="page-item"><button class="page-link" type="button">2</button></li><li class="page-item"><button class="page-link" type="button">&rsaquo;</button></li></ul></nav>
-        <div class="progress" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: 70%">70%</div></div>
+        <nav aria-label="Pages"><ul class="pagination"><li class="page-item"><button class="page-link" type="button">&lsaquo;</button></li><li class="page-item active"><button class="page-link" type="button" aria-current="page">1</button></li><li class="page-item"><button class="page-link" type="button">2</button></li><li class="page-item"><button class="page-link" type="button">&rsaquo;</button></li></ul></nav>
+        <div class="progress" role="progressbar" aria-label="Bootstrap progress" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: 70%">70%</div></div>
         <div class="accordion">
           <div class="accordion-item">
             <h3 class="accordion-header"><button class="accordion-button" type="button">Signatures</button></h3>

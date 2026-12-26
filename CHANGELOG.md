@@ -4,6 +4,54 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A carousel track shows keyboard focus. The markup contract puts
+  `tabindex="0"` on `.m3-carousel` so the keyboard can scroll it, but the
+  track drew no focus indicator in any theme; it now takes the theme's
+  focus ring, like every other control. `test/fixtures/sink.html`'s
+  carousels carry the documented `tabindex`, so `test/a11y.js` holds it.
+- The date picker paints the states a screen reader announces. A selected
+  day or year is `aria-pressed="true"` (a `<button>` cannot carry
+  `aria-selected`, which the picker read alone) and today is
+  `aria-current="date"`, which the documentation used but the CSS did not
+  read (only `.m3-date-picker__day--today` drew the ring). Both are
+  additive: `aria-selected`, `.m3-date-picker__day--selected` and
+  `.m3-date-picker__day--today` paint as before.
+- The documented markup follows the WAI-ARIA Authoring Practices. In the
+  README, the partials' headers, `demo/index.html`, `demo/catalog.html`
+  and `demo/themes.html`: dialogs and sheets are named by their titles;
+  tooltips are their triggers' `aria-describedby`; tabs name their panels;
+  the FAB menu, the catalog's popover menu and the date picker are no longer
+  `role="menu"` or `role="grid"` (each promised arrow-key handling no script
+  provides), and the date picker's month is a group of toggle buttons;
+  navigation rails and drawers are `<nav>`, not `<aside>`; ligature icons
+  are `aria-hidden`; a text field with supporting text, a counter or a
+  button names its input with `aria-labelledby` and describes it with
+  `aria-describedby`, and an input chip's checkbox no longer takes in its
+  remove button's name; segmented buttons, button groups and toolbars are
+  named; switches are `role="switch"`; progress bars are named and announce
+  the value they draw; snackbars are `role="status"`; a badge's count is in
+  its control's name and the badge `aria-hidden`; the scrolling demo frame
+  and the demo carousel are focusable regions. Each component's **Yours**
+  row says what is left to the consumer's markup or script.
+- `demo/catalog.html`: the colour swatches' token names and four tonal-ramp
+  steps reach 4.5:1 (they drew Bootstrap's code colour, and white on a
+  tone-50 step), and `demo/index.html` no longer sets a label in
+  `.text-body-tertiary`, which the theme maps to Bootstrap's de-emphasised
+  colour below 4.5:1.
+
+### Added
+
+- `test/aria.js` (`node test/run.js aria`): axe-core (a new devDependency)
+  and the library's own APG checks on the fixture, `demo/index.html`,
+  `demo/catalog.html` and the theme demo, and on every HTML example in the
+  README and in the partials' headers, in Material and Neutral, light and
+  dark. Its commented `ALLOW` list holds the exceptions, each with its
+  reason, and fails on an entry that no longer matches anything.
+
 ## 1.5.0
 
 ### Fixed

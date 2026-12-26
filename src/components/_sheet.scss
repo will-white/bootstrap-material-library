@@ -13,15 +13,15 @@
 //
 // Markup (modal variants ride the native <dialog> top layer; the standard
 // side sheet is a plain in-flow <aside>):
-//   <dialog class="m3-sheet--bottom">
+//   <dialog class="m3-sheet--bottom" aria-labelledby="sheet-title">
 //     <div class="m3-sheet__handle"></div>
 //     <div class="m3-sheet__slot">
-//       <h2>Title</h2>
+//       <h2 id="sheet-title">Title</h2>
 //       <p>Supporting content</p>
 //     </div>
 //   </dialog>
 //
-//   <dialog class="m3-sheet--side">
+//   <dialog class="m3-sheet--side" aria-label="Filters">
 //     <div class="m3-sheet__slot">...</div>
 //   </dialog>
 //

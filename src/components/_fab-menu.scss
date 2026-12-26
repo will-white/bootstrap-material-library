@@ -16,18 +16,20 @@
 //   --m3-fab-menu-open-container-color  primary              fab surface, open
 //   --m3-fab-menu-open-content-color    on-primary           fab icon, open
 //
-// Markup:
+// Markup (a disclosure, not an ARIA menu: the popover gives the FAB
+// aria-expanded, and the items are plain buttons in tab order -- role="menu"
+// would promise arrow-key focus management only a script can keep):
 //   <div class="m3-fab-menu">
 //     <button class="m3-fab m3-fab-menu__fab" popovertarget="fm"
-//             aria-label="Actions" aria-haspopup="menu">
+//             aria-label="Actions">
 //       <svg viewBox="0 0 24 24"><path d="M11 5h2v14h-2z M5 11h14v2H5z"/></svg>
 //     </button>
-//     <div class="m3-fab-menu__items" id="fm" popover role="menu">
-//       <button class="m3-fab-menu__item" type="button" role="menuitem">
-//         <svg viewBox="0 0 24 24">...</svg>
+//     <div class="m3-fab-menu__items" id="fm" popover>
+//       <button class="m3-fab-menu__item" type="button">
+//         <svg viewBox="0 0 24 24" aria-hidden="true">...</svg>
 //         <span class="m3-fab-menu__label">Compose</span>
 //       </button>
-//       <button class="m3-fab-menu__item" type="button" role="menuitem">
+//       <button class="m3-fab-menu__item" type="button">
 //         <span class="m3-fab-menu__label">Upload</span>
 //       </button>
 //     </div>

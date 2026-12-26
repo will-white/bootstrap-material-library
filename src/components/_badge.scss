@@ -8,13 +8,14 @@
 //   --m3-badge-dot-size         6px          dot badge diameter
 //   --m3-badge-shape            corner-full  pill / circle radius
 //
-// Markup:
+// Markup (the count belongs in the marked control's name; the badge is
+// aria-hidden so a screen reader does not read a bare "3" after it):
 //   <span class="m3-badge-anchor">
-//     <button class="m3-icon-btn" aria-label="Inbox">...</button>
-//     <span class="m3-badge">3</span>
+//     <button class="m3-icon-btn" aria-label="Inbox, 3 new">...</button>
+//     <span class="m3-badge" aria-hidden="true">3</span>
 //   </span>
 //   <span class="m3-badge-anchor">
-//     <button class="m3-icon-btn" aria-label="Alerts">...</button>
+//     <button class="m3-icon-btn" aria-label="Alerts, new">...</button>
 //     <span class="m3-badge m3-badge--dot"></span>
 //   </span>
 // ============================================================================

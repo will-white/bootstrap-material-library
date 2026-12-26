@@ -47,11 +47,17 @@
 // from the cell token. The year grid's three columns shrink the same way.
 //
 // Markup (docked; every button is a real <button>, selection logic is the
-// consumer's or a form's -- the library ships no JS):
+// consumer's or a form's -- the library ships no JS). The month is a group
+// of toggle buttons, not an ARIA grid: a grid promises arrow-key focus
+// management (APG Date Picker Dialog) that only a script can keep, and a
+// <button> cannot carry aria-selected. The selected day is aria-pressed,
+// today aria-current="date", and each day's aria-label is its full date
+// (the grid shows only the number). The month button toggles the year view
+// (a disclosure: aria-expanded, no aria-haspopup):
 //   <div class="m3-date-picker" role="group" aria-label="Choose date">
 //     <div class="m3-date-picker__nav">
 //       <button class="m3-date-picker__menu" type="button"
-//               aria-haspopup="menu" aria-expanded="false">August 2026</button>
+//               aria-expanded="false">August 2026</button>
 //       <span class="m3-date-picker__arrows">
 //         <!-- arrows drawn for ltr (previous points left): mirrored in rtl -->
 //         <button class="m3-icon-btn" type="button" aria-label="Previous month">
@@ -62,16 +68,18 @@
 //         </button>
 //       </span>
 //     </div>
-//     <div class="m3-date-picker__grid" role="grid">
+//     <div class="m3-date-picker__grid" role="group" aria-label="August 2026">
 //       <span class="m3-date-picker__weekday" aria-hidden="true">S</span> ... (7)
 //       <button class="m3-date-picker__day m3-date-picker__day--outside"
-//               type="button" tabindex="-1">26</button>
-//       <button class="m3-date-picker__day" type="button">1</button>
-//       <button class="m3-date-picker__day m3-date-picker__day--today"
-//               type="button" aria-current="date">17</button>
+//               type="button" tabindex="-1" aria-label="July 26">26</button>
 //       <button class="m3-date-picker__day" type="button"
-//               aria-selected="true">20</button>
-//       <button class="m3-date-picker__day" type="button" disabled>29</button>
+//               aria-label="August 1">1</button>
+//       <button class="m3-date-picker__day m3-date-picker__day--today"
+//               type="button" aria-current="date" aria-label="August 17">17</button>
+//       <button class="m3-date-picker__day" type="button"
+//               aria-pressed="true" aria-label="August 20">20</button>
+//       <button class="m3-date-picker__day" type="button" disabled
+//               aria-label="August 29">29</button>
 //       ... (up to 42 days)
 //     </div>
 //     <div class="m3-date-picker__actions">
@@ -80,22 +88,25 @@
 //     </div>
 //   </div>
 //
-// Day states: .m3-date-picker__day--today (ring + label in primary),
-// [aria-selected="true"] or .m3-date-picker__day--selected (filled primary /
+// Day states: .m3-date-picker__day--today or [aria-current="date"] (ring +
+// label in primary), [aria-pressed="true"] (or [aria-selected="true"], on
+// the gridcells of a scripted grid) or .m3-date-picker__day--selected (filled primary /
 // on-primary), .m3-date-picker__day--outside (adjacent-month day, dimmed),
 // :disabled (38% content, no pointer), .m3-date-picker__day--range (in-range
 // band in secondary-container), .m3-date-picker__day--range-start /
 // --range-end (filled ends; the band runs from the circle to the cell edge).
 //
 // Range mode: add .m3-date-picker--range to the root, mark every day in the
-// range aria-selected="true" (the ARIA grid pattern for a multi-day
-// selection) and the two ends with --range-start / --range-end; under the
-// root modifier aria-selected paints the band instead of the single-day
-// circle. The per-day classes work without the root modifier too.
+// range aria-pressed="true" (or aria-selected="true" in a scripted grid)
+// and the two ends with --range-start / --range-end; under the root
+// modifier the attribute paints the band instead of the single-day circle.
+// The per-day classes work without the root modifier too. The year view's
+// buttons take the same attributes: aria-pressed for the selected year,
+// aria-current="date" (or --today) for the current one.
 //
 // Modal: the picker IS the dialog's whole content, so the host dialog hands
 // its padding to the picker (24px inline padding of the modal layout):
-//   <dialog class="m3-dialog"
+//   <dialog class="m3-dialog" aria-label="Choose date"
 //           style="--m3-dialog-padding: var(--m3-sys-space-none)">
 //     <div class="m3-date-picker m3-date-picker--modal" role="group"
 //          aria-label="Choose date">
@@ -111,9 +122,10 @@
 // its own typography and chrome):
 //   <div class="m3-date-picker__input">
 //     <label class="m3-field m3-field--outlined">
-//       <input class="m3-field__input" placeholder=" " inputmode="numeric">
-//       <span class="m3-field__label">Date</span>
-//       <span class="m3-field__supporting">MM/DD/YYYY</span>
+//       <input class="m3-field__input" placeholder=" " inputmode="numeric"
+//              aria-labelledby="date-label" aria-describedby="date-format">
+//       <span class="m3-field__label" id="date-label">Date</span>
+//       <span class="m3-field__supporting" id="date-format">MM/DD/YYYY</span>
 //     </label>
 //   </div>
 //
@@ -553,11 +565,17 @@ $tokens: (
     @include year;
   }
 
-  .#{$p}-date-picker__year[aria-selected="true"] {
+  // The selected year: aria-pressed (a toggle button, which a <button>
+  // can state) or aria-selected (kept: the attribute this read first, valid
+  // only on an option or gridcell).
+  .#{$p}-date-picker__year:is([aria-pressed="true"], [aria-selected="true"]) {
     @include year-selected;
   }
 
-  .#{$p}-date-picker__year--today {
+  // The current year: the class, or aria-current="date" -- what a screen
+  // reader announces -- at the class's specificity.
+  .#{$p}-date-picker__year--today,
+  .#{$p}-date-picker__year:where([aria-current="date"]) {
     @include year-today;
   }
 
@@ -613,13 +631,18 @@ $tokens: (
     @include day-outside;
   }
 
-  #{$day}--today {
+  // Today: the class, or aria-current="date" (what a screen reader
+  // announces), both at (0,1,0).
+  #{$day}--today,
+  #{$day}:where([aria-current="date"]) {
     @include day-today;
   }
 
-  // Single-day selection: the attribute (ARIA grid pattern) or the class.
-  // :where keeps both at (0,1,0) so the range classes below tie and win.
-  #{$day}:where([aria-selected="true"]) {
+  // Single-day selection: the class, or the attribute a screen reader
+  // announces -- aria-pressed on the day's <button> (a toggle button), or
+  // aria-selected where the days are gridcells of a scripted grid.
+  // :where keeps them at (0,1,0) so the range classes below tie and win.
+  #{$day}:where([aria-pressed="true"], [aria-selected="true"]) {
     @include day-selected;
   }
 
@@ -629,7 +652,7 @@ $tokens: (
 
   // Range mode at the root: aria-selected marks every day in the range and
   // paints the band; the ends re-fill their circle below.
-  :where(.#{$p}-date-picker--range) #{$day}:where([aria-selected="true"]) {
+  :where(.#{$p}-date-picker--range) #{$day}:where([aria-pressed="true"], [aria-selected="true"]) {
     @include day-range;
   }
 

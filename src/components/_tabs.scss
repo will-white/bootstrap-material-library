@@ -14,11 +14,19 @@
 //   --m3-tabs-pill-label-color      on-secondary-container (active pill)
 //
 // Markup (buttons or links; .active / [aria-current="page"] /
-// [aria-selected="true"] all mark the active tab):
-//   <nav class="m3-tabs" role="tablist">
-//     <button class="m3-tabs__tab" role="tab" aria-selected="true">One</button>
-//     <button class="m3-tabs__tab" role="tab">Two</button>
-//   </nav>
+// [aria-selected="true"] all mark the active tab, but only the attributes
+// are announced). Tabs that switch panels are APG's Tabs pattern: each tab
+// states aria-selected and names its panel with aria-controls, and your
+// script moves between them with the arrow keys; links between pages are a
+// <nav> with aria-current="page" instead:
+//   <div class="m3-tabs" role="tablist" aria-label="Sections">
+//     <button class="m3-tabs__tab" role="tab" id="tab-1" aria-selected="true"
+//             aria-controls="panel-1">One</button>
+//     <button class="m3-tabs__tab" role="tab" id="tab-2" aria-selected="false"
+//             aria-controls="panel-2" tabindex="-1">Two</button>
+//   </div>
+//   <div role="tabpanel" id="panel-1" aria-labelledby="tab-1">...</div>
+//   <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>...</div>
 //
 // A tab can carry M3's badge. On a label-only tab it sits beside the label,
 // in the tab's own flex row; on an icon tab it belongs at the icon's corner,
@@ -26,7 +34,7 @@
 //
 //   <button class="m3-tabs__tab">Mail <span class="m3-badge">24</span></button>
 //   <button class="m3-tabs__tab">
-//     <span class="m3-badge-anchor"><span class="m3-icon">mail</span>
+//     <span class="m3-badge-anchor"><span class="m3-icon" aria-hidden="true">mail</span>
 //       <span class="m3-badge m3-badge--dot"></span></span>
 //     Mail
 //   </button>

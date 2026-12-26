@@ -12,10 +12,11 @@
 //
 // Markup:
 //   <form class="m3-search" role="search">
-//     <span class="m3-search__leading"><span class="m3-icon">search</span></span>
-//     <input type="search" class="m3-search__input" placeholder="Search settings">
+//     <span class="m3-search__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
+//     <input type="search" class="m3-search__input" placeholder="Search settings"
+//            aria-label="Search settings">
 //     <button class="m3-search__trailing" type="reset" aria-label="Clear">
-//       <span class="m3-icon">close</span>
+//       <span class="m3-icon" aria-hidden="true">close</span>
 //     </button>
 //     <div class="m3-search__panel"> ...suggestion content (e.g. an m3-list)... </div>
 //   </form>

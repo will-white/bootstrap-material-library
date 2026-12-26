@@ -46,21 +46,27 @@
 //                                  draws an inset outline this wide
 //
 // Markup (input first, so every state is reachable with sibling selectors --
-// no :has() dependency; `placeholder=" "` drives the floating label):
-//   <label class="m3-field m3-field--filled">   (no modifier: filled)
-//     <input class="m3-field__input" placeholder=" ">
-//     <span class="m3-field__label">Label</span>
-//     <span class="m3-field__supporting">Supporting text</span>
+// no :has() dependency; `placeholder=" "` drives the floating label; no
+// modifier is filled). A wrapping <label> names the input with ALL of its
+// text, supporting text, counter and a nested button's name included, so
+// a field with any of those names its input with aria-labelledby and points
+// aria-describedby at the rest:
+//   <label class="m3-field m3-field--filled">
+//     <input class="m3-field__input" placeholder=" "
+//            aria-labelledby="f-label" aria-describedby="f-help">
+//     <span class="m3-field__label" id="f-label">Label</span>
+//     <span class="m3-field__supporting" id="f-help">Supporting text</span>
 //   </label>
 //
 // ANATOMY SLOTS (M3's leading icon, trailing icon, prefix, suffix, counter):
 //   <label class="m3-field m3-field--outlined m3-field--leading-icon">
-//     <input class="m3-field__input" placeholder=" ">
-//     <span class="m3-field__label">Search</span>
-//     <span class="m3-field__leading"><span class="m3-icon">search</span></span>
+//     <input class="m3-field__input" placeholder=" "
+//            aria-labelledby="s-label" aria-describedby="s-help s-count">
+//     <span class="m3-field__label" id="s-label">Search</span>
+//     <span class="m3-field__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
 //     <span class="m3-field__trailing"><button class="m3-icon-btn" ...></button></span>
-//     <span class="m3-field__supporting">Supporting text</span>
-//     <span class="m3-field__counter">0/50</span>
+//     <span class="m3-field__supporting" id="s-help">Supporting text</span>
+//     <span class="m3-field__counter" id="s-count">0/50</span>
 //   </label>
 //
 // The input DRAWS ITS OWN CONTAINER -- that is what lets Bootstrap's bare
