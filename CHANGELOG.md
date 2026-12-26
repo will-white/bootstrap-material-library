@@ -22,13 +22,19 @@ All notable changes to m3x. The format follows
   one), or another pseudo-element, or another specificity, or an exclusive
   media query. Selector lists are joined only when both are valid in the
   same browsers, so a `:has()` rule never joins a plain one, and token
-  tables (schemes, contrast tiers, islands) stay whole. Minified, every
-  build is 7.5-10% smaller (Material 898 KB to 830 KB, its core 570 KB to
-  527 KB, Neutral 727 KB to 666 KB) and 1-2% smaller gzipped; the expanded
-  files shrink as much. `dist/<name>.css` and `.min.css` stay the same
+  tables (schemes, contrast tiers, islands) stay whole. With the date and
+  time input change below, every build is 8-11.5% smaller minified
+  (Material 898 KB to 826 KB, its core 570 KB to 522 KB, Neutral 727 KB to
+  660 KB) and 2-3.3% smaller gzipped; the expanded files shrink as much. `dist/<name>.css` and `.min.css` stay the same
   stylesheet rule for rule. Builds you compile yourself with `@use` are
   Sass's output as before. `dist/*.tokens.json` list the same tokens; some
   keys within a group come in a different order.
+- **Date and time inputs: one selector per class.** `.<p>-datetime` and
+  `.<p>-datetime--filled` are matched as `input.<p>-datetime:is([type="date"],
+  [type="time"], [type="datetime-local"], [type="month"], [type="week"])`
+  instead of five `input[type="..."].<p>-datetime` selectors, so each of
+  their state and slot rules is written once instead of five times. Same
+  elements, same specificity (0-2-1).
 - **`test/optimize.js`**, a thirty-first suite: the optimizer's decisions on
   small stylesheets (what must stay apart, what may merge), `.css` and
   `.min.css` rule for rule, and every theme's fixture computing every CSS
