@@ -45,6 +45,10 @@ All notable changes to m3x. The format follows
 
 ### Added
 
+- Text fields draw their error state for `aria-invalid="true"` as well as
+  `.is-invalid` and `:user-invalid`, so the state a script announces and the
+  state that is drawn cannot disagree. The `aria` suite checks the parity.
+
 - `test/aria.js` (`node test/run.js aria`): axe-core (a new devDependency)
   and the library's own APG checks on the fixture, `demo/index.html`,
   `demo/catalog.html` and the theme demo, and on every HTML example in the

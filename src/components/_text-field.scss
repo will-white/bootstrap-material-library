@@ -401,12 +401,13 @@ $tokens: (
     );
   }
 
-  // :user-invalid, .is-invalid and .was-validated are separate rules (never
+  // :user-invalid, .is-invalid (or aria-invalid="true", which a script that
+  // validates sets for assistive tech) and .was-validated are separate rules (never
   // one selector list) so browsers without :user-invalid keep the others.
   &:user-invalid {
     @include filled-invalid-state;
   }
-  &.is-invalid {
+  &:is(.is-invalid, [aria-invalid="true"]) {
     @include filled-invalid-state;
   }
   .was-validated &:invalid {
@@ -460,7 +461,7 @@ $tokens: (
   &:user-invalid {
     @include outlined-invalid-state;
   }
-  &.is-invalid {
+  &:is(.is-invalid, [aria-invalid="true"]) {
     @include outlined-invalid-state;
   }
   .was-validated &:invalid {
@@ -903,7 +904,7 @@ $-defaults: (
     @include label-invalid;
   }
 
-  .#{$p}-field__input.is-invalid + .#{$p}-field__label {
+  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) + .#{$p}-field__label {
     @include label-invalid;
   }
 
@@ -926,7 +927,7 @@ $-defaults: (
     @include icon-invalid;
   }
 
-  .#{$p}-field__input.is-invalid ~ .#{$p}-field__trailing {
+  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) ~ .#{$p}-field__trailing {
     @include icon-invalid;
   }
 
@@ -962,7 +963,7 @@ $-defaults: (
     @include counter-invalid;
   }
 
-  .#{$p}-field__input.is-invalid ~ .#{$p}-field__counter {
+  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) ~ .#{$p}-field__counter {
     @include counter-invalid;
   }
 
@@ -979,7 +980,7 @@ $-defaults: (
     @include supporting-invalid;
   }
 
-  .#{$p}-field__input.is-invalid ~ .#{$p}-field__supporting {
+  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) ~ .#{$p}-field__supporting {
     @include supporting-invalid;
   }
 

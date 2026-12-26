@@ -49,6 +49,15 @@
 //   m3x-switch-role        a checkbox drawn as a switch is announced as one,
 //                          role="switch" (APG Switch)
 //
+// And state parity, so what is drawn and what is announced cannot disagree:
+//
+//   invalid-parity         a text field whose input states aria-invalid="true"
+//                          (what a validating script sets for assistive tech)
+//                          is drawn exactly as one with .is-invalid -- every
+//                          computed style of the field, its input, label,
+//                          supporting text and their pseudo-elements, filled
+//                          and outlined -- and differently from a valid one
+//
 // A finding is fixed in the markup (or in the CSS that causes it) or listed
 // in ALLOW below with its reason. An ALLOW entry that matches nothing in a
 // full run fails too, so the list cannot outlive its exceptions.
@@ -158,6 +167,45 @@ ${html}
 }
 
 // --- the library's own checks (run in the page, after axe is injected) ----
+
+const FIELD = (p, variant, attrs) => `<label class="${p}-field ${p}-field--${variant}"><input class="${p}-field__input" placeholder=" " aria-describedby="s" ${attrs}><span class="${p}-field__label">Name</span><span class="${p}-field__supporting" id="s">Required</span></label>`;
+
+function parityPage(theme) {
+  const p = theme.prefix;
+  const fields = ['filled', 'outlined'].map((v) => ['', 'class-extra', 'aria-invalid="true"'].map((a, i) => `<div data-v="${v}" data-k="${i}">${FIELD(p, v, a)}</div>`).join('')).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"></head><body><main>${fields.replace(/class="([^"]*)" placeholder=" " aria-describedby="s" class-extra/g, 'class="$1 is-invalid" placeholder=" " aria-describedby="s"')}</main></body></html>`;
+}
+
+// Computed styles of every element (and its ::before and ::after) of each
+// field, keyed by variant and kind: 0 valid, 1 .is-invalid, 2 aria-invalid.
+function parityStyles() {
+  const out = {};
+  for (const box of document.querySelectorAll('[data-v]')) {
+    const rows = [];
+    for (const el of box.querySelectorAll('*')) {
+      for (const pseudo of [null, '::before', '::after']) {
+        const cs = getComputedStyle(el, pseudo);
+        const row = {};
+        for (let i = 0; i < cs.length; i++) row[cs[i]] = cs.getPropertyValue(cs[i]);
+        rows.push({ el: `${el.className.split(' ')[0] || el.tagName.toLowerCase()}${pseudo || ''}`, row });
+      }
+    }
+    out[`${box.dataset.v}:${box.dataset.k}`] = rows;
+  }
+  return out;
+}
+
+function parity(styles, where) {
+  const failures = [];
+  for (const v of ['filled', 'outlined']) {
+    const [valid, cls, aria] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
+    const diff = (a, b) => a.flatMap((r, i) => Object.keys(r.row).filter((k) => r.row[k] !== b[i].row[k]).map((k) => `${r.el} ${k}: ${r.row[k]} vs ${b[i].row[k]}`));
+    const off = diff(cls, aria);
+    if (off.length) failures.push(`${where}: invalid-parity: a ${v} field with aria-invalid="true" is not drawn as .is-invalid (${off.length}): ${off.slice(0, 3).join('; ')}`);
+    if (!diff(valid, cls).length) failures.push(`${where}: invalid-parity: a ${v} .is-invalid field is drawn as a valid one, so the check proves nothing`);
+  }
+  return failures;
+}
 
 function ownChecks(p) {
   const out = [];
@@ -281,7 +329,7 @@ async function run(opts = {}) {
   const list = examples();
   try {
     for (const theme of themes.built().filter((t) => THEMES.includes(t.name))) {
-      const memory = { '/theme.css': themes.css(theme), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html') };
+      const memory = { '/theme.css': themes.css(theme), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html'), '/parity.html': parityPage(theme) };
       list.forEach((e, i) => { memory[`/example/${i}.html`] = examplePage(theme, e.html); });
       const server = await serve(ROOT, memory);
       const base = `http://127.0.0.1:${server.port}`;
@@ -322,7 +370,10 @@ async function run(opts = {}) {
               if (!verbose && left.length > 3) failures.push(`    ... and ${left.length - 3} more`);
             }
           }
-          console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked`);
+          await page.goto(`${base}/parity.html`);
+          await settle(page);
+          failures.push(...parity(await page.evaluate(parityStyles), `${theme.name} ${scheme}`));
+          console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked, invalid state parity checked`);
           await context.close();
         }
       } finally {

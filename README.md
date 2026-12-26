@@ -1374,8 +1374,10 @@ input has to stay the container for the Bootstrap surface to work.
 ```
 
 **Error state** reaches the trailing icon and the counter as well as the
-label and supporting text, through the same three selectors as everything
-else (`:user-invalid`, `.is-invalid`, `.was-validated :invalid`).
+label and supporting text, through the same selectors as everything else
+(`:user-invalid`, `.is-invalid`, `.was-validated :invalid`, and
+`aria-invalid="true"`, so a validating script that tells assistive tech the
+field is invalid draws it as invalid too).
 
 **The counter's number is yours.** CSS cannot count characters; the element
 is styled and placed at the end of the supporting row, and your script (or
