@@ -63,23 +63,20 @@ $tokens: (
 
 @mixin classes {
   $p: c.$prefix;
+  // One selector per class, not one per input type: :is() of attribute
+  // selectors (all universally supported) matches exactly the five types,
+  // at the specificity input[type="date"].<p>-datetime had, 0-2-1, and
+  // every state and slot rule below it is written once instead of five
+  // times.
+  $types: '[type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]';
 
-  // Attribute selectors are universally supported, so one list is safe.
-  input[type="date"].#{$p}-datetime,
-  input[type="time"].#{$p}-datetime,
-  input[type="datetime-local"].#{$p}-datetime,
-  input[type="month"].#{$p}-datetime,
-  input[type="week"].#{$p}-datetime {
+  input.#{$p}-datetime:is(#{$types}) {
     @include control;
   }
 
-  // Same input[type]-qualified shape so specificity ties the control rules
-  // above and later source order lets the filled look win over the outline.
-  input[type="date"].#{$p}-datetime--filled,
-  input[type="time"].#{$p}-datetime--filled,
-  input[type="datetime-local"].#{$p}-datetime--filled,
-  input[type="month"].#{$p}-datetime--filled,
-  input[type="week"].#{$p}-datetime--filled {
+  // The same shape, so specificity ties the control rules above and later
+  // source order lets the filled look win over the outline.
+  input.#{$p}-datetime--filled:is(#{$types}) {
     @include filled;
   }
 }

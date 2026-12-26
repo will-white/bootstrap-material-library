@@ -371,6 +371,10 @@ npm run build -- neutral # one theme
 
 Each build also writes `.min.css`, source maps and a W3C design-token
 export (`dist/<name>.tokens.json`; Material's is `dist/m3x.tokens.json`).
+Both CSS files go through `scripts/optimize.js`, which regroups Sass's
+output (merged rules and conditional blocks, shared declarations in one
+rule) only where the cascade cannot tell, and keeps the expanded and the
+minified file the same stylesheet rule for rule.
 
 Each theme also has a core entry, `src/themes/<name>/core.scss`, which
 forwards `index.scss` with `$enable-bootstrap-compat: false`. It builds to
@@ -416,7 +420,8 @@ Every entry -- `m3x/src` (`pkg:m3x`), each theme's `index.scss` and its
 ```
 
 The default is every component, and that build is byte-identical to the one
-without the setting (`test/components.js` compares it to `dist/`).
+without the setting (`test/components.js` compares it, through the build's
+optimizer, to `dist/`).
 
 **The catalog.** `src/_catalog.scss` is the one list: every component, in
 the order the build emits it, with the components it depends on. The

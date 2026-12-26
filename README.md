@@ -216,16 +216,26 @@ helpers -- for projects that use only the library's own classes:
 `dist/<name>.core.css` (`dist/m3x.core.css` for Material), from
 `src/themes/<name>/core.scss`, also reachable as `m3x/themes/<name>/core`.
 Everything else, settings and Sass configuration included, is the same.
-Sizes, minified and gzipped:
+
+The files in `dist/` are Sass's output passed through `scripts/optimize.js`,
+which regroups it without changing what it does: rules with the same
+selector or the same declarations merge, a condition's scattered blocks
+gather into one (dozens of `@media (prefers-reduced-motion: ...)` blocks
+per layer become a few), and declarations several rules share move into one
+rule over all their selectors -- each only where nothing it passes on the
+way could compete with it in the cascade (the file's header gives the
+rules; `test/optimize.js` holds the result to Sass's output, every
+longhand of every element). That takes 7.5-10% off Sass's minified output
+and 1-2% off gzipped. Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 895 KB | 97 KB | 567 KB | 62 KB |
-| Neutral | 725 KB | 77 KB | 415 KB | 42 KB |
-| Apple | 743 KB | 78 KB | 432 KB | 44 KB |
-| Fluent 2 | 734 KB | 77 KB | 422 KB | 42 KB |
-| Bootstrap | 727 KB | 76 KB | 417 KB | 42 KB |
-| Carbon | 747 KB | 77 KB | 430 KB | 42 KB |
+| Material | 826 KB | 96 KB | 522 KB | 61 KB |
+| Neutral | 660 KB | 75 KB | 375 KB | 41 KB |
+| Apple | 678 KB | 77 KB | 391 KB | 43 KB |
+| Fluent 2 | 669 KB | 76 KB | 381 KB | 42 KB |
+| Bootstrap | 663 KB | 75 KB | 378 KB | 41 KB |
+| Carbon | 674 KB | 76 KB | 382 KB | 41 KB |
 
 **Building only the components you use.** `$components` names them; the
 build adds what they depend on (a dialog's buttons, a split button's or a
@@ -246,14 +256,15 @@ they render through one of the library's (`.btn` with `"button"`, `.modal`
 with `"dialog"`, `.form-check-input[type="radio"]` with `"radio"`); the
 `--bs-*` variables, grid, utility API, helpers and the Bootstrap-only
 components (alerts, tables, pagination, ...) emit in full, so the smallest
-builds use the core entry. A button-only build, minified and gzipped:
+builds use the core entry. A button-only build, minified and gzipped as
+Sass compiles it in your own build (without the optimizer):
 
 | Theme | `$components: ("button")` | gzip | core | gzip |
 |---|---|---|---|---|
 | Material | 359 KB | 48 KB | 189 KB | 28 KB |
 | Neutral | 223 KB | 28 KB | 64 KB | 9 KB |
 | Apple | 225 KB | 28 KB | 65 KB | 9 KB |
-| Fluent 2 | 224 KB | 28 KB | 64 KB | 9 KB |
+| Fluent 2 | 224 KB | 28 KB | 65 KB | 9 KB |
 | Bootstrap | 226 KB | 28 KB | 67 KB | 9 KB |
 | Carbon | 226 KB | 28 KB | 65 KB | 9 KB |
 
@@ -2165,7 +2176,7 @@ it. Without it those corners are plain circular arcs rather than M3's
 slightly softer transition — visible under magnification, not at UI sizes.
 The alternative was leaving nine shapes out.
 
-The library is the largest single block of CSS m3x emits (~28KB minified,
+The library is the largest single block of CSS m3x emits (~26KB minified,
 about 3% of the bundle). `$enable-shape-library: false` drops the lot.
 
 `.m3-shape-<name>` (the library, a `clip-path`) and `.m3-shape-<slot>` (the
@@ -2844,7 +2855,7 @@ no `@import`).
   $contrast: "standard",           // baked contrast level: standard | medium | high
   $custom-colors: (),              // ("brand": #ff6f00) -> harmonized --md-extended-color-brand roles + utilities
   $motion-scheme: "expressive",    // spring physics set: expressive | standard
-  $enable-shape-library: true,     // M3 Expressive's 35 decorative shapes as clip-path polygons (~28KB)
+  $enable-shape-library: true,     // M3 Expressive's 35 decorative shapes as clip-path polygons (~26KB)
   $emphasis-pressed-state-layer-opacity: 16%,   // deprecated, no effect (a changed value warns): set the
   $emphasis-selected-state-layer-opacity: 12%,  // --m3-sys-emphasis-* tokens instead (see The emphasis channel)
   $window-size-classes: (...),     // compact 0 / medium 600px / expanded 840px / large 1200px / extra-large 1600px
@@ -2901,7 +2912,7 @@ the `own` sub-layer.
 
 ```bash
 npm i
-npm run build    # every theme: dist/<theme>.css, .min.css, source maps, .tokens.json (Material also as dist/m3x.*)
+npm run build    # every theme: dist/<theme>.css, .min.css, source maps, .tokens.json (Material also as dist/m3x.*), through scripts/optimize.js
 npm run build -- carbon   # one theme
 npm run shapes   # regenerate src/themes/material/_shape-library.scss (build runs this first)
 npm run watch    # rebuilds every theme on change (npm run watch -- carbon: one)
@@ -2912,7 +2923,7 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs thirty-one suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty-two suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package and motion run alone first). Name suites to run only
@@ -3025,6 +3036,17 @@ the last group runs on every theme:
 
 Across the themes:
 
+- **optimize** (`test/optimize.js`): the build's optimizer
+  (`scripts/optimize.js`, see [Build](#build)) changes nothing. Small
+  stylesheets where a regrouping would change the cascade come back as they
+  went in (equal specificity, a shorthand and its longhand, a logical
+  property and its physical twin, a prefixed alias, a `:has()` list, a
+  `@layer` in between) and ones where it cannot are regrouped; every
+  `dist/<file>.css` is its `.min.css` rule for rule; and in every theme the
+  fixture computes every CSS longhand, `::before`, `::after`, `::marker` and
+  `::placeholder` included, the same under `dist/` as under Sass's own
+  output: light and dark, and with every `:hover`, every focus and every
+  `:active` rule made to match.
 - **docs** (`test/docs.js`, no browser): the documentation names only what
   exists. Every class, custom property, Sass variable, mixin and function,
   repository path, package specifier, npm script and suite named in this
@@ -3143,7 +3165,8 @@ Across the themes:
   read), keeps the layer order, and paints every library element of the
   fixture exactly as the full build does, in light and dark.
 - **components** (`test/components.js`): `$components` in every theme. The
-  default selection builds byte-identical to `dist/`; a button-only build is
+  default selection, through the build's optimizer, builds byte-identical to
+  `dist/`; a button-only build is
   much smaller, carries the button's classes and no other component's, and
   paints a page of buttons exactly as the full build does; every catalog
   component builds alone, keeps the layer order, reads no undeclared custom

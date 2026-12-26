@@ -1,8 +1,9 @@
 // Component selection ($components, src/_catalog.scss): building only some
 // components. For every built theme:
 //
-//   default      the build with no $components is byte-identical to
-//                dist/<file> (and its core build to dist/<file>.core.css);
+//   default      the build with no $components, through the build's
+//                optimizer (scripts/build.js finish()), is byte-identical
+//                to dist/<file> (and its core build to dist/<file>.core.css);
 //   button only  ($components: ("button")) is much smaller than the full
 //                build, carries the button's classes (and Bootstrap's .btn)
 //                but no unrelated component's, opens with the same @layer
@@ -51,6 +52,7 @@ const { catalog, resolve } = require('./lib/catalog');
 const { pool } = require('./lib/sass-pool');
 const { OWN, HOLDS, extract } = require('./lib/specimens');
 const { deadVars } = require('./static');
+const { finish } = require('../scripts/build');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -216,13 +218,16 @@ async function run() {
     job.catch(() => {});
     return job;
   };
+  // The default build as scripts/build.js writes it: both styles, optimized.
+  const built = (theme, opts) => Promise.all([compile(theme, opts), compile(theme, opts, 'compressed')])
+    .then(([css, min]) => finish({ css }, { css: min }).css);
   const jobs = new Map();
   for (const theme of list) {
     const hasCore = fs.existsSync(path.join(DIST, theme.file.replace(/\.css$/, '.core.css')));
     const modes = COMPAT_THEMES.includes(theme.name) ? ['core', 'compat'] : ['core'];
     jobs.set(theme.name, {
-      full: compile(theme),
-      core: hasCore ? compile(theme, { core: true }) : null,
+      full: built(theme),
+      core: hasCore ? built(theme, { core: true }) : null,
       // Compressed: its size is the one compared, and the browser and the
       // class checks read it as well as the expanded form.
       button: compile(theme, { components: ['button'] }, 'compressed'),

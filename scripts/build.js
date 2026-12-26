@@ -8,14 +8,17 @@
 // layer: dist/<name>.core.css (Material's as dist/m3x.core.css and
 // dist/material.core.css).
 //
-// Each theme gets an expanded and a minified file, both with source maps,
-// and a W3C design-token export (dist/<name>.tokens.json; Material's is
-// dist/m3x.tokens.json). The Material build also regenerates the shape
-// library first, since it is the one theme that ships it.
+// Each theme gets an expanded and a minified file, both with source maps
+// and both passed through scripts/optimize.js (which regroups Sass's output
+// without changing what it does, and keeps the two files the same
+// stylesheet), and a W3C design-token export (dist/<name>.tokens.json;
+// Material's is dist/m3x.tokens.json). The Material build also regenerates
+// the shape library first, since it is the one theme that ships it.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const sass = require('sass');
+const { optimize } = require('./optimize');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -38,12 +41,22 @@ function compile(entry, style) {
   });
 }
 
-function write(name, result, min) {
+// Sass's expanded and compressed output of one entry, through the
+// optimizer: { css, min } (and their source maps, with `maps`).
+function finish(expanded, compressed, maps = false) {
+  const out = optimize(
+    { css: compressed.css, map: maps ? compressed.sourceMap : null },
+    { css: expanded.css, map: maps ? expanded.sourceMap : null },
+    { from: path.join(DIST, 'input.css'), to: path.join(DIST, 'output.css') },
+  );
+  return { css: out.expanded.css, min: out.min.css, maps: [out.expanded.map, out.min.map], stats: out.stats };
+}
+
+function write(name, css, map, min) {
   const file = `${name}${min ? '.min' : ''}.css`;
-  const map = result.sourceMap;
-  map.sources = map.sources.map((s) => path.relative(DIST, s.startsWith('file://') ? new URL(s).pathname : s));
+  map.sources = map.sources.map((s) => path.relative(DIST, s.startsWith('file://') ? new URL(s).pathname : path.resolve(DIST, s)));
   map.file = file;
-  fs.writeFileSync(path.join(DIST, file), `${result.css}\n\n/*# sourceMappingURL=${file}.map */\n`);
+  fs.writeFileSync(path.join(DIST, file), `${css}\n\n/*# sourceMappingURL=${file}.map */\n`);
   fs.writeFileSync(path.join(DIST, `${file}.map`), JSON.stringify(map));
 }
 
@@ -55,20 +68,20 @@ function build(name) {
   const kb = (n) => `${Math.round(n / 1024)} KB`;
   const sizes = [];
   for (const [entry, suffix] of [[theme.entry, ''], [`src/themes/${name}/core.scss`, '.core']]) {
-    const expanded = compile(entry, 'expanded');
-    const min = compile(entry, 'compressed');
+    const built = finish(compile(entry, 'expanded'), compile(entry, 'compressed'), true);
     for (const out of theme.out) {
-      write(`${out}${suffix}`, expanded, false);
-      write(`${out}${suffix}`, min, true);
+      write(`${out}${suffix}`, built.css, structuredClone(built.maps[0]), false);
+      write(`${out}${suffix}`, built.min, structuredClone(built.maps[1]), true);
     }
-    sizes.push(kb(min.css.length));
+    sizes.push(kb(built.min.length));
   }
   execFileSync('node', [path.join(__dirname, 'tokens.js'), name], { stdio: 'inherit' });
   console.log(`${name}: ${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${sizes[0]} min; core ${sizes[1]}) in ${Date.now() - t0}ms`);
 }
 
 // Newest modification time of the build's inputs: the Sass sources, the
-// build scripts and package.json (the token exports carry its version).
+// build scripts (the optimizer among them) and package.json (the token
+// exports carry its version).
 function newestInput() {
   let newest = 0;
   const walk = (p) => {
@@ -76,7 +89,7 @@ function newestInput() {
     if (st.isDirectory()) for (const f of fs.readdirSync(p)) walk(path.join(p, f));
     else if (!p.endsWith('_shape-library.scss')) newest = Math.max(newest, st.mtimeMs);
   };
-  for (const p of ['src', 'scripts/build.js', 'scripts/tokens.js', 'scripts/shapes.js', 'package.json']) walk(path.join(ROOT, p));
+  for (const p of ['src', 'scripts/build.js', 'scripts/optimize.js', 'scripts/tokens.js', 'scripts/shapes.js', 'package.json']) walk(path.join(ROOT, p));
   return newest;
 }
 
@@ -107,4 +120,4 @@ if (require.main === module) {
   for (const name of list) build(name);
 }
 
-module.exports = { THEMES, compile, build };
+module.exports = { THEMES, compile, finish, build };
