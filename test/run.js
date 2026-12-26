@@ -16,7 +16,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const SUITES = [
-  'static', 'docs', 'contrast', 'feedback', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence',
+  'static', 'docs', 'contrast', 'feedback', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence', 'optimize',
   'motion', 'a11y', 'anatomy', 'overflow', 'mobile', 'text', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual',
 ];
 const ALONE = new Set(['checklist', 'package', 'motion']);

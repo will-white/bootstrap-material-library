@@ -58,6 +58,7 @@ const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 const { pool } = require('./lib/sass-pool');
 const { THEMES } = require('../scripts/build');
+const { optimize } = require('../scripts/optimize');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -550,7 +551,9 @@ async function checkShapeFigures(compile, failures) {
     compile('@use "src/index" with ($enable-shape-library: false);', { style: 'compressed' }),
     compile('@use "src/themes/material/core" with ($components: ("button",), $enable-shape-library: false);', { style: 'compressed' }),
   ]);
-  const lib = full.length - without.length;
+  // The difference between two dist builds: the one without the library
+  // through the same optimizer.
+  const lib = full.length - optimize({ css: without }, null).min.css.length;
   const m = readme.match(/largest single block of CSS m3x emits \(~(\d+)KB minified,\s+about (\d+)% of the bundle\)/);
   if (!m) failures.push('README.md: the shape library\'s size ("~NKB minified, about N% of the bundle") is missing');
   else {

@@ -4,6 +4,40 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **Smaller `dist/` files, same stylesheet.** The build passes Sass's output
+  through a new optimizer, `scripts/optimize.js` (postcss, a new
+  devDependency), before writing `dist/`. It merges rules with the same
+  selector, rules with the same declarations and conditional blocks with
+  the same prelude (a layer's dozens of `@media (prefers-reduced-motion:
+  ...)` blocks become a few), moves declarations several rules share into
+  one rule over all their selectors, and drops repeated declarations and
+  the whitespace Sass leaves after commas in standard properties' values.
+  Every move stays inside its layer and condition and is made only where
+  no rule it passes could compete with it in the cascade: no shared
+  property family (shorthands, logical twins and prefixed aliases count as
+  one), or another pseudo-element, or another specificity, or an exclusive
+  media query. Selector lists are joined only when both are valid in the
+  same browsers, so a `:has()` rule never joins a plain one, and token
+  tables (schemes, contrast tiers, islands) stay whole. Minified, every
+  build is 7.5-10% smaller (Material 898 KB to 830 KB, its core 570 KB to
+  527 KB, Neutral 727 KB to 666 KB) and 1-2% smaller gzipped; the expanded
+  files shrink as much. `dist/<name>.css` and `.min.css` stay the same
+  stylesheet rule for rule. Builds you compile yourself with `@use` are
+  Sass's output as before. `dist/*.tokens.json` list the same tokens; some
+  keys within a group come in a different order.
+- **`test/optimize.js`**, a thirty-first suite: the optimizer's decisions on
+  small stylesheets (what must stay apart, what may merge), `.css` and
+  `.min.css` rule for rule, and every theme's fixture computing every CSS
+  longhand, pseudo-elements included, the same under `dist/` as under
+  Sass's own output, light and dark, with every hover, focus and active
+  rule made to match. `test/components.js` compares the default selection
+  to `dist/` through the same optimizer, and `test/docs.js` measures the
+  shape library between two optimized builds (now ~26KB).
+
 ## 1.5.0
 
 ### Fixed
