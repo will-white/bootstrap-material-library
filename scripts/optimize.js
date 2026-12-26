@@ -88,6 +88,25 @@ function risks(sel) {
   return out;
 }
 
+// A selector split into its text outside forgiving :is()/:where()
+// arguments and the arguments themselves.
+function forgiving(sel) {
+  let outer = '';
+  const inner = [];
+  for (let i = 0; i < sel.length;) {
+    const m = /^:(is|where|-webkit-any|matches)\(/i.exec(sel.slice(i));
+    if (m) {
+      const end = readParens(sel, i + m[0].length - 1);
+      inner.push(sel.slice(i + m[0].length, end - 1));
+      outer += ':is()';
+      i = end;
+    } else {
+      outer += sel[i++];
+    }
+  }
+  return { outer, inner };
+}
+
 // The set of browsers a rule's selector list is valid in, as a key: lists
 // with equal keys are valid in the same browsers. null when that cannot be
 // told: a risky selector inside :is()/:where(), whose forgiving parsing keeps
@@ -97,9 +116,9 @@ function validity(rule) {
   const all = new Set();
   let key = '';
   for (const sel of rule._sels) {
-    const r = risks(sel);
-    if (r.size && /:(is|where|-webkit-any|matches)\(/i.test(sel)) { key = null; break; }
-    for (const x of r) all.add(x);
+    const { outer, inner } = forgiving(sel);
+    if (inner.some((arg) => risks(arg).size)) { key = null; break; }
+    for (const x of risks(outer)) all.add(x);
   }
   if (key !== null) key = [...all].sort().join(' ');
   rule._validity = key;

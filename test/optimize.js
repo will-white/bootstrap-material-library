@@ -49,6 +49,7 @@ const CASES = [
   ['identical declarations: selector lists join', '.a{color:red}.b{color:red}', '.a,.b{color:red}'],
   [':has() never joins a plain selector', '.a{color:red}.b:has(.c){color:red}', '.a{color:red}.b:has(.c){color:red}'],
   [':has() joins :has()', '.a:has(.x){color:red}.b:has(.c){color:red}', '.a:has(.x),.b:has(.c){color:red}'],
+  ['a risky selector outside a safe :is() joins its kind', '.a:is([x],[y]):has(.c){color:red}.b:has(.d){color:red}', '.a:is([x],[y]):has(.c),.b:has(.d){color:red}'],
   ['a risky selector inside :is() joins nothing', '.a{color:red}:is(.b:has(.c)){color:red}', '.a{color:red}:is(.b:has(.c)){color:red}'],
   ['@layer statement: a barrier', '.a{color:red}@layer x;.a{padding:0}', '.a{color:red}@layer x;.a{padding:0}'],
   ['@layer block: a barrier', '.a{color:red}@layer x{.b{color:blue}}.a{padding:0}', '.a{color:red}@layer x{.b{color:blue}}.a{padding:0}'],
