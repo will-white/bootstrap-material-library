@@ -286,6 +286,15 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
     }
   }
 
+  // Paper is light (base.scheme-switch): the light triplets in print, over
+  // the dark preference and a forced dark scope.
+  @media print {
+    :root:not([data-theme="light"]):not([data-bs-theme="light"]),
+    #{fn.scheme-scopes(dark)} {
+      @include -triplets(light);
+    }
+  }
+
   // Contexts that re-point the M3 roles on a subtree: forced contrast levels
   // and the token islands. Same declarations, re-resolved where they apply.
   // A forced scheme belongs here too: a theme whose roles are registered

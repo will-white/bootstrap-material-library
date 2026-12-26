@@ -108,6 +108,8 @@ $tokens: (
   @include m.always-round;
   display: inline-block;
   appearance: none;
+  // Its state is a fill: kept in economy printing (m.print-exact).
+  @include m.print-exact;
   inline-size: #{v("switch-width")};
   block-size: #{v("switch-height")};
   flex: none;

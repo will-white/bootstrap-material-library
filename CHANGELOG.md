@@ -4,6 +4,44 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Printing, in every theme (Chromium's default economy print, background
+  graphics off):
+  - checkboxes, radios and switches (`.form-check-input` too) printed
+    blank, checked or not, and their state-layer gradient printed as a
+    white disc over the label beside them; linear and circular progress
+    printed no value. They now keep their colours in print
+    (`print-color-adjust: exact`), as Bootstrap 5.3's `.form-check-input`
+    and Carbon's checkbox and radio do.
+  - a `[data-theme="dark"]` or `[data-bs-theme="dark"]` page or scope
+    printed its light text grey on white (2.3-3.6:1), or with backgrounds
+    on as a near-black sheet. Paper is light now: `color-scheme: light`
+    under `@media print`, and the roles `light-dark()` cannot carry
+    (Neutral, Fluent 2 and Carbon's shadows and opacities, the `--bs-*-rgb`
+    triplets) take their light values, under the dark preference too.
+  - the pinned components (`.m3-fab--fixed`, `.m3-nav-bar--fixed`,
+    `.m3-rail--fixed`, `.m3-bottom-app-bar--fixed`, `.m3-toolbar--fixed`,
+    `.m3-snackbar--fixed`) and `.m3-adaptive-nav` printed on every page over
+    the text; they print once, in the flow.
+  - an open modal dialog, sheet, drawer or rail printed on every page, its
+    scrim as a white (or, with backgrounds on, grey) sheet that hid the
+    document; it prints once, on the first page, with no scrim, and the
+    edge-pinned ones without the shadow that fell onto the next page.
+  - cards and list items (`.card`, `.list-group-item` included) split
+    across page breaks; they move whole to the next page.
+
+### Added
+
+- `test/print.js`: every theme printed to PDF and rasterised (poppler's
+  `pdftoppm`, which CI now installs), checking the above and Bootstrap's
+  `.d-print-*` utilities on library components.
+- Mixins `print-exact`, `print-in-flow`, `print-once`, `print-no-scrim` and
+  `print-unbroken` (forwarded by `m3x/src`), and a Printing section in the
+  README.
+
 ## 1.4.0
 
 ### Changed

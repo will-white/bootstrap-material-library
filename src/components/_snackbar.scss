@@ -152,6 +152,7 @@ $tokens: (
     #{v("snackbar-max-width")},
     calc(100% - #{t.role("space-6")})
   );
+  @include m.print-in-flow;
 }
 
 // Donut: links between the root and the consumer slot pick up the action

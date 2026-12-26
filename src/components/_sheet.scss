@@ -112,10 +112,12 @@ $tokens: (
   &:modal {
     position: fixed;
     inset: #{t.role("space-none")};
+    @include m.print-once($edge: true);
   }
 
   &::backdrop {
     @include -scrim;
+    @include m.print-no-scrim;
   }
 
   @include -modal-motion((0 100%));
@@ -149,10 +151,12 @@ $tokens: (
   &:modal {
     position: fixed;
     inset: #{t.role("space-none")};
+    @include m.print-once($edge: true);
   }
 
   &::backdrop {
     @include -scrim;
+    @include m.print-no-scrim;
   }
 
   // In right-to-left text the trailing edge is on the left.

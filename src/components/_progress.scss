@@ -111,6 +111,8 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
   border-radius: #{t.role("radius-pill")};
   background: transparent;
   overflow: clip;
+  // Its value is a fill: kept in economy printing (m.print-exact).
+  @include m.print-exact;
 
   // The track itself, painted on ::before rather than on the element, so the
   // gap M3 leaves between the active indicator and the track can be cut by
@@ -274,6 +276,8 @@ $tokens: map.set($tokens, "progress-stop-color", #{m.token($tokens, "progress-co
       clamp(0, #{v("progress-value")}, 1)
   );
   color: var(--_active);
+  // Its value is a fill: kept in economy printing (m.print-exact).
+  @include m.print-exact;
 
   display: inline-block;
   inline-size: #{v("progress-circle-size")};

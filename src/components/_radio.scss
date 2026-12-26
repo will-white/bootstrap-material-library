@@ -58,6 +58,8 @@ $tokens: (
   --_layer-color: #{v("radio-state-layer-color")};
 
   appearance: none;
+  // Its state is a fill: kept in economy printing (m.print-exact).
+  @include m.print-exact;
   inline-size: #{v("radio-size")};
   block-size: #{v("radio-size")};
   border: #{-outline-width()} solid #{v("radio-outline-color")};

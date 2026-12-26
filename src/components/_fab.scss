@@ -210,6 +210,7 @@ $tokens: (
   inset-block-end: #{t.role("space-4")};
   inset-inline-end: #{t.role("space-4")};
   z-index: #{t.role("z-raised")};
+  @include m.print-in-flow;
 }
 
 @mixin classes {

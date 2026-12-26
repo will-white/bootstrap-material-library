@@ -224,6 +224,15 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
     [data-bs-theme="dark"] {
       @include -declare($uncoloured, "dark", "standard");
     }
+    // Paper is light (base.scheme-switch): the light side in print, over
+    // both the dark preference and a forced dark scope.
+    @media print {
+      :root,
+      [data-theme="dark"],
+      [data-bs-theme="dark"] {
+        @include -declare($uncoloured, "light", "standard");
+      }
+    }
   }
 
   // contrast

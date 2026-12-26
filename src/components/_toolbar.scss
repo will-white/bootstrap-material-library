@@ -333,6 +333,7 @@ $tokens: (
   left: 50%;
   translate: -50% 0;
   z-index: #{t.role("z-raised")};
+  @include m.print-in-flow;
 }
 
 // --- dense (editor bar) -----------------------------------------------------

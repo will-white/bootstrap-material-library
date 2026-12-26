@@ -111,10 +111,12 @@ $tokens: (
   &:modal {
     position: fixed;
     inset: #{t.role("space-none")};
+    @include m.print-once;
   }
 
   &::backdrop {
     @include backdrop-fill;
+    @include m.print-no-scrim;
   }
 
   @if -enter() == "rise" {

@@ -75,6 +75,7 @@ $tokens: (
   inset-block-end: #{t.role("space-none")};
   inset-inline: #{t.role("space-none")};
   z-index: #{t.role("z-nav")};
+  @include m.print-in-flow;
 }
 
 // One destination (an <a>). The state layer lives on the child pill and is

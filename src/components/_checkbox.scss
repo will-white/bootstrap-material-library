@@ -61,6 +61,8 @@ $tokens: (
 @mixin control {
   @include m.own-box;
   appearance: none;
+  // Its state is a fill: kept in economy printing (m.print-exact).
+  @include m.print-exact;
   inline-size: #{v("checkbox-size")};
   block-size: #{v("checkbox-size")};
   border: #{-outline-width()} solid #{v("checkbox-outline-color")};

@@ -189,6 +189,12 @@ $tokens: (
   @include at("large") {
     padding-inline-start: #{drawer.v("drawer-width")};
   }
+
+  // The navigation prints in the flow (m.print-in-flow): no room to keep.
+  @media print {
+    padding-block-end: #{t.role("space-none")};
+    padding-inline-start: #{t.role("space-none")};
+  }
 }
 
 @mixin adaptive-nav(

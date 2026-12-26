@@ -57,6 +57,7 @@ $tokens: (
   overflow: clip;
   @include m.surface-outline($floating: false);
   @include m.elevation(1, "card");
+  @include m.print-unbroken;
 }
 
 @mixin elevated {
