@@ -83,6 +83,7 @@ $tokens: (
   &:modal {
     position: fixed;
     inset: #{t.role("space-none")};
+    @include m.print-once($edge: true);
   }
   block-size: 100%;
   max-block-size: 100%;
@@ -97,6 +98,7 @@ $tokens: (
       #{t.role("color-scrim")} #{t.role("opacity-scrim")},
       transparent
     );
+    @include m.print-no-scrim;
   }
 
   // Slides in from the leading edge and back out to it, faster; the scrim

@@ -162,6 +162,7 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   padding-block: #{t.role("space-2")};
   color: var(--_content);
   background-color: var(--_container);
+  @include m.print-unbroken;
 }
 
 @mixin item-two-line {

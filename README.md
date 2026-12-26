@@ -40,6 +40,7 @@ Bootstrap and Carbon build from the same components.
 - [The cascade-layer contract](#the-cascade-layer-contract)
 - [Browser support](#browser-support)
 - [Accessibility floor](#accessibility-floor)
+- [Printing](#printing)
 - [Sass API](#sass-api): [Build](#build) · [Tests](#tests) · [Token export](#token-export)
 - [Notes on the built artifacts](#notes-on-the-built-artifacts)
 - Elsewhere: [docs/theming.md](docs/theming.md) (how themes work, migrating, writing your own), [docs/motion.md](docs/motion.md) (motion rules and exceptions), [CHANGELOG.md](CHANGELOG.md)
@@ -218,12 +219,12 @@ Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 887 KB | 96 KB | 562 KB | 61 KB |
-| Neutral | 714 KB | 76 KB | 407 KB | 41 KB |
-| Apple | 735 KB | 77 KB | 426 KB | 43 KB |
-| Fluent 2 | 725 KB | 76 KB | 417 KB | 42 KB |
-| Bootstrap | 718 KB | 75 KB | 411 KB | 41 KB |
-| Carbon | 738 KB | 76 KB | 424 KB | 42 KB |
+| Material | 895 KB | 97 KB | 567 KB | 62 KB |
+| Neutral | 725 KB | 77 KB | 415 KB | 42 KB |
+| Apple | 743 KB | 78 KB | 432 KB | 44 KB |
+| Fluent 2 | 734 KB | 77 KB | 422 KB | 42 KB |
+| Bootstrap | 727 KB | 76 KB | 417 KB | 42 KB |
+| Carbon | 747 KB | 77 KB | 430 KB | 42 KB |
 
 **Building only the components you use.** `$components` names them; the
 build adds what they depend on (a dialog's buttons, a split button's or a
@@ -248,12 +249,12 @@ builds use the core entry. A button-only build, minified and gzipped:
 
 | Theme | `$components: ("button")` | gzip | core | gzip |
 |---|---|---|---|---|
-| Material | 358 KB | 48 KB | 189 KB | 28 KB |
-| Neutral | 220 KB | 28 KB | 61 KB | 9 KB |
-| Apple | 224 KB | 28 KB | 65 KB | 9 KB |
-| Fluent 2 | 223 KB | 28 KB | 64 KB | 9 KB |
+| Material | 359 KB | 48 KB | 189 KB | 28 KB |
+| Neutral | 223 KB | 28 KB | 64 KB | 9 KB |
+| Apple | 225 KB | 28 KB | 65 KB | 9 KB |
+| Fluent 2 | 224 KB | 28 KB | 64 KB | 9 KB |
 | Bootstrap | 226 KB | 28 KB | 67 KB | 9 KB |
-| Carbon | 224 KB | 28 KB | 64 KB | 9 KB |
+| Carbon | 226 KB | 28 KB | 65 KB | 9 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
 the type, shape and motion scales -- plus the shape library;
@@ -2748,6 +2749,44 @@ small controls (icon buttons, checkbox, radio, switch, carousel indicators).
 
 ---
 
+## Printing
+
+Browsers print with `print-color-adjust: economy` unless the reader turns on
+background graphics: backgrounds are dropped (Chromium paints any box that
+has one plain white) and light text is only darkened to grey. So, in every
+theme:
+
+- **Paper is light.** Under `@media print` the root and every
+  `[data-theme]` / `[data-bs-theme]` scope take `color-scheme: light`, and
+  the roles that cannot follow `color-scheme` (shadows, opacities, the
+  `--bs-*-rgb` triplets) take their light values. Chromium already prints a
+  page that allows light (`color-scheme: light dark`) in light; this extends
+  it to a forced dark scope, whose light text would otherwise print grey on
+  white -- or, with backgrounds on, as a black sheet. A site that wants a
+  dark printout sets `color-scheme` itself, unlayered, under `@media print`.
+- **State survives.** A control whose state is a fill -- checkbox, radio,
+  switch (`.form-check-input` too), linear and circular progress -- keeps
+  its colours (`print-color-adjust: exact`), as Bootstrap 5.3 does for
+  `.form-check-input` and Carbon for its checkbox and radio. Without it, a
+  checked box prints empty and its state-layer gradient prints as a white
+  disc over the label beside it. The mixin is `m3.print-exact()`.
+- **Pinned chrome prints once.** `.m3-fab--fixed`, `.m3-nav-bar--fixed`,
+  `.m3-bottom-app-bar--fixed`, `.m3-toolbar--fixed`, `.m3-snackbar--fixed`,
+  `.m3-rail--fixed` and `.m3-adaptive-nav` print in the document flow
+  instead of on every page over the text (a fixed box repeats on every
+  printed page, CSS 2.1 section 9.6.1). An open modal dialog, sheet, drawer
+  or rail prints once, on the first page, with no scrim.
+- **Cards and list items** (`.card` and `.list-group-item` included) move
+  whole to the next page rather than split (`break-inside: avoid`).
+
+What to print is the site's choice: hide navigation or show link URLs with
+your own `@media print` rules, or Bootstrap's `.d-print-*` utilities. Filled
+buttons, badges, snackbars and inverse islands print their label without
+their fill, as the browser's economy mode decides. `test/print.js` prints
+every theme to PDF and checks the above.
+
+---
+
 ## Sass API
 
 Dart Sass >= 1.79, modern modules only (`@use`/`@forward`; the library contains
@@ -2828,7 +2867,7 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs twenty-eight suites against the built CSS, rebuilding `dist/`
+`npm test` runs twenty-nine suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package and motion run alone first). Name suites to run only
@@ -3056,6 +3095,19 @@ Across the themes:
   (compared in sRGB), opacity, cursor, and the height of anything whose
   height the theme sets. Browsers that are not installed are skipped
   locally (`npx playwright-core install firefox webkit`); CI installs both.
+- **print** (`test/print.js`): every theme printed to PDF by Chromium
+  (`page.pdf()`) and rasterised with poppler's `pdftoppm` (CI installs
+  poppler-utils): from a light page, `prefers-color-scheme: dark`,
+  `[data-theme="dark"]` and `[data-bs-theme="dark"]`, text prints at 4.5:1
+  on the paper, the page on a light surface with backgrounds on, and a
+  schemed shadow and the `--bs-*-rgb` triplets as on the light page; a
+  checkbox, radio, switch, `.form-check-input`, progress, slider and filter
+  chip print differently on and off without covering their labels; each
+  pinned component and `.m3-adaptive-nav` prints once in a three-page
+  document; an open modal dialog, sheet, drawer or rail prints once and
+  leaves the later pages as they print without it; cards and list items do
+  not split across pages; `.d-print-*` hides and shows library components
+  in print only.
 - **visual** (`test/visual.js`): pixel snapshots of the theme demo's
   component sections for every theme, light and dark, against PNG baselines
   in `test/fixtures/visual/`; any changed pixel fails, naming the section and

@@ -1462,3 +1462,67 @@ $enter-travel: var(--_enter-travel, 1);
     border: #{t.role("stroke-hairline")} solid ButtonBorder;
   }
 }
+
+// --- print ------------------------------------------------------------------
+//
+// Browsers print with `print-color-adjust: economy` unless the reader turns
+// background graphics on: backgrounds are not printed, and Blink paints a
+// box that has a background colour or image plain white instead, so it
+// still hides what it overlaps (CSS Color Adjustment 1, print-color-adjust;
+// Blink's BoxPainterBase "force backgrounds to white"). A control whose
+// state IS a fill -- a checked box, a switch's track, a progress bar --
+// prints blank, and a selection layer (a radial gradient, transparent at
+// rest) prints as a white disc over the control and the label beside it.
+// Such controls keep their colours: Bootstrap 5.3 does this for
+// .form-check-input (forms/_form-check.scss, "Keep themed appearance for
+// print"), Carbon for its checkbox and radio button. Inherited, so it
+// reaches the control's pseudo-elements.
+@mixin print-exact {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+// A box pinned to the viewport (a --fixed FAB, bar or snackbar) repeats on
+// every printed page over the text (CSS 2.1 9.6.1: "In the case of the
+// print media type, the box is rendered on every page"). On paper it
+// prints once, where it sits in the document.
+@mixin print-in-flow {
+  @media print {
+    position: static;
+    inset: auto;
+    translate: none;
+    z-index: auto;
+  }
+}
+
+// A modal surface (a dialog, sheet or drawer shown with showModal()) is
+// fixed in the top layer, so it too prints on every page; on paper it
+// prints once, on the first page. A surface pinned to the page's edge (a
+// drawer, a rail, a sheet) drops its shadow there, which would otherwise
+// fall past the edge onto the top of the next page.
+@mixin print-once($edge: false) {
+  @media print {
+    position: absolute;
+    @if $edge {
+      box-shadow: none;
+    }
+  }
+}
+
+// A scrim dims the page to say it is inert, which means nothing on paper:
+// with backgrounds on it prints a grey sheet over every page, and in
+// economy Blink prints it as a white one that hides the document.
+@mixin print-no-scrim {
+  @media print {
+    background: none;
+  }
+}
+
+// A card or a list item moves whole to the next page rather than splitting
+// across a page break (CSS Fragmentation 3, break-inside). Print only: on
+// screen it would also keep the box out of a column break.
+@mixin print-unbroken {
+  @media print {
+    break-inside: avoid;
+  }
+}

@@ -26,10 +26,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Fonts
+      - name: Fonts and poppler (test/print.js rasterises PDFs)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-inter fonts-liberation fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends fonts-inter fonts-liberation fonts-dejavu-core poppler-utils
           sudo cp test/fixtures/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
           fc-cache -f
           fc-match sans-serif

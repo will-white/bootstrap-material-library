@@ -37,6 +37,21 @@
   #{fn.scheme-scopes(dark)} {
     color-scheme: dark;
   }
+
+  // Paper is light. Browsers print with print-color-adjust: economy unless
+  // the reader turns background graphics on, so a dark scheme prints its
+  // light text on white paper (Blink only darkens it to grey) -- or, with
+  // backgrounds on, a near-black sheet. Chromium already prints a page whose
+  // color-scheme allows light in light (light-dark() resolves to its light
+  // side when printing); a forced [data-theme="dark"] or [data-bs-theme=
+  // "dark"] scope is printed the same way. A site that wants a dark printout
+  // sets color-scheme itself, unlayered, under @media print.
+  @media print {
+    :root,
+    #{fn.scheme-scopes()} {
+      color-scheme: light;
+    }
+  }
 }
 
 @mixin styles {
