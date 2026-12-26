@@ -17,7 +17,7 @@ const { spawn } = require('child_process');
 
 const SUITES = [
   'static', 'docs', 'contrast', 'feedback', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence',
-  'motion', 'a11y', 'anatomy', 'overflow', 'mobile', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual',
+  'motion', 'a11y', 'anatomy', 'overflow', 'mobile', 'text', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual',
 ];
 const ALONE = new Set(['checklist', 'package', 'motion']);
 // The longest suites start first (measured, most CPU first), so the run

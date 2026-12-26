@@ -28,6 +28,16 @@
 //
 // The active destination is marked with aria-current="page" (preferred) or
 // the .active interop class; both render identically.
+//
+// A destination never takes more than its share of the bar: a label that
+// does not fit is cut at the destination's edge, never drawn over the next
+// one. Wrap it in .m3-nav-bar__label to end it in an ellipsis instead, one
+// line as M3 sets it (Android's NavigationBarView: labelMaxLines 1,
+// ellipsize end) and as an iOS tab bar does:
+//   <a class="m3-nav-bar__item" href="/browse">
+//     <span class="m3-nav-bar__icon">...</span>
+//     <span class="m3-nav-bar__label">Browse</span>
+//   </a>
 // ============================================================================
 
 @use "../config" as c;
@@ -86,10 +96,15 @@ $tokens: (
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center; // an overflowing bare label keeps its start
   justify-content: center;
   gap: #{t.role("space-1")};
+  min-inline-size: #{t.role("space-none")};
   max-inline-size: #{v("nav-bar-item-max-width")};
+  // Five long labels on a phone: each stays on its line, in its own share
+  // of the bar.
+  overflow-x: clip;
+  white-space: nowrap;
   color: #{v("nav-bar-label-color")};
   text-decoration: none;
   cursor: pointer;
@@ -135,6 +150,7 @@ $tokens: (
   align-items: center;
   justify-content: center;
   inline-size: #{v("nav-bar-pill-width")};
+  max-inline-size: 100%;
   block-size: #{v("nav-bar-pill-height")};
   border-radius: #{t.role("radius-full")};
   color: var(--_content);
@@ -171,5 +187,9 @@ $tokens: (
 
   .#{$p}-nav-bar__icon {
     @include icon;
+  }
+
+  .#{$p}-nav-bar__label {
+    @include m.truncate;
   }
 }

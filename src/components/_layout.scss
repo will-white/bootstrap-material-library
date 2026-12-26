@@ -217,6 +217,12 @@ $tokens: (
   #{$label} {
     @include m.own-region;
     display: block;
+    // One line, ellipsized, in every size class (see nav-bar__label).
+    min-inline-size: #{t.role("space-none")};
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   // medium / expanded: navigation rail on the inline-start edge

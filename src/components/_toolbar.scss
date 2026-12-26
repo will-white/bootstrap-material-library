@@ -409,6 +409,12 @@ $tokens: (
     anchor-scope: --#{c.$prefix}-toolbar-split;
   }
 
+  // The bar is one row that clips what does not fit: a button's label keeps
+  // its line there rather than wrapping as it does elsewhere.
+  .#{c.$prefix}-btn {
+    white-space: nowrap;
+  }
+
   // An icon button as a split control's leading half keeps its square box.
   .#{c.$prefix}-icon-btn.#{c.$prefix}-split-button__action {
     padding-inline: #{t.role("space-none")};

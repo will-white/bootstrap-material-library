@@ -446,7 +446,7 @@ option's label shows (the first while none is checked).
 
 | | |
 |---|---|
-| Classes | `.m3-segmented` with `__segment`, `__input`, `__label` |
+| Classes | `.m3-segmented` with `__segment`, `__input`, `__label`; `__text` (optional: the label's text, ellipsized) |
 | Tokens | `--m3-segmented-*` (`src/components/_segmented-button.scss`) |
 | Bootstrap | none |
 | Yours | nothing: radios make a single choice, checkboxes a multiple one; the selected segment shows the check |
@@ -463,6 +463,14 @@ option's label shows (the first while none is checked).
   </label>
 </fieldset>
 ```
+
+**Long labels.** A group never grows wider than its box: segments shrink, and
+a label that no longer fits is cut at its segment's edge rather than drawn
+over the next one. Wrap the text in `.m3-segmented__text` to end it in an
+ellipsis instead, as M3, Apple's segmented control and Carbon's content
+switcher do (`<span class="m3-segmented__label"><span
+class="m3-segmented__text">Week</span></span>`); the accessible name keeps
+the whole label.
 
 ### Communication
 
@@ -717,7 +725,7 @@ headline stays start-aligned.
 
 | | |
 |---|---|
-| Classes | `.m3-nav-bar` + `--fixed`; `__item`, `__icon` |
+| Classes | `.m3-nav-bar` + `--fixed`; `__item`, `__icon`, `__label` (optional: the label, ellipsized) |
 | Tokens | `--m3-nav-bar-*` (`src/components/_navigation-bar.scss`) |
 | Bootstrap | none |
 | Yours | `aria-current="page"` on the active destination (its icon fills) |
@@ -733,11 +741,19 @@ headline stays start-aligned.
 </nav>
 ```
 
+**Long labels.** A destination never takes more than its share of the bar,
+so five long labels on a phone stay apart: a bare label is cut at its
+destination's edge. Wrap it in `.m3-nav-bar__label` to keep it on one line
+ending in an ellipsis, as M3 (Android's `NavigationBarView`: `labelMaxLines`
+1, `ellipsize` end) and an iOS tab bar draw it:
+`<span class="m3-nav-bar__label">Benachrichtigungen</span>`. The rail takes
+the same `.m3-rail__label`.
+
 #### Navigation rail
 
 | | |
 |---|---|
-| Classes | `.m3-rail` + `--expanded` / `--modal` (on `<dialog>`) / `--fixed`; `__header`, `__item`, `__icon` |
+| Classes | `.m3-rail` + `--expanded` / `--modal` (on `<dialog>`) / `--fixed`; `__header`, `__item`, `__icon`, `__label` (optional: the label, ellipsized, as the navigation bar's) |
 | Tokens | `--m3-rail-*`, among them `--m3-rail-expanded-width` and `--m3-rail-expanded-item-height` (`src/components/_navigation-rail.scss`) |
 | Bootstrap | none |
 | Yours | `aria-current` on the active destination; `showModal()` for the modal rail |
@@ -1034,7 +1050,7 @@ contents are yours to author.
 
 | | |
 |---|---|
-| Classes | `.m3-chip` + `--assist` / `--suggestion` / `--filter` / `--input` / `--elevated`; `__avatar`, `__input` (the checkbox of a filter or input chip), `__label`, `__remove` |
+| Classes | `.m3-chip` + `--assist` / `--suggestion` / `--filter` / `--input` / `--elevated`; `__avatar`, `__input` (the checkbox of a filter or input chip), `__label`, `__remove`, `__text` (optional: the label's text, ellipsized) |
 | Tokens | `--m3-chip-*` (`src/components/_chip.scss`) |
 | Bootstrap | none |
 | Yours | what the remove button does |
@@ -1046,6 +1062,12 @@ contents are yours to author.
   <span class="m3-chip__label">Unread</span>
 </label>
 ```
+
+A chip is one line and never wider than its box (M3: Android's `Chip` does
+not support multi-line text, Material Web ellipsizes its label; Carbon's tag
+truncates): a label that does not fit is cut at the chip's edge, or ends in
+an ellipsis inside `.m3-chip__text`
+(`<button class="m3-chip m3-chip--assist" type="button"><span class="m3-chip__text">Add to calendar</span></button>`).
 
 #### Menu
 
@@ -2867,7 +2889,7 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs twenty-nine suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package and motion run alone first). Name suites to run only
@@ -3027,6 +3049,18 @@ Across the themes:
   sheet with more content than the screen holds fit it with their last
   action reachable; and no label in a tab bar with more tabs than fit runs
   out of its tab.
+- **text** (`test/text.js`): every component keeps real-world text
+  readable. A page of specimens filled with German-length labels,
+  unbroken URLs and e-mail addresses, Japanese and Arabic is rendered in
+  every theme, light and dark, ltr and rtl, at 320px, at 320px with WCAG
+  2.2's Text Spacing override (1.4.12: line height 1.5, paragraph spacing
+  2em, letter spacing 0.12em, word spacing 0.16em, all `!important`), with
+  the root font size at 200% on a 1280px desktop (1.4.4) and at 200% on a
+  360px phone; it fails when the page scrolls sideways, a component runs
+  out of its box, text runs out of the part that draws it or is cut off by
+  one (unless it ends in an ellipsis on one line, where the design system
+  truncates: a segment, a destination, a chip, a field's label), or the
+  text of two parts overlaps.
 - **states** (`test/states.js`): interaction feedback lands where the
   pointer is. On `test/fixtures/sink.html` with the suite's own specimens
   (`test/fixtures/states.html`), in light and dark, every disabled control is

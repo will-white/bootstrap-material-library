@@ -121,8 +121,11 @@ $tokens: (
   display: flex;
   align-items: center;
   gap: #{t.role("space-3")};
-  @include m.control-height(v("drawer-item-height"));
+  // A row grows with a label that wraps (an e-mail address, a German
+  // compound) rather than cutting it or running it into the badge.
+  @include m.control-min-height(v("drawer-item-height"));
   padding-inline: #{t.role("space-4")};
+  padding-block: #{t.role("space-2")};
   border-radius: #{t.role("radius-full")};
   text-decoration: none;
   cursor: pointer;
@@ -153,7 +156,9 @@ $tokens: (
 @mixin badge {
   @include m.own-box;
   display: inline-block;
+  flex: none;
   margin-inline-start: auto;
+  white-space: nowrap;
   @include m.typescale("label-large");
   color: #{v("drawer-item-color")};
 }

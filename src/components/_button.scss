@@ -156,9 +156,16 @@ $tokens: (
   align-items: center;
   justify-content: center;
   gap: #{v("btn-icon-gap")};
-  @include m.control-height(v("btn-height"));
+  // A minimum, not a height: a label longer than the button's box wraps
+  // inside it (an unbroken word too: the reset's overflow-wrap) and the
+  // button grows, rather than running out of its box or out of the page.
+  // Bootstrap's .btn wraps the same way ($btn-white-space: null); a
+  // one-line label keeps the height exactly.
+  @include m.control-min-height(v("btn-height"));
+  max-inline-size: 100%;
   @include m.pill-radius(v("btn-height"));
   padding-inline: #{v("btn-padding-inline")};
+  text-align: center;
   // Theme choices: a label set at the start with room kept at the end for a
   // trailing icon (Carbon), instead of a centred label.
   $label-align: m.choice("btn-label-align");
@@ -174,8 +181,6 @@ $tokens: (
   border-radius: m.pill(#{v("btn-shape")});
   cursor: pointer;
   user-select: none;
-  white-space: nowrap;
-  text-align: center;
   text-decoration: none;
   vertical-align: middle;
   -webkit-tap-highlight-color: transparent;
@@ -458,7 +463,7 @@ $tokens: (
 // pill radius on the 40px base and matches what stock Bootstrap renders.
 @mixin bootstrap-small {
   --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-bootstrap-small")};
-  @include m.control-height(v("btn-height-bootstrap-small"));
+  @include m.control-min-height(v("btn-height-bootstrap-small"));
   padding-inline: #{v("btn-padding-inline-bootstrap-small")};
   @include m.typescale("label-medium");
 }
@@ -471,7 +476,7 @@ $tokens: (
   @if m.provided($tokens, "btn-shape-selected-medium") {
     --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
   }
-  @include m.control-height(v("btn-height-bootstrap-large"));
+  @include m.control-min-height(v("btn-height-bootstrap-large"));
   padding-inline: #{v("btn-padding-inline-bootstrap-large")};
 }
 

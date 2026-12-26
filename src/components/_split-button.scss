@@ -163,7 +163,10 @@ $tokens: (
   @include m.own-box;
   --#{c.$prefix}-btn-height: #{v("split-button-height")};
   display: inline-flex;
-  align-items: center;
+  // Both halves take the taller one's height: a long label wraps inside
+  // the action (see the button), and the toggle stays level with it.
+  align-items: stretch;
+  max-inline-size: 100%;
   gap: #{v("split-button-gap")};
   vertical-align: middle;
 }

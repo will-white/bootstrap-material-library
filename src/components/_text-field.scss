@@ -605,6 +605,13 @@ $-defaults: (
   position: absolute;
   inset-inline-start: #{-slot-start()};
   inset-block-start: #{-label-center()};
+  // One line, ending in an ellipsis inside the text column, resting or
+  // floated: a long label never wraps over the outline or the value
+  // (Material Web's field label, Bootstrap's .form-floating > label).
+  max-inline-size: calc(100% - #{-slot-start()} - #{-slot-end()});
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   translate: 0 -50%;
   scale: 1;
   color: #{v("field-label-color")};

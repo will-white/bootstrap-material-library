@@ -52,6 +52,49 @@ All notable changes to m3x. The format follows
     edge-pinned ones without the shadow that fell onto the next page.
   - cards and list items (`.card`, `.list-group-item` included) split
     across page breaks; they move whole to the next page.
+- Real-world text no longer breaks components, in every theme, light and
+  dark, ltr and rtl, under WCAG 2.2 Text Spacing (1.4.12), at 200% text
+  (1.4.4) and on a 320px screen (1.4.10):
+  - Unbroken URLs, e-mail addresses and long compounds wrap inside their
+    component instead of pushing it out of the page: the library's own
+    `overflow-wrap` reset is `anywhere` (was `break-word`, which does not
+    let a flex row shrink below its longest word). A `.list-group-item`, a
+    menu item, a drawer item, a Bootstrap table cell and a toast header
+    were 30-800px wider than a phone.
+  - Segmented buttons and the navigation bar with five long labels no
+    longer run out of the page (the group was 374px too wide at 320px) or
+    print their labels over each other: segments and destinations shrink
+    to their share, and a label that does not fit is cut at its own edge,
+    its start kept (`safe center`). The track anatomy's columns
+    (`minmax(0, 1fr)`) shrink too. The rail's labels stay inside the rail.
+  - Chips are one line and never wider than their box (M3's Android `Chip`
+    "does not support multi-line text"; Material Web ellipsizes; Carbon's
+    tag truncates): a long label no longer wraps inside the 32px chip and
+    over the chip below it.
+  - A field's floating label is one line ending in an ellipsis inside the
+    text column (Material Web's field label, Bootstrap's
+    `.form-floating > label`): a long label no longer wraps over the
+    outline or over the value.
+  - Buttons (`.m3-btn`, `.btn`) are never wider than their box: a long
+    label wraps and the button grows from its height (now a minimum), as
+    Bootstrap's `.btn` does (`$btn-white-space: null`). In a dense toolbar,
+    a one-line row that clips, labels keep their line. A `.btn` in an
+    `.input-group` now stretches to its field's height, as Bootstrap's
+    group does (`align-items: stretch`), rather than standing 40px tall
+    beside a 56px field. A split button's
+    halves stay level; the extended FAB's label is one line with an
+    ellipsis (M3's `android:maxLines` 1).
+  - Menus are never wider than the screen (`.m3-menu--static`: than its box), a
+    long item wraps and grows, and a shortcut keeps one line until it would
+    take half the item. Drawer items grow with a wrapped label and keep
+    their count whole.
+  - A snackbar's action and close button move below the message when it
+    cannot keep a few words' width beside them (M3's long-action layout),
+    instead of running the message out of the bar at 200% text.
+  - The time picker's digits stay whole under text spacing (the input sizes
+    to its value where `field-sizing` exists), its colon widens with the
+    spacing, and its AM/PM selector widens for longer words ("vorm." /
+    "nachm.").
 
 ### Added
 
@@ -61,6 +104,15 @@ All notable changes to m3x. The format follows
 - Mixins `print-exact`, `print-in-flow`, `print-once`, `print-no-scrim` and
   `print-unbroken` (forwarded by `m3x/src`), and a Printing section in the
   README.
+- `.m3-segmented__text`, `.m3-nav-bar__label`, `.m3-rail__label` and
+  `.m3-chip__text` (`.ui-*` in the other themes): optional wrappers that
+  end a one-line label in an ellipsis where it does not fit, as M3, Apple
+  and Carbon truncate those labels. The adaptive navigation's
+  `__label` does the same.
+- The `text` suite (`test/text.js`): German-length labels, unbroken URLs and
+  e-mail addresses, Japanese and Arabic in 27 specimens, every theme, light
+  and dark, ltr and rtl, at 320px, under WCAG 2.2 Text Spacing, at 200% on a
+  desktop and at 200% on a phone.
 
 
 ## 1.4.0
