@@ -643,9 +643,18 @@ $-own-box-selectors: ();
 $-own-region-selectors: ();
 $-own-pseudo-selectors: ();
 
+// A selector that needs :has() (Chrome 105, Firefox 121) is collected inside
+// :is(), which keeps its specificity but parses forgivingly: below :has()
+// support, and above the @layer floor (Chrome 99, Firefox 97), a browser
+// drops that one entry instead of the whole shared ownership rule -- and
+// with it the box ownership of every other component.
 @function -collect($map, $selector) {
   @each $complex in $selector {
-    $map: map.set($map, "#{$complex}", true);
+    $complex: "#{$complex}";
+    @if string.index($complex, ":has(") {
+      $complex: ":is(#{$complex})";
+    }
+    $map: map.set($map, $complex, true);
   }
   @return $map;
 }

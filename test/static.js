@@ -96,6 +96,46 @@ function undeclared() {
   return out;
 }
 
+// Selector features newer than the support floor (@layer: Chrome 99,
+// Firefox 97, Safari 15.4). A browser that does not know one drops the WHOLE
+// selector list it appears in, so one such entry in a shared list (the
+// ownership rules hold hundreds) would take every other entry with it. Each
+// may stand alone in its rule, inside forgiving :is()/:where(), or under an
+// @supports gate that only browsers knowing it pass.
+const ABOVE_FLOOR = [':has(', ':user-invalid', ':user-valid', ':popover-open', ':modal', ':open', ':state(', '::picker(', '::picker-icon', '::checkmark', '::details-content', '::scroll-marker', '::scroll-button', ':target-current'];
+
+function outsideForgiving(sel) {
+  let out = '';
+  for (let i = 0; i < sel.length; i++) {
+    const m = /^:(is|where)\(/.exec(sel.slice(i));
+    if (!m) { out += sel[i]; continue; }
+    let depth = 0;
+    for (i += m[0].length - 1; i < sel.length; i++) {
+      if (sel[i] === '(') depth++;
+      else if (sel[i] === ')' && --depth === 0) break;
+    }
+  }
+  return out;
+}
+
+function floorLists() {
+  const postcss = require('postcss');
+  const fs = require('fs');
+  const path = require('path');
+  const dist = path.join(__dirname, '..', 'dist');
+  const out = [];
+  for (const file of fs.readdirSync(dist).filter((f) => /\.css$/.test(f) && !/^material\./.test(f))) {
+    postcss.parse(fs.readFileSync(path.join(dist, file), 'utf8')).walkRules((rule) => {
+      const sels = rule.selectors;
+      if (sels.length < 2) return;
+      for (let p = rule.parent; p && p.type !== 'root'; p = p.parent) if (p.type === 'atrule' && p.name === 'supports') return;
+      const newer = sels.filter((sel) => ABOVE_FLOOR.some((f) => outsideForgiving(sel).includes(f)));
+      if (newer.length && newer.length < sels.length) out.push(`${file}: ${newer[0]} shares a list of ${sels.length} selectors outside :is() or @supports, so browsers at the floor drop all of them`);
+    });
+  }
+  return out;
+}
+
 // Every :hover rule in every built theme sits inside @media (hover: hover),
 // so a tap on a touch screen never leaves a hover state behind (m.hover,
 // m.hover-selector). Hover that moves something is held to
@@ -196,6 +236,9 @@ async function run() {
   const springs = springStandIns();
   if (!springs.length) console.log('[static] every linear() spring in every built theme has a cubic-bezier stand-in before it: ok');
   failures.push(...springs);
+  const floor = floorLists();
+  if (!floor.length) console.log('[static] no selector newer than the @layer floor shares a list with older ones, outside :is() or @supports: ok');
+  failures.push(...floor);
   const dead = undeclared();
   if (!dead.length) console.log('[static] every var() without a fallback in every built theme names a declared property: ok');
   failures.push(...dead);

@@ -8,6 +8,14 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Browsers above the `@layer` floor but without `:has()` (Chrome 99-104,
+  Firefox 97-120) dropped the shared ownership rules whole, because a
+  `:has()` entry (the segmented button's, Bootstrap's split button's) sat in
+  their selector lists: no component's box or generated content was owned
+  there. Such entries are now collected inside forgiving `:is()`, same
+  specificity, and the `static` suite fails any newer selector that shares a
+  list with older ones outside `:is()` or `@supports`.
+
 - A carousel track shows keyboard focus. The markup contract puts
   `tabindex="0"` on `.m3-carousel` so the keyboard can scroll it, but the
   track drew no focus indicator in any theme; it now takes the theme's
