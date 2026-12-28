@@ -16,7 +16,8 @@
 // the shape library first, since it is the one theme that ships it.
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const os = require('os');
+const { execFileSync, spawn } = require('child_process');
 const sass = require('sass');
 const { optimize } = require('./optimize');
 
@@ -60,15 +61,26 @@ function write(name, css, map, min) {
   fs.writeFileSync(path.join(DIST, `${file}.map`), JSON.stringify(map));
 }
 
-function build(name) {
+// A theme's unoptimized outputs (npm run watch) leave this marker, so that
+// --stale, which npm runs before a test and before packing, rebuilds them.
+const fastMarker = (name) => path.join(DIST, `.${name}.fast`);
+
+// With `fast`, Sass's output is written as it is: the same rules, not
+// regrouped, in a little over half the time.
+function build(name, { fast = false } = {}) {
   const theme = THEMES[name];
   if (!theme) throw new Error(`unknown theme "${name}"; one of ${Object.keys(THEMES).join(', ')}`);
   if (name === 'material') execFileSync('node', [path.join(__dirname, 'shapes.js')], { stdio: 'inherit' });
   const t0 = Date.now();
   const kb = (n) => `${Math.round(n / 1024)} KB`;
   const sizes = [];
+  if (fast) fs.writeFileSync(fastMarker(name), '');
   for (const [entry, suffix] of [[theme.entry, ''], [`src/themes/${name}/core.scss`, '.core']]) {
-    const built = finish(compile(entry, 'expanded'), compile(entry, 'compressed'), true);
+    const expanded = compile(entry, 'expanded');
+    const compressed = compile(entry, 'compressed');
+    const built = fast
+      ? { css: expanded.css, min: compressed.css, maps: [expanded.sourceMap, compressed.sourceMap] }
+      : finish(expanded, compressed, true);
     for (const out of theme.out) {
       write(`${out}${suffix}`, built.css, structuredClone(built.maps[0]), false);
       write(`${out}${suffix}`, built.min, structuredClone(built.maps[1]), true);
@@ -76,7 +88,25 @@ function build(name) {
     sizes.push(kb(built.min.length));
   }
   execFileSync('node', [path.join(__dirname, 'tokens.js'), name], { stdio: 'inherit' });
-  console.log(`${name}: ${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${sizes[0]} min; core ${sizes[1]}) in ${Date.now() - t0}ms`);
+  if (!fast) fs.rmSync(fastMarker(name), { force: true });
+  console.log(`${name}: ${fast ? 'unoptimized ' : ''}${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${sizes[0]} min; core ${sizes[1]}) in ${Date.now() - t0}ms`);
+}
+
+// Builds several themes, each in a process of its own, as many at a time as
+// there are processors. Resolves with the names that failed.
+async function buildAll(names, { fast = false } = {}) {
+  const queue = [...names];
+  const failed = [];
+  const worker = async () => {
+    while (queue.length) {
+      const name = queue.shift();
+      const args = [__filename, name, ...(fast ? ['--fast'] : [])];
+      const code = await new Promise((resolve) => spawn(process.execPath, args, { stdio: 'inherit' }).on('close', resolve));
+      if (code !== 0) failed.push(name);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(names.length, os.cpus().length) }, worker));
+  return failed;
 }
 
 // Newest modification time of the build's inputs: the Sass sources, the
@@ -93,8 +123,10 @@ function newestInput() {
   return newest;
 }
 
-// A theme is stale when any of its outputs is missing or older than an input.
+// A theme is stale when any of its outputs is missing, unoptimized or older
+// than an input.
 function stale(name) {
+  if (fs.existsSync(fastMarker(name))) return true;
   const outs = [];
   for (const out of THEMES[name].out) for (const s of ['', '.min', '.core', '.core.min']) outs.push(`${out}${s}.css`);
   outs.push(`${name === 'material' ? 'm3x' : name}.tokens.json`);
@@ -112,12 +144,20 @@ function stale(name) {
 // node scripts/build.js --stale       build only themes whose dist/ outputs
 //                                     are missing or older than a source
 //                                     (npm's prepare and pretest use this)
+// node scripts/build.js --fast ...    skip the optimizer (npm run watch)
 if (require.main === module) {
   fs.mkdirSync(DIST, { recursive: true });
   const names = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   let list = names.length ? names : Object.keys(THEMES);
   if (process.argv.includes('--stale')) list = list.filter(stale);
-  for (const name of list) build(name);
+  for (const name of list) if (!THEMES[name]) throw new Error(`unknown theme "${name}"; one of ${Object.keys(THEMES).join(', ')}`);
+  const fast = process.argv.includes('--fast');
+  if (list.length === 1) build(list[0], { fast });
+  else buildAll(list, { fast }).then((failed) => {
+    if (!failed.length) return;
+    console.error(`not built: ${failed.join(', ')}`);
+    process.exitCode = 1;
+  });
 }
 
-module.exports = { THEMES, compile, finish, build };
+module.exports = { THEMES, compile, finish, build, buildAll };
