@@ -2923,10 +2923,10 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs thirty-two suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty-five suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
-checklist, package and motion run alone first). Name suites to run only
+checklist, package, motion and bootstrap-js run alone first). Name suites to run only
 those, for example `node test/run.js a11y motion`. The full run takes about
 seven minutes on four cores. The ones below check Material;
 the last group runs on every theme:
@@ -3208,6 +3208,30 @@ Across the themes:
   catalog items, with actual and diff images in `test/.visual-out/` (a CI
   artifact on failure). Re-record an intended change with
   `node test/visual.js --record <theme>` (`npm run visual:record` for all).
+- **interop** (`test/interop.js`, no browser): every class Bootstrap 5.3's
+  own stylesheet defines is styled in every theme, apart from two lists in
+  the suite: what is left out on purpose (arrow placement, placeholder
+  sizes) and the known gaps, such as heading classes on other elements,
+  small and large pagination, and the per-breakpoint forms of full-screen
+  modals and scrolling tables. A listed class that is now styled fails until
+  its line goes.
+- **bootstrap-js** (`test/bootstrap-js.js`): Bootstrap's own
+  `bootstrap.bundle.js` on every theme, used with the mouse and keyboard:
+  alerts, toggles, collapse and accordion, menus in each direction, a navbar
+  on a phone, modals (long, scrollable, static, one from another, with
+  tooltips inside), offcanvas from each edge, tooltips and popovers on each
+  side, tabs, toasts, carousels and scrollspy. What should be on screen is,
+  what should be gone is, nothing is left behind, and Bootstrap does not
+  call a transition over while it is still running. Stock `bootstrap.css`
+  runs the same scenarios as the control.
+- **variants** (`test/variants.js`): the cases a component is used in, asked
+  as questions rather than photographed: on, off, mixed, disabled and
+  invalid are drawn apart in light and dark, and a change of state does not
+  change a control's size; size scales rise; every input type is one height
+  and fills its column; an icon or control keeps its shape beside a label
+  that wraps; a dialog, menu, sheet or drawer with more than fits stays on a
+  short screen, scrolls, and keeps its title and actions in view. The faults
+  it found are listed in the suite, each to be removed when it is fixed.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds

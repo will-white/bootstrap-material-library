@@ -4,6 +4,17 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Three test suites on every theme: `test/interop.js` (every class Bootstrap 5.3
+  defines is styled, or listed as a gap), `test/bootstrap-js.js` (Bootstrap's own
+  JavaScript, used with the mouse and keyboard, with stock `bootstrap.css` as
+  the control) and `test/variants.js` (states told apart, size scales that rise,
+  wrapped labels, surfaces longer than the screen). What they found and does
+  not work yet is listed in each suite.
+
 ## 1.6.0
 
 ### Fixed

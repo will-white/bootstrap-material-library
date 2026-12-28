@@ -3,11 +3,11 @@
 //
 // Suites run in child processes, several at once (--jobs N, default the CPU
 // count, at most 4; --jobs 1 runs them one after another), each suite's
-// output printed whole when it finishes, the longest started first. Three
+// output printed whole when it finishes, the longest started first. Four
 // suites run alone, first:
 // checklist and package because they touch shared state (checklist writes a
 // temporary theme into src/themes, package runs npm pack, which runs the
-// prepare build), and motion because it samples transitions frame by frame
+// prepare build), and motion and bootstrap-js because they time transitions
 // in real time, which other suites' load makes unreliable.
 //
 //   node test/run.js [--jobs N] [suite ...]
@@ -17,13 +17,13 @@ const { spawn } = require('child_process');
 
 const SUITES = [
   'static', 'docs', 'contrast', 'feedback', 'namespace', 'audit', 'hit-areas', 'icon', 'morph', 'spec', 'cascade', 'shape', 'equivalence', 'optimize',
-  'motion', 'a11y', 'aria', 'anatomy', 'overflow', 'mobile', 'text', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual',
+  'motion', 'a11y', 'aria', 'anatomy', 'overflow', 'mobile', 'text', 'likeness', 'package', 'core', 'sources', 'checklist', 'browsers', 'components', 'states', 'elevation', 'print', 'visual', 'interop', 'bootstrap-js', 'variants',
 ];
-const ALONE = new Set(['checklist', 'package', 'motion']);
+const ALONE = new Set(['checklist', 'package', 'motion', 'bootstrap-js']);
 // The longest suites start first (measured, most CPU first), so the run
 // does not end on one of them running alone; the rest follow in SUITES
 // order.
-const FIRST = ['a11y', 'states', 'components', 'feedback', 'docs', 'browsers', 'print', 'aria', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
+const FIRST = ['a11y', 'states', 'components', 'feedback', 'docs', 'browsers', 'variants', 'print', 'aria', 'overflow', 'visual', 'cascade', 'audit', 'core', 'anatomy', 'contrast'];
 const MARK = '\u0000failures:';
 
 // In a child: run one suite and report its failures on the last line.
