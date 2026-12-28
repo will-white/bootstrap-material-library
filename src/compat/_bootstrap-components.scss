@@ -2442,13 +2442,18 @@ $-themes: (
       @if not $filled {
         > textarea.form-control:focus + label {
           @include field.textarea-label-backdrop;
-          --_reach: #{field.v("field-outline-width-focus")};
         }
         > textarea.form-control:not(:placeholder-shown) + label {
           @include field.textarea-label-backdrop;
         }
         > textarea.form-control:disabled + label {
           --_tint: #{field.v("field-disabled-outlined-container-color")};
+        }
+        // A layered field's outline grows at the bottom only.
+        @if $control == "outlined" {
+          > textarea.form-control {
+            @include field.textarea-label-backdrop-focused;
+          }
         }
       }
       // Bootstrap: `> :disabled ~ label` takes $form-floating-label-disabled-color.

@@ -729,15 +729,21 @@ $-defaults: (
 // themes), whose top border is taken: the floated label is as wide as the
 // text column and paints the surface behind it, up to the outline, so text
 // scrolls under it (Bootstrap forms/_floating-labels.scss does the same).
-// --_reach is the outline's width, which focus grows. --_tint is a container
-// colour laid over that surface, since a theme's may be translucent.
 @mixin textarea-outlined {
   padding-block-start: calc(#{-textarea-label-room()} - #{v("field-outline-width")});
 }
 
+// How far above the label its backdrop ends: $edge short of the field's top.
+@function -backdrop-reach($edge) {
+  $scale: t.constant("field-label-float-scale");
+  @return calc((#{t.role("type-body-large-line-height")} * #{0.5 * (1 + $scale)} - #{-label-center()} + #{$edge}) / #{$scale});
+}
+
+// --_tint is a container colour laid over the surface, since a theme's may
+// be translucent.
 @mixin textarea-label-backdrop {
   $scale: t.constant("field-label-float-scale");
-  $up: "calc((#{t.role("type-body-large-line-height")} * #{0.5 * (1 + $scale)} - #{-label-center()} + var(--_reach, #{v("field-outline-width")})) / #{$scale})";
+  $up: -backdrop-reach(v("field-outline-width"));
   inline-size: calc((100% - #{-text-start()} - #{-text-end()}) / #{$scale});
   max-inline-size: none;
   background: linear-gradient(var(--_tint, transparent), var(--_tint, transparent))
@@ -745,6 +751,35 @@ $-defaults: (
   box-shadow:
     0 #{$up} 0 0 var(--_tint, transparent),
     0 #{$up} 0 0 #{v("field-label-bg")};
+}
+
+// Focused, the outline grows inward on an inset shadow, which paints below
+// the text: the surface stops at the grown outline, and the strip up to the
+// resting one is painted again in the outline's colour. The mixin takes that
+// colour from the rules the textarea itself has (input-outlined), since the
+// label cannot read it from its sibling.
+@mixin textarea-label-backdrop-focused {
+  &:focus + label {
+    --_ring: #{v("field-focus-color")};
+    box-shadow:
+      0 #{-backdrop-reach(v("field-outline-width-focus"))} 0 0 #{v("field-label-bg")},
+      0 #{-backdrop-reach(v("field-outline-width"))} 0 0 var(--_ring);
+  }
+  &:focus:user-invalid + label {
+    --_ring: #{v("field-error-color")};
+  }
+  &:focus:is(.is-invalid, [aria-invalid="true"]) + label {
+    --_ring: #{v("field-error-color")};
+  }
+  .was-validated &:focus:invalid + label {
+    --_ring: #{v("field-error-color")};
+  }
+  &:focus.is-valid + label {
+    --_ring: #{v("field-valid-color")};
+  }
+  .was-validated &:focus:valid + label {
+    --_ring: #{v("field-valid-color")};
+  }
 }
 
 // Outlined float target: small label centred on the outline, its text still

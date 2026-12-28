@@ -381,18 +381,27 @@ async function scrollChecks(pg) {
     const over = red(0, room - 1);
     if (over) f.push(`${name}: scrolled text paints over the floated label (${over} pixels)`);
     if (name !== 'form-floating') continue;
-    // Focused: the outline above the label is as thick as beside it.
-    const pad = await h.evaluate((el) => {
-      el.focus({ preventScroll: true });
-      for (const a of document.getAnimations()) a.finish();
-      return parseFloat(getComputedStyle(el).paddingLeft);
-    });
-    const lit = PNG.sync.read(await h.screenshot());
-    const at = (x, y) => lit.data.subarray((y * lit.width + x) * 4, (y * lit.width + x) * 4 + 3).join();
-    for (let y = 0; y < 6; y++) {
-      const beside = at(Math.round(pad) - 1, y);
-      const above = at(Math.round(lit.width / 2), y);
-      if (beside !== above) f.push(`${name}: focused, row ${y} is ${above} above the label and ${beside} beside it`);
+    // Focused, and in each validation state: the outline above the label is
+    // as thick and as clean as beside it.
+    for (const state of ['', 'is-invalid', 'is-valid', 'empty']) {
+      const pad = await h.evaluate((el, cls) => {
+        el.classList.remove('is-invalid', 'is-valid');
+        if (cls === 'empty') el.value = '';
+        else if (cls) el.classList.add(cls);
+        el.focus({ preventScroll: true });
+        for (const a of document.getAnimations()) a.finish();
+        return Math.round(parseFloat(getComputedStyle(el).paddingLeft));
+      }, state);
+      const lit = PNG.sync.read(await h.screenshot());
+      const at = (x, y) => lit.data.subarray((y * lit.width + x) * 4, (y * lit.width + x) * 4 + 3).join();
+      for (let y = 0; y < 5; y++) {
+        const beside = at(pad - 1, y);
+        for (let x = pad; x < lit.width - pad - 16; x++) {
+          if (at(x, y) === beside) continue;
+          f.push(`${name}: focused ${state}, row ${y} is ${at(x, y)} above the label and ${beside} beside it`);
+          break;
+        }
+      }
     }
     await h.evaluate((el) => el.blur());
   }
