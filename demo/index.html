@@ -1095,6 +1095,42 @@
     </section>
 
     <!-- ================================================================ -->
+    <section id="charts" aria-labelledby="charts-h">
+      <h2 id="charts-h" class="m3-headline-small">Chart palettes</h2>
+      <p class="m3-body-medium">What a chart library draws with, and no chart library on this page. A <code>.m3-chart</code> host resolves every <code>--m3-chart-*</code> token into a value a script can read with <code>getComputedStyle</code>; these strips paint from the same values. The categorical palette holds still while you change the seed, because a series keeps its colour; the ramps run on the primary and follow it.</p>
+      <div class="demo-grid">
+        <div class="demo-pair">
+          <small class="m3-label-medium">Categorical: eight series (.m3-chart-palette)</small>
+          <div class="m3-chart-palette" role="img" aria-label="Eight categorical series colours"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+        </div>
+        <div class="demo-pair">
+          <small class="m3-label-medium">Ordinal: six ordered series (--ordinal)</small>
+          <div class="m3-chart-palette m3-chart-palette--ordinal" role="img" aria-label="Six ordinal series colours"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+        </div>
+        <div class="demo-pair">
+          <small class="m3-label-medium">Sequential: little to much (--sequential --ramp)</small>
+          <div class="m3-chart-palette m3-chart-palette--sequential m3-chart-palette--ramp" role="img" aria-label="Seven sequential steps"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+        </div>
+        <div class="demo-pair">
+          <small class="m3-label-medium">Diverging: two arms about a neutral (--diverging --ramp)</small>
+          <div class="m3-chart-palette m3-chart-palette--diverging m3-chart-palette--ramp" role="img" aria-label="Seven diverging steps"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+        </div>
+        <div class="demo-pair" style="--m3-chart-accent-color: var(--md-sys-color-tertiary);">
+          <small class="m3-label-medium">One token moves a ramp: --m3-chart-accent-color</small>
+          <div class="m3-chart-palette m3-chart-palette--sequential m3-chart-palette--ramp" role="img" aria-label="Sequential steps on the tertiary hue"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+        </div>
+        <div class="demo-pair" style="--m3-chart-series-1: var(--md-sys-color-primary); --m3-chart-series-2: var(--md-sys-color-tertiary); --m3-chart-series-3: var(--md-sys-color-secondary);">
+          <small class="m3-label-medium">Your own series: --m3-chart-series-1 to -3</small>
+          <div class="m3-chart-palette" role="img" aria-label="Three series colours from the scheme"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+        </div>
+        <div class="demo-pair">
+          <small class="m3-label-medium">data-contrast="high": series move away from the surface</small>
+          <div data-contrast="high"><div class="m3-chart-palette" role="img" aria-label="Categorical colours at high contrast"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
     <section id="layout" aria-labelledby="layout-h">
       <h2 id="layout-h" class="m3-headline-small">Layout, utilities, helpers &mdash; no bootstrap.css</h2>
       <p class="m3-body-medium">Everything below is Bootstrap 5.3 layout and utility markup rendered by m3x alone: the grid, gutters, spacing, display, flex, text and background utilities, and helpers.</p>

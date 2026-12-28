@@ -235,4 +235,20 @@ $tokens: (
   "field-label-float-scale": 0.75,
   "bs-black": #000000,
   "bs-white": #ffffff,
+
+  // Chart. No system to source: eight hues spaced for colour vision, one step
+  // per scheme (OKLCH; light lightness 47-76%, dark 54-66%), moved 4% and 8%
+  // of lightness away from the surface at medium and high contrast.
+  // test/chart.js holds the gates.
+  "chart-block-size": fn.rem(320),
+  "chart-marker-size": fn.rem(8),
+  "chart-swatch-size": fn.rem(24),
+  "chart-categorical-1": (light: #4089e7, dark: #3c6fb3, light-medium: #337cda, dark-medium: #487bc0, light-high: #2570cc, dark-high: #5388cd),
+  "chart-categorical-2": (light: #ed5703, dark: #c34601, light-medium: #da4f02, dark-medium: #d44f0c, light-high: #c74801, dark-high: #e25c22),
+  "chart-categorical-3": (light: #3a9b71, dark: #40a87c, light-medium: #2b8e66, dark-medium: #4eb588, light-high: #18825a, dark-high: #5cc294),
+  "chart-categorical-4": (light: #eaa013, dark: #bf8101, light-medium: #da9510, dark-medium: #cf8c03, light-high: #ca890c, dark-high: #df9706),
+  "chart-categorical-5": (light: #d06790, dark: #e74c91, light-medium: #c35b84, dark-medium: #f65a9d, light-high: #b54f78, dark-high: #fe6ea9),
+  "chart-categorical-6": (light: #0f7904, dark: #338d2b, light-medium: #0a6b01, dark-medium: #409a38, light-high: #0b5e04, dark-high: #4da745),
+  "chart-categorical-7": (light: #544f9b, dark: #8681e1, light-medium: #4a438e, dark-medium: #928eee, light-high: #3f3882, dark-high: #9e9afc),
+  "chart-categorical-8": (light: #c04c48, dark: #d1736d, light-medium: #b2403d, dark-medium: #df7f78, light-high: #a53332, dark-high: #ed8c84),
 );

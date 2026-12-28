@@ -230,12 +230,12 @@ and 1-2% off gzipped. Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 826 KB | 96 KB | 522 KB | 61 KB |
-| Neutral | 660 KB | 75 KB | 375 KB | 41 KB |
-| Apple | 678 KB | 77 KB | 391 KB | 43 KB |
-| Fluent 2 | 669 KB | 76 KB | 381 KB | 42 KB |
-| Bootstrap | 663 KB | 75 KB | 378 KB | 41 KB |
-| Carbon | 674 KB | 76 KB | 382 KB | 41 KB |
+| Material | 847 KB | 99 KB | 544 KB | 63 KB |
+| Neutral | 681 KB | 78 KB | 395 KB | 44 KB |
+| Apple | 699 KB | 79 KB | 412 KB | 45 KB |
+| Fluent 2 | 684 KB | 78 KB | 396 KB | 44 KB |
+| Bootstrap | 683 KB | 77 KB | 398 KB | 44 KB |
+| Carbon | 691 KB | 78 KB | 400 KB | 44 KB |
 
 **Building only the components you use.** `$components` names them; the
 build adds what they depend on (a dialog's buttons, a split button's or a
@@ -311,6 +311,7 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 | [Selection](#selection) | [Checkbox, radio, switch](#checkbox-radio-switch) · [Chip](#chip) · [Menu](#menu) · [Slider](#slider) · [Date picker](#date-picker) · [Time picker](#time-picker) · [Color palette](#color-palette) |
 | [Text inputs](#text-inputs) | [Text field](#text-field) · [Select](#select) · [Date/time inputs](#datetime-inputs) · [Search](#search) |
 | [Icon and disclosure](#icon-and-disclosure) | [Icon](#icon) · [Disclosure](#disclosure) |
+| Charts | [Chart](docs/components/chart.md) |
 | [Utility classes](#utility-classes) | typescale, colour, elevation, shape, islands, motion patterns |
 
 ### Actions
@@ -2923,7 +2924,7 @@ npm test         # every test suite (see Tests below)
 
 ### Tests
 
-`npm test` runs thirty-two suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty-three suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package and motion run alone first). Name suites to run only
@@ -3208,6 +3209,12 @@ Across the themes:
   catalog items, with actual and diff images in `test/.visual-out/` (a CI
   artifact on failure). Re-record an intended change with
   `node test/visual.js --record <theme>` (`npm run visual:record` for all).
+- **chart** (`test/chart.js`): the chart tokens in every theme. Every
+  `--_chart-*` readout computes to an absolute colour, a length in `px` or a
+  number, light, dark, in an island, under forced contrast and under
+  overrides, and the build-time initial values match; the palettes hold
+  colour-vision, lightness, chroma and contrast gates, with each miss of a
+  design system's published palette listed with its source.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds

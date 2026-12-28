@@ -40,7 +40,7 @@ const MANIFEST = path.join(DIR, 'manifest.json');
 const OUT = path.join(ROOT, 'test/.visual-out');
 
 // The catalog sections the theme demo renders (demo/themes.html SECTIONS).
-const SECTIONS = ['actions', 'communication', 'containment', 'navigation', 'selection', 'inputs'];
+const SECTIONS = ['actions', 'communication', 'containment', 'navigation', 'selection', 'inputs', 'charts'];
 const SCHEMES = ['light', 'dark'];
 const VIEWPORT = { width: 1200, height: 800 };
 // pixelmatch's per-pixel colour threshold (0..1, YIQ distance). Anti-aliased

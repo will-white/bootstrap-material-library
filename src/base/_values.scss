@@ -39,131 +39,16 @@
 @use "../mixins" as m;
 @use "sass:list";
 @use "sass:map";
-@use "sass:meta";
 @use "../config" as c;
+@use "schemes";
 @use "theme" as t;
 @use "../components/icon";
+@use "../components/chart";
 
-$-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
-
-@function -is-spring($value) {
-  @return meta.type-of($value) == "map" and map.has-key($value, "spring");
-}
-
-@function -is-variants($value) {
-  @return meta.type-of($value) == "map" and not -is-spring($value);
-}
-
-// The value of a role in a scheme at a contrast level, falling back to the
-// standard level when the theme has no variant for that level.
-@function -pick($value, $scheme, $level: "standard") {
-  @if -is-spring($value) {
-    @return map.get($value, "stand-in");
-  }
-  @if not -is-variants($value) {
-    @return $value;
-  }
-  @if $level != "standard" and map.has-key($value, "#{$scheme}-#{$level}") {
-    @return map.get($value, "#{$scheme}-#{$level}");
-  }
-  @return map.get($value, $scheme);
-}
-
-// light-dark() takes colours only. A role whose scheme values are something
-// else (a shadow list, an opacity) cannot be paired that way.
-@function -colour-pair($value, $level) {
-  @return meta.type-of(-pick($value, "light", $level)) == "color" and
-    meta.type-of(-pick($value, "dark", $level)) == "color";
-}
-
-// Schemed roles light-dark() cannot carry, and whose sides differ.
-@function -uncoloured($roles) {
-  $out: ();
-  @each $name, $value in $roles {
-    @if not -colour-pair($value, "standard") and -pick($value, "light") != -pick($value, "dark") {
-      $out: map.set($out, $name, $value);
-    }
-  }
-  @return $out;
-}
-
-@function -varies($value, $level) {
-  @return -is-variants($value) and
-    (map.has-key($value, "light-#{$level}") or map.has-key($value, "dark-#{$level}"));
-}
-
-@mixin -declare($roles, $scheme, $level, $only-varying: false) {
-  @each $name, $value in $roles {
-    @if not $only-varying or -varies($value, $level) {
-      --#{c.$prefix}-#{$name}: #{-pick($value, $scheme, $level)};
-    }
-  }
-}
-
-@mixin -declare-paired($roles, $level, $only-varying: false) {
-  @each $name, $value in $roles {
-    @if -is-variants($value) and -colour-pair($value, $level) and (not $only-varying or -varies($value, $level)) {
-      $l: -pick($value, "light", $level);
-      $d: -pick($value, "dark", $level);
-      @if $l != $d {
-        --#{c.$prefix}-#{$name}: light-dark(#{$l}, #{$d});
-      }
-    }
-  }
-}
-
-@function -schemed($roles) {
-  $out: ();
-  @each $name, $value in $roles {
-    @if -is-variants($value) {
-      $out: map.set($out, $name, $value);
-    }
-  }
-  @return $out;
-}
-
-@function -any-varies($roles, $level) {
-  @each $name, $value in $roles {
-    @if -varies($value, $level) {
-      @return true;
-    }
-  }
-  @return false;
-}
-
-// Variants for a forced [data-contrast] level: every role that varies at ANY
-// level is restated, so a forced block beats the prefers-contrast block
-// whatever the OS asks for.
-@function -contrast-roles($roles) {
-  $out: ();
-  @each $name, $value in $roles {
-    @if -varies($value, "high") or -varies($value, "medium") {
-      $out: map.set($out, $name, $value);
-    }
-  }
-  @return $out;
-}
-
-@mixin -level-block($selector, $roles, $level) {
-  #{$selector} {
-    @include -declare($roles, "light", $level);
-  }
-  @media (prefers-color-scheme: dark) {
-    #{$selector}#{$-dark-guard} {
-      @include -declare($roles, "dark", $level);
-    }
-  }
-  @supports (color: light-dark(#000, #fff)) {
-    #{$selector} {
-      @include -declare-paired($roles, $level);
-    }
-  }
-}
-
-// $icon is accepted for parity with Material's emitter (the build passes it).
-@mixin emit($icon: true) {
+// $icon, $chart: whether that component is in the build.
+@mixin emit($icon: true, $chart: true) {
   $roles: t.values();
-  $schemed: -schemed($roles);
+  $schemed: schemes.schemed($roles);
   @include m.enter-travel-property;
 
   // The icon's @property and its blank fallback face, as Material's tokens
@@ -171,6 +56,9 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
   // its ligature name.
   @if $icon {
     @include icon.properties;
+  }
+  @if $chart {
+    @include chart.properties;
   }
 
   :root {
@@ -185,17 +73,17 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
 
   // tier 1: every role, light side
   :root {
-    @include -declare($roles, "light", "standard");
+    @include schemes.declare($roles, "light", "standard");
   }
   @media (prefers-color-scheme: dark) {
-    :root#{$-dark-guard} {
-      @include -declare($schemed, "dark", "standard");
+    :root#{schemes.$dark-guard} {
+      @include schemes.declare($schemed, "dark", "standard");
     }
   }
   // springs: linear() over the stand-in, where the browser has linear()
   $springs: ();
   @each $name, $value in $roles {
-    @if -is-spring($value) {
+    @if schemes.is-spring($value) {
       $springs: map.set($springs, $name, map.get($value, "spring"));
     }
   }
@@ -211,20 +99,20 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
   // tier 2: light-dark() pairs
   @supports (color: light-dark(#000, #fff)) {
     :root {
-      @include -declare-paired($schemed, "standard");
+      @include schemes.declare-paired($schemed, "standard");
     }
   }
   // Roles light-dark() cannot carry follow a forced scheme by selector, in
   // every browser, on the root or any subtree.
-  $uncoloured: -uncoloured($schemed);
+  $uncoloured: schemes.uncoloured($schemed);
   @if list.length(map.keys($uncoloured)) > 0 {
     [data-theme="light"],
     [data-bs-theme="light"] {
-      @include -declare($uncoloured, "light", "standard");
+      @include schemes.declare($uncoloured, "light", "standard");
     }
     [data-theme="dark"],
     [data-bs-theme="dark"] {
-      @include -declare($uncoloured, "dark", "standard");
+      @include schemes.declare($uncoloured, "dark", "standard");
     }
     // Paper is light (base.scheme-switch): the light side in print, over
     // both the dark preference and a forced dark scope.
@@ -232,19 +120,11 @@ $-dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
       :root,
       [data-theme="dark"],
       [data-bs-theme="dark"] {
-        @include -declare($uncoloured, "light", "standard");
+        @include schemes.declare($uncoloured, "light", "standard");
       }
     }
   }
 
   // contrast
-  $contrast: -contrast-roles($schemed);
-  @if list.length(map.keys($contrast)) > 0 {
-    @media (prefers-contrast: more) {
-      @include -level-block(":root", $contrast, "high");
-    }
-    @each $level in ("standard", "medium", "high") {
-      @include -level-block('[data-contrast="#{$level}"]', $contrast, $level);
-    }
-  }
+  @include schemes.contrast-levels($schemed);
 }

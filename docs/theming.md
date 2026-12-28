@@ -107,6 +107,31 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `<slot>-elevation` | the level (0-5) a surface takes on the theme's ramp, instead of the base's: `card`, `card-hover`, `menu` (menus, the select's picker, `.dropdown-menu`), `tooltip-rich` (`.popover`), `snackbar`, `dialog` (`.modal-content`), `sheet`, `drawer-modal`, `rail-modal`, `search-panel`, `color-palette`, `date-picker`, `time-picker` | Fluent 2 (cards 2, hovered 3, menus and popovers 4, dialogs and overlays 5); Carbon (`dialog` and `card-hover` 0) |
 | `surface-outline-color` | floating surfaces (menus, dialogs, rich tooltips, pickers, sheets, modal drawers and rails) draw a hairline of this colour at rest, instead of none; under forced colours every raised surface draws one in `CanvasText` whatever the theme | Bootstrap (`$border-color-translucent`, as `color-border-subtle`) |
 
+### Charts
+
+`.<p>-chart` ([docs/components/chart.md](components/chart.md)) registers a
+readout for each of its tokens, and a registered property's initial value has
+to be known at build time. So a chart token in a theme's `components` map is
+one of these forms, not a `var()`:
+
+| Form | Example |
+|---|---|
+| a role by name | `"chart-tooltip-content-color": "color-text"` |
+| a role at an opacity, a percentage or the name of an opacity role | `"chart-grid-color": ("color-text" 20%)` |
+| a colour per scheme, with the variants a role takes | `"chart-categorical-1": (light: #0088ff, dark: #0091ff, light-high: #1e6ef4, dark-high: #5cb8ff)` |
+| a colour, a length or a number | `"chart-line-width": fn.rem(4)` |
+
+A theme supplies `chart-categorical-1` to `-8`, `chart-block-size`,
+`chart-marker-size` and `chart-swatch-size`; a theme built on Neutral inherits
+them. The steps of a published ramp go in `chart-sequential-1` to `-7` and
+`chart-diverging-1` to `-7`, as Carbon's do. Two more keys are for a theme
+that answers roles through `resolve` instead of `values` (Material):
+`chart-static` lists the build-time value of each size role, and
+`chart-contrast` names the contrast level the build is made at.
+
+`test/chart.js` holds the palette to its gates. Keep a published palette as
+published and list what it misses in that suite's `SOURCED`, with the source.
+
 ### Field states
 
 A disabled field draws its own container, indicator or outline, value and
@@ -444,7 +469,7 @@ theirs:
 | `date-picker` | `button`, `icon-button`, `dialog`, `text-field` |
 | `time-picker` | `button`, `dialog` |
 | `layout` | `navigation-bar`, `navigation-rail`, `navigation-drawer` |
-| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure` | nothing |
+| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `chart` | nothing |
 
 Content a component can hold is not a dependency: a badge on an icon button,
 the button a tooltip or menu is anchored to, a FAB, split button, color

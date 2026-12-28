@@ -290,6 +290,7 @@
   <a class="m3-body-medium" href="#navigation">Navigation</a>
   <a class="m3-body-medium" href="#selection">Selection</a>
   <a class="m3-body-medium" href="#inputs">Text inputs</a>
+  <a class="m3-body-medium" href="#charts">Charts</a>
   <div class="cat-nav__group m3-label-medium">Interop</div>
   <a class="m3-body-medium" href="#interop">Bootstrap 5.3</a>
 </nav>
@@ -2533,6 +2534,80 @@
       </div>
     </div>
 
+  </div>
+</section>
+
+<section class="cat-section" id="charts">
+  <header><h2 class="m3-headline-small">Charts</h2>
+    <p class="cat-lede m3-body-medium">The colours and sizes a chart library draws with, resolved into values
+      a script can read. The library draws no chart itself; the SVG here paints from the same values.</p></header>
+  <div class="cat-cards">
+
+    <div class="cat-item cat-item--wide">
+      <header><h3 class="m3-title-medium">Chart host <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>.m3-chart</code></span></header>
+      <p class="cat-note m3-body-small">A canvas cannot read <code>var()</code>. The host resolves every chart
+        token into a registered property, so <code>getComputedStyle()</code> answers with colours and pixels,
+        whatever the scheme, contrast or island around it. A canvas says nothing to a screen reader: name the
+        host, and give the numbers in a table.</p>
+      <div class="cat-specimen cat-specimen--stack">
+        <div class="m3-chart" role="img" aria-label="Orders per quarter, in thousands: web 42 to 74, shop 31 to 58" style="--m3-chart-block-size: 15rem;">
+          <svg viewBox="0 0 480 240" width="100%" height="100%" aria-hidden="true" focusable="false">
+            <line x1="40" x2="470" y1="140" y2="140" style="stroke: var(--_chart-grid-color)"/><text x="32" y="144" text-anchor="end" fill="currentColor">30</text>
+            <line x1="40" x2="470" y1="80" y2="80" style="stroke: var(--_chart-grid-color)"/><text x="32" y="84" text-anchor="end" fill="currentColor">60</text>
+            <line x1="40" x2="470" y1="20" y2="20" style="stroke: var(--_chart-grid-color)"/><text x="32" y="24" text-anchor="end" fill="currentColor">90</text>
+            <rect x="62" y="116" width="36" height="84" style="fill: var(--_chart-series-1)"/><rect x="100" y="138" width="36" height="62" style="fill: var(--_chart-series-2)"/><text x="99" y="220" text-anchor="middle" fill="currentColor">Q1</text>
+            <rect x="170" y="90" width="36" height="110" style="fill: var(--_chart-series-1)"/><rect x="208" y="124" width="36" height="76" style="fill: var(--_chart-series-2)"/><text x="207" y="220" text-anchor="middle" fill="currentColor">Q2</text>
+            <rect x="278" y="78" width="36" height="122" style="fill: var(--_chart-series-1)"/><rect x="316" y="96" width="36" height="104" style="fill: var(--_chart-series-2)"/><text x="315" y="220" text-anchor="middle" fill="currentColor">Q3</text>
+            <rect x="386" y="52" width="36" height="148" style="fill: var(--_chart-series-1)"/><rect x="424" y="84" width="36" height="116" style="fill: var(--_chart-series-2)"/><text x="423" y="220" text-anchor="middle" fill="currentColor">Q4</text>
+            <line x1="40" x2="470" y1="200" y2="200" style="stroke: var(--_chart-axis-color)"/>
+            <text x="404" y="46" text-anchor="middle" style="fill: var(--_chart-text-color)">Web</text><text x="442" y="78" text-anchor="middle" style="fill: var(--_chart-text-color)">Shop</text>
+          </svg>
+        </div>
+        <details class="m3-disclosure"><summary>Orders per quarter as a table</summary>
+          <table><caption>Orders per quarter, in thousands</caption>
+            <thead><tr><th scope="col">Quarter</th><th scope="col">Web</th><th scope="col">Shop</th></tr></thead>
+            <tbody><tr><th scope="row">Q1</th><td>42</td><td>31</td></tr><tr><th scope="row">Q2</th><td>55</td><td>38</td></tr><tr><th scope="row">Q3</th><td>61</td><td>52</td></tr><tr><th scope="row">Q4</th><td>74</td><td>58</td></tr></tbody></table>
+        </details>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Identity: categorical <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>.m3-chart-palette</code></span></header>
+      <p class="cat-note m3-body-small">Eight series in a fixed order, neighbours apart in every colour vision
+        where the design system&rsquo;s own palette allows it. An island does not move them.</p>
+      <div class="cat-specimen">
+        <div class="m3-chart-palette" role="img" aria-label="Eight categorical series colours"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Order: ordinal <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>--ordinal</code></span></header>
+      <p class="cat-note m3-body-small">Six ordered series on one hue. The faintest still shows on the surface.</p>
+      <div class="cat-specimen">
+        <div class="m3-chart-palette m3-chart-palette--ordinal" role="img" aria-label="Six ordinal series colours"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Magnitude: sequential <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>--sequential</code><code>--ramp</code></span></header>
+      <p class="cat-note m3-body-small">Seven steps from little to much, joined into one bar.</p>
+      <div class="cat-specimen">
+        <div class="m3-chart-palette m3-chart-palette--sequential m3-chart-palette--ramp" role="img" aria-label="Seven sequential steps, low to high"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Polarity: diverging <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>--diverging</code><code>--ramp</code></span></header>
+      <p class="cat-note m3-body-small">Two arms away from a neutral middle.</p>
+      <div class="cat-specimen">
+        <div class="m3-chart-palette m3-chart-palette--diverging m3-chart-palette--ramp" role="img" aria-label="Seven diverging steps, low to high through neutral"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+      </div>
+    </div>
   </div>
 </section>
 

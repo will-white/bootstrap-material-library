@@ -1,0 +1,138 @@
+// ============================================================================
+// Scheme and contrast tiers for values given as a map of variants
+// (light: a, dark: b, light-high: c, dark-high: d): what base/_values.scss
+// emits a theme's roles with, and components/_chart.scss its series palette.
+// See _values.scss for the tiers themselves.
+//
+// $lead is what a name is declared under: "--<prefix>-" for a theme's roles,
+// "--_" for a component's private defaults.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "../config" as c;
+
+$role-lead: "--#{c.$prefix}-";
+
+$dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
+
+@function is-spring($value) {
+  @return meta.type-of($value) == "map" and map.has-key($value, "spring");
+}
+
+@function is-variants($value) {
+  @return meta.type-of($value) == "map" and not is-spring($value);
+}
+
+// The value of a role in a scheme at a contrast level, falling back to the
+// standard level when the theme has no variant for that level.
+@function pick($value, $scheme, $level: "standard") {
+  @if is-spring($value) {
+    @return map.get($value, "stand-in");
+  }
+  @if not is-variants($value) {
+    @return $value;
+  }
+  @if $level != "standard" and map.has-key($value, "#{$scheme}-#{$level}") {
+    @return map.get($value, "#{$scheme}-#{$level}");
+  }
+  @return map.get($value, $scheme);
+}
+
+// light-dark() takes colours only. A role whose scheme values are something
+// else (a shadow list, an opacity) cannot be paired that way.
+@function colour-pair($value, $level) {
+  @return meta.type-of(pick($value, "light", $level)) == "color" and
+    meta.type-of(pick($value, "dark", $level)) == "color";
+}
+
+// Schemed roles light-dark() cannot carry, and whose sides differ.
+@function uncoloured($roles) {
+  $out: ();
+  @each $name, $value in $roles {
+    @if not colour-pair($value, "standard") and pick($value, "light") != pick($value, "dark") {
+      $out: map.set($out, $name, $value);
+    }
+  }
+  @return $out;
+}
+
+@function varies($value, $level) {
+  @return is-variants($value) and
+    (map.has-key($value, "light-#{$level}") or map.has-key($value, "dark-#{$level}"));
+}
+
+@mixin declare($roles, $scheme, $level, $lead: $role-lead) {
+  @each $name, $value in $roles {
+    #{$lead}#{$name}: #{pick($value, $scheme, $level)};
+  }
+}
+
+@mixin declare-paired($roles, $level, $lead: $role-lead) {
+  @each $name, $value in $roles {
+    @if is-variants($value) and colour-pair($value, $level) {
+      $l: pick($value, "light", $level);
+      $d: pick($value, "dark", $level);
+      @if $l != $d {
+        #{$lead}#{$name}: light-dark(#{$l}, #{$d});
+      }
+    }
+  }
+}
+
+@function schemed($roles) {
+  $out: ();
+  @each $name, $value in $roles {
+    @if is-variants($value) {
+      $out: map.set($out, $name, $value);
+    }
+  }
+  @return $out;
+}
+
+// Variants for a forced [data-contrast] level: every role that varies at ANY
+// level is restated, so a forced block beats the prefers-contrast block
+// whatever the OS asks for.
+@function contrast-roles($roles) {
+  $out: ();
+  @each $name, $value in $roles {
+    @if varies($value, "high") or varies($value, "medium") {
+      $out: map.set($out, $name, $value);
+    }
+  }
+  @return $out;
+}
+
+@mixin level-block($selector, $roles, $level, $lead: $role-lead) {
+  #{$selector} {
+    @include declare($roles, "light", $level, $lead);
+  }
+  @media (prefers-color-scheme: dark) {
+    #{$selector}#{$dark-guard} {
+      @include declare($roles, "dark", $level, $lead);
+    }
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    #{$selector} {
+      @include declare-paired($roles, $level, $lead);
+    }
+  }
+}
+
+// The contrast levels of every value that varies with them: high under
+// prefers-contrast: more, and each forced [data-contrast] level on any
+// subtree. $built is the level the values were declared at.
+@mixin contrast-levels($roles, $lead: $role-lead, $built: "standard") {
+  $contrast: contrast-roles($roles);
+  @if list.length(map.keys($contrast)) > 0 {
+    @if $built != "high" {
+      @media (prefers-contrast: more) {
+        @include level-block(":root", $contrast, "high", $lead);
+      }
+    }
+    @each $level in ("standard", "medium", "high") {
+      @include level-block('[data-contrast="#{$level}"]', $contrast, $level, $lead);
+    }
+  }
+}

@@ -4,6 +4,32 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Chart tokens** (`chart` in `$components`): a contract between the theme
+  and a chart library that draws on a canvas, which cannot read `var()`,
+  `light-dark()` or `color-mix()`. `.m3-chart` resolves every `--m3-chart-*`
+  token into a registered readout, `--_chart-<token>`, so
+  `getComputedStyle()` answers with absolute colours, pixels and numbers in
+  either scheme, at any contrast level and inside an island. Eight
+  categorical colours, seven sequential and seven diverging steps;
+  `--ordinal`, `--sequential` and `--diverging` choose what fills
+  `--m3-chart-series-1` to `-8`, and `.m3-chart-palette` paints the same
+  colours as a strip, without a script. The library still ships no
+  JavaScript: `docs/components/chart.md` shows how to read the values and
+  `docs/echarts.md` designs an Apache ECharts theme on them.
+- Every theme brings its own series: the HIG's system colours in Apple,
+  `@fluentui/react-charts`' palette in Fluent 2, `@carbon/charts`' in Carbon
+  (with its blue and its red and cyan ramps), Bootstrap's own hues, and
+  m3x's own in Material and Neutral. `test/chart.js` holds them to
+  colour-vision, lightness, chroma and contrast gates and lists where a
+  published palette misses one; `test/sources.js` checks the values against
+  their sources.
+- `dist/*.tokens.json` carry the chart tokens. The build grows by about
+  21 KB minified (2-5%); leave `chart` out of `$components` to drop it.
+
 ## 1.6.0
 
 ### Fixed
