@@ -95,6 +95,9 @@ $tokens: (
   // ~ motion: alerts settle from a slightly larger size; Apple publishes no
   // scale for UIAlertController's entrance (HIG Alerts gives none).
   "dialog-enter-scale": 1.1,
+  // The floated label is Footnote-sized: Footnote's tracking, over the 0.75
+  // it is scaled by (Body's -0.43px is far too tight at that size).
+  "field-label-float-tracking": calc(#{-r("type-body-small-tracking")} / 0.75),
   "field-shape": -r("radius-md"),
   "list-item-height": fn.rem(44), // [HIG-layout] 44pt default control size
   "list-item-height-two-line": fn.rem(60),

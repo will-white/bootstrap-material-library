@@ -178,6 +178,7 @@
 
   small:where(:not([class])) {
     font-size: #{t.role("type-body-small-size")};
+    letter-spacing: #{t.role("type-body-small-tracking")};
   }
 
   mark:where(:not([class])) {
@@ -190,6 +191,7 @@
   sup {
     position: relative;
     font-size: #{t.role("type-label-small-size")};
+    letter-spacing: #{t.role("type-label-small-tracking")};
     line-height: 0;
     vertical-align: baseline;
   }

@@ -14,7 +14,9 @@ $tokens: (
   "field-height": #{fn.rem(56)},
   "field-icon-slot": #{fn.rem(52)},
   "field-affix-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
-  "field-affix-size": var(--#{c.$prefix}-sys-space-5),
+  "field-affix-size": var(--#{c.$prefix}-sys-space-7),
+  // md.comp.filled-text-field.input-text.prefix.trailing-space
+  "field-affix-gap": #{fn.rem(2)},
   "field-counter-color": var(--#{c.$sys-prefix}-sys-color-on-surface-variant),
   // Disabled filled container: on-surface at 4%
   // (md.comp.filled-text-field.disabled.container.opacity 0.04). The

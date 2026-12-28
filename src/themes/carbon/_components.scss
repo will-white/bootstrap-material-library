@@ -153,4 +153,5 @@ $tokens: (
   // Carbon's label sits above the field in label-01 (12px) over
   // body-compact-01 (14px) text; a floating label settles at that ratio.
   "field-label-float-scale": 0.8571,
+  "field-label-float-tracking": calc(#{-r("type-body-small-tracking")} / 0.8571), // label-01's 0.32px
 );

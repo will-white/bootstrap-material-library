@@ -28,7 +28,10 @@
 //   --m3-field-icon-slot           52px, where text starts beside an icon
 //                                  (M3's 12dp inset + 24dp icon + 16dp gap)
 //   --m3-field-affix-color         on-surface-variant (prefix / suffix)
-//   --m3-field-affix-size          space-5, the inline space an affix reserves
+//   --m3-field-affix-size          space-7, the inline space a suffix reserves
+//                                  (and a prefix, where it cannot reserve
+//                                  its own width; see below)
+//   --m3-field-affix-gap           space-1, between a prefix and the value
 //   --m3-field-counter-color       on-surface-variant
 //   --m3-field-disabled-container-color   filled container while disabled
 //   --m3-field-disabled-outlined-container-color  outlined container while
@@ -83,10 +86,15 @@
 //     or not the modifier was written.
 // The modifier is therefore only required for Firefox < 121 / Chrome < 105.
 //
-// An affix's width is a token rather than its own content width: nothing in
-// CSS can hand an absolutely positioned element's width to a sibling's
-// padding. --m3-field-affix-size fits one glyph ($, @, #); re-point it for
-// a longer one.
+// A prefix reserves its own width: it sits in a grid column of its own that
+// the input's padding reads as a percentage (see prefix-column). That needs
+// :has() and container units; below them it reserves --m3-field-affix-size.
+// A suffix is pinned to the end edge, away from the value, and always
+// reserves the token: room for a unit or a currency code (kg, USD, .com).
+// Re-point the token for a longer one.
+//
+// In a field with a label, the affixes show once the label floats: until
+// then the label stands where the prefix and the value will be.
 //
 // Error rendering is IDENTICAL for :user-invalid (native constraint
 // validation) and the .is-invalid / .was-validated interop classes.
@@ -132,7 +140,8 @@ $tokens: (
   // icon view plus its 4dp margin.
   "field-icon-slot": null,
   "field-affix-color": #{t.ref("color-text-muted")},
-  "field-affix-size": #{t.ref("space-5")},
+  "field-affix-size": #{t.ref("space-7")},
+  "field-affix-gap": #{t.ref("space-1")},
   "field-counter-color": #{t.ref("color-text-muted")},
   // Disabled (M3 text fields, Disabled: the filled container at 4% of
   // on-surface -- a theme value, there is no role for it -- the filled
@@ -173,8 +182,33 @@ $tokens: (
 
 // Gives a field the filled variant's height, so a floated label clears the
 // value. Bootstrap's .form-floating uses it too: its label floats inside.
+// Density stops where the label and the value would no longer fit one above
+// the other with space-1 around them. The floor cancels the density that
+// every reader of --_h adds.
 @mixin filled-height {
-  --_h: #{string.unquote(-filled-height())};
+  --_h: max(
+    #{string.unquote(-filled-height())},
+    #{t.role("type-body-small-line-height")} +
+      #{t.role("type-body-large-line-height")} + 2 * #{t.role("space-1")} -
+      #{t.role("density")} * #{t.role("density-step")}
+  );
+}
+
+// The field's height with density applied.
+@function -box-height() {
+  @return "(#{-height()} + #{t.role("density")} * #{t.role("density-step")})";
+}
+
+// A filled field's floated label (a body-small line) and its value (a
+// body-large line) are centred in the field as one block: M3's 8dp above
+// the label and below the value at 56dp, and even space at any other height.
+// These paddings put the value, and an affix, on the block's second line;
+// $start and $end are the borders the box draws there.
+@mixin value-below-label($start: 0px, $end: 0px) {
+  $small: t.role("type-body-small-line-height");
+  $large: t.role("type-body-large-line-height");
+  padding-block-start: calc((#{-box-height()} + #{$small} - #{$large}) / 2 - #{$start});
+  padding-block-end: calc((#{-box-height()} - #{$small} - #{$large}) / 2 - #{$end});
 }
 
 
@@ -243,8 +277,10 @@ $tokens: (
       #{-height()} + #{t.role("density")} * #{t.role("density-step")}
     );
   }
-  padding-inline-start: #{-slot-start()};
-  padding-inline-end: #{-slot-end()};
+  // --_edge: a border to take out of the padding, so the value of a labelled
+  // outlined field sits on the label's text column (see classes).
+  padding-inline-start: calc(#{-slot-start()} - var(--_edge, 0px));
+  padding-inline-end: calc(#{-slot-end()} - var(--_edge, 0px));
   color: var(--_content);
   caret-color: #{v("field-focus-color")};
   cursor: text;
@@ -375,8 +411,7 @@ $tokens: (
         ) / 2
     );
   } @else {
-    padding-block-start: #{t.role("space-4")};
-    padding-block-end: #{t.role("space-1")};
+    @include value-below-label($end: v("field-indicator-width"));
   }
 
   @include -read-only;
@@ -610,12 +645,14 @@ $-defaults: (
   @include m.own-box;
   display: block;
   position: absolute;
-  inset-inline-start: #{-slot-start()};
+  // The text column, not the value's: a prefix shows only once the label has
+  // floated clear of it.
+  inset-inline-start: #{-text-start()};
   inset-block-start: #{-label-center()};
   // One line, ending in an ellipsis inside the text column, resting or
   // floated: a long label never wraps over the outline or the value
   // (Material Web's field label, Bootstrap's .form-floating > label).
-  max-inline-size: calc(100% - #{-slot-start()} - #{-slot-end()});
+  max-inline-size: calc(100% - #{-text-start()} - #{-text-end()});
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -643,31 +680,46 @@ $-defaults: (
   margin-inline-start: calc(-1 * #{t.role("space-1")});
 }
 
-// Filled float target: small label pinned inside the top of the container.
+// Letter-spacing scales with the label, so where a theme tracks its small
+// text differently the floated label takes that tracking, divided by the
+// scale (field-label-float-tracking).
+@mixin -label-float-tracking {
+  $tracking: m.choice("field-label-float-tracking");
+  @if $tracking {
+    letter-spacing: #{$tracking};
+  }
+}
+
+// Filled float target: the first line of the block value-below-label centres,
+// half a scaled and half a full line above the field's centre.
 @mixin label-float-filled {
-  translate: 0 calc(#{t.role("space-2")} - #{-label-center()});
-  scale: t.constant("field-label-float-scale");
+  $scale: t.constant("field-label-float-scale");
+  translate: 0 calc(#{t.role("type-body-large-line-height")} * #{-0.5 * (1 + $scale)});
+  scale: $scale;
+  @include -label-float-tracking;
 }
 
 // A filled multi-line field: its first line starts where the floated label
-// ends -- the label's inset plus its line, scaled as it floats -- as M3's
-// filled multi-line field sets the input below the label. A single-line
-// field centres its value lower in its own height, so it keeps space-4.
+// ends -- its inset plus its line, scaled as it floats -- as M3's filled
+// multi-line field sets the input below the label.
 @mixin textarea-filled {
   padding-block-start: calc(
-    #{t.role("space-2")} + #{t.role("type-body-large-line-height")} *
-      #{t.constant("field-label-float-scale")}
+    (
+        #{-box-height()} - #{t.role("type-body-large-line-height")} *
+          #{1 - t.constant("field-label-float-scale")}
+      ) / 2
   );
 }
 
-// Outlined float target: small label centred on the outline, its notch
-// (padding included) starting on the text column.
+// Outlined float target: small label centred on the outline, its text still
+// starting on the text column (the notch padding scales with the label).
 @mixin label-float-outlined {
   $scale: t.constant("field-label-float-scale");
-  translate: calc(#{t.role("space-1")} * var(--_inline-sign, 1))
+  translate: calc(#{t.role("space-1")} * #{1 - $scale} * var(--_inline-sign, 1))
     calc(-1 * #{-label-center()} - #{$scale} * 50%);
   scale: $scale;
   background-color: #{v("field-label-bg")};
+  @include -label-float-tracking;
 }
 
 @mixin label-focused {
@@ -730,11 +782,14 @@ $-defaults: (
   pointer-events: none;
   white-space: nowrap;
   @include m.typescale("body-large");
+  // Centred by its glyphs' own line, as an input centres its value: a set
+  // line height rounds an odd half-leading the other way, and the affix
+  // would sit 1px off the value's baseline (Carbon, Fluent).
+  line-height: normal;
 }
 
 @mixin affix-filled {
-  padding-block-start: #{t.role("space-4")};
-  padding-block-end: #{t.role("space-1")};
+  @include value-below-label;
 }
 
 @mixin affix-outlined {
@@ -749,6 +804,47 @@ $-defaults: (
 
 @mixin affix-suffix {
   inset-inline-end: #{-text-end()};
+}
+
+// A prefix that reserves its own width. Nothing in CSS hands one element's
+// width to a sibling's padding directly, but a grid item's percentages
+// resolve against its grid area: the prefix sizes the first column, the
+// input is placed in that column, so 100% in its padding IS the prefix's
+// width. The input keeps the field's full width through a container unit,
+// and an equal negative margin keeps it from widening the column.
+@mixin prefix-column($p) {
+  @supports (container-type: inline-size) and selector(:has(*)) {
+    .#{$p}-field:has(> .#{$p}-field__prefix) {
+      container-type: inline-size;
+      // Size containment ignores the input, so a shrink-to-fit field states
+      // the width an input has on its own (size="20").
+      contain-intrinsic-inline-size: 20ch;
+      grid-template-columns: auto 1fr auto;
+
+      > .#{$p}-field__input {
+        grid-area: 1 / 1;
+        inline-size: 100cqi;
+        margin-inline-end: -100cqi;
+        padding-inline-start: calc(
+          #{-text-start()} + 100% - var(--_edge, 0px)
+        );
+      }
+
+      > .#{$p}-field__prefix {
+        grid-area: 1 / 1;
+        position: relative;
+        padding-inline-end: #{v("field-affix-gap")};
+      }
+
+      > .#{$p}-field__supporting {
+        grid-area: 2 / 1 / auto / 3;
+      }
+
+      > .#{$p}-field__counter {
+        grid-area: 2 / 3;
+      }
+    }
+  }
 }
 
 // --- character counter ------------------------------------------------------
@@ -851,6 +947,9 @@ $-defaults: (
   @each $mod in ("filled", "outlined") {
     #{-variant-root($p, $mod)} .#{$p}-field__input {
       @include input(variant("field-#{$mod}"));
+      @if variant("field-#{$mod}") != "filled" {
+        --_edge: #{v("field-outline-width")};
+      }
     }
   }
 
@@ -951,6 +1050,16 @@ $-defaults: (
     #{-variant-root($p, $mod)} .#{$p}-field__suffix {
       @include affix-variant(variant("field-#{$mod}"));
     }
+  }
+
+  @include prefix-column($p);
+
+  // The label at rest stands in the affixes' place (M3 shows them once the
+  // field is focused or filled in). Without a label they always show.
+  .#{$p}-field__input:placeholder-shown:not(:focus)
+    + .#{$p}-field__label
+    ~ :is(.#{$p}-field__prefix, .#{$p}-field__suffix) {
+    opacity: 0;
   }
 
   // --- character counter ----------------------------------------------------

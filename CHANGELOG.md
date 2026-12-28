@@ -4,6 +4,41 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- A prefix reserves its own width, whatever its length, where the browser has
+  `:has()` and container query units. `--m3-field-affix-size` is now what a
+  suffix reserves (and a prefix in older browsers), and defaults to 48px
+  instead of 24px, so `USD` no longer runs into the value. A field
+  with a prefix is a size container.
+- In a labelled field, the prefix and suffix are hidden until the label
+  floats, as in M3, and the label sits on the text column rather than after
+  the prefix.
+- A filled field with a floating label (`.m3-field--filled`,
+  `.form-floating`) stops shrinking with density where its label and value
+  would overlap: 48px in Material, Neutral and Apple, 53px in Bootstrap,
+  44px in Fluent 2, 42px in Carbon.
+
+### Added
+
+- `--m3-field-affix-gap`, the space between a prefix and the value (2px in
+  Material, 4px elsewhere).
+
+### Fixed
+
+- Filled fields centre the floated label and the value as one block: they
+  were 1.5 to 4px apart with 10 to 13px empty below, and overlapped at
+  compact density. Material now matches M3's 8dp / 16dp / 24dp / 8dp, and
+  `.form-floating` uses the same geometry.
+- An outlined field's label, floated label and value share one text column;
+  they were up to 3px apart.
+- Text in cards, sheets, carousels, tables and other surfaces keeps the body
+  style's letter-spacing instead of `normal`; `<small>`, `<sub>`, `<sup>`,
+  `.small`, `.initialism` and `.fs-*` take their own style's rather than the
+  body's; Apple's and Carbon's floated labels take their small text's.
+
 ## 1.6.0
 
 ### Fixed

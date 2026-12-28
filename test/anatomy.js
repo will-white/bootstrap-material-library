@@ -15,6 +15,16 @@
 //   textarea   where a field's floated label sits inside its container
 //              (the filled anatomy), a multi-line field's first line starts
 //              below the label, in ltr and rtl
+//   field      a labelled field, at every density, ltr and rtl, filled,
+//              outlined and .form-floating: the floated label never touches
+//              the value and is on its text column; a prefix of any length
+//              ends right before the value and shares its baseline; a unit
+//              or currency suffix fits its reserve; affixes are hidden while
+//              the label rests in their place, and only then; a prefix does
+//              not collapse a shrink-to-fit field; the label at rest and
+//              floated carries the small text's tracking
+//   tracking   card, sheet, carousel and table text, <small>, .small and
+//              .fs-* take the tracking of their own type style
 //   chevron    a select's chevron (.<p>-select, --filled, Bootstrap's
 //              .form-select, the dense toolbar's select) is drawn inside the
 //              padding it reserves at the inline end, in ltr and rtl
@@ -214,6 +224,94 @@ ${[10, 2].map((h) => `<div class="${p}-time-picker__dial" data-dial="${h} ${dir}
 <div class="${p}-time-picker__fields">${['00', '30', '59'].map((v) => `<label class="${p}-time-picker__field"><input class="${p}-time-picker__input" data-time="${v} ${dir}" value="${v}" aria-label="Minute"><span class="${p}-time-picker__hint">Minute</span></label>`).join('')}</div>
 </div>`).join('')}
 </body></html>`;
+}
+
+// Labelled fields (field, tracking in the header).
+const PREFIXES = ['$', 'US$', 'https://'];
+const SUFFIXES = ['kg', 'USD', '.com'];
+function fieldPage(p) {
+  const field = (mod, attrs, value, slots = '', style = 'width:240px') => `<label class="${p}-field ${p}-field--${mod}" ${attrs} style="${style}"><input class="${p}-field__input" placeholder=" " value="${value}"><span class="${p}-field__label">Agjpqy</span>${slots}</label>`;
+  const affixes = (a, b) => `<span class="${p}-field__prefix">${a}</span><span class="${p}-field__suffix">${b}</span>`;
+  const scale = (name) => `<span data-scale="${name}" style="font-size:var(--_s);letter-spacing:var(--_t);--_s:var(${p === 'm3' ? '--md-sys-typescale' : `--${p}-type`}-${name}-size);--_t:var(${p === 'm3' ? '--md-sys-typescale' : `--${p}-type`}-${name}-tracking)">s</span>`;
+  const track = (name, html) => `<div data-track="${name}">${html}</div>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/t.css"><style>*, *::before, *::after { transition: none !important; }</style></head><body>
+${['ltr', 'rtl'].map((dir) => [0, -1, -2, -3].map((d) => `<div dir="${dir}" style="${p === 'm3' ? '--m3-sys-density' : `--${p}-density`}:${d};display:flex;flex-wrap:wrap;gap:24px">
+${['filled', 'outlined'].map((mod) => field(mod, `data-field="${mod} ${dir} density ${d}"`, '12') + PREFIXES.map((a, i) => field(mod, `data-field="${mod} ${a} ${SUFFIXES[i]} ${dir} density ${d}"`, '12', affixes(a, SUFFIXES[i]))).join('')).join('')}
+<div class="form-floating" data-field="form-floating ${dir} density ${d}" style="width:240px"><input class="form-control" placeholder="x" value="12"><label>Agjpqy</label></div></div>`).join('')).join('')}
+${['filled', 'outlined'].map((mod) => `<div>${field(mod, `data-rest="${mod}"`, '', affixes('$', 'kg'))}<label class="${p}-field ${p}-field--${mod}" data-bare="${mod}" style="width:240px"><input class="${p}-field__input" placeholder=" " aria-label="Amount">${affixes('$', 'kg')}</label>
+<div style="display:inline-flex">${field(mod, `data-shrink="${mod}"`, '12', affixes('$', 'kg'), '')}</div></div>`).join('')}
+${['body-medium', 'body-small', 'headline-large', 'title-small'].map(scale).join('')}
+${track('body-medium', `<div class="${p}-card"><div class="${p}-card__slot"><p>Card</p></div></div>`)}${track('body-medium', `<div class="${p}-carousel"><div class="${p}-carousel__item"><p>Item</p></div></div>`)}
+${track('body-medium', '<table class="table"><tbody><tr><td><span>Cell</span></td></tr></tbody></table>')}${track('body-medium', '<div class="card"><div class="card-body"><p>Card</p></div></div>')}
+${track('body-small', '<small>Small</small>')}${track('body-small', '<span class="small">Small</span>')}${track('headline-large', '<p class="fs-1">Big</p>')}${track('title-small', '<p class="fs-6">Text</p>')}
+</body></html>`;
+}
+
+// Runs in the page.
+function fieldGeometry() {
+  const f = [];
+  const rect = (el) => el.getBoundingClientRect();
+  const px = parseFloat;
+  const text = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  // A style's tracking, at another font size where it is set in em.
+  const tracking = (name, size = '') => {
+    const probe = document.querySelector(`[data-scale="${name}"]`);
+    if (size) probe.style.fontSize = size;
+    return getComputedStyle(probe).letterSpacing;
+  };
+  for (const w of document.querySelectorAll('[data-field]')) {
+    const at = w.dataset.field;
+    const rtl = getComputedStyle(w).direction === 'rtl';
+    const input = w.querySelector('input');
+    const label = w.querySelector('[class*="__label"], label');
+    const [prefix, suffix] = ['prefix', 'suffix'].map((s) => w.querySelector(`[class*="__${s}"]`));
+    const c = getComputedStyle(input);
+    const box = rect(input);
+    const start = (r) => (rtl ? box.right - r.right : r.left - box.left);
+    const end = (r) => (rtl ? r.left - box.left : box.right - r.right);
+    const size = (r) => r.right - r.left;
+    const valueStart = px(c.paddingInlineStart) + px(c.borderInlineStartWidth);
+    const valueEnd = px(c.paddingInlineEnd) + px(c.borderInlineEndWidth);
+    const top = box.top + px(c.borderTopWidth) + px(c.paddingTop);
+    const bottom = box.bottom - px(c.borderBottomWidth) - px(c.paddingBottom);
+    const valueTop = (top + bottom) / 2 - px(c.lineHeight) / 2;
+    if (Math.abs(rect(w).width - box.width) > 0.5) f.push(`${at}: the input is ${box.width}px wide in a ${rect(w).width}px field`);
+    // The label's line box may reach into the value's by its half-leading
+    // (1px); its glyphs may not.
+    const l = text(label);
+    if (l.top >= box.top && l.bottom > valueTop + 1) f.push(`${at}: the floated label ends ${(l.bottom - valueTop).toFixed(1)}px into the value's line`);
+    if (l.top >= box.top && valueTop + px(c.lineHeight) > box.bottom - px(c.borderBottomWidth) + 0.5) f.push(`${at}: the value overflows the field`);
+    const column = prefix ? start(text(prefix)) : valueStart;
+    const slack = w.matches('.form-floating') ? 1.1 : 0.6; // Bootstrap's own control keeps its border outside the padding
+    if (Math.abs(start(l) - column) > slack) f.push(`${at}: the floated label starts at ${start(l).toFixed(1)}px, the text column at ${column.toFixed(1)}px`);
+    const small = px(tracking('body-small')) || 0;
+    const got = (px(getComputedStyle(label).letterSpacing) || 0) * (px(getComputedStyle(label).scale) || 1);
+    if (Math.abs(got - small) > 0.05) f.push(`${at}: the floated label's tracking is ${got.toFixed(2)}px, small text's is ${small}px`);
+    if (!prefix) continue;
+    const gap = valueStart - start(text(prefix)) - size(text(prefix));
+    if (gap < 1.5 || gap > 6) f.push(`${at}: ${gap.toFixed(1)}px between the prefix and the value`);
+    const room = end(text(suffix)) + size(text(suffix));
+    if (room > valueEnd) f.push(`${at}: the suffix reaches ${(room - valueEnd).toFixed(1)}px into the value`);
+    if (px(getComputedStyle(prefix).opacity) !== 1) f.push(`${at}: the prefix is hidden beside a value`);
+  }
+  for (const [name, want] of [['rest', '0'], ['bare', '1']]) {
+    for (const w of document.querySelectorAll(`[data-${name}]`)) {
+      for (const a of w.querySelectorAll('[class*="__prefix"], [class*="__suffix"]')) {
+        const got = getComputedStyle(a).opacity;
+        if (got !== want) f.push(`empty ${w.dataset[name]} field ${name === 'rest' ? 'under its resting label' : 'without a label'}: "${a.textContent}" has opacity ${got}, expected ${want}`);
+      }
+    }
+  }
+  for (const w of document.querySelectorAll('[data-shrink]')) {
+    if (rect(w).width < 120) f.push(`shrink-to-fit ${w.dataset.shrink} field with a prefix collapses to ${rect(w).width}px`);
+  }
+  for (const w of document.querySelectorAll('[data-track]')) {
+    const el = [...w.querySelectorAll('*')].pop();
+    const got = getComputedStyle(el).letterSpacing;
+    const want = tracking(w.dataset.track, getComputedStyle(el).fontSize);
+    if (got !== want) f.push(`${w.firstElementChild.className || el.localName} text: tracking ${got}, ${w.dataset.track}'s is ${want}`);
+  }
+  return f;
 }
 
 // Direction-dependent geometry, one copy per direction (centred, badge,
@@ -451,7 +549,7 @@ async function run() {
   const b = await launch();
   try {
     for (const theme of themes.built()) {
-      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix), '/b.html': dirPage(theme.prefix), '/bs-ltr.html': bootstrapPage(theme, 'ltr'), '/bs-rtl.html': bootstrapPage(theme, 'rtl') });
+      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix), '/b.html': dirPage(theme.prefix), '/fields.html': fieldPage(theme.prefix), '/bs-ltr.html': bootstrapPage(theme, 'ltr'), '/bs-rtl.html': bootstrapPage(theme, 'rtl') });
       const pg = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
       try {
         await pg.goto(`http://127.0.0.1:${server.port}/a.html`);
@@ -573,6 +671,9 @@ async function run() {
           if (centre === corner) failures.push(`${theme.name}: round slider handle paints its box corner (${corner}) like its centre`);
         }
 
+        await pg.goto(`http://127.0.0.1:${server.port}/fields.html`);
+        failures.push(...(await pg.evaluate(fieldGeometry)).map((f) => `${theme.name}: field: ${f}`));
+
         // Bootstrap's documentation markup, wide and narrow, ltr and rtl.
         for (const dir of ['ltr', 'rtl']) {
           for (const width of [1280, 800]) {
@@ -589,7 +690,7 @@ async function run() {
   } finally {
     await b.close();
   }
-  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, select chevrons, dial hands, time fields, centred tooltips and bars, badges, list boxes, mirrored icons and Bootstrap's documentation markup line up (ltr and rtl): ok`);
+  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, field labels and affixes at every density, body tracking, select chevrons, dial hands, time fields, centred tooltips and bars, badges, list boxes, mirrored icons and Bootstrap's documentation markup line up (ltr and rtl): ok`);
   return failures;
 }
 

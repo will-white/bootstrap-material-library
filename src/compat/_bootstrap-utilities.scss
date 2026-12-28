@@ -84,6 +84,15 @@ $-radii: (
 // Bootstrap's .fs-* contract (RFS: fluid below 1200px, fixed above), so a
 // page renders identically with or without stock bootstrap.css present.
 $-font-sizes: c.$bootstrap-font-sizes;
+// The type style each heading takes (base/_base.scss).
+$-font-size-scales: (
+  1: "headline-large",
+  2: "headline-medium",
+  3: "headline-small",
+  4: "title-large",
+  5: "title-medium",
+  6: "title-small",
+);
 $-font-weights: (
   lighter: lighter,
   light: 300,
@@ -461,9 +470,14 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
   .font-monospace {
     font-family: var(--bs-font-monospace);
   }
+  // .fs-N is heading N's size, so it takes heading N's tracking, not the
+  // body's.
   @each $k, $v in $-font-sizes {
     .fs-#{$k} {
       font-size: list.nth($v, 1);
+      @if map.has-key($-font-size-scales, $k) {
+        letter-spacing: #{t.role("type-#{map.get($-font-size-scales, $k)}-tracking")};
+      }
     }
   }
   @media (min-width: #{map.get(c.$grid-breakpoints, "xl")}) {

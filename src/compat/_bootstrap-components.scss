@@ -2386,9 +2386,23 @@ $-themes: (
       display: block;
       position: relative;
 
-      > .form-control,
-      > .form-select {
-        padding-block-start: #{t.role("space-5")};
+      // The value sits under the floated label as in the filled field,
+      // whichever borders the theme's control and select draw.
+      $borders: (
+        "form-control": field.variant("control"),
+        "form-select": field.variant("control-outlined"),
+      );
+      @each $class, $variant in $borders {
+        > .#{$class} {
+          @if $variant == "filled" or $variant == "underlined" {
+            @include field.value-below-label($end: field.v("field-indicator-width"));
+          } @else {
+            @include field.value-below-label(
+              field.v("field-outline-width"),
+              field.v("field-outline-width")
+            );
+          }
+        }
       }
 
       // The label stands in for the placeholder: it is never painted, so
@@ -2400,15 +2414,6 @@ $-themes: (
       // the filled field (a single-line control centres its value instead).
       > textarea.form-control {
         @include field.textarea-filled;
-      }
-
-      // A filled control drawn centred when bare keeps the filled field's
-      // small bottom space here, below the label that floats inside it.
-      $control: field.variant("control");
-      @if $control == "filled" or $control == "underlined" {
-        > .form-control {
-          padding-block-end: #{t.role("space-1")};
-        }
       }
 
       > label {
