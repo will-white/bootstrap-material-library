@@ -194,9 +194,20 @@ $tokens: (
   );
 }
 
-// The field's height with density applied.
+// The field's height with density applied, and never less than its text and
+// borders need: a small control at compact density would cut its value off.
 @function -box-height() {
-  @return "(#{-height()} + #{t.role("density")} * #{t.role("density-step")})";
+  @return "max(#{-height()} + #{t.role("density")} * #{t.role("density-step")}, #{t.role("type-body-large-line-height")} + 2 * #{v("field-outline-width")})";
+}
+
+// Block padding that centres one line of text in the field's height. An
+// input centres its value by itself; a select draws it from the top of its
+// content box, so its padding has to add up. $borders: what the box draws at
+// the top and bottom together.
+@mixin centred-value($borders) {
+  padding-block: calc(
+    (#{-box-height()} - #{t.role("type-body-large-line-height")} - #{$borders}) / 2
+  );
 }
 
 // A filled field's floated label (a body-small line) and its value (a
@@ -255,9 +266,7 @@ $tokens: (
 @mixin -slot-block {
   position: absolute;
   inset-block-start: 0;
-  block-size: calc(
-    #{-height()} + #{t.role("density")} * #{t.role("density-step")}
-  );
+  block-size: #{-box-height()};
 }
 
 // Shared input rules for both variants.
@@ -267,15 +276,13 @@ $tokens: (
 
   display: block;
   inline-size: 100%;
-  @include m.control-min-height(-height());
+  min-block-size: #{-box-height()};
   // A single-line control is exactly the field's height, which the browser
   // centres its value in: a theme's padding and line height set the least
   // room around the value, never a taller box than the field-height token
   // says. Textareas and list boxes keep growing with their content.
   &:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
-    block-size: calc(
-      #{-height()} + #{t.role("density")} * #{t.role("density-step")}
-    );
+    block-size: #{-box-height()};
   }
   // --_edge: a border to take out of the padding, so the value of a labelled
   // outlined field sits on the label's text column (see classes).
@@ -403,13 +410,7 @@ $tokens: (
     // Centred by construction: half of what the line and the indicator
     // leave of the field's height (a select draws its value from the top of
     // its content box, so the padding has to add up).
-    padding-block: calc(
-      (
-          #{-height()} + #{t.role("density")} * #{t.role("density-step")} -
-            #{t.role("type-body-large-line-height")} -
-            #{v("field-indicator-width")}
-        ) / 2
-    );
+    @include centred-value(v("field-indicator-width"));
   } @else {
     @include value-below-label($end: v("field-indicator-width"));
   }
@@ -636,9 +637,7 @@ $-defaults: (
 // body-large). Scaling from the inline-start top corner keeps its start edge
 // on the text column.
 @function -label-center() {
-  @return calc(
-    (#{-height()} + #{t.role("density")} * #{t.role("density-step")}) / 2
-  );
+  @return calc(#{-box-height()} / 2);
 }
 
 @mixin label-resting {
@@ -701,14 +700,53 @@ $-defaults: (
 
 // A filled multi-line field: its first line starts where the floated label
 // ends -- its inset plus its line, scaled as it floats -- as M3's filled
-// multi-line field sets the input below the label.
-@mixin textarea-filled {
-  padding-block-start: calc(
+// multi-line field sets the input below the label. The room is a transparent
+// top border, not padding: a textarea scrolls its text through its padding,
+// and so over the label, but never through its border. (The container paints
+// under the border.) Forced colours would draw the border, so there it is
+// padding again.
+@function -textarea-label-room() {
+  @return calc(
     (
         #{-box-height()} - #{t.role("type-body-large-line-height")} *
           #{1 - t.constant("field-label-float-scale")}
       ) / 2
   );
+}
+
+@mixin textarea-filled {
+  border-block-start: #{-textarea-label-room()} solid transparent;
+  // Border widths are floored to whole pixels: this gives the fraction back.
+  padding-block-start: #{t.role("stroke-hairline")};
+
+  @media (forced-colors: active) {
+    border-block-start-width: #{t.role("space-none")};
+    padding-block-start: #{-textarea-label-room()};
+  }
+}
+
+// The same for a textarea with an outline all round (.form-floating in most
+// themes), whose top border is taken: the floated label is as wide as the
+// text column and paints the surface behind it, up to the outline, so text
+// scrolls under it (Bootstrap forms/_floating-labels.scss does the same).
+@mixin textarea-outlined {
+  padding-block-start: calc(#{-textarea-label-room()} - #{v("field-outline-width")});
+}
+
+@mixin textarea-label-backdrop {
+  $scale: t.constant("field-label-float-scale");
+  --_backdrop: #{v("field-label-bg")};
+  inline-size: calc((100% - #{-text-start()} - #{-text-end()}) / #{$scale});
+  max-inline-size: none;
+  background-color: var(--_backdrop);
+  box-shadow: 0
+    calc(
+      (
+          #{t.role("type-body-large-line-height")} * #{0.5 * (1 + $scale)} -
+            #{-label-center()} + #{v("field-outline-width")}
+        ) / #{$scale}
+    )
+    0 0 var(--_backdrop);
 }
 
 // Outlined float target: small label centred on the outline, its text still
@@ -955,9 +993,7 @@ $-defaults: (
 
   textarea.#{$p}-field__input {
     block-size: auto;
-    min-block-size: calc(
-      #{-height()} + #{t.role("density")} * #{t.role("density-step")}
-    );
+    min-block-size: #{-box-height()};
     resize: vertical;
 
     // Grows with its content where supported (rows="" is the fallback).
@@ -1103,6 +1139,12 @@ $-defaults: (
 
   .was-validated .#{$p}-field__input:valid ~ .#{$p}-field__supporting {
     @include supporting-valid;
+  }
+
+  // A placeholder waits for the label to float off its line. Its own rule: a
+  // browser without :has() keeps the rest.
+  .#{$p}-field__input:not(:focus):has(+ .#{$p}-field__label)::placeholder {
+    color: transparent;
   }
 
   // Disabled: the label and everything around the value, after the

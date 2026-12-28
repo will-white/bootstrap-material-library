@@ -34,6 +34,18 @@ All notable changes to m3x. The format follows
   `.form-floating` uses the same geometry.
 - An outlined field's label, floated label and value share one text column;
   they were up to 3px apart.
+- Selects centre their value at every size and density: it sat up to 7px off
+  and ran into the bottom border at compact density. Nav pills centre their
+  label, which spilled out of a compact pill.
+- Fields, selects and nav pills never get shorter than their text (Fluent 2's
+  `.form-control-sm` shrank to 12px around a 20px line).
+- A placeholder no longer paints under a resting label: it shows once the
+  label floats (with `:has()`), as in `.form-floating`.
+- A filled textarea's text, and a `.form-floating` textarea's, scrolls under
+  the floated label instead of over it.
+- `.fs-1` to `.fs-6` take Bootstrap's 1.5 line height instead of the body's
+  fixed one, which overlapped wrapped `.fs-1` to `.fs-4` lines. Headings keep
+  their own.
 - Text in cards, sheets, carousels, tables and other surfaces keeps the body
   style's letter-spacing instead of `normal`; `<small>`, `<sub>`, `<sup>`,
   `.small`, `.initialism` and `.fs-*` take their own style's rather than the

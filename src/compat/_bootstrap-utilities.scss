@@ -480,6 +480,14 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
       }
     }
   }
+  // The body's line height is a length, set for its own size, so text at
+  // another size takes Bootstrap's ratio ($line-height-base) instead of
+  // inheriting it. A heading keeps its own.
+  @each $k, $v in $-font-sizes {
+    .fs-#{$k}:where(:not(h1, h2, h3, h4, h5, h6)) {
+      line-height: map.get($-line-heights, "base");
+    }
+  }
   @media (min-width: #{map.get(c.$grid-breakpoints, "xl")}) {
     @each $k, $v in $-font-sizes {
       .fs-#{$k} {

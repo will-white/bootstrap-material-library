@@ -83,6 +83,9 @@ $tokens: (
   white-space: pre;
   @include field.input-base;
   @include field.input(field.variant("control-outlined"));
+  @if field.variant("control-outlined") == "outlined" or field.variant("control-outlined") == "layered" {
+    @include field.centred-value("2 * #{field.v("field-outline-width")}");
+  }
   appearance: none;
   cursor: pointer;
   padding-inline-end: #{v("select-padding-end")};

@@ -23,8 +23,16 @@
 //              the label rests in their place, and only then; a prefix does
 //              not collapse a shrink-to-fit field; the label at rest and
 //              floated carries the small text's tracking
+//   fit        a select's value, at every size, and a nav pill's label are
+//              centred in their control, and no field, select or pill is
+//              shorter than its text, at every density
+//   scroll     a scrolled textarea's text never paints over its floated
+//              label (filled field, .form-floating)
+//   placeholder  hidden while a label rests on its line, shown on focus and
+//              in a field without a label
 //   tracking   card, sheet, carousel and table text, <small>, .small and
-//              .fs-* take the tracking of their own type style
+//              .fs-* take the tracking of their own type style; .fs-* lines
+//              do not overlap
 //   chevron    a select's chevron (.<p>-select, --filled, Bootstrap's
 //              .form-select, the dense toolbar's select) is drawn inside the
 //              padding it reserves at the inline end, in ltr and rtl
@@ -60,6 +68,7 @@
 //              and up and a hidden panel below, in ltr and rtl
 const fs = require('fs');
 const path = require('path');
+const { PNG } = require('pngjs');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
 
@@ -237,9 +246,15 @@ function fieldPage(p) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/t.css"><style>*, *::before, *::after { transition: none !important; }</style></head><body>
 ${['ltr', 'rtl'].map((dir) => [0, -1, -2, -3].map((d) => `<div dir="${dir}" style="${p === 'm3' ? '--m3-sys-density' : `--${p}-density`}:${d};display:flex;flex-wrap:wrap;gap:24px">
 ${['filled', 'outlined'].map((mod) => field(mod, `data-field="${mod} ${dir} density ${d}"`, '12') + PREFIXES.map((a, i) => field(mod, `data-field="${mod} ${a} ${SUFFIXES[i]} ${dir} density ${d}"`, '12', affixes(a, SUFFIXES[i]))).join('')).join('')}
-<div class="form-floating" data-field="form-floating ${dir} density ${d}" style="width:240px"><input class="form-control" placeholder="x" value="12"><label>Agjpqy</label></div></div>`).join('')).join('')}
+<div class="form-floating" data-field="form-floating ${dir} density ${d}" style="width:240px"><input class="form-control" placeholder="x" value="12"><label>Agjpqy</label></div>
+${[`${p}-select`, `${p}-select ${p}-select--filled`, 'form-select', 'form-select form-select-sm', 'form-select form-select-lg'].map((c) => `<select class="${c}" data-fit="${c} ${dir} density ${d}" data-centred style="width:200px"><option>Agjpqy</option></select>`).join('')}
+${['form-control', 'form-control form-control-sm', 'form-control form-control-lg', `${p}-datetime`].map((c) => `<input class="${c}"${c.endsWith('datetime') ? ' type="date"' : ' value="Agjpqy"'} data-fit="${c} ${dir} density ${d}" style="width:200px">`).join('')}
+<ul class="nav nav-pills"><li class="nav-item"><a class="nav-link active" href="#" data-fit="nav pill ${dir} density ${d}" data-centred>Agjpqy</a></li></ul></div>`).join('')).join('')}
 ${['filled', 'outlined'].map((mod) => `<div>${field(mod, `data-rest="${mod}"`, '', affixes('$', 'kg'))}<label class="${p}-field ${p}-field--${mod}" data-bare="${mod}" style="width:240px"><input class="${p}-field__input" placeholder=" " aria-label="Amount">${affixes('$', 'kg')}</label>
 <div style="display:inline-flex">${field(mod, `data-shrink="${mod}"`, '12', affixes('$', 'kg'), '')}</div></div>`).join('')}
+<label class="${p}-field ${p}-field--filled" style="width:240px"><textarea class="${p}-field__input" data-scroll="filled" placeholder=" " style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><span class="${p}-field__label">Notes</span></label>
+<div class="form-floating" style="width:240px"><textarea class="form-control" data-scroll="form-floating" placeholder=" " style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><label>Notes</label></div>
+${['filled', 'outlined'].map((mod) => `<label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-placeholder="${mod}" placeholder="0.00"><span class="${p}-field__label">Amount</span></label><label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-placeholder-bare="${mod}" placeholder="0.00" aria-label="Amount"></label>`).join('')}
 ${['body-medium', 'body-small', 'headline-large', 'title-small'].map(scale).join('')}
 ${track('body-medium', `<div class="${p}-card"><div class="${p}-card__slot"><p>Card</p></div></div>`)}${track('body-medium', `<div class="${p}-carousel"><div class="${p}-carousel__item"><p>Item</p></div></div>`)}
 ${track('body-medium', '<table class="table"><tbody><tr><td><span>Cell</span></td></tr></tbody></table>')}${track('body-medium', '<div class="card"><div class="card-body"><p>Card</p></div></div>')}
@@ -302,6 +317,31 @@ function fieldGeometry() {
       }
     }
   }
+  for (const el of document.querySelectorAll('[data-fit]')) {
+    const c = getComputedStyle(el);
+    const line = px(c.lineHeight);
+    const borders = px(c.borderTopWidth) + px(c.borderBottomWidth);
+    const height = rect(el).height;
+    if (height - borders < line - 0.1) f.push(`${el.dataset.fit}: ${height}px tall around a ${line}px line`);
+    if (!('centred' in el.dataset)) continue;
+    // Both draw their line from the top of the content box.
+    const off = px(c.borderTopWidth) + px(c.paddingTop) + line / 2 - height / 2;
+    if (Math.abs(off) > 0.6) f.push(`${el.dataset.fit}: its text is ${off.toFixed(1)}px off centre`);
+  }
+  const clear = (el) => /rgba\(.*,\s*0\)$|transparent/.test(getComputedStyle(el, '::placeholder').color);
+  for (const el of document.querySelectorAll('[data-placeholder]')) {
+    if (!clear(el)) f.push(`${el.dataset.placeholder}: the placeholder paints under the resting label`);
+    el.focus();
+    if (clear(el)) f.push(`${el.dataset.placeholder}: the placeholder is hidden on focus`);
+    el.blur();
+  }
+  for (const el of document.querySelectorAll('[data-placeholder-bare]')) {
+    if (clear(el)) f.push(`${el.dataset.placeholderBare}: the placeholder of a field without a label is hidden`);
+  }
+  for (const el of document.querySelectorAll('[class^="fs-"]')) {
+    const c = getComputedStyle(el);
+    if (px(c.lineHeight) < px(c.fontSize)) f.push(`.${el.className}: ${c.fontSize} text on a ${c.lineHeight} line`);
+  }
   for (const w of document.querySelectorAll('[data-shrink]')) {
     if (rect(w).width < 120) f.push(`shrink-to-fit ${w.dataset.shrink} field with a prefix collapses to ${rect(w).width}px`);
   }
@@ -310,6 +350,34 @@ function fieldGeometry() {
     const got = getComputedStyle(el).letterSpacing;
     const want = tracking(w.dataset.track, getComputedStyle(el).fontSize);
     if (got !== want) f.push(`${w.firstElementChild.className || el.localName} text: tracking ${got}, ${w.dataset.track}'s is ${want}`);
+  }
+  return f;
+}
+
+// Scrolls each textarea a line and a half and looks for its text (painted
+// red, the label's glyphs left out) above where its first line starts.
+async function scrollChecks(pg) {
+  const f = [];
+  for (const h of await pg.$$('[data-scroll]')) {
+    const { name, room } = await h.evaluate((el) => {
+      const c = getComputedStyle(el);
+      el.style.setProperty('color', 'rgb(255, 0, 0)', 'important');
+      el.nextElementSibling.style.setProperty('color', 'transparent', 'important');
+      el.scrollTop = parseFloat(c.lineHeight) * 1.5;
+      return { name: el.dataset.scroll, room: parseFloat(c.borderTopWidth) + parseFloat(c.paddingTop) };
+    });
+    const png = PNG.sync.read(await h.screenshot());
+    const red = (from, to) => {
+      let n = 0;
+      for (let i = Math.round(from) * png.width * 4; i < Math.round(to) * png.width * 4; i += 4) {
+        if (png.data[i] > 180 && png.data[i + 1] < 90 && png.data[i + 2] < 90) n++;
+      }
+      return n;
+    };
+    if (!red(room, png.height)) f.push(`${name}: the scrolled textarea shows no text`);
+    // The label's own box ends within a pixel of the first line.
+    const over = red(0, room - 1);
+    if (over) f.push(`${name}: scrolled text paints over the floated label (${over} pixels)`);
   }
   return f;
 }
@@ -673,6 +741,7 @@ async function run() {
 
         await pg.goto(`http://127.0.0.1:${server.port}/fields.html`);
         failures.push(...(await pg.evaluate(fieldGeometry)).map((f) => `${theme.name}: field: ${f}`));
+        failures.push(...(await scrollChecks(pg)).map((f) => `${theme.name}: field: ${f}`));
 
         // Bootstrap's documentation markup, wide and narrow, ltr and rtl.
         for (const dir of ['ltr', 'rtl']) {
@@ -690,7 +759,7 @@ async function run() {
   } finally {
     await b.close();
   }
-  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, field labels and affixes at every density, body tracking, select chevrons, dial hands, time fields, centred tooltips and bars, badges, list boxes, mirrored icons and Bootstrap's documentation markup line up (ltr and rtl): ok`);
+  if (!failures.length) console.log(`[anatomy] ${counts.join(', ')}: segmented thumbs, alert actions, round handles, textarea labels, field labels and affixes at every density, body tracking, select and pill centring, scrolled textareas, placeholders, select chevrons, dial hands, time fields, centred tooltips and bars, badges, list boxes, mirrored icons and Bootstrap's documentation markup line up (ltr and rtl): ok`);
   return failures;
 }
 

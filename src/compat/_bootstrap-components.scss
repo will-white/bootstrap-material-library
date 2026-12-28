@@ -2412,8 +2412,14 @@ $-themes: (
       }
       // A textarea's first line starts where the floated label ends, as in
       // the filled field (a single-line control centres its value instead).
+      $control: field.variant("control");
+      $filled: $control == "filled" or $control == "underlined";
       > textarea.form-control {
-        @include field.textarea-filled;
+        @if $filled {
+          @include field.textarea-filled;
+        } @else {
+          @include field.textarea-outlined;
+        }
       }
 
       > label {
@@ -2432,6 +2438,17 @@ $-themes: (
 
       > .form-select + label {
         @include field.label-float-filled;
+      }
+      @if not $filled {
+        > textarea.form-control:focus + label {
+          @include field.textarea-label-backdrop;
+        }
+        > textarea.form-control:not(:placeholder-shown) + label {
+          @include field.textarea-label-backdrop;
+        }
+        > textarea.form-control:disabled + label {
+          --_backdrop: #{field.v("field-disabled-outlined-container-color")};
+        }
       }
       // Bootstrap: `> :disabled ~ label` takes $form-floating-label-disabled-color.
       > :disabled ~ label {
