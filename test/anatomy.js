@@ -27,7 +27,8 @@
 //              centred in their control, and no field, select or pill is
 //              shorter than its text, at every density
 //   scroll     a scrolled textarea's text never paints over its floated
-//              label (filled field, .form-floating)
+//              label (filled field, .form-floating, disabled too), and the
+//              label leaves the focus outline whole
 //   placeholder  hidden while a label rests on its line, shown on focus and
 //              in a field without a label
 //   tracking   card, sheet, carousel and table text, <small>, .small and
@@ -254,6 +255,7 @@ ${['filled', 'outlined'].map((mod) => `<div>${field(mod, `data-rest="${mod}"`, '
 <div style="display:inline-flex">${field(mod, `data-shrink="${mod}"`, '12', affixes('$', 'kg'), '')}</div></div>`).join('')}
 <label class="${p}-field ${p}-field--filled" style="width:240px"><textarea class="${p}-field__input" data-scroll="filled" placeholder=" " style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><span class="${p}-field__label">Notes</span></label>
 <div class="form-floating" style="width:240px"><textarea class="form-control" data-scroll="form-floating" placeholder=" " style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><label>Notes</label></div>
+<div class="form-floating" style="width:240px"><textarea class="form-control" data-scroll="form-floating disabled" placeholder=" " disabled style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><label>Notes</label></div>
 ${['filled', 'outlined'].map((mod) => `<label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-placeholder="${mod}" placeholder="0.00"><span class="${p}-field__label">Amount</span></label><label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-placeholder-bare="${mod}" placeholder="0.00" aria-label="Amount"></label>`).join('')}
 ${['body-medium', 'body-small', 'headline-large', 'title-small'].map(scale).join('')}
 ${track('body-medium', `<div class="${p}-card"><div class="${p}-card__slot"><p>Card</p></div></div>`)}${track('body-medium', `<div class="${p}-carousel"><div class="${p}-carousel__item"><p>Item</p></div></div>`)}
@@ -378,6 +380,21 @@ async function scrollChecks(pg) {
     // The label's own box ends within a pixel of the first line.
     const over = red(0, room - 1);
     if (over) f.push(`${name}: scrolled text paints over the floated label (${over} pixels)`);
+    if (name !== 'form-floating') continue;
+    // Focused: the outline above the label is as thick as beside it.
+    const pad = await h.evaluate((el) => {
+      el.focus({ preventScroll: true });
+      for (const a of document.getAnimations()) a.finish();
+      return parseFloat(getComputedStyle(el).paddingLeft);
+    });
+    const lit = PNG.sync.read(await h.screenshot());
+    const at = (x, y) => lit.data.subarray((y * lit.width + x) * 4, (y * lit.width + x) * 4 + 3).join();
+    for (let y = 0; y < 6; y++) {
+      const beside = at(Math.round(pad) - 1, y);
+      const above = at(Math.round(lit.width / 2), y);
+      if (beside !== above) f.push(`${name}: focused, row ${y} is ${above} above the label and ${beside} beside it`);
+    }
+    await h.evaluate((el) => el.blur());
   }
   return f;
 }

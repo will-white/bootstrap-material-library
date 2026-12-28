@@ -2442,12 +2442,13 @@ $-themes: (
       @if not $filled {
         > textarea.form-control:focus + label {
           @include field.textarea-label-backdrop;
+          --_reach: #{field.v("field-outline-width-focus")};
         }
         > textarea.form-control:not(:placeholder-shown) + label {
           @include field.textarea-label-backdrop;
         }
         > textarea.form-control:disabled + label {
-          --_backdrop: #{field.v("field-disabled-outlined-container-color")};
+          --_tint: #{field.v("field-disabled-outlined-container-color")};
         }
       }
       // Bootstrap: `> :disabled ~ label` takes $form-floating-label-disabled-color.

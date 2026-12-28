@@ -729,24 +729,22 @@ $-defaults: (
 // themes), whose top border is taken: the floated label is as wide as the
 // text column and paints the surface behind it, up to the outline, so text
 // scrolls under it (Bootstrap forms/_floating-labels.scss does the same).
+// --_reach is the outline's width, which focus grows. --_tint is a container
+// colour laid over that surface, since a theme's may be translucent.
 @mixin textarea-outlined {
   padding-block-start: calc(#{-textarea-label-room()} - #{v("field-outline-width")});
 }
 
 @mixin textarea-label-backdrop {
   $scale: t.constant("field-label-float-scale");
-  --_backdrop: #{v("field-label-bg")};
+  $up: "calc((#{t.role("type-body-large-line-height")} * #{0.5 * (1 + $scale)} - #{-label-center()} + var(--_reach, #{v("field-outline-width")})) / #{$scale})";
   inline-size: calc((100% - #{-text-start()} - #{-text-end()}) / #{$scale});
   max-inline-size: none;
-  background-color: var(--_backdrop);
-  box-shadow: 0
-    calc(
-      (
-          #{t.role("type-body-large-line-height")} * #{0.5 * (1 + $scale)} -
-            #{-label-center()} + #{v("field-outline-width")}
-        ) / #{$scale}
-    )
-    0 0 var(--_backdrop);
+  background: linear-gradient(var(--_tint, transparent), var(--_tint, transparent))
+    #{v("field-label-bg")};
+  box-shadow:
+    0 #{$up} 0 0 var(--_tint, transparent),
+    0 #{$up} 0 0 #{v("field-label-bg")};
 }
 
 // Outlined float target: small label centred on the outline, its text still
