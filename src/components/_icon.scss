@@ -67,7 +67,7 @@ $tokens: (
 
   @if c.$icon-blank-fallback {
     // 332-byte woff2: .notdef plus one empty zero-advance glyph mapped from
-    // a-z, 0-9, "_" and space (built with fontTools; see README, Icons).
+    // a-z, 0-9, "_" and space (built with fontTools; see docs/icons.md).
     @font-face {
       font-family: $blank-face;
       src: url("data:font/woff2;base64,d09GMgABAAAAAAFMAAoAAAAAAuwAAAEFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgRQKHDYBNgIkAwgLBgAEIAV1BywbTAIALgps1zQhbophXOP4LI/ioo6GQwTlfu/eJe9zq4gia1mRVBW+WpSVAxpPMsNOex4l2KdEAzk75wHQegAMD1J90bcEDqKop8cBN28BQZRhVsYZ5FnCLaAT+vVk6d+jQTNELyrxExtUogBcfRcAzVdaFyjNDwBoABIFK7DACuIGMxMpNU7w9Y5GCVLv/YU+AhNsAAL3IEFFoGIAVBDU+bBUj26/BQLBPw/Q898J5Rs+783vHQHxnLcoEgQ9GsSPIyaeBQAgqwjYkaoACQCA6gwEYRkB0tiyIupU2MFin5YdXtv4oCnfcvlNVYKR9eBaudlEzgxS7Hml2plLbBBjksjhhAA=") format("woff2");

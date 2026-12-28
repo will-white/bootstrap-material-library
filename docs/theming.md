@@ -346,7 +346,8 @@ theme:
 - **Print**: paper is light. Under `@media print` the root and every scheme
   scope take `color-scheme: light`, and the schemed roles `light-dark()`
   cannot carry print their light values (`base.scheme-switch`,
-  `base/_values.scss`); a theme needs nothing for it. README, "Printing".
+  `base/_values.scss`); a theme needs nothing for it. See
+  [Printing](printing.md).
 - **Contrast**: `prefers-contrast: more`, or `[data-contrast="standard" |
   "medium" | "high"]` on any subtree. A theme gives `-high` variants for the
   roles that move; `medium` uses `-medium` variants where given.

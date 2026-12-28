@@ -94,8 +94,8 @@ function componentStems() {
 const STEMS = componentStems();
 
 // Component tokens carry their default as the fallback of the var() that
-// reads them, rather than as a :root declaration (see the token architecture
-// in the README), so collect them from every read site. Each token's default
+// reads them, rather than as a :root declaration (see "Where a default
+// lives" in docs/tokens.md), so collect them from every read site. Each token's default
 // has one source in Sass, so every site agrees; a disagreement is a bug and
 // is reported rather than silently picking one.
 {

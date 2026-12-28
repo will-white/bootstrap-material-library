@@ -9,9 +9,10 @@
 //   pages     test/fixtures/sink.html, demo/index.html, demo/catalog.html
 //             (Material; the other theme sees its component sections through
 //             the theme demo) and the theme demo, demo/themes.html#<theme>
-//   examples  every ```html block in README.md and every markup example in
-//             the comment header of a src/components/ partial, each rendered
-//             alone on a page of its own, closed dialogs and popovers opened
+//   examples  every ```html block in README.md and the pages under docs/, and
+//             every markup example in the comment header of a
+//             src/components/ partial, each rendered alone on a page of its
+//             own, closed dialogs and popovers opened
 //
 // Each page and example runs axe's full rule set (WCAG 2.x A and AA and best
 // practices; colour contrast stays on, though test/contrast.js owns it for
@@ -69,6 +70,7 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { docFiles } = require('./lib/docs-files');
 
 const ROOT = themes.ROOT;
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -88,7 +90,7 @@ const ALLOW = [
   // mix in its lists, because test/fixtures/baseline.json keys every
   // element by tag and position: a changed tag would drop it from
   // test/equivalence.js until the baseline is re-recorded. The documented
-  // markup (README, partials, demos) uses <nav>.
+  // markup (docs/, partials, demos) uses <nav>.
   { where: / sink$/, rule: 'm3x-nav-landmark', target: 'aside', why: 'baseline keys (tag and position) in test/fixtures/baseline.json' },
   { where: / sink$/, rule: 'list', target: 'ul.m3-list, ul.ui-list, ul.list-group', why: 'baseline keys: the fixture exercises .m3-list-item on <a> and <button> directly inside the list for the computed-style suites' },
   // Bootstrap's tooltip and popover specimens: Bootstrap's JS wires the
@@ -100,9 +102,9 @@ const ALLOW = [
   // computed-style suites; it is not a pattern anyone would ship.
   { where: / sink$/, rule: 'color-contrast', target: '.shadow.opacity-50', why: 'a utility stress specimen, text-primary on bg-primary' },
   // Examples are fragments, not pages.
-  { where: / (README\.md|src\/components\/)/, rule: 'region', why: 'an example is a fragment of a page, not a page' },
-  { where: / (README\.md|src\/components\/)/, rule: 'landmark-one-main', why: 'an example is a fragment of a page, not a page' },
-  { where: / (README\.md|src\/components\/)/, rule: 'page-has-heading-one', why: 'an example is a fragment of a page, not a page' },
+  { where: / (README\.md|docs\/|src\/components\/)/, rule: 'region', why: 'an example is a fragment of a page, not a page' },
+  { where: / (README\.md|docs\/|src\/components\/)/, rule: 'landmark-one-main', why: 'an example is a fragment of a page, not a page' },
+  { where: / (README\.md|docs\/|src\/components\/)/, rule: 'page-has-heading-one', why: 'an example is a fragment of a page, not a page' },
 ];
 
 // --- what to check --------------------------------------------------------
@@ -123,18 +125,20 @@ function demoPage(theme, file) {
   return themes.adapt(html, theme);
 }
 
-// Every ```html block in README.md, and every markup example in a partial's
+// Every ```html block in README.md and docs/, and every markup example in a partial's
 // comment header: an indented comment line that starts with a tag, and the
 // more-indented lines under it.
 function examples() {
   const out = [];
-  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').split('\n');
-  for (let i = 0; i < readme.length; i++) {
-    if (readme[i].trim() !== '```html') continue;
-    const start = i + 1;
-    const body = [];
-    for (i++; i < readme.length && readme[i].trim() !== '```'; i++) body.push(readme[i]);
-    out.push({ id: `README.md:${start}`, html: body.join('\n') });
+  for (const file of docFiles()) {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n');
+    for (let i = 0; i < text.length; i++) {
+      if (text[i].trim() !== '```html') continue;
+      const start = i + 1;
+      const body = [];
+      for (i++; i < text.length && text[i].trim() !== '```'; i++) body.push(text[i]);
+      out.push({ id: `${file}:${start}`, html: body.join('\n') });
+    }
   }
   const dir = path.join(ROOT, 'src/components');
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.scss')).sort()) {

@@ -5,6 +5,8 @@
 //     m3x/themes/<name> and their core builds (m3x/<name>.core.css,
 //     m3x/themes/<name>/core), to a file that exists;
 //   - every file an export points at is in the published tarball (`files`);
+//   - every documentation page (README.md, docs/*.md, docs/components/) is in
+//     the tarball, so the README's links work inside node_modules;
 //   - `@use "pkg:m3x/themes/<name>" with (...)` configures a theme through
 //     Sass's Node package importer, as the README shows;
 //   - the token exports carry the package version.
@@ -14,6 +16,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const sass = require('sass');
 const { THEMES } = require('../scripts/build');
+const { docFiles } = require('./lib/docs-files');
 
 const ROOT = path.resolve(__dirname, '..');
 const pkg = require('../package.json');
@@ -31,6 +34,7 @@ async function run() {
     // --ignore-scripts, so its JSON can follow the build's output.
     const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     const packed = new Set(JSON.parse(out.slice(out.search(/^\[/m)))[0].files.map((f) => f.path));
+    for (const f of docFiles()) if (!packed.has(f)) failures.push(`${f} is documentation npm pack leaves out (package.json "files")`);
     const check = (id, sassToo) => {
       let file;
       try {
