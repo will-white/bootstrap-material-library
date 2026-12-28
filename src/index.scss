@@ -15,8 +15,12 @@
 @forward "config";
 // The theme this entry point builds: Material. Must load before the base.
 @forward "themes/material/select";
-@forward "functions";
-@forward "mixins";
+// Build plumbing stays inside: these serve only the files that define them
+// and the layer build, and no documented mixin or function needs them.
+@forward "functions" hide cap-chroma, oklch-str, raw, rgb-triplet, scheme-scopes, tone-l-str;
+@forward "mixins" hide accent-fill-reset, accent-state, accent-states, emit-ownership, emphasis-layer,
+  enter-travel-property, fill-state, global-token, own-box-declarations, own-pseudo-declarations,
+  own-region-declarations;
 // m3.material-shape("cookie-9") and m3.$material-shapes, the shape library.
 @forward "themes/material/shape-library" as material-*;
 @forward "components/button" as btn-*;

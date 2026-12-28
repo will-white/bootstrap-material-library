@@ -1,0 +1,133 @@
+// ============================================================================
+// List group (renders through the list component mixins)
+// ============================================================================
+
+@use "sass:list";
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/list" as list-component;
+@use "themes";
+@use "state";
+
+// From a breakpoint's minimum width up (the smallest, 0, applies always).
+@mixin -media-up($width) {
+  @if $width == 0 {
+    @content;
+  } @else {
+    @media (min-width: #{$width}) {
+      @content;
+    }
+  }
+}
+
+@mixin rules {
+  @if selection.on("list") {
+    .list-group {
+      @include m.own-box;
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin-block: #{t.role("space-none")};
+      padding-inline: #{t.role("space-none")};
+      border-radius: #{t.role("radius-md")};
+    }
+
+    .list-group-item {
+      @include list-component.item;
+      --_container: #{list-component.v("list-container-color")};
+      border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+
+      + .list-group-item {
+        border-block-start: none;
+      }
+
+      &:first-child {
+        border-start-start-radius: inherit;
+        border-start-end-radius: inherit;
+      }
+
+      &:last-child {
+        border-end-start-radius: inherit;
+        border-end-end-radius: inherit;
+      }
+
+      &.disabled,
+      &:disabled {
+        @include m.disabled-bare;
+        --_container: #{list-component.v("list-container-color")};
+      }
+    }
+
+    .list-group-item-action {
+      @include list-component.item-interactive;
+      --_container: #{list-component.v("list-container-color")};
+    }
+
+    .list-group-item#{state.$current} {
+      @include list-component.item-selected;
+      border-color: #{t.role("color-border-subtle")};
+    }
+
+    .list-group-flush {
+      border-radius: #{t.role("radius-none")};
+
+      .list-group-item {
+        border-inline: none;
+        border-radius: #{t.role("radius-none")};
+      }
+    }
+
+    // Numbered: each item counts itself ("1. ", "1.2. " when nested), as
+    // stock's `counters(section, ".") ". "` before the item.
+    .list-group-numbered {
+      counter-reset: section;
+
+      > .list-group-item::before {
+        @include m.own-pseudo;
+        content: counters(section, ".") ". ";
+        counter-increment: section;
+      }
+    }
+
+    // Horizontal, from each breakpoint up: the items run in a row, sharing
+    // their inline borders, the group's corners on the row's ends.
+    @each $bp, $width in c.$grid-breakpoints {
+      $infix: if($width == 0, "", "-#{$bp}");
+
+      @include -media-up($width) {
+        .list-group-horizontal#{$infix} {
+          flex-direction: row;
+
+          > .list-group-item {
+            &:first-child:not(:last-child) {
+              border-end-start-radius: inherit;
+              border-start-end-radius: #{t.role("radius-none")};
+            }
+
+            &:last-child:not(:first-child) {
+              border-start-end-radius: inherit;
+              border-end-start-radius: #{t.role("radius-none")};
+            }
+
+            + .list-group-item {
+              border-block-start: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+              border-inline-start: none;
+            }
+          }
+        }
+      }
+    }
+
+    @each $name, $def in themes.$themes {
+      .list-group-item-#{$name} {
+        --_container: var(#{list.nth($def, 3)});
+        --_content: var(#{list.nth($def, 4)});
+        color: var(#{list.nth($def, 4)});
+      }
+    }
+
+    @include list-component.internals(".list-group-item", ".list-group-item__slot");
+  }
+}

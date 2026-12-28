@@ -1,0 +1,62 @@
+// ============================================================================
+// Alerts (no M3 ancestor: styled natively from container roles)
+// ============================================================================
+
+@use "sass:list";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "themes";
+
+@mixin rules {
+  .alert {
+    @include m.own-box;
+    display: block;
+    position: relative;
+    padding: #{t.role("space-4")};
+    margin-block-end: #{t.role("space-4")};
+    border: #{t.role("stroke-hairline")} solid transparent;
+    border-radius: #{t.role("radius-md")};
+    @include m.typescale("body-medium");
+  }
+
+  @each $name, $def in themes.$themes {
+    .alert-#{$name} {
+      background-color: var(#{list.nth($def, 3)});
+      color: var(#{list.nth($def, 4)});
+      // A tinted surface: its links and close button ring in its own
+      // content colour.
+      @include m.surface-focus-ring(var(#{list.nth($def, 4)}), var(#{list.nth($def, 3)}));
+      border-color: color-mix(
+        in srgb,
+        var(#{list.nth($def, 4)}) 25%,
+        var(#{list.nth($def, 3)})
+      );
+    }
+  }
+
+  .alert-heading {
+    @include m.own-box;
+    color: inherit;
+    @include m.typescale("title-medium");
+  }
+
+  .alert-link {
+    @include m.own-box;
+    display: inline;
+    @include m.inherit-text;
+    font-weight: #{t.role("type-label-large-weight")};
+    cursor: pointer;
+    @include m.focus-ring;
+  }
+
+  .alert-dismissible {
+    @include m.own-box;
+    padding-inline-end: #{t.role("space-8")};
+
+    .btn-close {
+      position: absolute;
+      inset-block-start: #{t.role("space-2")};
+      inset-inline-end: #{t.role("space-2")};
+    }
+  }
+}

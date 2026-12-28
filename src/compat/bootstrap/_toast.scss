@@ -1,0 +1,82 @@
+// ============================================================================
+// Toasts (render through the snackbar mixins)
+// ============================================================================
+
+@use "sass:list";
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/snackbar";
+@use "themes";
+
+@mixin rules {
+  @if selection.on("snackbar") {
+    .toast {
+      @include snackbar.container;
+      display: block;
+      inline-size: var(--bs-toast-width);
+      max-inline-size: 100%;
+      padding-inline: #{t.role("space-none")};
+      pointer-events: auto;
+
+      &:not(.show) {
+        display: none;
+      }
+    }
+
+    // Bootstrap's JS holds .showing while a toast fades in and again while it
+    // fades out; transparent then, so the .fade transition has something to
+    // run (stock Bootstrap's own rule).
+    .toast.showing {
+      opacity: #{t.role("opacity-hidden")};
+    }
+
+    .toast-container {
+      @include m.own-box;
+      display: flex;
+      flex-direction: column;
+      gap: #{t.role("space-3")};
+      max-inline-size: 100%;
+      pointer-events: none;
+      position: absolute;
+      z-index: #{t.role("z-snackbar")};
+    }
+
+    .toast-header {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      gap: #{t.role("space-2")};
+      padding: #{t.role("space-2")} #{t.role("space-4")};
+      border-block-end: #{t.role("stroke-hairline")} solid
+        color-mix(
+          in srgb,
+          #{snackbar.v("snackbar-content-color")} 20%,
+          transparent
+        );
+      @include m.typescale("title-small");
+      color: #{snackbar.v("snackbar-content-color")};
+
+      .btn-close {
+        margin-inline-start: auto;
+        --_content: #{snackbar.v("snackbar-content-color")};
+      }
+    }
+
+    .toast-body {
+      @include snackbar.text;
+      padding-inline: #{t.role("space-4")};
+    }
+
+    // .text-bg-* on a toast fills the toast (stock's utility is !important):
+    // the snackbar's container and content take the pair, and its header
+    // rule, close button and focus ring follow them.
+    @each $name, $def in themes.$themes {
+      .toast.text-bg-#{$name} {
+        --#{c.$prefix}-snackbar-container-color: var(#{list.nth($def, 1)});
+        --#{c.$prefix}-snackbar-content-color: var(#{list.nth($def, 2)});
+      }
+    }
+  }
+}

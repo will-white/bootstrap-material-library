@@ -1,0 +1,9 @@
+// ============================================================================
+// The current item of a Bootstrap component: .active, or the ARIA state that
+// announces it. Bootstrap's own JavaScript sets both; markup or a script that
+// states only the ARIA one is drawn as what it announces. Every entry weighs
+// what .active does, so the selector's specificity is unchanged. (A pressed
+// .btn is not here: aria-pressed already draws the library's toggle button.)
+// ============================================================================
+
+$current: ':is(.active, [aria-current="page"], [aria-current="true"], [aria-selected="true"])';

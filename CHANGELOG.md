@@ -4,6 +4,31 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Bootstrap components draw their current item from the ARIA state that
+  announces it as well as from `.active`: `aria-current="page"` or `"true"`
+  and `aria-selected="true"` on `.nav-link` (tabs, pills, underline, navbar),
+  `.page-item` and `.page-link`, `.list-group-item`, `.dropdown-item`,
+  `.breadcrumb-item` and carousel indicators. The specificity is `.active`'s.
+
+### Changed
+
+- `npm run watch` skips the optimizer and builds themes in parallel, so an
+  edit shows sooner; `npm test` and `npm pack` rebuild what it leaves.
+  `npm run build` builds themes in parallel too.
+- `src/compat/_bootstrap-components.scss` is split into one partial per
+  Bootstrap component under `src/compat/bootstrap/`. The output is the same.
+- Build plumbing is no longer forwarded by `@use "m3x/src"`: the mixins
+  `accent-fill-reset`, `accent-state`, `emit-ownership`, `emphasis-layer`,
+  `enter-travel-property`, `fill-state`, `global-token` and
+  `own-*-declarations`, and the functions `accent-states`, `cap-chroma`,
+  `oklch-str`, `raw`, `rgb-triplet`, `scheme-scopes` and `tone-l-str`. None
+  was documented; every documented function and mixin, and every component
+  mixin, is still there.
+
 ## 1.6.0
 
 ### Fixed

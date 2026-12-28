@@ -1,0 +1,160 @@
+// ============================================================================
+// Navbar (renders through the top app bar mixins)
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/icon-button";
+@use "../../components/top-app-bar";
+@use "state";
+
+@mixin -navbar-expand {
+  flex-wrap: nowrap;
+
+  .navbar-nav {
+    @include m.own-box;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .navbar-collapse {
+    @include m.own-box;
+    display: flex;
+    flex-basis: auto;
+  }
+
+  .navbar-toggler {
+    display: none;
+  }
+
+  // An offcanvas inside an expanded navbar renders as a plain in-flow
+  // container (the values stock Bootstrap forces with !important).
+  .offcanvas {
+    position: static;
+    z-index: auto;
+    flex-grow: 1;
+    inline-size: auto;
+    block-size: auto;
+    visibility: visible;
+    // The panel's closed state (slid out; faded under reduced motion) does
+    // not apply to the inline form.
+    opacity: #{t.role("opacity-full")};
+    background-color: transparent;
+    border: none;
+    transform: none;
+    translate: none;
+    box-shadow: none;
+    transition: none;
+
+    .offcanvas-header {
+      display: none;
+    }
+
+    .offcanvas-body {
+      display: flex;
+      flex-grow: 0;
+      padding: #{t.role("space-none")};
+      overflow-y: visible;
+    }
+  }
+}
+
+@mixin rules {
+  @if selection.on("top-app-bar") {
+    .navbar {
+      @include top-app-bar.bar;
+      block-size: auto;
+      @include m.control-min-height(top-app-bar.v("top-app-bar-height"));
+      flex-wrap: wrap;
+      padding-inline: #{t.role("space-4")};
+    }
+
+    // Bootstrap lays the bar out through its container child.
+    .navbar > .container,
+    .navbar > .container-fluid,
+    .navbar > [class*="container-"] {
+      @include m.own-box;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .navbar-brand {
+      @include top-app-bar.title;
+      flex: none;
+      text-decoration: none;
+      cursor: pointer;
+      color: #{top-app-bar.v("top-app-bar-content-color")};
+      @include m.focus-ring;
+    }
+
+    .navbar-nav {
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin-block: #{t.role("space-none")};
+      padding-inline: #{t.role("space-none")};
+      gap: #{t.role("space-1")};
+
+      .nav-link#{state.$current},
+      .nav-link.show {
+        color: #{t.role("color-text")};
+        font-weight: #{t.role("type-label-large-weight")};
+      }
+    }
+
+    .navbar-text {
+      @include m.own-box;
+      display: inline-block;
+      padding-block: #{t.role("space-2")};
+      color: #{t.role("color-text-muted")};
+    }
+
+    .navbar-collapse {
+      flex-basis: 100%;
+      flex-grow: 1;
+      align-items: center;
+    }
+
+    .navbar-toggler {
+      @include icon-button.base;
+      @include icon-button.standard;
+    }
+
+    .navbar-toggler-icon {
+      @include m.own-box;
+      color: inherit;
+      display: block;
+      inline-size: #{t.role("icon-size")};
+      block-size: #{t.role("icon-size")};
+      background-image: repeating-linear-gradient(
+        to bottom,
+        currentColor,
+        currentColor #{t.role("stroke-thick")},
+        transparent #{t.role("stroke-thick")},
+        transparent calc(#{t.role("icon-size")} / 3)
+      );
+      background-position: center;
+      background-size: calc(#{t.role("icon-size")} - #{t.role("space-1")})
+        calc(#{t.role("icon-size")} - #{t.role("space-1")} - #{t.role("stroke-thick")});
+      background-repeat: no-repeat;
+    }
+
+    .navbar-expand {
+      @include -navbar-expand;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @media (min-width: #{$width}) {
+          .navbar-expand-#{$bp} {
+            @include -navbar-expand;
+          }
+        }
+      }
+    }
+  }
+}

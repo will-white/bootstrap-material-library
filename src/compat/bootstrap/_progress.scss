@@ -1,0 +1,111 @@
+// ============================================================================
+// Progress + spinners (render through the progress mixins)
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/progress";
+
+@mixin rules {
+  @if selection.on("progress") {
+    // Bootstrap's progress is its own component, not M3's linear indicator: it
+    // is --bs-progress-height tall (1rem) and its bar carries a label. It takes
+    // M3's colours and full rounding, and none of the 4px indicator's anatomy --
+    // no stop indicator, no active-to-track gap, both of which belong to a
+    // hairline track (.m3-progress has them).
+    .progress {
+      @include m.own-box;
+      display: flex;
+      block-size: #{progress.v("progress-bootstrap-height")};
+      overflow: clip;
+      border-radius: #{progress.v("progress-bootstrap-shape")};
+      background-color: #{progress.v("progress-track-color")};
+      @include m.typescale("label-small");
+    }
+
+    .progress-stacked {
+      @include m.own-box;
+      display: flex;
+      block-size: #{progress.v("progress-bootstrap-height")};
+      border-radius: #{progress.v("progress-bootstrap-shape")};
+      overflow: clip;
+
+      // Segments do not round themselves: the stacked container clips the ends.
+      .progress {
+        overflow: visible;
+        border-radius: #{t.role("radius-none")};
+        background-color: transparent;
+      }
+
+      // Each segment's width is its value; its bar fills it (Bootstrap
+      // _progress.scss).
+      > .progress > .progress-bar {
+        inline-size: 100%;
+      }
+    }
+
+    .progress-bar {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      block-size: 100%;
+      inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      background-color: #{progress.v("progress-color")};
+      color: #{progress.v("progress-bootstrap-label-color")};
+      @include m.typescale("label-small");
+      // Bootstrap animates the bar's width (see docs/motion.md).
+      @include m.motion((inline-size) "move" "bs-progress");
+    }
+
+    .progress-bar-striped {
+      background-image: linear-gradient(
+        45deg,
+        color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 25%,
+        transparent 25%,
+        transparent 50%,
+        color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 50%,
+        color-mix(in srgb, #{t.role("color-on-accent")} 15%, transparent) 75%,
+        transparent 75%
+      );
+      background-size: #{t.role("space-4")} #{t.role("space-4")};
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar-animated {
+        animation: #{c.$prefix}-bs-progress-stripes
+          #{m.duration("loop", "bs-progress-stripes")}
+          #{m.easing("loop", "bs-progress-stripes")} infinite;
+      }
+    }
+
+    @keyframes #{c.$prefix}-bs-progress-stripes {
+      from {
+        background-position-x: #{t.role("space-4")};
+      }
+    }
+
+    .spinner-border {
+      @include progress.spinner;
+      display: inline-block;
+    }
+
+    .spinner-border-sm {
+      --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
+      --#{c.$prefix}-progress-circle-thickness: #{t.role("stroke-thick")};
+    }
+
+    .spinner-grow {
+      @include progress.pulse;
+      display: inline-block;
+    }
+
+    .spinner-grow-sm {
+      --#{c.$prefix}-progress-circle-size: #{t.role("space-4")};
+    }
+  }
+}

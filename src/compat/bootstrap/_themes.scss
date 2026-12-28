@@ -1,0 +1,56 @@
+@use "../../base/theme" as t;
+
+// Theme-color loops: name -> (color, on-color, container, on-container).
+$themes: (
+  "primary": (
+    #{t.prop("color-accent")},
+    #{t.prop("color-on-accent")},
+    #{t.prop("color-accent-container")},
+    #{t.prop("color-on-accent-container")},
+  ),
+  "secondary": (
+    #{t.prop("color-secondary")},
+    #{t.prop("color-on-secondary")},
+    #{t.prop("color-secondary-container")},
+    #{t.prop("color-on-secondary-container")},
+  ),
+  "success": (
+    #{t.prop("color-success")},
+    #{t.prop("color-on-success")},
+    #{t.prop("color-success-container")},
+    #{t.prop("color-on-success-container")},
+  ),
+  "danger": (
+    #{t.prop("color-danger")},
+    #{t.prop("color-on-danger")},
+    #{t.prop("color-danger-container")},
+    #{t.prop("color-on-danger-container")},
+  ),
+  "warning": (
+    #{t.prop("color-warning")},
+    #{t.prop("color-on-warning")},
+    #{t.prop("color-warning-container")},
+    #{t.prop("color-on-warning-container")},
+  ),
+  "info": (
+    #{t.prop("color-info")},
+    #{t.prop("color-on-info")},
+    #{t.prop("color-info-container")},
+    #{t.prop("color-on-info-container")},
+  ),
+  // light and dark keep their light-scheme colours in both schemes, as
+  // Bootstrap's do (see $-fixed in bootstrap-vars); their alerts are
+  // scheme-aware, like Bootstrap's subtle colours.
+  "light": (
+    --bs-light,
+    --_bs-on-light,
+    #{t.prop("color-surface-low")},
+    #{t.prop("color-text")},
+  ),
+  "dark": (
+    --bs-dark,
+    --_bs-on-dark,
+    #{t.prop("color-inverse-surface")},
+    #{t.prop("color-on-inverse-surface")},
+  ),
+);

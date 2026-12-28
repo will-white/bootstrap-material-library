@@ -51,12 +51,13 @@
 //
 // And state parity, so what is drawn and what is announced cannot disagree:
 //
-//   invalid-parity         a text field whose input states aria-invalid="true"
-//                          (what a validating script sets for assistive tech)
-//                          is drawn exactly as one with .is-invalid -- every
-//                          computed style of the field, its input, label,
-//                          supporting text and their pseudo-elements, filled
-//                          and outlined -- and differently from a valid one
+//   state-parity           a text field whose input states aria-invalid="true"
+//                          is drawn exactly as one with .is-invalid, and a
+//                          Bootstrap component's current item that states
+//                          aria-current or aria-selected exactly as one with
+//                          .active: every computed style
+//                          of the specimen, its parts and pseudo-elements --
+//                          and differently from the resting one
 //
 // A finding is fixed in the markup (or in the CSS that causes it) or listed
 // in ALLOW below with its reason. An ALLOW entry that matches nothing in a
@@ -170,14 +171,42 @@ ${html}
 
 const FIELD = (p, variant, attrs) => `<label class="${p}-field ${p}-field--${variant}"><input class="${p}-field__input" placeholder=" " aria-describedby="s" ${attrs}><span class="${p}-field__label">Name</span><span class="${p}-field__supporting" id="s">Required</span></label>`;
 
+// Bootstrap components whose current item is .active, each stated
+// as Bootstrap's documentation states it for assistive tech.
+const CURRENT = {
+  'nav-link': (c, a) => `<ul class="nav"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul>`,
+  'nav-tabs link': (c, a) => `<ul class="nav nav-tabs"><li class="nav-item"><button class="nav-link${c}" ${a} type="button">x</button></li></ul>`,
+  'nav-pills link': (c, a) => `<ul class="nav nav-pills"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul>`,
+  'nav-underline link': (c, a) => `<ul class="nav nav-underline"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul>`,
+  'navbar link': (c, a) => `<nav class="navbar navbar-expand"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul></nav>`,
+  'page-item': (c, a) => `<ul class="pagination"><li class="page-item${c}" ${a}><a class="page-link" href="#">x</a></li></ul>`,
+  'page-link': (c, a) => `<ul class="pagination"><li class="page-item${c}"><a class="page-link" ${a} href="#">x</a></li></ul>`,
+  'list-group-item': (c, a) => `<div class="list-group"><a class="list-group-item list-group-item-action${c}" ${a} href="#">x</a></div>`,
+  'dropdown-item': (c, a) => `<ul class="dropdown-menu show" style="position: static"><li><a class="dropdown-item${c}" ${a} href="#">x</a></li></ul>`,
+  'breadcrumb-item': (c, a) => `<ol class="breadcrumb"><li class="breadcrumb-item${c}" ${a}>x</li></ol>`,
+  'carousel indicator': (c, a) => `<div class="carousel"><div class="carousel-indicators"><button type="button" data-bs-target="#c" class="${c.trim()}" ${a} aria-label="1"></button></div></div>`,
+};
+const STATED = { 'nav-tabs link': 'aria-selected="true"', 'list-group-item': 'aria-current="true"', 'dropdown-item': 'aria-current="true"', 'carousel indicator': 'aria-current="true"' };
+// .nav-link alone draws no current state, in stock Bootstrap either.
+const STATELESS = new Set(['nav-link']);
+
+// Each specimen three times: plain, with the class, with the ARIA state.
+function parityCases(p) {
+  const cases = {};
+  for (const v of ['filled', 'outlined']) {
+    cases[`field ${v}`] = [FIELD(p, v, ''), FIELD(p, v, '').replace(`${p}-field__input"`, `${p}-field__input is-invalid"`), FIELD(p, v, 'aria-invalid="true"')];
+  }
+  for (const [name, html] of Object.entries(CURRENT)) cases[name] = [html('', ''), html(' active', ''), html('', STATED[name] || 'aria-current="page"')];
+  return cases;
+}
+
 function parityPage(theme) {
-  const p = theme.prefix;
-  const fields = ['filled', 'outlined'].map((v) => ['', 'class-extra', 'aria-invalid="true"'].map((a, i) => `<div data-v="${v}" data-k="${i}">${FIELD(p, v, a)}</div>`).join('')).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"></head><body><main>${fields.replace(/class="([^"]*)" placeholder=" " aria-describedby="s" class-extra/g, 'class="$1 is-invalid" placeholder=" " aria-describedby="s"')}</main></body></html>`;
+  const body = Object.entries(parityCases(theme.prefix)).flatMap(([name, kinds]) => kinds.map((html, i) => `<div data-v="${name}" data-k="${i}">${html}</div>`)).join('\n');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"></head><body><main>${body}</main></body></html>`;
 }
 
 // Computed styles of every element (and its ::before and ::after) of each
-// field, keyed by variant and kind: 0 valid, 1 .is-invalid, 2 aria-invalid.
+// specimen, keyed by name and kind: 0 plain, 1 the class, 2 the ARIA state.
 function parityStyles() {
   const out = {};
   for (const box of document.querySelectorAll('[data-v]')) {
@@ -197,12 +226,12 @@ function parityStyles() {
 
 function parity(styles, where) {
   const failures = [];
-  for (const v of ['filled', 'outlined']) {
-    const [valid, cls, aria] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
+  for (const v of new Set(Object.keys(styles).map((k) => k.slice(0, k.lastIndexOf(':'))))) {
+    const [plain, cls, aria] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
     const diff = (a, b) => a.flatMap((r, i) => Object.keys(r.row).filter((k) => r.row[k] !== b[i].row[k]).map((k) => `${r.el} ${k}: ${r.row[k]} vs ${b[i].row[k]}`));
     const off = diff(cls, aria);
-    if (off.length) failures.push(`${where}: invalid-parity: a ${v} field with aria-invalid="true" is not drawn as .is-invalid (${off.length}): ${off.slice(0, 3).join('; ')}`);
-    if (!diff(valid, cls).length) failures.push(`${where}: invalid-parity: a ${v} .is-invalid field is drawn as a valid one, so the check proves nothing`);
+    if (off.length) failures.push(`${where}: state-parity: ${v} with the ARIA state is not drawn as with the class (${off.length}): ${off.slice(0, 3).join('; ')}`);
+    if (!STATELESS.has(v) && !diff(plain, cls).length) failures.push(`${where}: state-parity: ${v} is drawn the same with and without its state class, so the check proves nothing`);
   }
   return failures;
 }
@@ -373,7 +402,7 @@ async function run(opts = {}) {
           await page.goto(`${base}/parity.html`);
           await settle(page);
           failures.push(...parity(await page.evaluate(parityStyles), `${theme.name} ${scheme}`));
-          console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked, invalid state parity checked`);
+          console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked, state parity checked`);
           await context.close();
         }
       } finally {
