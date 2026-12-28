@@ -219,8 +219,12 @@ async function run() {
     return job;
   };
   // The default build as scripts/build.js writes it: both styles, optimized.
-  const built = (theme, opts) => Promise.all([compile(theme, opts), compile(theme, opts, 'compressed')])
-    .then(([css, min]) => finish({ css }, { css: min }).css);
+  const built = (theme, opts) => {
+    const job = Promise.all([compile(theme, opts), compile(theme, opts, 'compressed')])
+      .then(([css, min]) => finish({ css }, { css: min }).css);
+    job.catch(() => {});
+    return job;
+  };
   const jobs = new Map();
   for (const theme of list) {
     const hasCore = fs.existsSync(path.join(DIST, theme.file.replace(/\.css$/, '.core.css')));

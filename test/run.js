@@ -29,6 +29,12 @@ const MARK = '\u0000failures:';
 // In a child: run one suite and report its failures on the last line.
 if (process.argv[2] === '--child') {
   const name = process.argv[3];
+  // A rejection nobody handled would end the child before it reports and
+  // hide what went wrong ("exited without reporting"): report it instead.
+  const report = (failures) => process.stdout.write(`\n${MARK}${JSON.stringify(failures)}\n`, () => process.exit(0));
+  for (const event of ['unhandledRejection', 'uncaughtException']) {
+    process.on(event, (e) => report([`${event}: ${(e && (e.stack || e.message)) || e}`]));
+  }
   (async () => {
     let failures;
     try {
@@ -36,7 +42,7 @@ if (process.argv[2] === '--child') {
     } catch (e) {
       failures = [e.stack || e.message];
     }
-    process.stdout.write(`\n${MARK}${JSON.stringify(failures)}\n`, () => process.exit(0));
+    report(failures);
   })();
   return;
 }

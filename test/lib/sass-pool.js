@@ -30,15 +30,16 @@ function embedded() {
 function nativePool(se, size) {
   const compiler = se.initAsyncCompiler();
   const queue = [];
-  let running = 0;
+  const active = new Set();
+  let closed = false;
   const pump = () => {
-    while (running < size && queue.length) {
+    while (!closed && active.size < size && queue.length) {
       const { source, options, resolve, reject } = queue.shift();
-      running++;
-      compiler
+      const job = compiler
         .then((c) => c.compileStringAsync(source, { loadPaths: [ROOT], silenceDeprecations: ['if-function'], ...options }))
         .then(({ css }) => resolve(css), (e) => reject(new Error(e.message.replace(/^Error: /, ''))))
-        .finally(() => { running--; pump(); });
+        .finally(() => { active.delete(job); pump(); });
+      active.add(job);
     }
   };
   return {
@@ -48,7 +49,13 @@ function nativePool(se, size) {
         pump();
       });
     },
+    // Jobs not yet started are rejected (a suite closes early only when it
+    // failed); running ones finish before the compiler goes, so none of
+    // them fails with "Async compiler has already been disposed".
     async close() {
+      closed = true;
+      for (const { reject } of queue.splice(0)) reject(new Error('sass pool closed before this build started'));
+      await Promise.allSettled([...active]);
       await (await compiler).dispose();
     },
   };
