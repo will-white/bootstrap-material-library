@@ -60,6 +60,10 @@ $colors: (
   // dark #242424 label); high: the next brand steps (~).
   "accent-hover-color": -hc(#115ea3, #62abf5, #0c3b5e, #96c6fa),
   "accent-pressed-color": -hc(#0c3b5e, #96c6fa, #0a2e4a, #b4d6fa),
+  // A selected button: $colorBrandBackgroundSelected, the same in both
+  // schemes; high light: the next brand step (~), as its accent is this one.
+  "accent-selected-color": -hc(#0f548c, #0f548c, #0a2e4a, #0f548c),
+  "on-accent-selected-color": -s(#ffffff, #ffffff), // $colorNeutralForegroundOnBrand
   "color-on-accent": -s(#ffffff, #242424), // $colorNeutralForegroundOnBrand / $colorNeutralForegroundInverted
   "color-accent-container": -s(#ebf3fc, #082338), // $colorBrandBackground2
   "color-on-accent-container": -s(#115ea3, #62abf5), // $colorBrandForeground2

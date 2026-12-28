@@ -14,6 +14,25 @@ All notable changes to m3x. The format follows
   the control) and `test/variants.js` (states told apart, size scales that rise,
   wrapped labels, surfaces longer than the screen). What they found and does
   not work yet is listed in each suite.
+- Themes can name the colours a selected button takes,
+  `btn-selected-container-color` and `btn-selected-label-color`
+  (`docs/theming.md`).
+
+### Fixed
+
+- An `<svg>` or `<img>` icon in a button, menu item or navigation drawer item
+  keeps its size beside a label that wraps, instead of being squeezed.
+- A popover menu longer than the screen stays on it and scrolls. It grew past
+  both ends, so its first and last items could not be reached.
+- A dialog longer than the screen opens at its top and keeps its title and
+  actions in view while its content scrolls. The whole dialog scrolled, and
+  opened at its end, where `showModal()` focuses the first button.
+- Carbon and Fluent 2: a selected button or icon button looks selected,
+  whether by `aria-pressed="true"`, a checked `.m3-btn-check` or Bootstrap's
+  `.active`. Neither theme morphs or tints a selection, so several looked
+  the same on and off.
+- A standard icon button toggled by a checked `.m3-btn-check` takes the
+  selected icon colour, as `aria-pressed="true"` already gave it.
 
 ## 1.6.0
 

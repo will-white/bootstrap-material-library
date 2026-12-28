@@ -129,6 +129,12 @@ $tokens: (
   @include m.focus-ring;
   @include m.motion((background-color, color) "color");
 
+  // An icon keeps its size beside a label that wraps.
+  > svg,
+  > img {
+    flex: none;
+  }
+
   // Pull the focus ring inside the item so the surface does not clip it.
   &:focus-visible {
     outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
@@ -284,6 +290,11 @@ $tokens: (
     inset: #{t.role("space-none")};
     inline-size: fit-content;
     block-size: fit-content;
+    // A menu longer than the screen scrolls inside it. Of the screen, not of
+    // the containing block: an anchored menu's is the area beside its anchor,
+    // where 100% would squeeze the menu rather than let it flip.
+    max-block-size: calc(100vh - #{t.role("space-6")});
+    max-block-size: calc(100dvh - #{t.role("space-6")});
     overflow: auto;
     margin: auto;
 

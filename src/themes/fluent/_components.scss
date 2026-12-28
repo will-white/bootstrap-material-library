@@ -48,6 +48,12 @@ $tokens: (
   "btn-text-label-color": -r("color-text"),
   "btn-shape": $-rounded,
   "btn-shape-square": $-rounded,
+  // Selected: $colorBrandBackgroundSelected and $colorNeutralForegroundOnBrand
+  // (toggle-button.styles.js, primary). Fluent marks a selected secondary
+  // or outline toggle with a gray (or no) fill next to a white one; here the
+  // tonal button rests on that gray, so they take the brand one too (~).
+  "btn-selected-container-color": -r("accent-selected-color"),
+  "btn-selected-label-color": -r("on-accent-selected-color"),
   "icon-btn-size": fn.rem(32),
   "icon-btn-shape": $-rounded,
   "button-group-shape": $-rounded,

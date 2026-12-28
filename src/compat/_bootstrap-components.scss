@@ -417,6 +417,10 @@ $-themes: (
       --_content: #{button.v("btn-tonal-label-color")};
       @include m.accent-fill(false);
     }
+
+    .btn.active {
+      @include button.selected-choice;
+    }
   }
 
   @if selection.on("button-group", "split-button") {
@@ -506,6 +510,10 @@ $-themes: (
     .btn-check:active + .btn {
       --_container: #{button.v("btn-tonal-container-color")};
       --_content: #{button.v("btn-tonal-label-color")};
+    }
+
+    .btn-check:checked + .btn {
+      @include button.selected-choice;
     }
   }
 

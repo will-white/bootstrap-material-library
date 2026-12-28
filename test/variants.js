@@ -58,6 +58,9 @@ const DISTINCT = [
   ['icon button', enabledAndDisabled(['', 'filled', 'tonal', 'outlined'], (v, d) => `<button class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" type="button" aria-label="x" ${d}>${ICON}</button>`), 'steady'],
   ...['', 'filled', 'tonal', 'outlined'].map((v) => [`${v || 'standard'} toggle icon button`, each(['false', 'true'], (on) => `<button class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" type="button" aria-label="x" aria-pressed="${on}">${ICON}</button>`), 'steady']),
   ...['filled', 'tonal', 'outlined'].map((v) => [`${v} toggle button`, each(['', 'checked'], (on) => `<span style="display:inline-block"><input class="m3-btn-check" type="checkbox" id="tb-${v}-${on}" ${on}><label class="m3-btn m3-btn--${v}" for="tb-${v}-${on}">Label</label></span>`)]),
+  ...['filled', 'tonal', 'outlined', 'text'].map((v) => [`${v} button, aria-pressed`, each(['false', 'true'], (on) => `<button class="m3-btn m3-btn--${v}" type="button" aria-pressed="${on}">Label</button>`)]),
+  ...['', 'filled', 'tonal', 'outlined'].map((v) => [`${v || 'standard'} toggle icon label`, each(['', 'checked', 'checked disabled'], (on) => `<span style="display:inline-block"><input class="m3-btn-check" type="checkbox" id="ti-${v}-${on.replace(' ', '-')}" ${on}><label class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" for="ti-${v}-${on.replace(' ', '-')}" aria-label="x">${ICON}</label></span>`)]),
+  ...['primary', 'secondary', 'outline-primary'].map((v) => [`.btn-${v} toggle`, each(['', 'active'], (on) => `<button class="btn btn-${v} ${on}" type="button" aria-pressed="${on === 'active'}">Label</button>`)]),
   ['.btn', enabledAndDisabled(['primary', 'secondary', 'danger', 'outline-primary', 'link'], (v, d) => `<button class="btn btn-${v}" type="button" ${d}>Label</button>`), 'steady'],
   ['card', each(['elevated', 'filled', 'outlined'], (v) => `<div class="m3-card m3-card--${v}" style="inline-size:200px;margin:12px"><div class="m3-card__slot">Body</div></div>`)],
   ['outlined field', fields('outlined'), 'steady'],
@@ -115,6 +118,8 @@ const WRAPPED = [
   ['.form-check', (t) => `<div class="form-check"><input class="form-check-input" type="checkbox" id="fc"><label class="form-check-label" for="fc">${t}</label></div>`, 'input', 'label'],
   ['.form-switch', (t) => `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="fs"><label class="form-check-label" for="fs">${t}</label></div>`, 'input', 'label'],
   ['button icon', (t) => `<button class="m3-btn m3-btn--filled" type="button">${ICON}<span>${t}</span></button>`, 'svg'],
+  ['.btn icon', (t) => `<button class="btn btn-primary" type="button">${ICON}<span>${t}</span></button>`, 'svg'],
+  ['extended FAB icon', (t) => `<button class="m3-fab m3-fab--extended" type="button">${ICON}<span class="m3-fab__label">${t}</span></button>`, 'svg'],
   ['menu item icon', (t) => `<div class="m3-menu m3-menu--static"><button class="m3-menu__item" type="button">${ICON}<span>${t}</span></button></div>`, 'svg'],
   ['list item icon', (t) => `<ul class="m3-list"><li class="m3-list-item"><span class="m3-list-item__leading">${ICON}</span><span class="m3-list-item__body"><span class="m3-list-item__headline">${t}</span></span></li></ul>`, 'svg'],
   ['drawer item icon', (t) => `<nav class="m3-drawer" style="position:static;inline-size:100%"><a class="m3-drawer__item" href="#">${ICON}<span>${t}</span></a></nav>`, 'svg'],
@@ -152,31 +157,14 @@ const BY_DESIGN = [
   { themes: ['carbon'], find: /^card: "filled" looks exactly like "elevated"/ },
   // iOS has one large-title bar, which medium and large both draw.
   { themes: ['apple'], find: /^top app bar: its sizes do not rise \(44, 96, 96px\)/ },
+  // M3's text button is not a toggle (its toggles are filled, tonal,
+  // outlined and elevated): with no container, its shape morph shows nothing.
+  { themes: ['material'], find: /^text button, aria-pressed: / },
 ];
 
-// Faults this suite found, left for a change of their own. Fix one and the
-// suite asks for its line to go. Do not add to this list to pass.
-const FAULTS = [
-  // An inline <svg> icon has no flex-shrink: 0, so a wrapping label squeezes it.
-  { find: /^button icon: .* beside a label that wraps$/ },
-  { find: /^menu item icon: .* beside a label that wraps$/ },
-  { find: /^drawer item icon: .* beside a label that wraps$/ },
-  // A popover menu has overflow: auto but no max-block-size, so it grows past
-  // both ends of the screen and its first and last items cannot be reached.
-  { find: /^a long menu leaves the screen/ },
-  { find: /^a long menu does not scroll/ },
-  // The dialog itself scrolls, title and actions with it, so showModal(),
-  // which focuses the first button, opens a long one at its end.
-  { find: /^a long (full-screen )?dialog opens with its \S+__title out of view/ },
-  { find: /^a long (full-screen )?dialog scrolls its \S+__(title|actions) out of view/ },
-  // Selected, the tonal toggle takes the colours it had: only an icon font's
-  // FILL axis changes, and an <svg> icon has none.
-  { themes: ['carbon'], find: /^tonal toggle icon button: .*\(dark\)/ },
-  { themes: ['fluent'], find: /^tonal toggle icon button: .*\(light\)/ },
-  // A selected .m3-btn on its own changes only its shape, and these themes
-  // draw both shapes alike: nothing shows that it is on.
-  { themes: ['carbon', 'fluent'], find: /^(filled|tonal|outlined) toggle button: "checked" looks exactly like/ },
-];
+// Faults this suite finds that are left for a change of their own. Fix one and
+// the suite asks for its line to go. Do not add to this list to pass.
+const FAULTS = [];
 const LISTED = [...BY_DESIGN, ...FAULTS];
 
 async function distinct(browser, port, add) {
@@ -350,7 +338,7 @@ async function run(names = []) {
     await browser.close();
   }
   for (const k of LISTED) if (list.some((t) => !k.themes || k.themes.includes(t.name)) && !used.has(k)) failures.push(`${k.find} is listed in test/variants.js${k.themes ? ` for ${k.themes.join(', ')}` : ''} and no longer happens: remove it`);
-  if (!failures.length) console.log(`[variants] ${list.length} themes: ${DISTINCT.reduce((n, [, c]) => n + Object.keys(c).length, 0)} states and variants of ${DISTINCT.length} components told apart in light and dark, ${SIZES.length} size scales rise, ${TYPES.length} input types line up, ${WRAPPED.length} controls keep their shape beside wrapped text, ${LONGS.length} long surfaces on a short screen; ${FAULTS.length} listed faults left to fix`);
+  if (!failures.length) console.log(`[variants] ${list.length} themes: ${DISTINCT.reduce((n, [, c]) => n + Object.keys(c).length, 0)} states and variants of ${DISTINCT.length} components told apart in light and dark, ${SIZES.length} size scales rise, ${TYPES.length} input types line up, ${WRAPPED.length} controls keep their shape beside wrapped text, ${LONGS.length} long surfaces on a short screen${FAULTS.length ? `; ${FAULTS.length} listed fault(s) left to fix` : ''}`);
   return failures.sort();
 }
 

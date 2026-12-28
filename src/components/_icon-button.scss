@@ -119,6 +119,8 @@ $tokens: (
   @include m.typescale("label-large");
   --_container: transparent;
   --_content: #{v("icon-btn-color")};
+  // What a checked .btn-check gives its label; each variant names its own.
+  --_checked-content: #{v("icon-btn-selected-color")};
 
   display: inline-flex;
   align-items: center;
@@ -166,6 +168,14 @@ $tokens: (
     // it, and this is the only selected rule a checked .m3-btn-check gets
     // (the per-variant container swaps below are [aria-pressed] only).
     @include m.selected-emphasis;
+    @include button.selected-choice;
+  }
+
+  // Standard: the icon takes the selected colour, as aria-pressed gives it.
+  @if not m.choice("btn-selected-container-color") {
+    #{$check}:checked + & {
+      --_content: var(--_checked-content);
+    }
   }
 
   &[aria-pressed="true"] {
@@ -200,6 +210,7 @@ $tokens: (
 @mixin filled {
   --_container: #{v("icon-btn-filled-container-color")};
   --_content: #{v("icon-btn-filled-color")};
+  --_checked-content: #{v("icon-btn-filled-color")};
   @include m.accent-fill;
 
   // Re-assert container and content so base's standard selected treatment
@@ -207,6 +218,7 @@ $tokens: (
   &[aria-pressed="true"] {
     --_container: #{v("icon-btn-filled-container-color")};
     --_content: #{v("icon-btn-filled-color")};
+    @include button.selected-choice;
   }
 
   &:disabled,
@@ -218,10 +230,12 @@ $tokens: (
 @mixin tonal {
   --_container: #{v("icon-btn-tonal-container-color")};
   --_content: #{v("icon-btn-tonal-color")};
+  --_checked-content: #{v("icon-btn-tonal-color")};
 
   &[aria-pressed="true"] {
     --_container: #{v("icon-btn-tonal-container-color")};
     --_content: #{v("icon-btn-tonal-color")};
+    @include button.selected-choice;
   }
 
   &:disabled,
@@ -233,6 +247,7 @@ $tokens: (
 @mixin outlined {
   --_container: transparent;
   --_content: #{v("icon-btn-outlined-color")};
+  --_checked-content: #{v("icon-btn-outlined-color")};
   border: #{v("icon-btn-outline-width")} solid
     #{v("icon-btn-outline-color")};
 
@@ -240,6 +255,7 @@ $tokens: (
     --_container: #{v("icon-btn-outlined-selected-container-color")};
     --_content: #{v("icon-btn-outlined-selected-color")};
     border-color: transparent;
+    @include button.selected-choice;
   }
 
   &:disabled,

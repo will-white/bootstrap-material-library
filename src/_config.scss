@@ -131,6 +131,11 @@ $enable-bootstrap-helpers: true !default; // helpers + content/type classes
 // !important beyond [hidden].
 $enable-bootstrap-important-parity: false !default;
 
+// The screen height from which a long dialog pins its title and actions and
+// scrolls only its content. In em, the reader's own font size, so enlarged
+// text on a short screen falls back to a dialog that scrolls whole.
+$dialog-pinned-min-height: 22.5em;
+
 // Bootstrap's responsive breakpoints and container widths (the grid,
 // responsive utilities, and .navbar-expand-* read these). Media queries
 // cannot consume custom properties, so these are the one place viewport

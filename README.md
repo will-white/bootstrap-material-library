@@ -678,6 +678,12 @@ settles into, which is what actually distinguishes them.
 A hero icon centres the headline with it, through `:has()`; without one the
 headline stays start-aligned.
 
+A dialog longer than the screen keeps its title and actions in view and
+scrolls `__content` between them, when the parts are the dialog's own
+children as above. With the parts wrapped in another element (a `<form>`
+around all of them), on a screen under 22.5em tall, or without `:has()`, the
+whole dialog scrolls instead.
+
 #### Divider
 
 | | |
@@ -3230,8 +3236,8 @@ Across the themes:
   change a control's size; size scales rise; every input type is one height
   and fills its column; an icon or control keeps its shape beside a label
   that wraps; a dialog, menu, sheet or drawer with more than fits stays on a
-  short screen, scrolls, and keeps its title and actions in view. The faults
-  it found are listed in the suite, each to be removed when it is fixed.
+  short screen, scrolls, and keeps its title and actions in view. A theme's
+  intended exceptions are listed in the suite with their reasons.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds
