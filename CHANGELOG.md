@@ -45,8 +45,11 @@ All notable changes to m3x. The format follows
   the floated label instead of over it.
 - A prefix or suffix in a textarea sits on its first line; it was centred in
   the field's height, up to 3px off, or 7px at compact density.
-- Material: outlined selects and date inputs start their text 16px from the
-  edge, as text fields do, rather than 17px.
+- Labels, values and supporting text share one column in every field and
+  control: `--m3-field-padding-inline` now measures from the box's edge, its
+  border included. Outlined controls add no pixel to it (16px in Material,
+  Neutral and Apple); Bootstrap and Fluent 2 use their own 13px, labelled
+  fields too.
 - `.fs-1` to `.fs-6` take Bootstrap's 1.5 line height instead of the body's
   fixed one, which overlapped wrapped `.fs-1` to `.fs-4` lines. Headings keep
   their own.

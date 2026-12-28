@@ -83,7 +83,6 @@ $tokens: (
   white-space: pre;
   @include field.input-base;
   @include field.input(field.variant("control-outlined"));
-  @include field.bare-column;
   @if field.variant("control-outlined") == "outlined" or field.variant("control-outlined") == "layered" {
     @include field.centred-value("2 * #{field.v("field-outline-width")}");
   }
@@ -247,7 +246,6 @@ $tokens: (
 // background shorthand), so the chevron gradients from control survive.
 @mixin filled {
   @include field.input(field.variant("control-filled"));
-  @include field.bare-column($outlined: false);
 
   &:disabled {
     @include -disabled-indicator;

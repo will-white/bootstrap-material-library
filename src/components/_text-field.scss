@@ -22,7 +22,8 @@
 //   --m3-field-outline-width-focus 3px (heavy token; M3 focused outline)
 //   --m3-field-label-bg            surface (outlined label cutout; re-point
 //                                  when the field sits on another surface)
-//   --m3-field-padding-inline      space-4
+//   --m3-field-padding-inline      space-4, from the box's edge to the text,
+//                                  its border included
 //   --m3-field-padding-block       space-3 (outlined text inset)
 //   --m3-field-icon-color          on-surface-variant
 //   --m3-field-icon-slot           52px, where text starts beside an icon
@@ -100,7 +101,6 @@
 // validation) and the .is-invalid / .was-validated interop classes.
 // ============================================================================
 
-@use "sass:list";
 @use "sass:map";
 @use "sass:string";
 @use "../config" as c;
@@ -285,9 +285,9 @@ $tokens: (
   &:where(:not(textarea, select[multiple], select[size]:not([size="1"]))) {
     block-size: #{-box-height()};
   }
-  // --_edge: a border to take out of the padding, so the value of a labelled
-  // outlined field sits on the label's text column (see classes), and a bare
-  // outlined control's on its neighbours' (see bare-column).
+  // --_edge: the side border input-outlined draws, taken out of the padding:
+  // field-padding-inline measures from the box's edge, so an outlined
+  // control's value, a borderless one's and the label share one column.
   padding-inline-start: calc(#{-slot-start()} - var(--_edge, 0px));
   padding-inline-end: calc(#{-slot-end()} - var(--_edge, 0px));
   color: var(--_content);
@@ -398,6 +398,7 @@ $tokens: (
   // when focused, with the border box -- and so the text -- never moving.
   --_indicator: #{v("field-indicator-color")};
   --_indicator-grow: 0px;
+  --_edge: 0px;
 
   background-color: #{v("field-container-color")};
   border: none;
@@ -472,6 +473,7 @@ $tokens: (
   // border box (and the text inside it) moving.
   --_indicator: #{v("field-outline-color")};
   --_indicator-grow: 0px;
+  --_edge: #{v("field-outline-width")};
 
   background-color: transparent;
   border: #{v("field-outline-width")} solid var(--_indicator);
@@ -569,19 +571,6 @@ $-defaults: (
     $variants: $-field-variants;
   }
   @return t.anatomy($slot, map.get($-defaults, $slot), $variants);
-}
-
-// One text column for every bare control. Where the theme's .form-control
-// draws no side borders, an outlined select or date input takes its own out
-// of its padding, and its filled variant ($outlined: false), which has none,
-// puts them back. Where .form-control is outlined they already agree.
-@mixin bare-column($outlined: true) {
-  $borderless: ("filled", "underlined");
-  @if list.index($borderless, variant("control")) and not
-    list.index($borderless, variant("control-outlined"))
-  {
-    --_edge: #{if($outlined, v("field-outline-width"), 0px)};
-  }
 }
 
 // The wrapper: a filled field is taller, so its floated label clears the value.
@@ -1047,9 +1036,6 @@ $-defaults: (
   @each $mod in ("filled", "outlined") {
     #{-variant-root($p, $mod)} .#{$p}-field__input {
       @include input(variant("field-#{$mod}"));
-      @if variant("field-#{$mod}") != "filled" {
-        --_edge: #{v("field-outline-width")};
-      }
     }
   }
 

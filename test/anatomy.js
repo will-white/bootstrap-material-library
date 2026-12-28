@@ -29,8 +29,9 @@
 //   scroll     a scrolled textarea's text never paints over its floated
 //              label (filled field, .form-floating, disabled too), and the
 //              label leaves the focus outline whole
-//   column     every bare control -- .form-control, select, date input --
-//              starts its value on one column
+//   column     every control -- labelled field, .form-control, select, date
+//              input, .form-floating, a field in a carousel -- starts its
+//              value on one column, supporting text included
 //   affix line a prefix and suffix sit on a textarea's first line
 //   placeholder  hidden while a label rests on its line, shown on focus and
 //              in a field without a label
@@ -261,6 +262,8 @@ ${['filled', 'outlined'].map((mod) => `<div>${field(mod, `data-rest="${mod}"`, '
 <div class="form-floating" style="width:240px"><textarea class="form-control" data-scroll="form-floating" placeholder=" " style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><label>Notes</label></div>
 <div class="form-floating" style="width:240px"><textarea class="form-control" data-scroll="form-floating disabled" placeholder=" " disabled style="field-sizing:fixed;height:90px">${'HHHHHHHH\n'.repeat(12)}</textarea><label>Notes</label></div>
 ${['filled', 'outlined'].map((mod) => `<label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-placeholder="${mod}" placeholder="0.00"><span class="${p}-field__label">Amount</span></label><label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-placeholder-bare="${mod}" placeholder="0.00" aria-label="Amount"></label>`).join('')}
+${['filled', 'outlined'].map((mod) => `<label class="${p}-field ${p}-field--${mod}" style="width:240px"><input class="${p}-field__input" data-column="${mod} field" placeholder=" " value="x"><span class="${p}-field__label">L</span><span class="${p}-field__supporting" data-column="${mod} supporting text">S</span></label><div class="${p}-carousel"><label class="${p}-field ${p}-field--${mod}"><input class="${p}-field__input" data-column="${mod} field in a carousel" placeholder=" " value="x"><span class="${p}-field__label">L</span></label></div>`).join('')}
+<div class="${p}-carousel ${p}-carousel--hero"><label class="${p}-field ${p}-field--filled"><input class="${p}-field__input" data-column="filled field in a hero carousel" placeholder=" " value="x"><span class="${p}-field__label">L</span></label></div>
 ${['body-medium', 'body-small', 'headline-large', 'title-small'].map(scale).join('')}
 ${track('body-medium', `<div class="${p}-card"><div class="${p}-card__slot"><p>Card</p></div></div>`)}${track('body-medium', `<div class="${p}-carousel"><div class="${p}-carousel__item"><p>Item</p></div></div>`)}
 ${track('body-medium', '<table class="table"><tbody><tr><td><span>Cell</span></td></tr></tbody></table>')}${track('body-medium', '<div class="card"><div class="card-body"><p>Card</p></div></div>')}
@@ -303,8 +306,7 @@ function fieldGeometry() {
     if (l.top >= box.top && l.bottom > valueTop + 1) f.push(`${at}: the floated label ends ${(l.bottom - valueTop).toFixed(1)}px into the value's line`);
     if (l.top >= box.top && valueTop + px(c.lineHeight) > box.bottom - px(c.borderBottomWidth) + 0.5) f.push(`${at}: the value overflows the field`);
     const column = prefix ? start(text(prefix)) : valueStart;
-    const slack = w.matches('.form-floating') ? 1.1 : 0.6; // Bootstrap's own control keeps its border outside the padding
-    if (Math.abs(start(l) - column) > slack) f.push(`${at}: the floated label starts at ${start(l).toFixed(1)}px, the text column at ${column.toFixed(1)}px`);
+    if (Math.abs(start(l) - column) > 0.6) f.push(`${at}: the floated label starts at ${start(l).toFixed(1)}px, the text column at ${column.toFixed(1)}px`);
     const small = px(tracking('body-small')) || 0;
     const got = (px(getComputedStyle(label).letterSpacing) || 0) * (px(getComputedStyle(label).scale) || 1);
     if (Math.abs(got - small) > 0.05) f.push(`${at}: the floated label's tracking is ${got.toFixed(2)}px, small text's is ${small}px`);
@@ -335,10 +337,11 @@ function fieldGeometry() {
     if (Math.abs(off) > 0.6) f.push(`${el.dataset.fit}: its text is ${off.toFixed(1)}px off centre`);
   }
   const column = (el) => px(getComputedStyle(el).borderInlineStartWidth) + px(getComputedStyle(el).paddingInlineStart);
-  for (const el of document.querySelectorAll('[data-fit]')) {
-    if (el.dataset.fit.startsWith('nav pill') || el.matches('[class$="--filled"]')) continue;
-    const base = el.closest('div').querySelector('.form-control[data-fit]');
-    if (Math.abs(column(el) - column(base)) > 0.1) f.push(`${el.dataset.fit}: its value starts at ${column(el)}px, .form-control's at ${column(base)}px`);
+  const base = column(document.querySelector('[data-column="outlined field"]'));
+  for (const el of document.querySelectorAll('[data-fit], [data-column], .form-floating > .form-control')) {
+    const name = el.dataset.fit || el.dataset.column || 'form-floating';
+    if (name.startsWith('nav pill')) continue;
+    if (Math.abs(column(el) - base) > 0.1) f.push(`${name}: its text starts at ${column(el)}px, an outlined field's at ${base}px`);
   }
   const clear = (el) => /rgba\(.*,\s*0\)$|transparent/.test(getComputedStyle(el, '::placeholder').color);
   for (const el of document.querySelectorAll('[data-placeholder]')) {

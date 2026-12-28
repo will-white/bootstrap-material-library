@@ -46,7 +46,8 @@ $tokens: (
   "field-height": fn.rem(38), // $input-height
   "field-filled-height": fn.rem(58), // .form-floating: $form-floating-height (3.5rem + 2px border)
   "field-shape": -r("radius-md"),
-  "field-padding-inline": -r("space-3"), // $input-padding-x .75rem
+  // $input-padding-x .75rem inside $input-border-width.
+  "field-padding-inline": calc(#{-r("space-3")} + #{-r("stroke-hairline")}),
   "select-padding-end": fn.rem(36), // $form-select-indicator-padding: $form-select-padding-x * 3
   // Disabled (.form-control:disabled, .form-select:disabled): the
   // $input-disabled-bg fill, var(--bs-secondary-bg); $input-disabled-color and
