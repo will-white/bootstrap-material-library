@@ -162,7 +162,8 @@ $-missing: "__missing-role__";
   @if $value == null {
     @error "Theme \"#{name()}\" must supply component token \"#{$name}\" (it has no base default)";
   }
-  @if string.index("#{$value}", $-missing) != null {
+  // A map (a chart colour per scheme) holds literals, never a role.
+  @if meta.type-of($value) != "map" and string.index("#{$value}", $-missing) != null {
     @error "Theme \"#{name()}\" cannot resolve the default of \"#{$name}\": #{$value}";
   }
   @return $value;

@@ -88,6 +88,7 @@ const OWN = {
   'layout': ['pane-layout', 'pane', 'adaptive-layout', 'adaptive-nav', ...['compact', 'medium', 'expanded', 'large', 'extra-large'].flatMap((s) => [`hide-${s}`, `only-${s}`])],
   'icon': ['icon'],
   'disclosure': ['disclosure'],
+  'chart': ['chart', 'chart-palette'],
 };
 
 // Content a component can hold that is not one of its parts (see the

@@ -17,6 +17,8 @@
 //             marked ~ in the Apple theme have no such source and are not
 //             checked; AA values are checked against the derivation their
 //             comment states.
+//   Charts    the series palettes of those three and of Bootstrap
+//             ($blue-400 and the rest, from bootstrap's own Sass)
 //
 // Each row names where a role's value comes from, per scheme. A role whose
 // theme comment marks it `~` (no equivalent in the design system) or `AA` (a
@@ -526,6 +528,107 @@ function apple() {
   return { failures, n };
 }
 
+// --- Chart palettes -------------------------------------------------------------
+// The series colours each theme takes from its system, by name. The Carbon
+// steps are the ones @carbon/charts 1.27.28 scss/_color-palette.scss names
+// (14-colour palette, mono-2, diverge-1), the colours @carbon/colors'.
+// Fluent's are DataVizPalette qualitative.1-8 of @fluentui/react-charts
+// 9.3.30 utilities/colors, as that file resolves them. Neither charts package
+// is installed, so those two lists are transcriptions.
+const CHART_FLUENT = ['#637cef', '#e3008c', '#2aa0a4', '#9373c0', '#13a10e', '#3a96dd', '#ca5010', '#57811b'];
+const CHART_CARBON = {
+  categorical: [
+    ['purple70', 'cyan50', 'teal70', 'magenta70', 'red50', 'red90', 'green60', 'blue80'],
+    ['purple60', 'cyan40', 'teal60', 'magenta40', 'red50', 'red10', 'green30', 'blue50'],
+  ],
+  sequential: [
+    ['blue20', 'blue30', 'blue40', 'blue50', 'blue60', 'blue70', 'blue80'],
+    ['blue80', 'blue70', 'blue60', 'blue50', 'blue40', 'blue30', 'blue20'],
+  ],
+  diverging: [
+    ['cyan80', 'cyan50', 'cyan30', 'white', 'red30', 'red50', 'red80'],
+    ['cyan10', 'cyan40', 'cyan60', 'white', 'red60', 'red40', 'red10'],
+  ],
+};
+const CHART_APPLE = ['Blue', 'Red', 'Cyan', 'Orange', 'Purple', 'Green', 'Indigo', 'Mint'];
+const CHART_BOOTSTRAP = ['blue', 'red', 'cyan', 'orange', 'purple', 'green', 'indigo', 'teal'];
+const CHART_BOOTSTRAP_SHADES = {
+  light: [500, 500, 600, 500, 500, 500, 500, 600],
+  dark: [400, 500, 600, 600, 400, 500, 400, 600],
+  'light-high': [600, 600, 700, 600, 600, 600, 600, 700],
+  'dark-high': [300, 400, 500, 500, 300, 400, 300, 500],
+};
+
+// (token, high contrast?) -> [light, dark] as built.
+function chartValues(file) {
+  const css = fs.readFileSync(path.join(ROOT, 'dist', file), 'utf8');
+  const blocks = (selector) => css.split(`${selector} {`).slice(1).map((t) => t.split('}')[0]).filter((t) => t.includes('--_chart-'));
+  const high = blocks('[data-contrast=high]').pop() || '';
+  const [staticHigh = ''] = blocks('[data-contrast=high]');
+  const standard = blocks(':root').find((t) => t.includes('light-dark(')) || '';
+  return (name, forced) => {
+    const plain = new RegExp(`var\\(--ui-chart-${name}, (#[0-9a-f]+)\\)`).exec(css);
+    if (plain) return [plain[1], plain[1]];
+    // One block at a time: a colour that is the same in both schemes is
+    // declared plain, not as a pair.
+    const pair = new RegExp(`--_chart-${name}-default: light-dark\\((#[0-9a-f]+), (#[0-9a-f]+)\\)`).exec(forced ? high : standard);
+    if (pair) return [pair[1], pair[2]];
+    const one = new RegExp(`--_chart-${name}-default: (#[0-9a-f]+);`).exec(forced ? staticHigh : css);
+    return one ? [one[1], one[1]] : [];
+  };
+}
+
+// Bootstrap mixes its shades in Sass, so its own source computes them.
+function bootstrapShades() {
+  const sass = require('sass');
+  const rows = [];
+  for (const [column, shades] of Object.entries(CHART_BOOTSTRAP_SHADES)) {
+    CHART_BOOTSTRAP.forEach((hue, i) => {
+      const parts = ['red', 'green', 'blue'].map((ch) => `math.round(color.channel($${hue}-${shades[i]}, "${ch}"))`);
+      rows.push(`.${column}-${i} { v: ${parts.join(' ')}; }`);
+    });
+  }
+  const out = sass.compileString(`@use "sass:color"; @use "sass:math"; @import "functions"; @import "variables"; ${rows.join(' ')}`, {
+    loadPaths: [path.join(ROOT, 'node_modules/bootstrap/scss')],
+    logger: sass.Logger.silent,
+  }).css;
+  return (column, i) => {
+    const m = new RegExp(`\\.${column}-${i} \\{\\s*v: (\\d+) (\\d+) (\\d+);`).exec(out);
+    return m && '#' + m.slice(1).map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+  };
+}
+
+function charts() {
+  const failures = [];
+  let n = 0;
+  const same = (label, got, want) => want.forEach((w, i) => { check(failures, `${label} ${i ? 'dark' : 'light'}`, got[i], w); n++; });
+
+  const fluentAt = chartValues('fluent.css');
+  CHART_FLUENT.forEach((c, i) => same(`fluent chart categorical-${i + 1}`, fluentAt(`categorical-${i + 1}`), [c, c]));
+
+  const colors = require('@carbon/colors');
+  const carbonAt = chartValues('carbon.css');
+  const step = (name) => (name === 'white' ? '#ffffff' : colors[name]);
+  for (const [family, [light, dark]] of Object.entries(CHART_CARBON)) {
+    light.forEach((name, i) => same(`carbon chart ${family}-${i + 1}`, carbonAt(`${family}-${i + 1}`), [step(name), step(dark[i])]));
+  }
+
+  const hig = require('./fixtures/apple/sources.json')['hig-system-colors'].colors;
+  const appleAt = chartValues('apple.css');
+  CHART_APPLE.forEach((name, i) => {
+    same(`apple chart categorical-${i + 1} (HIG ${name})`, appleAt(`categorical-${i + 1}`), [hig[name].light, hig[name].dark]);
+    same(`apple chart categorical-${i + 1}, high contrast (HIG ${name})`, appleAt(`categorical-${i + 1}`, true), [hig[name]['light-high'], hig[name]['dark-high']]);
+  });
+
+  const shade = bootstrapShades();
+  const bootstrapAt = chartValues('bootstrap.css');
+  CHART_BOOTSTRAP.forEach((hue, i) => {
+    same(`bootstrap chart categorical-${i + 1} ($${hue})`, bootstrapAt(`categorical-${i + 1}`), [shade('light', i), shade('dark', i)]);
+    same(`bootstrap chart categorical-${i + 1}, high contrast ($${hue})`, bootstrapAt(`categorical-${i + 1}`, true), [shade('light-high', i), shade('dark-high', i)]);
+  });
+  return { failures, n };
+}
+
 async function run() {
   const failures = [];
   const counts = [];
@@ -534,6 +637,11 @@ async function run() {
     const r = fn();
     failures.push(...r.failures);
     counts.push(`${name} ${r.n}`);
+  }
+  if (['fluent', 'carbon', 'apple', 'bootstrap'].every((name) => fs.existsSync(path.join(ROOT, 'dist', `${name}.css`)))) {
+    const r = charts();
+    failures.push(...r.failures);
+    counts.push(`chart palettes ${r.n}`);
   }
   console.log(`[sources] values checked against the published sources: ${counts.join(', ')}: ${failures.length ? `${failures.length} failure(s)` : 'ok'}`);
   return failures;

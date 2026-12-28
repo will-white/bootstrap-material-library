@@ -35,8 +35,10 @@ function parse(css) {
     return out;
   };
   const base = pairs(css);
-  const at = css.lastIndexOf('[data-contrast=high] {');
-  const high = at < 0 ? {} : pairs(css.slice(at, css.indexOf('\n  }', at) + 4));
+  // The roles' forced-high blocks: other tokens (the chart's series) have
+  // blocks of their own under the same selector, later in the file.
+  const blocks = [...css.matchAll(/\[data-contrast=high\] \{[^}]*\}/g)].map(([text]) => pairs(text)).filter((b) => Object.keys(b).length);
+  const high = blocks.pop() || {};
   return { hex, base, high: { ...base, ...high } };
 }
 

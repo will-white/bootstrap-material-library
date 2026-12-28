@@ -184,12 +184,12 @@ Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 826 KB | 96 KB | 522 KB | 61 KB |
-| Neutral | 660 KB | 75 KB | 375 KB | 41 KB |
-| Apple | 678 KB | 77 KB | 391 KB | 43 KB |
-| Fluent 2 | 669 KB | 76 KB | 381 KB | 42 KB |
-| Bootstrap | 663 KB | 75 KB | 378 KB | 41 KB |
-| Carbon | 674 KB | 76 KB | 382 KB | 41 KB |
+| Material | 848 KB | 99 KB | 544 KB | 63 KB |
+| Neutral | 682 KB | 78 KB | 395 KB | 44 KB |
+| Apple | 700 KB | 80 KB | 412 KB | 45 KB |
+| Fluent 2 | 684 KB | 78 KB | 396 KB | 44 KB |
+| Bootstrap | 684 KB | 78 KB | 398 KB | 44 KB |
+| Carbon | 692 KB | 78 KB | 399 KB | 44 KB |
 
 `$components` builds only the components you name and what they depend on
 ([how](docs/sass-api.md#building-only-the-components-you-use)). A button-only
@@ -298,6 +298,10 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 
 - <a id="icon"></a>[Icon](docs/components/icon.md): the contract for a Material Symbols font you load
 - <a id="disclosure"></a>[Disclosure](docs/components/disclosure.md): an animated `<details>` (m3x extension)
+
+### Charts
+
+- <a id="chart"></a>[Chart](docs/components/chart.md): the theme's colours and sizes as values a canvas chart library can read (m3x extension)
 
 ### Utility classes
 

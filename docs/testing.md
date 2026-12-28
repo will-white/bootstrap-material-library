@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs thirty-two suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty-three suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package and motion run alone first). Name suites to run only
@@ -294,6 +294,12 @@ Across the themes:
   catalog items, with actual and diff images in `test/.visual-out/` (a CI
   artifact on failure). Re-record an intended change with
   `node test/visual.js --record <theme>` (`npm run visual:record` for all).
+- **chart** (`test/chart.js`): the chart tokens in every theme. Every
+  `--_chart-*` readout computes to an absolute colour, a length in `px` or a
+  number, light, dark, in an island, under forced contrast and under
+  overrides, and the build-time initial values match; the palettes hold
+  colour-vision, lightness, chroma and contrast gates, with each miss of a
+  design system's published palette listed with its source.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds

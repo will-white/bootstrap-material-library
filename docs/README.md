@@ -40,6 +40,8 @@ one-line summary of each component. Everything else is here.
   the demo pages, the token export
 - [Tests](testing.md): what each suite checks
 - [Changelog](../CHANGELOG.md)
+- [An Apache ECharts theme](echarts.md): the design of a script that reads the
+  chart tokens
 
 ## Components
 
@@ -53,3 +55,4 @@ What the parts of a component page mean is under
 - **Selection**: [Checkbox, radio, switch](components/checkbox-radio-switch.md) · [Chip](components/chip.md) · [Menu](components/menu.md) · [Slider](components/slider.md) · [Date picker](components/date-picker.md) · [Time picker](components/time-picker.md) · [Color palette](components/color-palette.md)
 - **Text inputs**: [Text field](components/text-field.md) · [Select](components/select.md) · [Date/time inputs](components/datetime.md) · [Search](components/search.md)
 - **Icon and disclosure**: [Icon](components/icon.md) · [Disclosure](components/disclosure.md)
+- **Charts**: [Chart](components/chart.md)

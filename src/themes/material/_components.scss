@@ -10,6 +10,7 @@
 @use "components/button-group" as button_group;
 @use "components/card" as card;
 @use "components/carousel" as carousel;
+@use "components/chart" as chart;
 @use "components/checkbox" as checkbox;
 @use "components/chip" as chip;
 @use "components/color-palette" as color_palette;
@@ -60,6 +61,8 @@ $tokens: map.merge($tokens, card.$tokens);
 $motion: map.merge($motion, card.$motion);
 $tokens: map.merge($tokens, carousel.$tokens);
 $motion: map.merge($motion, carousel.$motion);
+$tokens: map.merge($tokens, chart.$tokens);
+$motion: map.merge($motion, chart.$motion);
 $tokens: map.merge($tokens, checkbox.$tokens);
 $motion: map.merge($motion, checkbox.$motion);
 $tokens: map.merge($tokens, chip.$tokens);

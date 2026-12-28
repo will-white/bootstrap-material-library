@@ -64,6 +64,7 @@
 @forward "components/layout" as layout-*;
 @forward "components/icon" as icon-*;
 @forward "components/disclosure" as disclosure-*;
+@forward "components/chart" as chart-*;
 
 @use "sass:meta";
 @use "themes/material/tokens" as material-tokens;
