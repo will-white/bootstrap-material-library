@@ -100,6 +100,7 @@
 // validation) and the .is-invalid / .was-validated interop classes.
 // ============================================================================
 
+@use "sass:list";
 @use "sass:map";
 @use "sass:string";
 @use "../config" as c;
@@ -285,7 +286,8 @@ $tokens: (
     block-size: #{-box-height()};
   }
   // --_edge: a border to take out of the padding, so the value of a labelled
-  // outlined field sits on the label's text column (see classes).
+  // outlined field sits on the label's text column (see classes), and a bare
+  // outlined control's on its neighbours' (see bare-column).
   padding-inline-start: calc(#{-slot-start()} - var(--_edge, 0px));
   padding-inline-end: calc(#{-slot-end()} - var(--_edge, 0px));
   color: var(--_content);
@@ -567,6 +569,19 @@ $-defaults: (
     $variants: $-field-variants;
   }
   @return t.anatomy($slot, map.get($-defaults, $slot), $variants);
+}
+
+// One text column for every bare control. Where the theme's .form-control
+// draws no side borders, an outlined select or date input takes its own out
+// of its padding, and its filled variant ($outlined: false), which has none,
+// puts them back. Where .form-control is outlined they already agree.
+@mixin bare-column($outlined: true) {
+  $borderless: ("filled", "underlined");
+  @if list.index($borderless, variant("control")) and not
+    list.index($borderless, variant("control-outlined"))
+  {
+    --_edge: #{if($outlined, v("field-outline-width"), 0px)};
+  }
 }
 
 // The wrapper: a filled field is taller, so its floated label clears the value.
@@ -867,6 +882,20 @@ $-defaults: (
   padding-block: #{v("field-padding-block")};
 }
 
+// In a textarea the affix sits on the first line, which starts at the top of
+// the content box instead of being centred: the same border, padding and
+// line height put it there.
+@mixin affix-textarea($variant) {
+  align-items: flex-start;
+  block-size: auto;
+  line-height: #{t.role("type-body-large-line-height")};
+  @if $variant == "filled" {
+    @include textarea-filled;
+  } @else {
+    padding-block-start: calc(#{v("field-padding-block")} + #{v("field-outline-width")});
+  }
+}
+
 // An affix sits inside whatever an icon already reserved, so it reads only
 // the icon variable and not its own.
 @mixin affix-prefix {
@@ -1118,6 +1147,10 @@ $-defaults: (
     #{-variant-root($p, $mod)} .#{$p}-field__prefix,
     #{-variant-root($p, $mod)} .#{$p}-field__suffix {
       @include affix-variant(variant("field-#{$mod}"));
+    }
+    #{-variant-root($p, $mod)} textarea.#{$p}-field__input ~ .#{$p}-field__prefix,
+    #{-variant-root($p, $mod)} textarea.#{$p}-field__input ~ .#{$p}-field__suffix {
+      @include affix-textarea(variant("field-#{$mod}"));
     }
   }
 

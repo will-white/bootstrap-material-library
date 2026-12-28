@@ -45,6 +45,7 @@ $tokens: (
   @include m.own-box;
   @include field.input-base;
   @include field.input(field.variant("control-outlined"));
+  @include field.bare-column;
   min-inline-size: #{v("datetime-min-width")};
   cursor: default;
 
@@ -59,6 +60,7 @@ $tokens: (
 // present (emitted after, at matching specificity, in `classes`).
 @mixin filled {
   @include field.input(field.variant("control-filled"));
+  @include field.bare-column($outlined: false);
 }
 
 @mixin classes {

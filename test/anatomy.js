@@ -29,6 +29,9 @@
 //   scroll     a scrolled textarea's text never paints over its floated
 //              label (filled field, .form-floating, disabled too), and the
 //              label leaves the focus outline whole
+//   column     every bare control -- .form-control, select, date input --
+//              starts its value on one column
+//   affix line a prefix and suffix sit on a textarea's first line
 //   placeholder  hidden while a label rests on its line, shown on focus and
 //              in a field without a label
 //   tracking   card, sheet, carousel and table text, <small>, .small and
@@ -250,6 +253,7 @@ ${['filled', 'outlined'].map((mod) => field(mod, `data-field="${mod} ${dir} dens
 <div class="form-floating" data-field="form-floating ${dir} density ${d}" style="width:240px"><input class="form-control" placeholder="x" value="12"><label>Agjpqy</label></div>
 ${[`${p}-select`, `${p}-select ${p}-select--filled`, 'form-select', 'form-select form-select-sm', 'form-select form-select-lg'].map((c) => `<select class="${c}" data-fit="${c} ${dir} density ${d}" data-centred style="width:200px"><option>Agjpqy</option></select>`).join('')}
 ${['form-control', 'form-control form-control-sm', 'form-control form-control-lg', `${p}-datetime`].map((c) => `<input class="${c}"${c.endsWith('datetime') ? ' type="date"' : ' value="Agjpqy"'} data-fit="${c} ${dir} density ${d}" style="width:200px">`).join('')}
+${['filled', 'outlined'].map((mod) => `<label class="${p}-field ${p}-field--${mod}" data-affix-line="${mod} textarea ${dir} density ${d}" style="width:240px"><textarea class="${p}-field__input" placeholder=" ">HH</textarea><span class="${p}-field__label">L</span>${affixes('HH', 'HH')}</label>`).join('')}
 <ul class="nav nav-pills"><li class="nav-item"><a class="nav-link active" href="#" data-fit="nav pill ${dir} density ${d}" data-centred>Agjpqy</a></li></ul></div>`).join('')).join('')}
 ${['filled', 'outlined'].map((mod) => `<div>${field(mod, `data-rest="${mod}"`, '', affixes('$', 'kg'))}<label class="${p}-field ${p}-field--${mod}" data-bare="${mod}" style="width:240px"><input class="${p}-field__input" placeholder=" " aria-label="Amount">${affixes('$', 'kg')}</label>
 <div style="display:inline-flex">${field(mod, `data-shrink="${mod}"`, '12', affixes('$', 'kg'), '')}</div></div>`).join('')}
@@ -330,6 +334,12 @@ function fieldGeometry() {
     const off = px(c.borderTopWidth) + px(c.paddingTop) + line / 2 - height / 2;
     if (Math.abs(off) > 0.6) f.push(`${el.dataset.fit}: its text is ${off.toFixed(1)}px off centre`);
   }
+  const column = (el) => px(getComputedStyle(el).borderInlineStartWidth) + px(getComputedStyle(el).paddingInlineStart);
+  for (const el of document.querySelectorAll('[data-fit]')) {
+    if (el.dataset.fit.startsWith('nav pill') || el.matches('[class$="--filled"]')) continue;
+    const base = el.closest('div').querySelector('.form-control[data-fit]');
+    if (Math.abs(column(el) - column(base)) > 0.1) f.push(`${el.dataset.fit}: its value starts at ${column(el)}px, .form-control's at ${column(base)}px`);
+  }
   const clear = (el) => /rgba\(.*,\s*0\)$|transparent/.test(getComputedStyle(el, '::placeholder').color);
   for (const el of document.querySelectorAll('[data-placeholder]')) {
     if (!clear(el)) f.push(`${el.dataset.placeholder}: the placeholder paints under the resting label`);
@@ -404,6 +414,36 @@ async function scrollChecks(pg) {
       }
     }
     await h.evaluate((el) => el.blur());
+  }
+  return f;
+}
+
+// The rows a textarea's first line and its affixes paint: prefix red, value
+// blue, suffix green, all the same capitals.
+async function affixLineChecks(pg) {
+  const f = [];
+  await pg.addStyleTag({
+    content: `[data-affix-line] > * { background: #fff !important; border-color: #fff !important; }
+[data-affix-line] > [class*="__label"] { visibility: hidden; }
+[data-affix-line] > textarea { color: #00f !important; }
+[data-affix-line] > [class*="__prefix"] { color: #f00 !important; background: none !important; }
+[data-affix-line] > [class*="__suffix"] { color: #0f0 !important; background: none !important; }`,
+  });
+  for (const h of await pg.$$('[data-affix-line]')) {
+    const at = await h.getAttribute('data-affix-line');
+    const png = PNG.sync.read(await h.screenshot());
+    const rows = (channel) => {
+      const hit = [];
+      for (let i = 0; i < png.data.length; i += 4) {
+        const others = [0, 1, 2].filter((c) => c !== channel).map((c) => png.data[i + c]);
+        if (png.data[i + channel] > 150 && Math.max(...others) < 120) hit.push(Math.floor(i / 4 / png.width));
+      }
+      return hit.length ? `${hit[0]}-${hit[hit.length - 1]}` : 'none';
+    };
+    const [prefix, suffix, value] = [rows(0), rows(1), rows(2)];
+    if (value === 'none') f.push(`${at}: the textarea shows no text`);
+    if (prefix !== value) f.push(`${at}: the prefix paints rows ${prefix}, the first line ${value}`);
+    if (suffix !== value) f.push(`${at}: the suffix paints rows ${suffix}, the first line ${value}`);
   }
   return f;
 }
@@ -768,6 +808,7 @@ async function run() {
         await pg.goto(`http://127.0.0.1:${server.port}/fields.html`);
         failures.push(...(await pg.evaluate(fieldGeometry)).map((f) => `${theme.name}: field: ${f}`));
         failures.push(...(await scrollChecks(pg)).map((f) => `${theme.name}: field: ${f}`));
+        failures.push(...(await affixLineChecks(pg)).map((f) => `${theme.name}: field: ${f}`));
 
         // Bootstrap's documentation markup, wide and narrow, ltr and rtl.
         for (const dir of ['ltr', 'rtl']) {

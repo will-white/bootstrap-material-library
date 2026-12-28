@@ -43,6 +43,10 @@ All notable changes to m3x. The format follows
   label floats (with `:has()`), as in `.form-floating`.
 - A filled textarea's text, and a `.form-floating` textarea's, scrolls under
   the floated label instead of over it.
+- A prefix or suffix in a textarea sits on its first line; it was centred in
+  the field's height, up to 3px off, or 7px at compact density.
+- Material: outlined selects and date inputs start their text 16px from the
+  edge, as text fields do, rather than 17px.
 - `.fs-1` to `.fs-6` take Bootstrap's 1.5 line height instead of the body's
   fixed one, which overlapped wrapped `.fs-1` to `.fs-4` lines. Headings keep
   their own.
