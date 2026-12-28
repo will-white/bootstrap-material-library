@@ -4,6 +4,29 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- The README is a front page now (3,266 lines became about 400): quick start,
+  themes and sizes, a line on each component, and how to override. Everything
+  else moved, word for word, to `docs/`: one page per component in
+  `docs/components/`, and pages for colour, tokens, typography, elevation,
+  motion and shape, icons, states, utilities, conformance, Bootstrap interop,
+  cascade layers, browser support, accessibility, printing, the Sass API, the
+  build and the tests. [docs/README.md](docs/README.md) lists them. The
+  README keeps an anchor for each component and main section, so old links to
+  those still land on a line that leads to the page.
+- The npm package includes those pages (`docs/*.md`, `docs/components/`; not
+  the screenshots or the motion review records), so what the README used to
+  hold is still there offline.
+- The last five rows of the Bootstrap interop table (grid, utilities, helpers,
+  content classes, `.btn-toolbar`) are part of the table again; a blank line
+  had cut them off.
+- `test/docs.js` checks every relative link and `#anchor` in the README,
+  `CLAUDE.md`, `docs/` and the whole changelog, and that `docs/README.md`
+  links to every page; `test/aria.js` runs the examples on every page.
+
 ## 1.6.0
 
 ### Fixed

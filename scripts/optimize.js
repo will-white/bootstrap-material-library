@@ -66,8 +66,8 @@ function splitList(sel) {
   return out;
 }
 
-// Pseudo-classes and -elements every supported browser parses (README's
-// floor: Chrome/Edge 99, Firefox 97, Safari 15.4). Anything else can
+// Pseudo-classes and -elements every supported browser parses (the floor in
+// docs/browser-support.md: Chrome/Edge 99, Firefox 97, Safari 15.4). Anything else can
 // invalidate the selector list it is in.
 const SAFE_PSEUDO = new Set([
   'active', 'any-link', 'checked', 'default', 'disabled', 'empty', 'enabled', 'first-child', 'first-of-type',

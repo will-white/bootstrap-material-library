@@ -70,8 +70,8 @@ $motion-scheme: "expressive" !default;
 // radii draw rounded corners. Set it on :root or on any subtree.
 //
 // The shape scale itself is the other axis, and it needs no config: every
-// container is assigned a slot of --md-sys-shape-corner-* (see "Shape" in the
-// README for the full assignment), and re-pointing a slot re-shapes every
+// container is assigned a slot of --md-sys-shape-corner-* (see
+// docs/motion-and-shape.md, "Shape"), and re-pointing a slot re-shapes every
 // container on it, on :root or on any ancestor.
 
 // Emphasis channel: the color half of press and selection feedback. Both are
@@ -114,7 +114,7 @@ $window-size-classes: (
 // that uses none of them can drop the lot with one flag.
 $enable-shape-library: true !default;
 
-// Bootstrap interop switches (see README section "Bootstrap interop").
+// Bootstrap interop switches (see docs/bootstrap-interop.md).
 // With all of these on (the default) a Bootstrap 5.3 codebase needs nothing
 // from bootstrap.css: components, grid, utilities, helpers, and reboot-level
 // element defaults all ship from m3x.

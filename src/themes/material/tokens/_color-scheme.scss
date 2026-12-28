@@ -5,7 +5,7 @@
 //   [data-theme="light"] { color-scheme: light; }
 //   [data-theme="dark"]  { color-scheme: dark; }
 //
-// Emission tiers (see README "Browser support"):
+// Emission tiers (see docs/browser-support.md):
 //   tier 1  static var(--md-ref-palette-*) light values on :root, dark via
 //           @media (prefers-color-scheme: dark) -- the only tier that needs
 //           a media query, because it exists for browsers without

@@ -1,8 +1,8 @@
 // Docs: what the documentation names exists, with the meaning it gives it.
 // No browser; the Sass examples compile on a pool of worker threads.
 //
-// Read: README.md, docs/*.md (not docs/motion-reviews/, which are dated
-// records), the newest section of CHANGELOG.md (older sections describe
+// Read: README.md, every page under docs/ (not docs/motion-reviews/, which are
+// dated records), the newest section of CHANGELOG.md (older sections describe
 // their own release) and the demo pages (demo/*.html: class attributes and
 // <code> text).
 //
@@ -15,25 +15,29 @@
 //                custom property is declared or read by a built stylesheet
 //                (Material's names in dist/m3x.css, `--ui-*` in a ui theme);
 //   Sass         every `$variable` is one src/ defines or cites, and every
-//                `!default` in src/_config.scss is in the README's Sass API
-//                block (and every line there is one of them); every mixin and
+//                `!default` in src/_config.scss is in the Sass API block of
+//                docs/sass-api.md (and every line there is one of them); every mixin and
 //                function named (`m3.focus-ring()`, `t.role()`) is defined in
-//                src/; the README's list of forwarded functions and mixins is
+//                src/; docs/sass-api.md's list of forwarded functions and mixins is
 //                the public API of `@use "m3x/src" as m3`;
 //   examples     every ```scss example that loads the package compiles in a
 //                simulated install, and every Sass example that includes the
 //                public API (`m3.`) compiles against it;
 //   paths        every repository path (src/, test/, docs/, demo/, scripts/,
 //                dist/, .github/) exists, placeholders (<name>, *) matching at
-//                least one file; links to another document or a heading
-//                (#anchor) land on one;
+//                least one file;
+//   links        every relative link in README.md, CLAUDE.md, docs/ (the review
+//                records too) and all of CHANGELOG.md, an image and an HTML
+//                href or src included, lands on a file in the repository, and
+//                its #anchor on a heading or an <a id> there; every page under
+//                docs/ is linked from docs/README.md;
 //   package      every `m3x/...` specifier resolves through package.json
 //                "exports" from a simulated install (the style condition, or
 //                the sass condition for a Sass `@use`); `files` holds every
 //                export target's directory;
 //   scripts      every `npm run <script>` is in package.json, every
 //                `node test/run.js <suite>` names a suite;
-//   suites       the README's test list describes every suite test/run.js
+//   suites       docs/testing.md describes every suite test/run.js
 //                runs, names no other, and says how many there are;
 //   sizes        the README's size tables are within SIZE_SLACK of the
 //                built files (full and core from dist/, button-only builds
@@ -59,6 +63,7 @@ const { execFileSync } = require('child_process');
 const { pool } = require('./lib/sass-pool');
 const { THEMES } = require('../scripts/build');
 const { optimize } = require('../scripts/optimize');
+const { docFiles } = require('./lib/docs-files');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -69,18 +74,18 @@ const pkg = require('../package.json');
 // about the library. Each entry says where and why.
 const ALLOW = {
   classes: new Set([
-    'brand-cta', 'my-cta', 'sidebar', 'hero', 'section', 'compact-zone', // README: the reader's own wrappers being themed
-    'slow-motion', 'brutalist', 'callout', 'url-field', 'avatar', // README: the reader's own classes in CSS examples
+    'brand-cta', 'my-cta', 'sidebar', 'hero', 'section', 'compact-zone', // docs: the reader's own wrappers being themed
+    'slow-motion', 'brutalist', 'callout', 'url-field', 'avatar', // docs: the reader's own classes in CSS examples
     'cat-support', // demo/catalog.html: an empty badge its stylesheet fills through [data-feature]
-    'acme-btn', 'ax-btn', // README/docs: a build with $prefix renamed
-    'sheet', // README: the reader's own wrapper re-pointing the tint base
-    'm3-bg-brand', 'm3-bg-brand-container', 'm3-text-brand', // README: with $custom-colors: ("brand": ...), compiled by checkPublicApi
-    'placeholder-lg', // README: named as Bootstrap's size that is deliberately not shipped
+    'acme-btn', 'ax-btn', // docs: a build with $prefix renamed
+    'sheet', // docs: the reader's own wrapper re-pointing the tint base
+    'm3-bg-brand', 'm3-bg-brand-container', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
+    'placeholder-lg', // docs: named as Bootstrap's size that is deliberately not shipped
   ]),
   properties: new Set([
-    '--share-anchor', // README: the anchor name a cascading menu example invents
-    '--md-extended-color-brand', // README: emitted only with $custom-colors: ("brand": ...), compiled by checkPublicApi
-    '--m3-space-4', // README: a pre-1.0 global name, emitted only through $legacy-global-aliases at :root (checked below)
+    '--share-anchor', // docs: the anchor name a cascading menu example invents
+    '--md-extended-color-brand', // docs: emitted only with $custom-colors: ("brand": ...), compiled by checkPublicApi
+    '--m3-space-4', // docs: a pre-1.0 global name, emitted only through $legacy-global-aliases at :root (checked below)
   ]),
   // Sass variables of the design systems the themes cite, named in
   // docs/theming.md tables as the source of a value.
@@ -155,10 +160,18 @@ function changelogTop() {
 }
 
 const DOCS = [
-  { file: 'README.md', text: read('README.md') },
-  ...fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => ({ file: `docs/${f}`, text: read(`docs/${f}`) })),
+  ...docFiles().map((file) => ({ file, text: read(file) })),
   { file: 'CHANGELOG.md', text: changelogTop().text },
 ];
+
+// The README and the pages under docs/, for a statement that may move between
+// them: `matches(re)` is every match of a global regex, with its file.
+const PAGES = DOCS.filter((d) => d.file !== 'CHANGELOG.md');
+const matches = (re) => PAGES.flatMap((d) => [...d.text.matchAll(re)].map((m) => ({ m, file: d.file })));
+
+// How many of each were checked, for the summary line: a page that stops
+// being read shows up as a smaller number.
+const checked = { classes: 0, properties: 0, paths: 0, links: 0 };
 
 const lineAt = (text, i) => text.slice(0, i).split('\n').length;
 
@@ -233,6 +246,7 @@ function has(set, name) {
 const TOKEN_PREFIX = /^--(md|m3|ui|bs|_)[-\w]/;
 
 function checkProperty(name, where, failures) {
+  checked.properties++;
   name = name.replace(/[/].*$/, '').replace(/-$/, '-*');
   if (/\{[^{}]*,/.test(name)) {
     for (const one of expand(name)) checkProperty(one, where, failures);
@@ -260,6 +274,7 @@ function expand(name) {
 }
 
 function checkClass(name, where, failures) {
+  checked.classes++;
   if (ALLOW.classes.has(name)) return;
   // `.<p>-btn`: the prefix placeholder.
   for (const concrete of expand(name.replace(/^<(p|prefix)>-/, 'm3-'))) {
@@ -351,17 +366,6 @@ function checkDoc({ file, text }, failures, collect) {
       checkSpanOrBlock(b.body, where, failures, collect);
     }
   }
-
-  // Links: [text](path#anchor) and [text](#anchor).
-  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
-    const target = m[1];
-    if (/^(https?:|mailto:)/.test(target)) continue;
-    const [p, anchor] = target.split('#');
-    const doc = p ? path.posix.normalize(path.posix.join(path.posix.dirname(file), p)) : file;
-    const where = at(lineAt(text, m.index));
-    if (p && !FILES.has(doc) && !fs.existsSync(path.join(ROOT, doc))) failures.push(`${where}: link to missing ${doc}`);
-    else if (anchor && doc.endsWith('.md') && !anchors(doc).has(anchor)) failures.push(`${where}: link to #${anchor}, which ${doc} has no heading for`);
-  }
 }
 
 // The Sass and token sources of the design systems the themes follow
@@ -400,6 +404,7 @@ function anchors(doc) {
     const set = new Set();
     const seen = new Map();
     const text = read(doc).replace(/^```[\s\S]*?^```/gm, '');
+    for (const m of text.matchAll(/<a (?:id|name)="([^"]+)"/g)) set.add(m[1]);
     for (const m of text.matchAll(/^#{1,6}\s+(.*)$/gm)) {
       let slug = m[1].trim().toLowerCase().replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
       const n = seen.get(slug) || 0;
@@ -412,11 +417,46 @@ function anchors(doc) {
   return anchorCache.get(doc);
 }
 
+// Relative links: [text](target), ![alt](target), [label]: target and an HTML
+// href or src outside code. The target resolves from the linking file to a
+// file or directory of the repository, spelled exactly as it is on disk (a
+// case-insensitive disk would let a wrong case through), and an anchor to a
+// heading or an <a id> of a Markdown file.
+function checkLinks(failures) {
+  const dirs = new Set(['.']);
+  for (const f of FILES) for (let d = path.posix.dirname(f); d !== '.'; d = path.posix.dirname(d)) dirs.add(d);
+  const linked = new Set();
+  for (const file of [...docFiles({ records: true }), 'CHANGELOG.md', 'CLAUDE.md']) {
+    const text = read(file);
+    const { masked } = code(text);
+    const prose = masked.replace(/(`+)[^`][\s\S]*?\1(?!`)/g, (s) => s.replace(/[^\n]/g, ' '));
+    const found = [
+      ...prose.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g),
+      ...prose.matchAll(/^ {0,3}\[[^\]]+\]:\s+<?([^\s>]+)/gm),
+      ...prose.matchAll(/<[a-z][^>]*?\s(?:href|src)="([^"]*)"/g),
+    ];
+    for (const m of found) {
+      if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(m[1])) continue;
+      checked.links++;
+      const where = `${file}:${lineAt(text, m.index)}`;
+      const hash = m[1].indexOf('#');
+      const p = hash < 0 ? m[1] : m[1].slice(0, hash);
+      const anchor = hash < 0 ? '' : m[1].slice(hash + 1);
+      const doc = p ? path.posix.join(path.posix.dirname(file), p).replace(/\/$/, '') : file;
+      if (file === 'docs/README.md') linked.add(doc);
+      if (!FILES.has(doc) && !dirs.has(doc)) failures.push(`${where}: link to missing ${doc}`);
+      else if (hash >= 0 && doc.endsWith('.md') && !anchors(doc).has(anchor)) failures.push(`${where}: link to #${anchor}, which ${doc} has no heading for`);
+    }
+  }
+  for (const d of docFiles()) if (d.startsWith('docs/') && d !== 'docs/README.md' && !linked.has(d)) failures.push(`docs/README.md: does not link to ${d}`);
+}
+
 const PATH = /(?<![\w./-])((?:src|test|docs|demo|scripts|dist|\.github)\/[\w.<>*{},/-]*[\w>*/])/g;
 
 function checkSpanOrBlock(t, where, failures, collect, { classes = true } = {}) {
   // Paths.
   for (const m of t.matchAll(PATH)) {
+    checked.paths++;
     let p = m[1];
     if (ALLOW.paths.has(p) || [...ALLOW.paths].some((a) => p.startsWith(a))) continue;
     if (p.endsWith('/')) {
@@ -480,31 +520,27 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 const number = (n) => (n <= 20 ? WORDS[n] : `${['', '', 'twenty', 'thirty', 'forty'][Math.floor(n / 10)]}${n % 10 ? `-${WORDS[n % 10]}` : ''}`);
 
 function checkSuites(failures) {
-  const readme = read('README.md');
-  const start = readme.indexOf('\n', readme.search(/^### Tests$/m));
-  const end = readme.slice(start).search(/^#{2,3} /m) + start;
-  const section = readme.slice(start, end);
+  const section = read('docs/testing.md');
   const described = [...section.matchAll(/^- \*\*([\w -]+)\*\* \(`test\/([\w-]+)\.js`/gm)];
   const names = described.map((m) => m[2]);
   for (const m of described) {
-    if (m[1].replace(/ /g, '-') !== m[2]) failures.push(`README.md Tests: **${m[1]}** is described as test/${m[2]}.js`);
-    if (!SUITES.includes(m[2])) failures.push(`README.md Tests: ${m[2]} is not a suite in test/run.js`);
+    if (m[1].replace(/ /g, '-') !== m[2]) failures.push(`docs/testing.md: **${m[1]}** is described as test/${m[2]}.js`);
+    if (!SUITES.includes(m[2])) failures.push(`docs/testing.md: ${m[2]} is not a suite in test/run.js`);
   }
-  for (const s of SUITES) if (!names.includes(s)) failures.push(`README.md Tests: suite ${s} (test/run.js) is not described`);
+  for (const s of SUITES) if (!names.includes(s)) failures.push(`docs/testing.md: suite ${s} (test/run.js) is not described`);
   const count = section.match(/runs ([\w-]+) suites/);
-  if (!count || count[1] !== number(SUITES.length)) failures.push(`README.md Tests: says "${count ? count[1] : '?'}" suites; test/run.js has ${number(SUITES.length)}`);
+  if (!count || count[1] !== number(SUITES.length)) failures.push(`docs/testing.md: says "${count ? count[1] : '?'}" suites; test/run.js has ${number(SUITES.length)}`);
 }
 
-// The README's Sass API block lists exactly the configuration src/_config.scss
-// takes.
+// The Sass API block of docs/sass-api.md lists exactly the configuration
+// src/_config.scss takes.
 function checkConfig(failures) {
   const config = new Set([...read('src/_config.scss').matchAll(/^\$([\w-]+):[^;]*?!default/gms)].map((m) => m[1]));
-  const readme = read('README.md');
-  const block = readme.match(/^## Sass API[\s\S]*?```scss\n([\s\S]*?)```/m);
-  if (!block) return failures.push('README.md: no ```scss block under "## Sass API"');
+  const block = read('docs/sass-api.md').match(/^# Sass API[\s\S]*?```scss\n([\s\S]*?)```/m);
+  if (!block) return failures.push('docs/sass-api.md: no ```scss block under "# Sass API"');
   const listed = new Set([...block[1].matchAll(/^\s*\$([\w-]+):/gm)].map((m) => m[1]));
-  for (const v of config) if (!listed.has(v)) failures.push(`README.md Sass API: $${v} (src/_config.scss) is not listed`);
-  for (const v of listed) if (!config.has(v)) failures.push(`README.md Sass API: $${v} is not a !default in src/_config.scss`);
+  for (const v of config) if (!listed.has(v)) failures.push(`docs/sass-api.md: $${v} (src/_config.scss) is not listed`);
+  for (const v of listed) if (!config.has(v)) failures.push(`docs/sass-api.md: $${v} is not a !default in src/_config.scss`);
 }
 
 // Sizes: README tables "| Theme | `.min.css` | gzip | `.core.min.css` | gzip |"
@@ -544,7 +580,6 @@ function sizeTables(rows) {
 // "~28KB minified, about 3% of the bundle" and "$enable-shape-library: false
 // takes its core button build to 161 KB".
 async function checkShapeFigures(compile, failures) {
-  const readme = read('README.md');
   // The default build is dist/m3x.min.css (test/components.js holds that).
   const full = fs.readFileSync(path.join(DIST, 'm3x.min.css'), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
   const [without, coreButton] = await Promise.all([
@@ -554,15 +589,16 @@ async function checkShapeFigures(compile, failures) {
   // The difference between two dist builds: the one without the library
   // through the same optimizer.
   const lib = full.length - optimize({ css: without }, null).min.css.length;
-  const m = readme.match(/largest single block of CSS m3x emits \(~(\d+)KB minified,\s+about (\d+)% of the bundle\)/);
-  if (!m) failures.push('README.md: the shape library\'s size ("~NKB minified, about N% of the bundle") is missing');
-  else {
-    if (Math.abs(+m[1] - KB(lib)) > 1) failures.push(`README.md: the shape library is ${KB(lib)}KB minified, not ~${m[1]}KB`);
-    if (Math.abs(+m[2] - (100 * lib) / full.length) > 1) failures.push(`README.md: the shape library is ${((100 * lib) / full.length).toFixed(1)}% of the bundle, not about ${m[2]}%`);
+  const said = matches(/largest single block of CSS m3x emits \(~(\d+)KB minified,\s+about (\d+)% of the bundle\)/g);
+  if (!said.length) failures.push('docs: the shape library\'s size ("~NKB minified, about N% of the bundle") is missing');
+  for (const { m, file } of said) {
+    if (Math.abs(+m[1] - KB(lib)) > 1) failures.push(`${file}: the shape library is ${KB(lib)}KB minified, not ~${m[1]}KB`);
+    if (Math.abs(+m[2] - (100 * lib) / full.length) > 1) failures.push(`${file}: the shape library is ${((100 * lib) / full.length).toFixed(1)}% of the bundle, not about ${m[2]}%`);
   }
-  for (const c of readme.matchAll(/\(~(\d+)KB\)/g)) if (Math.abs(+c[1] - KB(lib)) > 1) failures.push(`README.md: the shape library is ${KB(lib)}KB minified, not ~${c[1]}KB`);
-  const n = readme.match(/core button build to (\d+) KB/);
-  if (!n || Math.abs(+n[1] - KB(coreButton.length)) > Math.max(1, KB(coreButton.length) * SIZE_SLACK)) failures.push(`README.md: $enable-shape-library: false takes the core button build to ${KB(coreButton.length)} KB, not ${n ? n[1] : '?'} KB`);
+  for (const { m, file } of matches(/\(~(\d+)KB\)/g)) if (Math.abs(+m[1] - KB(lib)) > 1) failures.push(`${file}: the shape library is ${KB(lib)}KB minified, not ~${m[1]}KB`);
+  const builds = matches(/core button build to (\d+) KB/g);
+  if (!builds.length) failures.push(`docs: no page says what $enable-shape-library: false takes the core button build to (${KB(coreButton.length)} KB)`);
+  for (const { m, file } of builds) if (Math.abs(+m[1] - KB(coreButton.length)) > Math.max(1, KB(coreButton.length) * SIZE_SLACK)) failures.push(`${file}: $enable-shape-library: false takes the core button build to ${KB(coreButton.length)} KB, not ${m[1]} KB`);
 }
 
 function checkSizes(rows, failures) {
@@ -670,23 +706,22 @@ async function checkExamples(blocks, compile, failures) {
   await Promise.all(jobs);
 }
 
-// The README's list of forwarded functions and mixins is real public API.
+// docs/sass-api.md's list of forwarded functions and mixins is real public API.
 async function checkPublicApi(compile, failures) {
-  // The custom colour the README configures emits the roles and utilities it
+  // The custom colour docs/color.md configures emits the roles and utilities it
   // names.
   const custom = await compile('@use "src/index" with ($components: ("button",), $custom-colors: ("brand": #ff6f00));', {});
   for (const name of ['--md-extended-color-brand', '--md-extended-color-on-brand', '--md-extended-color-brand-container', '--md-extended-color-on-brand-container', '.m3-bg-brand', '.m3-bg-brand-container', '.m3-text-brand']) {
-    if (!new RegExp(`${name.replace('.', '\\.')}(?![\\w-])`).test(custom)) failures.push(`README.md Custom colors: $custom-colors: ("brand": ...) emits no ${name}`);
+    if (!new RegExp(`${name.replace('.', '\\.')}(?![\\w-])`).test(custom)) failures.push(`docs/color.md: $custom-colors: ("brand": ...) emits no ${name}`);
   }
 
-  const readme = read('README.md');
-  const para = readme.match(/Functions and mixins are forwarded[\s\S]*?\n\n/);
-  if (!para) return failures.push('README.md: the "Functions and mixins are forwarded" paragraph is missing');
+  const para = read('docs/sass-api.md').match(/Functions and mixins are forwarded[\s\S]*?\n\n/);
+  if (!para) return failures.push('docs/sass-api.md: the "Functions and mixins are forwarded" paragraph is missing');
   const named = [...para[0].matchAll(/`([a-z][\w-]*)\(/g)].map((m) => m[1]).concat([...para[0].matchAll(/\(`([a-z][\w-]*)`,/g)].map((m) => m[1]));
   const css = await compile('@use "sass:meta"; @use "sass:map"; @use "sass:string"; @use "src/index" as m3 with ($components: ("button",)); /*! API #{map.keys(meta.module-functions("m3"))}, #{map.keys(meta.module-mixins("m3"))} */', {});
   const api = new Set(css.match(/API ([^*]*)\*\//)[1].split(/,\s*/).map((s) => s.trim()));
-  for (const n of new Set(named)) if (!api.has(n)) failures.push(`README.md Sass API: ${n}() is not a function or mixin of @use "m3x/src" as m3`);
-  for (const m of readme.matchAll(/(?:@include |\b)m3\.([a-z][\w-]*)/g)) if (!api.has(m[1]) && !/^(css|min)$/.test(m[1])) failures.push(`README.md: m3.${m[1]} is not public API of @use "m3x/src" as m3`);
+  for (const n of new Set(named)) if (!api.has(n)) failures.push(`docs/sass-api.md: ${n}() is not a function or mixin of @use "m3x/src" as m3`);
+  for (const { m, file } of matches(/(?:@include |\b)m3\.([a-z][\w-]*)/g)) if (!api.has(m[1]) && !/^(css|min)$/.test(m[1])) failures.push(`${file}: m3.${m[1]} is not public API of @use "m3x/src" as m3`);
 }
 
 // Demo pages: class attributes name built classes or the page's own.
@@ -728,7 +763,8 @@ async function run() {
   const failures = [];
   const collect = { spans: [], blocks: [], specifiers: [] };
   for (const d of DOCS) checkDoc(d, failures, collect);
-  for (const c of undocumented()) failures.push(`.${c} is drawn by a build but named in no document (README.md's component and utility sections list every class)`);
+  for (const c of undocumented()) failures.push(`.${c} is drawn by a build but named in no document (docs/components/ and docs/utilities.md list every class)`);
+  checkLinks(failures);
   checkSuites(failures);
   checkConfig(failures);
   checkDemos(failures);
@@ -747,7 +783,7 @@ async function run() {
   } finally {
     await sass.close();
   }
-  console.log(`docs: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${DOCS.map((d) => d.file).join(', ')}, demo/*.html; ${collect.spans.length} code spans, ${collect.blocks.length} code blocks)`);
+  console.log(`docs: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${DOCS.length} documents and demo/*.html: ${collect.spans.length} code spans, ${collect.blocks.length} code blocks, ${Object.entries(checked).map(([k, n]) => `${n} ${k}`).join(', ')})`);
   return failures;
 }
 
