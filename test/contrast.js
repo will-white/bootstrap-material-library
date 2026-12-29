@@ -1,4 +1,4 @@
-// Contrast, in two passes.
+// Contrast, in three passes (the third is at faintest(), below).
 //
 // 1. The built scheme's role pairs meet M3's minimums in both modes, at the
 //    configured level and at high contrast, read straight from dist/m3x.css
@@ -174,6 +174,55 @@ async function renderedPass() {
   return { failures, checked, done };
 }
 
+// 3. Bootstrap's faintest text, .text-body-tertiary, on the page and in each
+//    token island, in every theme. Stock's is 3.1:1, so 3:1 is the floor, and 4.5:1 at high contrast,
+//    where a theme has one. A theme whose border colour stood in for it had
+//    text at 1.5:1, and no fixture used the class.
+async function faintest() {
+  const failures = [];
+  const built = themes.built();
+  const browser = await launch();
+  let checked = 0;
+  try {
+    for (const t of built) {
+      const page = await browser.newPage();
+      await page.setContent(`<!doctype html><html><head><style>${themes.css(t)}</style></head><body>${['page', 'island--inverse', 'island--primary', 'island--tertiary'].map((i) => `<div class="m3-${i} ui-${i}" data-on="${i}"><p class="text-body-tertiary">Text</p></div>`).join('')}</body></html>`);
+      const got = await page.evaluate(() => {
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const out = [];
+        // 'unset' names no scheme and, at standard contrast, no contrast either:
+        // either attribute declares the --bs-* aliases again, over :root's own.
+        for (const scheme of ['unset', 'light', 'dark']) for (const contrast of ['standard', 'high']) {
+          if (scheme !== 'unset') Object.assign(document.documentElement.dataset, { bsTheme: scheme, theme: scheme });
+          if (scheme !== 'unset' || contrast !== 'standard') document.documentElement.dataset.contrast = contrast;
+          // The text over the page, as painted: it may be translucent.
+          for (const on of document.querySelectorAll('[data-on]')) {
+            const bytes = [document.body, on, on.firstElementChild].map((el, i) => {
+              ctx.fillStyle = getComputedStyle(el)[i < 2 ? 'backgroundColor' : 'color'];
+              ctx.fillRect(0, 0, 1, 1);
+              return [...ctx.getImageData(0, 0, 1, 1).data];
+            }).slice(1);
+            out.push([scheme, contrast, on.dataset.on, ...bytes.map((b) => `#${b.slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('')}`)]);
+          }
+        }
+        return out;
+      });
+      for (const [scheme, contrast, on, page_, text] of got) {
+        checked++;
+        const min = contrast === 'high' ? 4.5 : 3;
+        const r = ratio(page_, text);
+        if (r < min) failures.push(`${t.name} ${scheme}, ${contrast} contrast, ${on}: .text-body-tertiary ${text} on ${page_} = ${r.toFixed(2)} < ${min}`);
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  if (checked < built.length * 24) failures.push(`.text-body-tertiary: only ${checked} checked`);
+  if (!failures.length) console.log(`[contrast] .text-body-tertiary on the page and in islands, ${built.length} themes, no scheme set, light and dark, standard and high contrast: ok`);
+  return failures;
+}
+
 async function run() {
   const css = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
   const { hex, base, high } = parse(css);
@@ -187,7 +236,9 @@ async function run() {
   const r = await renderedPass();
   console.log(`[contrast rendered] ${r.checked} elements in ${r.done.join(', ')}, light and dark, standard and high contrast (islands and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
   for (const f of r.failures) console.log('  ' + f);
-  return failures.concat(r.failures);
+  const faint = await faintest();
+  for (const f of faint) console.log('  ' + f);
+  return failures.concat(r.failures, faint);
 }
 
 module.exports = { run };
