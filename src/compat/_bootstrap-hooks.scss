@@ -234,6 +234,10 @@
     box-shadow: var(--_bs-box-shadow, revert-layer);
   }
 
+  .btn-link:focus-visible {
+    color: #{hook("btn-color")};
+  }
+
   .btn-check:checked + .btn,
   :not(.btn-check) + .btn:active,
   .btn:first-child:active,
@@ -255,6 +259,8 @@
   fieldset:disabled .btn {
     --_container: #{hook("btn-disabled-bg")};
     --_content: #{hook("btn-disabled-color")};
+    color: #{hook("btn-disabled-color")};
+    background-color: #{hook("btn-disabled-bg")};
     border-color: #{hook("btn-disabled-border-color")};
     opacity: #{hook("btn-disabled-opacity")};
   }
@@ -298,17 +304,17 @@
     opacity: #{hook("btn-close-opacity")};
 
     @include m.hover {
-      opacity: var(--bs-btn-close-hover-opacity, #{hook("btn-close-opacity")});
+      opacity: #{hook("btn-close-hover-opacity")};
     }
 
     &:focus {
       box-shadow: #{hook("btn-close-focus-shadow")};
-      opacity: var(--bs-btn-close-focus-opacity, #{hook("btn-close-opacity")});
+      opacity: #{hook("btn-close-focus-opacity")};
     }
 
     &:disabled,
     &.disabled {
-      opacity: var(--bs-btn-close-disabled-opacity, #{hook("btn-close-opacity")});
+      opacity: #{hook("btn-close-disabled-opacity")};
     }
   }
 }
@@ -319,8 +325,12 @@
     @include -padding("badge");
     font-size: #{hook("badge-font-size")};
     font-weight: #{hook("badge-font-weight")};
-    color: #{hook("badge-color")};
     border-radius: #{hook("badge-border-radius")};
+  }
+
+  // .text-bg-* gives it its pair.
+  .badge:not([class*="text-bg-"]) {
+    color: #{hook("badge-color")};
   }
 }
 
@@ -440,7 +450,7 @@
     @include -from("margin-block-end", calc(-1 * var(--bs-card-cap-padding-y)));
 
     .nav-link#{state.$current} {
-      background-color: #{hook("card-bg")};
+      --_container: #{hook("card-bg")};
       border-bottom-color: #{hook("card-bg")};
     }
   }
@@ -565,7 +575,7 @@
       --_bs-box-shadow: inset 0 calc(-1 * var(--bs-accordion-border-width)) 0
         var(--bs-accordion-border-color, #{t.role("color-border-subtle")});
       box-shadow: var(--_bs-box-shadow, var(--_bs-line, revert-layer));
-      --_container: var(--bs-accordion-active-bg, #{hook("accordion-btn-bg")});
+      --_container: #{hook("accordion-active-bg")};
       --_content: #{hook("accordion-active-color")};
 
       &::after {
@@ -585,6 +595,7 @@
   }
 
   .accordion-flush > .accordion-item {
+    @include -no-outer-edge("accordion", revert-layer);
     border-inline-width: revert-layer;
     border-radius: revert-layer;
 
@@ -633,7 +644,7 @@
 
   .list-group-item-action {
     @include -edge("list-group-border-width");
-    --_content: var(--bs-list-group-action-color, #{hook("list-group-color")});
+    --_content: #{hook("list-group-action-color")};
     color: #{hook("list-group-action-color")};
 
     &:not(#{state.$current}) {
@@ -655,8 +666,9 @@
   }
 
   .list-group-item:is(.disabled, :disabled) {
-    --_container: var(--bs-list-group-disabled-bg, #{hook("list-group-bg")});
+    --_container: #{hook("list-group-disabled-bg")};
     --_content: #{hook("list-group-disabled-color")};
+    color: #{hook("list-group-disabled-color")};
   }
 
   .list-group-item#{state.$current} {
@@ -683,21 +695,25 @@
     }
   }
 
+  .list-group-flush {
+    border-radius: revert-layer;
+  }
+
   .list-group-flush > .list-group-item {
     border-inline-width: 0;
-    @include -no-outer-edge(revert-layer);
+    @include -no-outer-edge("list-group", revert-layer);
 
     // An action item has no border of the theme's to fall back to.
     &.list-group-item-action {
-      @include -no-outer-edge(0);
+      @include -no-outer-edge("list-group", 0);
     }
   }
 }
 
 // A flush group's items keep only the lines between them once a page sets the
 // width; until then the theme's outer lines stay.
-@mixin -no-outer-edge($theme) {
-  --_bs-none: calc(0 * var(--bs-list-group-border-width));
+@mixin -no-outer-edge($name, $theme) {
+  --_bs-none: calc(0 * var(--bs-#{$name}-border-width));
 
   &:first-child {
     border-block-start-width: var(--_bs-none, $theme);
@@ -774,6 +790,8 @@
     &.disabled,
     &:disabled {
       --_content: #{hook("dropdown-link-disabled-color")};
+      color: #{hook("dropdown-link-disabled-color")};
+      background-color: revert-layer;
     }
   }
 
@@ -848,6 +866,7 @@
       }
 
       .dropdown-menu {
+        @include -start-corners(revert-layer);
         @include -from("margin-block-start", calc(-1 * var(--bs-nav-tabs-border-width)));
       }
     }
@@ -873,12 +892,14 @@
       gap: #{hook("nav-underline-gap")};
 
       .nav-link {
+        padding-inline: revert-layer;
         border-block-end-width: #{hook("nav-underline-border-width")};
       }
 
       .nav-link#{state.$current},
       .show > .nav-link {
         color: #{hook("nav-underline-link-active-color")};
+        font-weight: revert-layer;
       }
     }
   }
@@ -956,7 +977,7 @@
 
     @include breakpoints.up($width) {
       .navbar-expand#{$infix} .navbar-nav .nav-link {
-        padding-inline: var(--bs-navbar-nav-link-padding-x, #{hook("nav-link-padding-x")});
+        padding-inline: #{hook("navbar-nav-link-padding-x")};
       }
     }
   }
@@ -1071,6 +1092,11 @@
 
   .modal-content {
     border: revert-layer;
+    border-radius: revert-layer;
+  }
+
+  .modal-header,
+  .modal-footer {
     border-radius: revert-layer;
   }
 }
@@ -1212,6 +1238,8 @@
   .page-link.disabled {
     --_container: #{hook("pagination-disabled-bg")};
     --_content: #{hook("pagination-disabled-color")};
+    color: #{hook("pagination-disabled-color")};
+    background-color: #{hook("pagination-disabled-bg")};
     border-color: var(--bs-pagination-disabled-border-color, #{hook("pagination-border-color")});
   }
 }

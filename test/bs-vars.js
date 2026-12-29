@@ -25,7 +25,7 @@ const ledger = require('./lib/ledger');
 const { normal } = require('./contract');
 
 const STOCK = fs.readFileSync(path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist/css/bootstrap.css'), 'utf8');
-const WIDTHS = [1300, 500];
+const WIDTHS = [1500, 500];
 const STATES = ['', 'hover', 'focus', 'active'];
 
 // Stock's markup for every component that has properties: each part, and the
@@ -57,8 +57,9 @@ const FIXTURES = {
   dropdown: ['dropdown', 'dropup', 'dropend', 'dropstart'].map((d) => `<div class="${d}">${menu}</div>`).join(''),
   nav: nav('') + nav('nav-tabs') + nav('nav-pills') + nav('nav-underline'),
   navbar: ['navbar-expand', 'navbar-expand-lg'].map((e) => `<nav class="navbar ${e}"><div class="container-fluid"><a class="navbar-brand" href="#">Brand</a><button class="navbar-toggler" type="button"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse show"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link active" href="#">A</a></li><li class="nav-item"><a class="nav-link" href="#">B</a></li><li class="nav-item"><a class="nav-link disabled">C</a></li></ul><span class="navbar-text">Text <a href="#">link</a></span></div></div></nav>`).join(''),
-  modal: `${['', 'modal-dialog-centered', 'modal-dialog-scrollable', 'modal-fullscreen'].map(dialog).join('')}<div class="modal-backdrop show"></div>`,
-  offcanvas: ['offcanvas', 'offcanvas-lg'].flatMap((c) => ['start', 'end', 'top', 'bottom'].map((s) => `<div class="${c} offcanvas-${s} show"><div class="offcanvas-header"><h5 class="offcanvas-title">Title</h5>${close}</div><div class="offcanvas-body">Body</div></div>`)).join(''),
+  navbarPanel: ['', '-sm', '-md', '-lg', '-xl', '-xxl'].map((b) => `<nav class="navbar navbar-expand${b}"><div class="offcanvas offcanvas-end show"><div class="offcanvas-header"><h5 class="offcanvas-title">Title</h5>${close}</div><div class="offcanvas-body">Body</div></div></nav>`).join(''),
+  modal: `${['', 'modal-dialog-centered', 'modal-dialog-scrollable', 'modal-fullscreen', ...['sm', 'md', 'lg', 'xl', 'xxl'].map((b) => `modal-fullscreen-${b}-down`)].map(dialog).join('')}<div class="modal-backdrop show"></div>`,
+  offcanvas: ['offcanvas', ...['sm', 'md', 'lg', 'xl', 'xxl'].map((b) => `offcanvas-${b}`)].flatMap((c) => ['start', 'end', 'top', 'bottom'].map((s) => `<div class="${c} offcanvas-${s} show"><div class="offcanvas-header"><h5 class="offcanvas-title">Title</h5>${close}</div><div class="offcanvas-body">Body</div></div>`)).join(''),
   pagination: ['', 'pagination-lg', 'pagination-sm'].map((c) => `<ul class="pagination ${c}"><li class="page-item"><a class="page-link" href="#">1</a></li><li class="page-item active"><a class="page-link" href="#">2</a></li><li class="page-item disabled"><a class="page-link">3</a></li><li class="page-item"><a class="page-link" href="#">4</a></li></ul>`).join(''),
   tooltip: '<div class="tooltip bs-tooltip-top show"><div class="tooltip-arrow"></div><div class="tooltip-inner">Tip</div></div><div class="popover bs-popover-bottom show"><div class="popover-arrow"></div><h3 class="popover-header">Title</h3><div class="popover-body">Body</div></div>',
   progress: '<div class="progress"><div class="progress-bar" style="width:50%">50%</div></div><div class="progress-stacked"><div class="progress"><div class="progress-bar">1</div></div></div><div class="spinner-border"></div><div class="spinner-border spinner-border-sm"></div><div class="spinner-grow"></div>',
@@ -298,7 +299,18 @@ async function compare(browser, built, findings, counts) {
             const note = (text) => { const id = `${t.name} ${name}`; if (!bad.has(id)) bad.set(id, new Set()); bad.get(id).add(text); };
             for (const [k, [v, changed]] of Object.entries(w)) {
               const [i, pseudo, prop] = k.split('|');
-              if (!changed) continue;
+              // Stock holds still (a joined corner, a fullscreen modal's
+              // edge, a panel laid out in a navbar): so does the theme.
+              // Not a border's colour: a state the theme gives none keeps the
+              // page's, where stock has one for each state.
+              if (!changed) {
+                // A colour set for every state holds in each of them, where
+                // stock's has its own; a disabled one takes no pointer.
+                if (state && /color$/.test(prop) && rest[k][1] && normal(rest[k][0]) === normal(value)) continue;
+                if (/hover|active/.test(state) && /\.disabled/.test(labels[i])) continue;
+                if (g[k][1] && !/^border-\w+-color$|^background-size$/.test(prop) && normal(g[k][0]) !== normal(v)) note(`${labels[i]}${pseudo}${state && `:${state}`} ${prop} changes to ${normal(g[k][0])}, stock keeps ${normal(v)}`);
+                continue;
+              }
               answered.add(name);
               if (LEFT_OUT.test(labels[i] + pseudo)) continue;
               counts.values++;
