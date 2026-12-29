@@ -345,9 +345,42 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
     outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
     outline-offset: #{t.role("focus-ring-offset")};
   }
+
+  // An outline cannot be moved or blurred: with --bs-focus-ring-x, -y or -blur
+  // set, the ring is Bootstrap's shadow instead (compat/bootstrap-hooks) and
+  // the outline has no width. A registered length tells whether one is set,
+  // a bare 0 included: while it is not, it is $far, and the smallest of them
+  // is the ring's own width. An element with a .shadow keeps the outline, since
+  // the utility keeps its shadow, and so do forced colours, which draw none.
+  $far: 99999px; // static-ok: a sentinel, wider than any ring
+  @each $name in ("x", "y", "blur") {
+    @property --_bs-ring-#{$name} {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: $far;
+    }
+  }
+  @property --_bs-ring-width {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+  @media (forced-colors: none) {
+    .focus-ring:not(.shadow, .shadow-sm, .shadow-lg, .shadow-none):focus-visible {
+      --_bs-ring-width: var(--bs-focus-ring-width);
+      $widths: ();
+      @each $name in ("x", "y", "blur") {
+        --_bs-ring-#{$name}: var(--bs-focus-ring-#{$name});
+        $read: var(--_bs-ring-#{$name}, #{$far});
+        // Either side of nothing: an offset may be negative.
+        $widths: list.append($widths, "max(0px, max(#{$read}, -1 * #{$read}) - #{$far * 0.5})", $separator: comma);
+      }
+      outline-width: min(var(--_bs-ring-width, var(--bs-focus-ring-width)), #{$widths});
+    }
+  }
   @each $name in $-theme-colors {
     .focus-ring-#{$name} {
-      --bs-focus-ring-color: color-mix(in srgb, var(--bs-#{$name}) 25%, transparent);
+      --bs-focus-ring-color: color-mix(in srgb, var(--bs-#{$name}) calc(var(--bs-focus-ring-opacity) * 100%), transparent);
     }
   }
 

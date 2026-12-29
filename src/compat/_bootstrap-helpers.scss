@@ -10,8 +10,10 @@
 
 @use "sass:map";
 @use "../config" as c;
+@use "../functions" as fn;
 @use "../mixins" as m;
 @use "../base/theme" as t;
+@use "bootstrap-vars" as vars;
 
 @mixin -media-up($bp) {
   $w: map.get(c.$grid-breakpoints, $bp);
@@ -121,6 +123,8 @@
     padding: #{t.role("space-none")};
     margin: calc(-1 * #{t.role("stroke-hairline")});
     overflow: hidden;
+    // Stock's own property, and what replaces it.
+    clip: rect(0, 0, 0, 0);
     clip-path: inset(50%);
     white-space: nowrap;
     border: none;
@@ -138,21 +142,23 @@
     display: inline-block;
     align-self: stretch;
     inline-size: #{t.role("stroke-hairline")};
-    min-block-size: #{t.role("type-body-medium-line-height")};
-    background-color: #{t.role("color-border-subtle")};
-    opacity: #{t.role("opacity-full")};
+    min-block-size: 1em; // static-ok: Bootstrap's own, one letter's height
+    // The text's colour, faint, as Bootstrap's <hr> (compat/bootstrap/reboot).
+    background-color: currentColor;
+    opacity: 0.25;
   }
 
   .icon-link {
     display: inline-flex;
-    gap: #{t.role("space-1")};
+    gap: #{fn.rem(map.get(c.$bootstrap-dimensions, "icon-link-gap"))};
     align-items: center;
     text-decoration-color: color-mix(
       in srgb,
-      currentColor 50%,
+      var(--bs-link-color) calc(var(--bs-link-opacity, 0.5) * 100%),
       transparent
     );
-    text-underline-offset: #{t.role("stroke-thick")};
+    text-underline-offset: 0.25em; // static-ok: Bootstrap's own, in proportion to the text
+    backface-visibility: hidden;
 
     > svg,
     > .bi {
@@ -303,7 +309,7 @@
     padding: #{t.role("space-1")};
     background-color: #{t.role("color-surface")};
     border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
-    border-radius: #{t.role("radius-sm")};
+    border-radius: #{t.role(vars.role-for("border-radius", "radius-sm"))};
     max-inline-size: 100%;
     block-size: auto;
   }

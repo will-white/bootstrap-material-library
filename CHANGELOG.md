@@ -15,6 +15,31 @@ All notable changes to m3x. The format follows
   289 of them did nothing before. What a page sets on a component wins, and
   what it does not set stays the theme's: no page that sets none looks any
   different. See [Component variables](docs/bootstrap-interop.md#component-variables).
+- Every custom property of stock Bootstrap's `:root` has a value: its named
+  colours (`--bs-blue` ... `--bs-gray-900`, set with `$bootstrap-colors`),
+  `--bs-link-decoration`, `--bs-border-radius-2xl`,
+  `--bs-focus-ring-opacity` and the four `--bs-form-valid-*` and
+  `--bs-form-invalid-*` colours.
+- `--bs-form-check-bg`, `--bs-form-check-bg-image`, `--bs-form-switch-bg`,
+  `--bs-form-select-bg-img`, `--bs-body-text-align` and
+  `--bs-focus-ring-x`, `-y` and `-blur` do what they do in Bootstrap.
+
+### Changed
+
+- The layers of a page (`--m3-sys-z-sticky`, `-nav`, `-overlay`, `-snackbar`,
+  `-tooltip`) are numbered 1020 to 1080, Bootstrap's range, not 30 to 70. Their
+  order is the same. `.fixed-*` is 1030 and `.sticky-*` 1020, as in Bootstrap.
+  **A page's own layer numbered between 30 and 1080 to sit above a bar, dialog
+  or tooltip needs a higher number now.**
+- `.vr` is one letter tall, in the text's colour at 25%, and `.icon-link` has
+  Bootstrap's gap and underline, as in stock.
+- The Bootstrap theme takes Bootstrap's own values for the `.rounded-*`
+  scale, `.border-*-subtle`, `.bg-light-subtle`, `.bg-dark-subtle`,
+  `.text-light-emphasis`, `.text-dark-emphasis`, `.text-body-emphasis`,
+  `.img-thumbnail`'s corners, `.text-body-tertiary` (it was nearly invisible, 1.3:1 on white; Bootstrap's
+  is 3.1:1) and the text of `.text-bg-light` and `.btn-light`.
+- `--bs-font-monospace` is Bootstrap's list; it no longer starts with
+  `ui-monospace`.
 
 ### Changed
 

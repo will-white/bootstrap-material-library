@@ -38,6 +38,7 @@ no `@import`).
   $bootstrap-small-font-size: 0.875em, // reboot's <small>, <kbd> and <pre> size, when they have a class
   $bootstrap-dimensions: (...),    // --bs-modal-width, -offcanvas-height, -toast-width, ... in px (a partial map keeps the other defaults)
   $bootstrap-font-monospace: (...), // --bs-font-monospace
+  $bootstrap-colors: (...),        // --bs-blue, --bs-gray-100, ... (a partial map keeps the other defaults)
   $toolbar-dense-collapse: ("low": 68rem, "medium": 56rem), // dense toolbar collapse widths
   $color-palette: ("theme": (...), "standard": (...)), // palette swatches by position
   $bootstrap-reskin-scope: null,   // e.g. "[data-m3]" for migration zones

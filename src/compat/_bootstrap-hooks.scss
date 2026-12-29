@@ -25,6 +25,7 @@
 
 @use "sass:map";
 @use "../config" as c;
+@use "../functions" as fn;
 @use "../selection";
 @use "../mixins" as m;
 @use "../base/theme" as t;
@@ -163,9 +164,17 @@
     @include -reset("carousel", "indicator-active-bg", "caption-color", "control-icon-filter");
   }
 
+  // Read by .focus-ring (compat/bootstrap-utilities), from any ancestor.
+  :root {
+    @include -reset("focus-ring", "x", "y", "blur");
+  }
+
   @if selection.on("button") {
     @include -button;
   }
+  @include -body;
+  @include -focus-ring;
+  @include -form;
   @include -close-button;
   @if selection.on("badge") {
     @include -badge;
@@ -1424,5 +1433,113 @@
 
   .carousel-caption {
     color: #{hook("carousel-caption-color")};
+  }
+}
+
+@mixin -body {
+  body {
+    text-align: #{hook("body-text-align")};
+  }
+}
+
+// The ring as a shadow, where a page moves or blurs it: any one of the three
+// is enough, so each is tried in turn. Here, below the utilities, so that it
+// leaves a .shadow alone, as in stock.
+@mixin -focus-ring {
+  .focus-ring:focus-visible {
+    --_bs-ring: var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+    --_bs-shadow-x: var(--bs-focus-ring-x) var(--bs-focus-ring-y, 0) var(--bs-focus-ring-blur, 0) var(--_bs-ring);
+    --_bs-shadow-y: 0 var(--bs-focus-ring-y) var(--bs-focus-ring-blur, 0) var(--_bs-ring);
+    --_bs-shadow-blur: 0 0 var(--bs-focus-ring-blur) var(--_bs-ring);
+    box-shadow: var(--_bs-shadow-x, var(--_bs-shadow-y, var(--_bs-shadow-blur, revert-layer)));
+  }
+}
+
+// An image of the page's in place of what the theme draws on a control:
+// where it goes and how large, as in stock.
+@mixin -image($name, $place) {
+  @include -from("background", var(--bs-#{$name}) #{$place} no-repeat);
+  background-color: revert-layer;
+}
+
+// The theme's own mark or handle, gone when the page brings an image: a mask
+// of no size shows nothing, and is no mask at all while the image is not set.
+@mixin -replaced-by($name) {
+  @include -from("mask", var(--bs-#{$name}) 0 0 / 0 0 no-repeat);
+}
+
+@mixin -form {
+  @if selection.on("select") {
+    .form-select {
+      @include -reset("form", "select-bg-img");
+
+      // A list box has no chevron.
+      &:not([multiple], [size]:not([size="1"])) {
+        $place: #{t.role("space-3")} center;
+        $size: #{fn.rem(map.get(c.$bootstrap-dimensions, "select-icon-width"))} #{fn.rem(map.get(c.$bootstrap-dimensions, "select-icon-height"))};
+        $icon: var(--bs-form-select-bg-icon, none) no-repeat;
+        @include -from("background", (var(--bs-form-select-bg-img) right #{$place} / #{$size} no-repeat, #{$icon} center right #{t.role("space-6")} / #{t.role("icon-size-small")}));
+        background-color: revert-layer;
+
+        &:dir(rtl) {
+          @include -from("background", (var(--bs-form-select-bg-img) left #{$place} / #{$size} no-repeat, #{$icon} center left #{t.role("space-6")} / #{t.role("icon-size-small")}));
+          background-color: revert-layer;
+        }
+      }
+    }
+  }
+
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check-input {
+      @include -reset("form", "check-bg");
+      @include -image("form-check-bg-image", "center / contain");
+      background-color: #{hook("form-check-bg")};
+
+      &::after {
+        @include -replaced-by("form-check-bg-image");
+      }
+
+      // The colour of the empty box alone, as in stock. Checkboxes only: a
+      // radio is :indeterminate while nothing in its group is chosen.
+      &:checked,
+      &[type="checkbox"]:indeterminate {
+        @include -reset("form", "check-bg-image");
+        background-color: revert-layer;
+      }
+    }
+  }
+
+  @if selection.on("switch") {
+    .form-switch .form-check-input {
+      @include -reset("form", "switch-bg");
+      @include -image("form-switch-bg", "left center / contain");
+      background-color: #{hook("form-check-bg")};
+
+      // The image is the handle; ::after is the touch target and stays.
+      &::before {
+        @include -replaced-by("form-switch-bg");
+      }
+
+      &::after {
+        mask: revert-layer;
+      }
+
+      &:dir(rtl) {
+        @include -image("form-switch-bg", "right center / contain");
+        background-color: #{hook("form-check-bg")};
+      }
+
+      &[type="checkbox"]:indeterminate:dir(rtl) {
+        background-color: revert-layer;
+      }
+
+      &:checked {
+        @include -image("form-switch-bg", "right center / contain");
+
+        &:dir(rtl) {
+          @include -image("form-switch-bg", "left center / contain");
+        }
+      }
+    }
   }
 }
