@@ -201,6 +201,58 @@ $-themes: (
   }
 }
 
+// Below a breakpoint (Bootstrap's media-breakpoint-down).
+@mixin -media-down($width) {
+  @media (max-width: #{$width - 0.02px}) { // static-ok: media-range epsilon (Bootstrap's breakpoint-max), not a design value
+    @content;
+  }
+}
+
+@mixin -table-responsive {
+  @include m.own-box;
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Which edge of its wrapper a menu hangs from. Bootstrap's JavaScript reads
+// --bs-position; the insets place a menu opened without Popper.
+@mixin -menu-start {
+  --bs-position: start;
+  inset-inline-start: #{t.role("space-none")};
+  inset-inline-end: auto;
+}
+
+@mixin -menu-end {
+  --bs-position: end;
+  inset-inline-start: auto;
+  inset-inline-end: #{t.role("space-none")};
+}
+
+@mixin -modal-fullscreen {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  margin: #{t.role("space-none")};
+
+  .modal-content {
+    block-size: 100%;
+    border-radius: #{t.role("radius-none")};
+  }
+
+  // The title and actions stay while a long body scrolls (stock).
+  .modal-body {
+    overflow-y: auto;
+  }
+}
+
+// A label beside its field, its first line level with the field's value: the
+// room above and below one line of the label's text in the field's height.
+@mixin -col-form-label($height) {
+  $room: "calc((#{$height} + #{t.role("density")} * #{t.role("density-step")} - #{t.role("type-body-large-line-height")}) / 2)";
+  padding-block: #{$room};
+}
+
 @mixin -navbar-expand {
   flex-wrap: nowrap;
 
@@ -214,6 +266,10 @@ $-themes: (
     @include m.own-box;
     display: flex;
     flex-basis: auto;
+  }
+
+  .navbar-nav-scroll {
+    overflow: visible;
   }
 
   .navbar-toggler {
@@ -699,6 +755,19 @@ $-themes: (
       @include m.typescale("title-medium");
     }
 
+    // Tabs or pills in the header: pulled half its padding toward the edges,
+    // and the tabs down onto its rule, which is then the bar's own.
+    // (.nav: over the margins and the rule .nav and .nav-tabs give them.)
+    .nav.card-header-tabs,
+    .nav.card-header-pills {
+      margin-inline: calc(-0.5 * #{card.v("card-padding")});
+    }
+
+    .nav.card-header-tabs {
+      margin-block-end: calc(-1 * #{t.role("space-3")});
+      border-block-end: none;
+    }
+
     .card-footer {
       @include m.own-box;
       display: block;
@@ -1067,15 +1136,25 @@ $-themes: (
     }
 
     .dropdown-menu-start {
-      --bs-position: start;
-      inset-inline-start: #{t.role("space-none")};
-      inset-inline-end: auto;
+      @include -menu-start;
     }
 
     .dropdown-menu-end {
-      --bs-position: end;
-      inset-inline-start: auto;
-      inset-inline-end: #{t.role("space-none")};
+      @include -menu-end;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include -media-up($width) {
+          .dropdown-menu-#{$bp}-start {
+            @include -menu-start;
+          }
+
+          .dropdown-menu-#{$bp}-end {
+            @include -menu-end;
+          }
+        }
+      }
     }
 
     .dropup .dropdown-menu {
@@ -1313,6 +1392,13 @@ $-themes: (
       }
     }
 
+    // A long collapsed menu scrolls (Bootstrap's --bs-scroll-height caps it);
+    // an expanded bar does not (-navbar-expand).
+    .navbar-nav-scroll {
+      max-block-size: var(--bs-scroll-height, 75vh);
+      overflow-y: auto;
+    }
+
     .navbar-text {
       @include m.own-box;
       display: inline-block;
@@ -1397,12 +1483,24 @@ $-themes: (
     // when .show goes, rises back out on the (faster) exit timing.
     .modal.fade .modal-dialog {
       translate: 0 calc(-1 * #{t.role("space-4")});
-      @include m.motion((translate) "exit" "bs-modal-exit");
+      @include m.motion((translate) "exit" "bs-modal-exit", (scale) "press");
     }
 
     .modal.show .modal-dialog {
       translate: 0 0;
-      @include m.motion((translate) "enter" "bs-modal");
+      @include m.motion((translate) "enter" "bs-modal", (scale) "press");
+    }
+
+    // A modal that will not close answers the click on its backdrop, or
+    // Escape: the dialog swells and settles. Bootstrap's JS drops the class
+    // when the swell ends or its timer runs out; the timer reads the first
+    // duration listed above, so translate stays first.
+    // Movement, so not under reduced motion; and not without .fade, which is
+    // how a page asks for a modal that does not animate.
+    @media (prefers-reduced-motion: no-preference) {
+      .modal.fade.modal-static .modal-dialog {
+        scale: 1.02;
+      }
     }
 
     .modal-dialog-centered {
@@ -1496,14 +1594,16 @@ $-themes: (
     }
 
     .modal-fullscreen {
-      inline-size: 100%;
-      max-inline-size: none;
-      block-size: 100%;
-      margin: #{t.role("space-none")};
+      @include -modal-fullscreen;
+    }
 
-      .modal-content {
-        block-size: 100%;
-        border-radius: #{t.role("radius-none")};
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include -media-down($width) {
+          .modal-fullscreen-#{$bp}-down {
+            @include -modal-fullscreen;
+          }
+        }
       }
     }
   }
@@ -1518,7 +1618,7 @@ $-themes: (
 
     @each $bp, $width in c.$grid-breakpoints {
       @if $width != 0 {
-        @media (max-width: #{$width - 0.02px}) { // static-ok: media-range epsilon (Bootstrap's breakpoint-max), not a design value
+        @include -media-down($width) {
           .offcanvas-#{$bp} {
             @include -offcanvas-panel;
           }
@@ -1671,6 +1771,22 @@ $-themes: (
     @include m.state-layer;
     @include m.focus-ring;
     @include m.motion((background-color, color) "color");
+  }
+
+  .pagination-sm {
+    --bs-pagination-size: var(--bs-pagination-size-sm);
+
+    .page-link {
+      @include m.typescale("label-medium");
+    }
+  }
+
+  .pagination-lg {
+    --bs-pagination-size: var(--bs-pagination-size-lg);
+
+    .page-link {
+      @include m.typescale("title-medium");
+    }
   }
 
   .page-item {
@@ -2161,10 +2277,17 @@ $-themes: (
   }
 
   .table-responsive {
-    @include m.own-box;
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    @include -table-responsive;
+  }
+
+  @each $bp, $width in c.$grid-breakpoints {
+    @if $width != 0 {
+      @include -media-down($width) {
+        .table-responsive-#{$bp} {
+          @include -table-responsive;
+        }
+      }
+    }
   }
 
   // ==========================================================================
@@ -2178,6 +2301,22 @@ $-themes: (
     margin-block-end: #{t.role("space-1")};
     color: #{t.role("color-text-muted")};
     @include m.typescale("label-large");
+  }
+
+  @if selection.on("text-field", "select") {
+    .col-form-label {
+      @include m.typescale("body-large");
+      margin-block-end: #{t.role("space-none")};
+      @include -col-form-label(field.v("field-height"));
+    }
+
+    .col-form-label-sm {
+      @include -col-form-label("(#{field.v("field-height")} - #{t.role("space-2")})");
+    }
+
+    .col-form-label-lg {
+      @include -col-form-label("(#{field.v("field-height")} + #{t.role("space-2")})");
+    }
   }
 
   .form-text {
@@ -2359,6 +2498,12 @@ $-themes: (
         min-inline-size: #{t.role("space-none")};
       }
 
+      // The field sets the row's height and a button stretches to it, also
+      // where the theme's buttons are the taller.
+      > .btn {
+        min-block-size: #{t.role("space-none")};
+      }
+
       > :not(:first-child):not(.valid-feedback):not(.invalid-feedback):not(.valid-tooltip):not(.invalid-tooltip),
       > .form-floating:not(:first-child) > .form-control,
       > .form-floating:not(:first-child) > .form-select {
@@ -2388,6 +2533,44 @@ $-themes: (
       color: #{t.role("color-text-muted")};
       @include m.typescale("body-large");
       white-space: nowrap;
+    }
+
+    // The group's size is its members': the fields' height, as
+    // .form-control-sm and -lg set it, and the button sizes'.
+    .input-group-sm {
+      > .form-control,
+      > .form-select {
+        --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+      }
+
+      > .input-group-text {
+        padding-inline: #{t.role("space-3")};
+      }
+
+      @if selection.on("button") {
+        > .btn {
+          @include button.bootstrap-small;
+          min-block-size: #{t.role("space-none")};
+        }
+      }
+    }
+
+    .input-group-lg {
+      > .form-control,
+      > .form-select {
+        --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+      }
+
+      > .input-group-text {
+        padding-inline: #{t.role("space-5")};
+      }
+
+      @if selection.on("button") {
+        > .btn {
+          @include button.bootstrap-large;
+          min-block-size: #{t.role("space-none")};
+        }
+      }
     }
   }
 
@@ -2711,6 +2894,23 @@ $-themes: (
       #{t.prop("color-text-muted")}: #{t.role("color-on-inverse-surface")};
       border-radius: #{t.role("radius-md")};
       text-align: center;
+    }
+
+    // On light slides: the carousel is in the light scheme (fn.scheme-scopes)
+    // its controls take that scheme's text, and its caption the inverse pair
+    // the other way round.
+    .carousel-dark {
+      .carousel-control-prev,
+      .carousel-control-next {
+        color: #{t.role("color-text")};
+      }
+
+      .carousel-caption {
+        background-color: #{t.role("color-on-inverse-surface")};
+        color: #{t.role("color-inverse-surface")};
+        #{t.prop("color-text")}: #{t.role("color-inverse-surface")};
+        #{t.prop("color-text-muted")}: #{t.role("color-inverse-surface")};
+      }
     }
   }
 }

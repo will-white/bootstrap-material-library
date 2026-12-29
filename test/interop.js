@@ -21,25 +21,13 @@ const themes = require('./lib/themes');
 const LEFT_OUT = [
   { why: 'Bootstrap\'s arrow placement; tooltips and popovers have no arrow (README, Interop table)', classes: ['auto', 'top', 'end', 'bottom', 'start'].flatMap((d) => [`bs-tooltip-${d}`, `bs-popover-${d}`]) },
   { why: 'placeholder sizes are not shipped (README, Interop table)', classes: ['placeholder-xs', 'placeholder-sm', 'placeholder-lg'] },
+  { why: 'fixed black and white text, which no theme or scheme can re-point (README, Interop table)', classes: ['text-black-50', 'text-white-50'] },
 ];
 
-// Gaps: Bootstrap's classes that do nothing here yet. Style one and the
-// suite asks for its line to go. Do not add to this list to pass.
-const UP = ['sm', 'md', 'lg', 'xl', 'xxl'];
-const GAPS = [
-  { what: 'heading sizes on other elements', classes: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] },
-  { what: 'tables that scroll below a breakpoint', classes: UP.map((b) => `table-responsive-${b}`) },
-  { what: 'dialogs that fill the screen below a breakpoint', classes: UP.map((b) => `modal-fullscreen-${b}-down`) },
-  { what: 'menu alignment from a breakpoint up', classes: UP.flatMap((b) => [`dropdown-menu-${b}-start`, `dropdown-menu-${b}-end`]) },
-  { what: 'label alignment in horizontal forms', classes: ['col-form-label', 'col-form-label-sm', 'col-form-label-lg'] },
-  { what: 'component sizes', classes: ['input-group-sm', 'input-group-lg', 'pagination-sm', 'pagination-lg'] },
-  { what: 'tabs and pills in a card header', classes: ['card-header-tabs', 'card-header-pills'] },
-  { what: 'the scrolling navbar', classes: ['navbar-nav-scroll'] },
-  { what: 'dark variants', classes: ['dropdown-menu-dark', 'carousel-dark'] },
-  { what: 'the nudge of a static backdrop', classes: ['modal-static'] },
-  { what: 'half-opaque text', classes: ['text-black-50', 'text-white-50'] },
-  { what: 'link offset on hover, and an underline at 0', classes: ['link-offset-1-hover', 'link-offset-2-hover', 'link-offset-3-hover', 'link-underline-opacity-0', 'link-underline-opacity-0-hover'] },
-];
+// Gaps: Bootstrap's classes that do nothing here yet, as { what, classes }.
+// Style one and the suite asks for its line to go. Do not add to this list to
+// pass.
+const GAPS = [];
 
 function classNames(css) {
   return new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.(-?[a-z_][\w-]*)/gi)].map((m) => m[1]));
@@ -63,7 +51,7 @@ async function run() {
   }
   if (!failures.length) {
     const gaps = GAPS.reduce((n, g) => n + g.classes.length, 0);
-    console.log(`[interop] ${stock.size} Bootstrap classes in ${list.length} themes: ${stock.size - listed.size} styled, ${listed.size - gaps} left out on purpose, ${gaps} known gaps (${GAPS.map((g) => g.what).join('; ')})`);
+    console.log(`[interop] ${stock.size} Bootstrap classes in ${list.length} themes: ${stock.size - listed.size} styled, ${listed.size - gaps} left out on purpose${gaps ? `, ${gaps} known gaps (${GAPS.map((g) => g.what).join('; ')})` : ''}`);
   }
   return failures;
 }

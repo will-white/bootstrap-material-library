@@ -17,6 +17,11 @@
 //             keeps its shape and stays with the first line;
 //   long      a dialog, menu, sheet or drawer with more than fits stays on a
 //             short screen, scrolls, and keeps its title and actions in view;
+//   from      a class with a breakpoint in its name does what the plain one
+//             does on its side of the breakpoint and nothing on the other;
+//   paired    a label beside a field is level with its value, tabs meet the
+//             edge of a card header, a heading class looks like the heading,
+//             a dark menu is the theme's own dark menu;
 //   optional  a dialog without a title or actions still pads its text; a
 //             dialog over a dialog is on top.
 //
@@ -99,6 +104,9 @@ const SIZES = [
   ['top app bar', '<', ['', 'medium', 'large'].map((s) => `<header class="m3-top-app-bar ${s && `m3-top-app-bar--${s}`}"><h2 class="m3-top-app-bar__title">Title</h2></header>`)],
   ['.btn', '<', ['btn-sm', '', 'btn-lg'].map((s) => `<button class="btn btn-primary ${s}" type="button">Label</button>`)],
   ['.form-control', '<', ['form-control-sm', '', 'form-control-lg'].map((s) => `<input class="form-control ${s}" aria-label="x">`)],
+  ['.input-group', '<', ['input-group-sm', '', 'input-group-lg'].map((s) => `<div class="input-group ${s}"><span class="input-group-text">@</span><input class="form-control" aria-label="x"><button class="btn btn-primary" type="button">Go</button></div>`)],
+  ['.pagination', '<', ['pagination-sm', '', 'pagination-lg'].map((s) => `<ul class="pagination ${s}"><li class="page-item"><a class="page-link" href="#">1</a></li></ul>`)],
+  ['heading classes', '<=', ['h6', 'h5', 'h4', 'h3', 'h2', 'h1'].map((s) => `<p class="${s}">Text</p>`)],
   ['.form-select', '<', ['form-select-sm', '', 'form-select-lg'].map((s) => `<select class="form-select ${s}" aria-label="x"><option>One</option></select>`)],
   ['.table', '<', ['table-sm', ''].map((s) => `<table class="table ${s}"><tbody><tr><td>Cell</td></tr></tbody></table>`)],
   ['.spinner-border', '<', ['spinner-border-sm', ''].map((s) => `<div class="spinner-border ${s}"></div>`)],
@@ -209,6 +217,10 @@ async function geometry(browser, port, prefix, add) {
         const h = Array.from({ length: n }, (_, k) => box(document.querySelector(`[data-size="${i}-${k}"]`).firstElementChild).height);
         if (h.some((x, k) => k && (op === '<' ? x <= h[k - 1] + 0.5 : x < h[k - 1] - 0.5))) out.push(`${name}: its sizes do not rise (${h.map((x) => Math.round(x)).join(', ')}px)`);
       });
+      for (const group of document.querySelectorAll('[data-size] > .input-group')) {
+        const h = [...group.children].map((el) => Math.round(box(el).height));
+        if (new Set(h).size > 1) out.push(`.${group.className.trim().replace(/ +/g, '.')}: its members differ in height (${h.join(', ')}px)`);
+      }
       inputs.forEach((where, i) => {
         const r = types.map((t) => box(document.querySelector(`[data-input="${i}-${t}"]`)));
         types.forEach((t, k) => {
@@ -301,6 +313,110 @@ async function surfaces(browser, port, prefix, add) {
   }
 }
 
+// [name, html of a class list, the class that always applies, the class with a
+// breakpoint, which side of the breakpoint it applies on].
+const BREAKPOINTS = { sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 };
+const RESPONSIVE = [
+  ['.table-responsive-*', (c) => `<div class="${c}"><table class="table"><tbody><tr><td>Cell</td></tr></tbody></table></div>`, 'table-responsive', (b) => `table-responsive-${b}`, 'below'],
+  ['.modal-fullscreen-*-down', (c) => `<div class="modal-dialog ${c}"><div class="modal-content"><div class="modal-body">Body</div></div></div>`, 'modal-fullscreen', (b) => `modal-fullscreen-${b}-down`, 'below'],
+  ['.dropdown-menu-*-end', (c) => `<div class="dropdown"><ul class="dropdown-menu show ${c}"><li>Item</li></ul></div>`, 'dropdown-menu-end', (b) => `dropdown-menu-${b}-end`, 'above'],
+  ['.dropdown-menu-end.dropdown-menu-*-start', (c) => `<div class="dropdown"><ul class="dropdown-menu show dropdown-menu-end ${c}"><li>Item</li></ul></div>`, 'dropdown-menu-start force-start', (b) => `dropdown-menu-${b}-start`, 'above'],
+];
+
+async function responsive(browser, port, add) {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(`http://127.0.0.1:${port}/responsive.html`);
+    await settle(page);
+    for (const width of Object.values(BREAKPOINTS).flatMap((w) => [w - 1, w])) {
+      await page.setViewportSize({ width, height: 800 });
+      const found = await page.evaluate(({ list, bps, width }) => {
+        const look = (key) => [...document.querySelector(`[data-resp="${key}"]`).querySelectorAll('*')].map((el) => { const c = getComputedStyle(el); return ['display', 'width', 'height', 'maxWidth', 'marginTop', 'overflowX', 'overflowY', 'left', 'right', 'borderTopLeftRadius'].map((p) => c[p]).concat(c.getPropertyValue('--bs-position')).join(); }).join('|');
+        const out = [];
+        list.forEach(([name, side], i) => {
+          const [off, on] = [look(`${i}-off`), look(`${i}-on`)];
+          if (off === on) out.push(`${name}: the plain class changes nothing at ${width}px`);
+          for (const [b, w] of Object.entries(bps)) {
+            const applies = side === 'below' ? width < w : width >= w;
+            if (look(`${i}-${b}`) !== (applies ? on : off)) out.push(`${name.replace('*', b)} ${applies ? 'does not apply' : 'applies'} at ${width}px`);
+          }
+        });
+        return out;
+      }, { list: RESPONSIVE.map(([n, , , , side]) => [n, side]), bps: BREAKPOINTS, width });
+      found.forEach(add);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
+const LABELS = ['-sm', '', '-lg'];
+const PAIRED = [
+  ...LABELS.map((s) => `<div class="row" data-label="${s}"><label class="col-3 col-form-label ${s && `col-form-label${s}`}" for="cl${s}">Label</label><div class="col-9"><input class="form-control ${s && `form-control${s}`}" id="cl${s}"></div></div>`),
+  ...[1, 2, 3, 4, 5, 6].map((n) => `<h${n} data-real="${n}">Text</h${n}><p class="h${n}" data-like="${n}">Text</p>`),
+  '<div class="card" style="inline-size:400px"><div class="card-header" id="ch"><ul class="nav nav-tabs card-header-tabs"><li class="nav-item"><a class="nav-link active" id="ct" href="#">Tab</a></li></ul></div></div>',
+  '<div class="card" style="inline-size:400px"><div class="card-header"><ul class="nav nav-pills card-header-pills" id="cp"><li class="nav-item"><a class="nav-link active" href="#">Pill</a></li></ul></div></div>',
+  ...['', 'dropdown-menu-dark'].map((c) => `<div ${c ? '' : 'data-bs-theme="dark"'} style="position:relative;block-size:80px"><ul class="dropdown-menu show ${c}" data-dark="${c ? 'class' : 'scope'}"><li><a class="dropdown-item active" href="#">One</a></li><li><a class="dropdown-item" href="#">Two</a></li></ul></div>`),
+  ...['navbar', 'navbar navbar-expand'].map((c, i) => `<nav class="${c}"><div class="navbar-collapse"><ul class="navbar-nav navbar-nav-scroll" id="ns${i}" style="--bs-scroll-height:60px">${'<li class="nav-item"><a class="nav-link" href="#">Link</a></li>'.repeat(5)}</ul></div></nav>`),
+  '<a class="link-primary link-underline link-underline-opacity-0" id="u0" href="#">Link</a> <a class="link-primary link-underline" id="u1" href="#">Link</a> <a class="link-offset-1 link-offset-3-hover link-primary link-underline-opacity-0-hover" id="uh" href="#">Link</a>',
+  ...['', 'carousel-dark'].map((c) => `<div class="carousel ${c}" id="${c || 'carousel-light'}" style="block-size:120px"><button class="carousel-control-next" type="button"><span class="carousel-control-next-icon"></span></button><div class="carousel-caption"><h5>Title</h5><p>Text</p></div></div>`),
+];
+
+async function paired(browser, port, add) {
+  for (const scheme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, colorScheme: scheme, reducedMotion: 'reduce' });
+    try {
+      await page.goto(`http://127.0.0.1:${port}/paired-${scheme}.html`);
+      await settle(page);
+      const found = await page.evaluate(({ labels, scheme }) => {
+        const out = [];
+        const $ = (s) => document.querySelector(s);
+        const css = (el) => getComputedStyle(el);
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const light = (color) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data; return (r * 3 + g * 6 + b) / 10; };
+        for (const s of labels) {
+          const row = $(`[data-label="${s}"]`);
+          const range = document.createRange();
+          range.selectNodeContents(row.querySelector('label'));
+          const [a, b] = [range.getBoundingClientRect(), row.querySelector('input').getBoundingClientRect()];
+          const off = a.top + a.height / 2 - (b.top + b.height / 2);
+          if (Math.abs(off) > 1.5) out.push(`.col-form-label${s} is ${off.toFixed(1)}px off its field's middle`);
+        }
+        for (let n = 1; n <= 6; n++) for (const p of ['fontSize', 'lineHeight', 'fontWeight', 'fontFamily', 'letterSpacing', 'color']) {
+          const [a, b] = [css($(`[data-like="${n}"]`))[p], css($(`[data-real="${n}"]`))[p]];
+          if (a !== b) out.push(`.h${n} has ${p} ${a}, and <h${n}> ${b}`);
+        }
+        const [head, tab] = [$('#ch').getBoundingClientRect(), $('#ct').getBoundingClientRect()];
+        if (Math.abs(head.bottom - tab.bottom) > 2) out.push(`.card-header-tabs ends ${(head.bottom - tab.bottom).toFixed(1)}px above its header's edge`);
+        if (parseFloat(css($('#cp')).marginLeft) >= 0) out.push('.card-header-pills is not pulled toward the edge');
+        const [cls, scope] = ['class', 'scope'].map((k) => $(`[data-dark="${k}"]`));
+        const looks = (menu) => [menu, ...menu.querySelectorAll('a')].map((el) => `${css(el).backgroundColor} ${css(el).color}`).join('; ');
+        if (looks(cls) !== looks(scope)) out.push(`.dropdown-menu-dark is not the theme's dark menu (${looks(cls)}, not ${looks(scope)})`);
+        if (light(css(cls).backgroundColor) > light(css(cls).color)) out.push('.dropdown-menu-dark is not dark');
+        const [phone, bar] = [$('#ns0'), $('#ns1')];
+        if (phone.clientHeight > 61 || phone.scrollHeight <= phone.clientHeight || css(phone).overflowY !== 'auto') out.push('.navbar-nav-scroll does not scroll when collapsed');
+        if (css(bar).overflowY !== 'visible') out.push('.navbar-nav-scroll scrolls in an expanded bar');
+        if (!/(, 0\)|\/ 0\))$/.test(css($('#u0')).textDecorationColor)) out.push(`.link-underline-opacity-0 leaves an underline (${css($('#u0')).textDecorationColor})`);
+        if (/(, 0\)|\/ 0\))$/.test(css($('#u1')).textDecorationColor)) out.push('.link-underline has no underline');
+        const dark = $('#carousel-dark');
+        const caption = dark.querySelector('.carousel-caption');
+        if (light(css(dark.querySelector('.carousel-control-next')).color) > 110) out.push('.carousel-dark controls are not dark');
+        if (light(css(caption).backgroundColor) < light(css(caption.querySelector('p')).color) + 100) out.push('.carousel-dark caption is not dark on light');
+        return out;
+      }, { labels: LABELS, scheme });
+      found.forEach((f) => add(`${f} (${scheme})`));
+      const offset = () => page.evaluate(() => { const c = getComputedStyle(document.querySelector('#uh')); return `${c.textUnderlineOffset} ${c.textDecorationColor}`; });
+      const before = await offset();
+      await page.hover('#uh');
+      const [after, was] = [(await offset()).split(' '), before.split(' ')];
+      if (!(parseFloat(after[0]) > parseFloat(was[0]))) add(`.link-offset-3-hover does not move the underline (${scheme})`);
+      if (!/(, 0\)|\/ 0\))$/.test(after.join(' '))) add(`.link-underline-opacity-0-hover leaves an underline (${scheme})`);
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 function pages(theme) {
   const m = { '/theme.css': themes.css(theme) };
   const put = (name, html) => { m[`/${name}.html`] = themes.adapt(html, theme); };
@@ -310,6 +426,8 @@ function pages(theme) {
     ...Object.values(INPUTS).map((wrap, i) => TYPES.map((t) => `<div class="wide">${wrap(`<input class="form-control" type="${t}" data-input="${i}-${t}" aria-label="x">`)}</div>`).join('')),
     ...WRAPPED.map(([, html], i) => ['Word', LONG].map((t, k) => `<div class="narrow" data-wrap="${i}-${k}">${html(t).replace(/(id|for)="(\w+)"/g, `$1="$2${k}"`)}</div>`).join('')),
   ].join('')));
+  put('responsive', shell(RESPONSIVE.map(([, html, always, at], i) => [['off', ''], ['on', always], ...Object.keys(BREAKPOINTS).map((b) => [b, at(b)])].map(([k, c]) => `<div data-resp="${i}-${k}" style="position:relative;block-size:120px">${html(c)}</div>`).join('')).join('').replace(/dropdown-menu-end dropdown-menu-start force-start/g, 'dropdown-menu-start')));
+  for (const scheme of ['light', 'dark']) put(`paired-${scheme}`, shell(PAIRED.join(''), scheme));
   LONGS.forEach(([, html], i) => put(`long-${i}`, shell(html)));
   put('optional', shell(dialog('', 'Body', true, 'no-title') + dialog('Title', 'Body', false, 'no-actions') + dialog('', 'Body', false, 'bare') + dialog('Under', paragraphs(5), true, 'under') + dialog('Over', 'Body', true, 'over')));
   return m;
@@ -329,7 +447,7 @@ async function run(names = []) {
         else failures.push(`${theme.name}: ${f}`);
       };
       try {
-        await Promise.all([distinct(browser, server.port, add), geometry(browser, server.port, theme.prefix, add), surfaces(browser, server.port, theme.prefix, add)]);
+        await Promise.all([distinct(browser, server.port, add), geometry(browser, server.port, theme.prefix, add), surfaces(browser, server.port, theme.prefix, add), responsive(browser, server.port, add), paired(browser, server.port, add)]);
       } finally {
         server.close();
       }

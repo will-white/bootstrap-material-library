@@ -14,6 +14,16 @@ All notable changes to m3x. The format follows
   the control) and `test/variants.js` (states told apart, size scales that rise,
   wrapped labels, surfaces longer than the screen). What they found and does
   not work yet is listed in each suite.
+- The Bootstrap 5.3 classes that did nothing: `.h1` to `.h6`,
+  `.table-responsive-*`, `.modal-fullscreen-*-down`, `.dropdown-menu-*-start`
+  and `-end` from a breakpoint up, `.col-form-label` and its sizes,
+  `.input-group-sm` / `-lg`, `.pagination-sm` / `-lg`, `.card-header-tabs`,
+  `.card-header-pills`, `.navbar-nav-scroll`, `.dropdown-menu-dark`,
+  `.carousel-dark`, `.modal-static` (a static backdrop's dialog answers a
+  click), `.link-offset-*-hover` and `.link-underline-opacity-0`. All are drawn
+  from the theme's own roles; the dark ones switch the theme's scheme rather
+  than set colours. `.text-black-50` and `.text-white-50` are left out on
+  purpose (README, Interop table).
 - Themes can name the colours a selected button takes,
   `btn-selected-container-color` and `btn-selected-label-color`
   (`docs/theming.md`).
@@ -36,6 +46,12 @@ All notable changes to m3x. The format follows
   reachable with Tab, for one more exit duration after `hidden.bs.offcanvas`.
   A page that removes `.show` itself, without Bootstrap's JavaScript, now hides
   the panel at once, as stock Bootstrap does.
+- A button in an `.input-group` is as tall as the field it joins. In Carbon it
+  stood 8px taller.
+- `.link-underline-opacity-*` works beside `.link-underline` and
+  `.link-underline-<colour>`, which reset it.
+- `.modal-fullscreen` scrolls its body and keeps its title and actions in
+  view, as stock Bootstrap does.
 - A standard icon button toggled by a checked `.m3-btn-check` takes the
   selected icon colour, as `aria-pressed="true"` already gave it.
 

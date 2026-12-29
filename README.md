@@ -2438,7 +2438,8 @@ Three pieces:
   `<nav class="navbar bg-dark" data-bs-theme="dark">` is a dark bar on a
   light page and on a dark one, and `data-bs-theme` picks the text on it.
   The deprecated `.navbar-dark` is the same switch as
-  `.navbar[data-bs-theme="dark"]` (and `.navbar-light` the light one). An
+  `.navbar[data-bs-theme="dark"]` (and `.navbar-light` the light one), and
+  `.dropdown-menu-dark` as `data-bs-theme="dark"` on the menu. An
   accent `.bg-*` is a coloured surface: muted text and the focus ring on it
   take its text colour. Text and border utilities (`.text-primary`) follow
   the scheme, so they stay readable on its surface.
@@ -2579,15 +2580,15 @@ have an M3 counterpart that needs no JS at all.
 | `.btn-group`, `.btn-check` | `.m3-button-group--connected`, `.m3-btn-check` | No | horizontal groups render as connected button groups (checked member = primary); `.btn-group-vertical` stacks |
 | `.btn-close` | `.m3-icon-btn` (CSS-drawn cross) | No | |
 | `.card` + parts | `.m3-card--outlined` + parts | No | `.card-body` acts as the donut slot |
-| `.carousel` | `.m3-carousel` (scroll-snap) | Yes (autoplay/controls) | M3 counterpart needs no JS at all |
-| `.dropdown-menu`/`.dropdown-item` | `.m3-menu`/`.m3-menu__item` | Yes (open/position) | M3 menu uses the Popover API, no JS |
+| `.carousel` | `.m3-carousel` (scroll-snap) | Yes (autoplay/controls) | M3 counterpart needs no JS at all. `.carousel-dark` (dark controls, for light slides) puts the carousel in the light scheme |
+| `.dropdown-menu`/`.dropdown-item` | `.m3-menu`/`.m3-menu__item` | Yes (open/position) | M3 menu uses the Popover API, no JS. `.dropdown-menu-dark` is the theme's own menu in its dark scheme, as `data-bs-theme="dark"` on it is |
 | `.btn-group` > `.btn` + `.dropdown-toggle-split` | `.m3-split-button` | Yes (dropdown) | the pair renders as the M3 split button; Bootstrap's `aria-expanded` on the toggle drives the open morph |
 | `.list-group` | `.m3-list`/`.m3-list-item` | No | `.active` maps to the selected state |
 | `.modal` + parts | `.m3-dialog` on `<dialog>` | Yes (open/close) | native `<dialog>.showModal()` replaces it in one line |
 | `.navbar` + `.navbar-toggler` | `.m3-top-app-bar` | Yes (collapse toggling) | toggler icon is CSS-drawn |
 | `.nav-tabs` / `.nav-pills` | `.m3-tabs` / pills | Yes (pane switching) | M3 tabs also work on real radio inputs, no JS |
 | `.offcanvas` | `.m3-sheet--bottom/--side` on `<dialog>` | Yes | native dialog variant needs no JS |
-| `.pagination` | -- (state-layered page links) | No | |
+| `.pagination` (+ `-sm` / `-lg`) | -- (state-layered page links) | No | sizes in `--bs-pagination-size`, `-size-sm` and `-size-lg` |
 | `.placeholder` (+ glow/wave) | -- (styled natively) | No | sizes (`.placeholder-lg` etc.) intentionally not shipped |
 | `.popover` | `.m3-tooltip--rich` | Yes (trigger/position) | arrows are dropped (M3 has none) |
 | `.tooltip` | `.m3-tooltip` | Yes (trigger/position) | CSS-only anchor pattern available |
@@ -2599,14 +2600,15 @@ have an M3 counterpart that needs no JS at all.
 | `.form-select` | `.m3-select` | No | |
 | `.form-check` / `.form-switch` | `.m3-checkbox`/`.m3-radio`/`.m3-switch` | No | |
 | `.form-range` | `.m3-slider` | No | |
-| `.input-group` | -- (field-aware joining) | No | |
+| `.input-group` (+ `-sm` / `-lg`) | -- (field-aware joining) | No | the field sets the height; a button stretches to it |
 | `.form-floating` | `.m3-field` floating label | No | identical markup shape (input then label); the anatomy slots are m3x-only |
 | validation (`.is-invalid`/`.was-validated`) | `:user-invalid` | No | **pixel-identical error treatment by construction** |
 
 | grid (`.container`, `.row`, `.col-*`, `.g-*`, `.grid`) | -- (token-driven, same contract) | No | responsive across `$grid-breakpoints` |
 | utilities (`.d-*`, `.m-*`, `.text-*`, `.bg-*`, `.rounded-*`, ...) | -- (generated from tokens) | No | no `!important`; opacity contracts via `color-mix()` |
 | helpers (`.visually-hidden`, `.stretched-link`, `.ratio`, `.sticky-top`, ...) | -- | No | in the `utilities` layer |
-| content (`.lead`, `.display-*`, `.blockquote`, `.img-fluid`, ...) | typescale utilities | No | |
+| `.text-black-50`, `.text-white-50` | -- | No | not shipped: a fixed colour that no theme or scheme can re-point. Use `.text-body-secondary`, or `.text-body` with `.text-opacity-50` |
+| content (`.lead`, `.display-*`, `.h1`-`.h6`, `.blockquote`, `.img-fluid`, ...) | typescale utilities | No | |
 | `.btn-toolbar` | `.m3-toolbar` / `.m3-toolbar--dense` | No | `.btn-toolbar` stays a wrapping flex row; drop Bootstrap groups, selects, and buttons into a dense m3x bar and they compact through its tokens |
 
 **Additive M3 components with no Bootstrap ancestor:** icon buttons, FABs,
@@ -3217,10 +3219,9 @@ Across the themes:
 - **interop** (`test/interop.js`, no browser): every class Bootstrap 5.3's
   own stylesheet defines is styled in every theme, apart from two lists in
   the suite: what is left out on purpose (arrow placement, placeholder
-  sizes) and the known gaps, such as heading classes on other elements,
-  small and large pagination, and the per-breakpoint forms of full-screen
-  modals and scrolling tables. A listed class that is now styled fails until
-  its line goes.
+  sizes, half-opaque black and white text) and the known gaps, of which
+  there are none. A listed class that is now styled fails until its line
+  goes.
 - **bootstrap-js** (`test/bootstrap-js.js`): Bootstrap's own
   `bootstrap.bundle.js` on every theme, used with the mouse and keyboard:
   alerts, toggles, collapse and accordion, menus in each direction, a navbar
@@ -3236,7 +3237,10 @@ Across the themes:
   change a control's size; size scales rise; every input type is one height
   and fills its column; an icon or control keeps its shape beside a label
   that wraps; a dialog, menu, sheet or drawer with more than fits stays on a
-  short screen, scrolls, and keeps its title and actions in view. A theme's
+  short screen, scrolls, and keeps its title and actions in view; a class
+  with a breakpoint in its name does what the plain one does, on its side of
+  the breakpoint only; labels, heading classes, card header tabs and the
+  dark menu match what they stand beside or in for. A theme's
   intended exceptions are listed in the suite with their reasons.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites

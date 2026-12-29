@@ -93,6 +93,7 @@ const SCENARIOS = [
   ...[
     ['down', 'dropdown', '', '', 'bottom'], ['up', 'dropup', '', '', 'top'], ['end', 'dropend', '', '', 'right'], ['start', 'dropstart', '', '', 'left'],
     ['down, aligned to the end', 'dropdown', '', 'dropdown-menu-end', 'bottom'],
+    ['down, aligned to the end from a breakpoint up', 'dropdown', '', 'dropdown-menu-md-end', 'bottom'],
   ].map(([label, wrap, attrs, cls, side]) => ({ name: `dropdown: opens ${label}, and closes on Escape, on a click outside and on a choice`, html: dropdown(wrap, attrs, cls), async go(u) {
     for (const close of [() => u.key('Escape'), () => u.page.mouse.click(20, 680), () => u.click('.dropdown-menu a[href="#one"]')]) {
       await u.gone('.dropdown-menu');
@@ -148,7 +149,17 @@ const SCENARIOS = [
   } },
   { name: 'modal: a static backdrop keeps it open', html: opener('m') + modal('m', 'Body', '', 'data-bs-backdrop="static" data-bs-keyboard="false"'), async go(u) {
     await u.during('#m', 'shown.bs.modal', () => u.click('#t'));
-    await u.page.mouse.click(10, 690);
+    const widths = await u.page.evaluate(() => {
+      const dialog = document.querySelector('#m .modal-dialog');
+      const seen = [dialog.getBoundingClientRect().width];
+      window.__nudge = new Promise((done) => {
+        const t0 = performance.now();
+        const frame = () => { seen.push(dialog.getBoundingClientRect().width); if (performance.now() - t0 < 1500) requestAnimationFrame(frame); else done(seen); };
+        requestAnimationFrame(frame);
+      });
+    }).then(() => u.page.mouse.click(10, 690)).then(() => u.page.evaluate(() => window.__nudge));
+    if (Math.max(...widths) < widths[0] + 2) u.fail('does not answer a click on its backdrop');
+    if (Math.abs(widths.at(-1) - widths[0]) > 0.5) u.fail(`does not settle back (${widths[0]}px, then ${widths.at(-1)}px)`);
     await u.key('Escape');
     await u.page.waitForTimeout(400);
     await u.shown('#m .modal-content');
