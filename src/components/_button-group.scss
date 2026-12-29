@@ -111,6 +111,11 @@ $tokens: (
   }
 }
 
+// The corners of the groups inside this element.
+@mixin shape($radius) {
+  --#{c.$prefix}-button-group-shape: #{$radius};
+}
+
 // Connected group: members touch across a 2px seam; outer corners take the
 // group shape, inner corners the small shape, a selected member the full
 // shape. Every rule here is (0,3,0) or higher, so the group geometry beats a

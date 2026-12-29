@@ -22,6 +22,9 @@ All notable changes to m3x. The format follows
   seed's chroma at tones 0 and 100, which are black and white.
 - `--bs-progress-bg`, `-height`, `-bar-bg` and the rest of the progress
   variables set on a `.progress` have an effect.
+- `.btn-group-vertical` rounds its top and bottom, not its left and right
+  ends; the first of a stack of `.btn-check` labels keeps its corners, and
+  dropdowns inside join the stack.
 - A stock Bootstrap imported into `@layer bootstrap` no longer changes the
   width of a modal or the height of an offcanvas.
 

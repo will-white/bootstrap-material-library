@@ -12,6 +12,8 @@
 //   parts     components inside an alignment class, and validation feedback
 //             beside its field: every part is on or off, and its text at the
 //             side, that stock gives it.
+//   stacks    vertical button groups: the corners stock squares are the
+//             theme's joined ones, the others a lone button's.
 //
 // Stock is bootstrap.css, in rtl its own bootstrap.rtl.css: the library
 // serves both directions from one stylesheet with logical properties. The
@@ -135,6 +137,25 @@ const PARTS = [
   ...[['valid', ''], ['invalid', 'required']].map(([w, a]) => `<form class="was-validated"><input class="form-control" ${a}>${['valid-feedback', 'invalid-feedback'].map((f) => part('div', f)).join('').replaceAll('PLACE', `was-validated, ${w}`)}</form>`),
 ].join('');
 
+// Vertical button groups: plain, of inputs with labels, with dropdowns inside.
+const button = (name, cls = '') => `<button type="button" class="btn btn-primary ${cls}" data-c="${name}">x</button>`;
+const check = (name) => `<input type="radio" class="btn-check" name="stack" id="${name}"><label class="btn btn-primary" for="${name}" data-c="${name}">x</label>`;
+const drop = (name) => `<div class="btn-group">${button(name, 'dropdown-toggle')}<ul class="dropdown-menu"></ul></div>`;
+const STACKS = `${button('lone')}${[
+  ['first', 'middle', 'last'].map((n) => button(n)).join(''),
+  button('only'),
+  ['first check', 'middle check', 'last check'].map(check).join(''),
+  drop('first dropdown') + button('between dropdowns') + drop('middle dropdown') + drop('last dropdown'),
+  button('before a toggle') + button('toggle', 'dropdown-toggle') + '<ul class="dropdown-menu"></ul>',
+].map((s) => `<div class="btn-group-vertical">${s}</div>`).join('')}`;
+
+function corners() {
+  return [...document.querySelectorAll('[data-c]')].map((e) => {
+    const s = getComputedStyle(e);
+    return [e.dataset.c, ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((c) => [c, s.getPropertyValue(`border-${c}-radius`)])];
+  });
+}
+
 // On screen or not, rather than which display: that is the theme's.
 function sides(dir) {
   return [...document.querySelectorAll('[data-c]')].map((e) => {
@@ -180,12 +201,13 @@ async function measure(browser, css, dir, names) {
     await p.close();
     return out;
   };
-  const [styles, layouts, parts] = await Promise.all([
+  const [styles, layouts, parts, stacks] = await Promise.all([
     read(names.map(specimen).join(''), computed, { props: PROPERTIES, dir }),
     read(Object.entries(LAYOUTS).map(([k, v]) => `<section data-layout="${k}" style="display:flow-root;overflow:hidden">${v}</section>`).join(''), boxes),
     read(PARTS, sides, dir),
+    read(STACKS, corners),
   ]);
-  return { styles, layouts, parts };
+  return { styles, layouts, parts, stacks };
 }
 
 // "12px" and "12.0001px" are one width.
@@ -221,6 +243,14 @@ async function run(opts = {}) {
             if (on !== onHere) add(`part "${name}"`, width, `is ${onHere}, stock ${on}`);
             else if (side !== sideHere) add(`part "${name}"`, width, `text is at the ${sideHere}, stock ${side}`);
           });
+          const at = Object.fromEntries(own.stacks[width].map(([name, c]) => [name, Object.fromEntries(c)]));
+          control.stacks[width].forEach(([name, c]) => c.forEach(([corner, v]) => {
+            const joined = v === '0px';
+            const want = at[joined ? 'middle' : 'lone'][corner];
+            if (!near(want, at[name][corner])) add(`stacked button "${name}" ${corner}`, width, `is ${at[name][corner]}, ${joined ? 'joined' : 'outer'} corners are ${want}`);
+          }));
+          // Held to itself above: a joined corner is never the rounder one.
+          for (const [corner, v] of Object.entries(at.middle)) if (parseFloat(v) > parseFloat(at.lone[corner])) add(`stacked button "middle" ${corner}`, width, `is ${v}, rounder than a lone button's ${at.lone[corner]}`);
           control.layouts[width].forEach(([layout, parts], i) => parts.forEach(([part, b], k) => {
             const mine = own.layouts[width][i][1][k][1];
             if (!b && !mine) return;
@@ -234,7 +264,7 @@ async function run(opts = {}) {
     await browser.close();
   }
   if (!wanted.length) EXCEPTIONS.forEach((e, i) => { if (!used.has(i)) failures.push(`EXCEPTIONS: ${e.slice(0, 3).join(' ')} matched nothing: remove it`); });
-  if (!failures.length) console.log(`[layout] ${built.length} themes: ${names.length} layout classes and ${Object.keys(LAYOUTS).length} layouts match stock Bootstrap at ${WIDTHS.length} widths, ltr and rtl`);
+  if (!failures.length) console.log(`[layout] ${built.length} themes: ${names.length} layout classes and ${Object.keys(LAYOUTS).length} layouts, and the corners of stacked buttons, match stock Bootstrap at ${WIDTHS.length} widths, ltr and rtl`);
   return failures;
 }
 
