@@ -26,7 +26,9 @@ menu is hidden gracefully or opens centred.
 the `popovertarget` of a nested `.m3-menu`. CSS cannot pair an anchor with
 its positioned element on its own, so the anchor name is yours on both ends —
 and without anchor positioning the child opens centred, which is a placement
-rather than a break.
+rather than a break. Escape closes one level at a time; the browser hands
+focus back to the trigger when the outermost menu closes, and from an inner
+one Tab goes on through the parent menu.
 
 ```html
 <button class="m3-menu__item m3-menu__item--submenu"

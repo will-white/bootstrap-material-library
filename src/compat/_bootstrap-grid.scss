@@ -44,7 +44,7 @@ $-gutters: (
 // Column classes for one breakpoint tier.
 @mixin -columns($infix) {
   .col#{$infix} {
-    flex: 1 0 0%;
+    flex: 1 0 0;
   }
 
   .row-cols#{$infix}-auto > * {

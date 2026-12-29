@@ -154,7 +154,9 @@ be edited: a disabled or `readonly` input gives none, in every theme.
 A floated label is the resting one scaled by `field-label-float-scale`, its
 letter-spacing with it. A theme whose small text is tracked differently sets
 `field-label-float-tracking` (that tracking divided by the scale), as Apple
-and Carbon do.
+and Carbon do. A theme whose error colour does not reach 4.5:1 on a filled
+field's container names one that does for the label,
+`field-label-error-color`, as Bootstrap does.
 
 ### Field heights
 

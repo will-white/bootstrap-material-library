@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- An example page in Bootstrap's markup, styled by m3x alone. Any theme's
+     stylesheet can take the place of m3x.css: the class names are the same.
+     test/examples.js uses it in every theme. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="../../dist/m3x.css">
+</head>
+<body class="bg-body-tertiary">
+<main class="d-flex align-items-center min-vh-100 py-4">
+    <form class="w-100 mx-auto px-3" style="max-width: 24rem">
+      <h1 class="h3 fw-normal mb-3">Sign in</h1>
+      <div class="alert alert-danger" role="alert">That password is not right.</div>
+      <div class="form-floating mb-2">
+        <input type="email" class="form-control" id="email" placeholder="you@example.com" value="ada@example.com" autocomplete="username">
+        <label for="email">E-mail</label>
+      </div>
+      <div class="form-floating mb-3">
+        <input type="password" class="form-control is-invalid" id="password" placeholder="Password" autocomplete="current-password" aria-invalid="true">
+        <label for="password">Password</label>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="stay"><label class="form-check-label" for="stay">Stay signed in</label></div>
+        <a href="#forgot">Forgotten it?</a>
+      </div>
+      <button class="btn btn-primary w-100 py-2" type="submit">Sign in</button>
+      <div class="d-flex align-items-center gap-2 my-3"><hr class="flex-grow-1 my-0"><small class="text-body-secondary">or</small><hr class="flex-grow-1 my-0"></div>
+      <div class="d-grid gap-2">
+        <button class="btn btn-outline-secondary" type="button">Send me a link</button>
+        <button class="btn btn-link" type="button">Create an account</button>
+      </div>
+    </form>
+  </main>
+  <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

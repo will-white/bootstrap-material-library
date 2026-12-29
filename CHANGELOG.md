@@ -4,6 +4,47 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 1.10.0
+
+### Fixed
+
+- `.invalid-feedback` and `.valid-feedback` show only when their field is
+  invalid or valid. They were always shown.
+- `.float-*-start` and `.float-*-end` swap sides in rtl.
+- `.bg-body-secondary` and `.bg-body-tertiary` (`--bs-secondary-bg`,
+  `--bs-tertiary-bg`) were the wrong way round: tertiary is the fainter.
+- `.text-start`, `-center` and `-end` reach the parts of a component inside, so
+  `.card.text-center` centres its body. Pills in a column start where links do.
+- A checkbox, radio or switch in a `.form-check` sits level with the first
+  line of its label in every theme.
+- A `fieldset` or `legend` with a class loses the browser's frame, as one
+  without a class did.
+- `.col` has stock's `0` flex basis.
+- Text contrast below 4.5:1: status and accent colours on tinted surfaces in
+  Apple, an invalid field's floated label and tertiary text in Bootstrap,
+  the caps of a `.text-bg-*` card, and the active label of the adaptive
+  navigation at its widest.
+
+### Changed
+
+- Apple: the light accent and status colours are 1% darker, the dark danger
+  colour a little lighter, and the highest surface is systemGray5. Bootstrap:
+  the dark highest surface is `#343a40` and the dark tertiary colour
+  `#c29ffa`.
+
+### Added
+
+- The component token `field-label-error-color`: an invalid field's floated
+  label, by default the field's error colour.
+- Four example pages in `demo/examples/`: a dashboard, a checkout, a sign-in
+  and a landing page.
+- Three test suites on every theme: `test/layout.js`, `test/keyboard.js` and
+  `test/examples.js`. `test/aria.js` now runs on every theme too.
+- The regression loop ([docs/regression-loop.md](docs/regression-loop.md)):
+  suites that hold the library to the published Bootstrap and Material
+  packages and to the last release's API, and mutation testing
+  (`npm run mutate`).
+
 ## 1.9.0
 
 ### Changed

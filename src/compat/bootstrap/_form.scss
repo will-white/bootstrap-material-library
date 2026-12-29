@@ -3,6 +3,7 @@
 // select mixins; validation maps onto the exact :user-invalid treatment)
 // ============================================================================
 
+@use "sass:list";
 @use "../../selection";
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
@@ -52,6 +53,7 @@
     .form-control {
       @include field.input-base;
       @include field.input(field.variant("control"));
+      text-align: start; // as the browser's own input; a parent's is not inherited
     }
 
     textarea.form-control {
@@ -123,6 +125,7 @@
   @if selection.on("select") {
     .form-select {
       @include select.control;
+      text-align: start;
     }
 
     .form-select-sm {
@@ -165,6 +168,26 @@
   }
 
   @if selection.on("checkbox", "radio", "switch") {
+    // The control sits level with the first line of its label, whichever of
+    // the two is the taller.
+    $line: t.role("type-body-medium-line-height");
+    @each $part, $rows in (
+      "checkbox" "switch": (".form-check .form-check-input[type=\"checkbox\"]", ".form-check-label", checkbox.v("checkbox-size")),
+      "radio": (".form-check .form-check-input[type=\"radio\"]", null, radio.v("radio-size")),
+      "switch": (".form-switch .form-check-input[type=\"checkbox\"]", ".form-switch .form-check-label", switch.v("switch-height"))
+    ) {
+      @if selection.on($part...) {
+        #{list.nth($rows, 1)} {
+          margin-block-start: max(0px, calc((#{$line} - #{list.nth($rows, 3)}) / 2));
+        }
+        @if list.nth($rows, 2) {
+          #{list.nth($rows, 2)} {
+            margin-block-start: max(0px, calc((#{list.nth($rows, 3)} - #{$line}) / 2));
+          }
+        }
+      }
+    }
+
     .form-check-inline {
       display: inline-flex;
       margin-inline-end: #{t.role("space-4")};
@@ -387,20 +410,21 @@
   // field mixins (identical rendering to :user-invalid). Here: feedback text
   // and check/radio/select coloring only. Selector lists never mix
   // :user-invalid with class selectors (older-browser safety).
+  // (display after the mixin, which sets it too.)
   .invalid-feedback {
     @include m.own-box;
-    display: none;
     inline-size: 100%;
     @include field.supporting;
+    display: none;
     @include field.supporting-invalid;
     padding-inline: #{t.role("space-none")};
   }
 
   .valid-feedback {
     @include m.own-box;
-    display: none;
     inline-size: 100%;
     @include field.supporting;
+    display: none;
     @include field.supporting-valid;
     padding-inline: #{t.role("space-none")};
   }

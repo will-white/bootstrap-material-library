@@ -118,8 +118,8 @@ Two details make the "with or without" invariant hold:
   color on classed anchors, heading sizes, ...), which every component rule
   overrides -- exactly the cascade a page sees with stock Bootstrap present.
 - The utility API follows Bootstrap's contract where stock forces a literal:
-  `.fs-*` uses Bootstrap's fluid sizes, `.float-*` is physical, `.z-*` is
-  numeric, helpers own every property stock sets on the same class.
+  `.fs-*` uses Bootstrap's fluid sizes, `.float-*` is left and right
+  (mirrored in rtl, as in `bootstrap.rtl.css`), `.z-*` is numeric, helpers own every property stock sets on the same class.
 
 What can still reach a component is a host's **own** `!important` in the
 `bootstrap` layer (or unlayered). Strip importance from that theme at build

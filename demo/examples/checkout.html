@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- An example page in Bootstrap's markup, styled by m3x alone. Any theme's
+     stylesheet can take the place of m3x.css: the class names are the same.
+     test/examples.js uses it in every theme. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout</title>
+  <link rel="stylesheet" href="../../dist/m3x.css">
+</head>
+<body>
+<main class="container px-md-4 py-4">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="#shop">Shop</a></li>
+        <li class="breadcrumb-item"><a href="#basket">Basket</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+      </ol>
+    </nav>
+    <h1 class="mb-4">Checkout</h1>
+
+    <div class="row gx-md-5 gy-5">
+      <div class="col-md-7 col-lg-8">
+        <form class="was-validated" id="order" novalidate>
+          <h2 class="h4 mb-3">Delivery</h2>
+          <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="first">First name</label><input class="form-control" id="first" value="Ada" required><div class="invalid-feedback">Enter a first name.</div></div>
+            <div class="col-sm-6"><label class="form-label" for="last">Last name</label><input class="form-control" id="last" required aria-describedby="last-help"><div class="invalid-feedback" id="last-help">Enter a last name.</div></div>
+            <div class="col-12"><label class="form-label" for="user">Account</label><div class="input-group has-validation"><span class="input-group-text">@</span><input class="form-control" id="user" required aria-describedby="user-help"><div class="invalid-feedback" id="user-help">Enter an account name.</div></div></div>
+            <div class="col-12"><label class="form-label" for="mail">E-mail <span class="text-body-secondary">(optional)</span></label><input type="email" class="form-control" id="mail" placeholder="you@example.com"></div>
+            <div class="col-md-5"><label class="form-label" for="country">Country</label><select class="form-select" id="country" required aria-describedby="country-help"><option value="">Choose</option><option>Ireland</option><option>Norway</option></select><div class="invalid-feedback" id="country-help">Choose a country.</div></div>
+            <div class="col-md-4"><label class="form-label" for="town">Town</label><select class="form-select" id="town"><option>Bergen</option><option>Cork</option></select></div>
+            <div class="col-md-3"><label class="form-label" for="post">Postcode</label><input class="form-control" id="post" value="5003" required></div>
+          </div>
+          <hr class="my-4">
+          <div class="form-check"><input type="checkbox" class="form-check-input" id="same" checked><label class="form-check-label" for="same">Send the bill to the same address</label></div>
+          <div class="form-check form-switch"><input type="checkbox" role="switch" class="form-check-input" id="save"><label class="form-check-label" for="save">Remember this for next time</label></div>
+          <hr class="my-4">
+          <h2 class="h4 mb-3">Payment</h2>
+          <fieldset class="mb-3">
+            <legend class="visually-hidden">Pay by</legend>
+            <div class="form-check form-check-inline"><input type="radio" class="form-check-input" id="card" name="pay" checked><label class="form-check-label" for="card">Card</label></div>
+            <div class="form-check form-check-inline"><input type="radio" class="form-check-input" id="bank" name="pay"><label class="form-check-label" for="bank">Bank transfer</label></div>
+          </fieldset>
+          <div class="accordion mb-4" id="extras">
+            <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gift" aria-expanded="false" aria-controls="gift">Add a message</button></h3><div class="accordion-collapse collapse" id="gift" data-bs-parent="#extras"><div class="accordion-body"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" rows="2"></textarea></div></div></div>
+            <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#returns" aria-expanded="false" aria-controls="returns">Returns</button></h3><div class="accordion-collapse collapse" id="returns" data-bs-parent="#extras"><div class="accordion-body">Send anything back within 30 days.</div></div></div>
+          </div>
+          <button class="btn btn-primary btn-lg w-100" type="submit">Place the order</button>
+        </form>
+      </div>
+
+      <div class="col-md-5 col-lg-4">
+        <div class="sticky-md-top pt-md-3">
+          <h2 class="h4 d-flex justify-content-between align-items-center mb-3">Your basket <span class="badge rounded-pill text-bg-primary">3</span></h2>
+          <ul class="list-group mb-3">
+            <li class="list-group-item d-flex justify-content-between"><div><h3 class="h6 my-0">Storm lantern</h3><small class="text-body-secondary">Brass, 28 cm</small></div><span class="text-body-secondary">£64</span></li>
+            <li class="list-group-item d-flex justify-content-between"><div><h3 class="h6 my-0">Lamp oil</h3><small class="text-body-secondary">Two litres</small></div><span class="text-body-secondary">£12</span></li>
+            <li class="list-group-item d-flex justify-content-between"><div><h3 class="h6 my-0">Spare wicks</h3><small class="text-body-secondary">Pack of five</small></div><span class="text-body-secondary">£5</span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Total</span><strong>£81</strong></li>
+          </ul>
+          <form>
+            <div class="input-group">
+              <input type="text" class="form-control" placeholder="Voucher" aria-label="Voucher">
+              <button type="submit" class="btn btn-secondary">Redeem</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -38,6 +38,7 @@
 
     .dropdown-menu {
       @include menu.surface;
+      --_text-align: start; // not its trigger's surroundings'
       position: absolute;
       inset-block-start: 100%;
       inset-inline-start: #{t.role("space-none")};

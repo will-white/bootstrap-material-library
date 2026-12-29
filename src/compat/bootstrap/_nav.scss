@@ -73,6 +73,11 @@
 
       .nav-link {
         @include tabs.pill;
+        text-align: var(--_text-align, start); // a pill as wide as its column starts where links do
+      }
+
+      button.nav-link {
+        text-align: center;
       }
 
       .nav-link#{state.$current},
@@ -111,12 +116,14 @@
     .nav-fill .nav-item {
       flex: 1 1 auto;
       text-align: center;
+      --_text-align: center;
     }
 
     .nav-justified > .nav-link,
     .nav-justified .nav-item {
       flex: 1 1 0;
       text-align: center;
+      --_text-align: center;
     }
 
     .tab-content > .tab-pane {

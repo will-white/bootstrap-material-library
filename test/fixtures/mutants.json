@@ -4,5 +4,10 @@
  { "theme": "material", "selector": ".offcanvas-top", "prop": "translate", "to": "0 0", "suite": "bootstrap-parity" },
  { "theme": "material", "selector": "input[type=checkbox].m3-switch::after", "prop": "background", "to": null, "suite": "equivalence" },
  { "theme": "material", "selector": "details.m3-disclosure > summary::after", "prop": "translate", "to": null, "suite": "equivalence" },
- { "theme": "material", "selector": ".m3-time-picker__dial-hand::after", "prop": "border-radius", "to": "0", "suite": "equivalence" }
+ { "theme": "material", "selector": ".m3-time-picker__dial-hand::after", "prop": "border-radius", "to": "0", "suite": "equivalence" },
+ { "theme": "material", "selector": ".valid-feedback", "prop": "display", "to": "block", "suite": "layout" },
+ { "theme": "material", "selector": ".popover", "prop": "--_text-align", "to": null, "suite": "layout" },
+ { "theme": "material", "selector": ".nav-justified > .nav-link, .nav-justified .nav-item", "prop": "text-align", "to": "start", "suite": "layout" },
+ { "theme": "material", "selector": ".text-center", "prop": "--_text-align", "to": null, "suite": "layout" },
+ { "theme": "material", "selector": ":where(fieldset[class])", "prop": "border", "to": null, "suite": "examples" }
 ]
