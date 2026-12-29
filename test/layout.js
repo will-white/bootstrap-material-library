@@ -249,8 +249,9 @@ async function run(opts = {}) {
             const want = at[joined ? 'middle' : 'lone'][corner];
             if (!near(want, at[name][corner])) add(`stacked button "${name}" ${corner}`, width, `is ${at[name][corner]}, ${joined ? 'joined' : 'outer'} corners are ${want}`);
           }));
-          // Held to itself above: a joined corner is never the rounder one.
-          for (const [corner, v] of Object.entries(at.middle)) if (parseFloat(v) > parseFloat(at.lone[corner])) add(`stacked button "middle" ${corner}`, width, `is ${v}, rounder than a lone button's ${at.lone[corner]}`);
+          // Held to itself above: joined is squarer than a lone button, which
+          // a theme may have square already.
+          for (const [corner, v] of Object.entries(at.middle)) if (parseFloat(at.lone[corner]) && parseFloat(v) >= parseFloat(at.lone[corner])) add(`stacked button "middle" ${corner}`, width, `is ${v}, as round as a lone button's ${at.lone[corner]}`);
           control.layouts[width].forEach(([layout, parts], i) => parts.forEach(([part, b], k) => {
             const mine = own.layouts[width][i][1][k][1];
             if (!b && !mine) return;
