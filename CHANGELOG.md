@@ -4,6 +4,15 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Material: text and icons on primary and tertiary (`--md-sys-color-on-primary`,
+  `-on-tertiary`) were a pale pink in every browser that supports relative
+  colour, and are now white, as M3 has them. The runtime palette kept the
+  seed's chroma at tones 0 and 100, which are black and white.
+
 ## 1.9.0
 
 ### Changed
