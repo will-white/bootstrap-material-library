@@ -225,10 +225,11 @@ const SCENARIOS = [
     await u.focus('#before');
     await u.press('Tab');
     await u.at('s', 'Tab goes to the track');
-    for (let i = 0; i < 6; i++) await u.press('ArrowRight');
-    if (!(await u.until(async () => (await at()) > 0))) return u.fail('the arrow keys do not scroll it');
-    for (let i = 0; i < 12; i++) await u.press('ArrowLeft');
-    if (!(await u.until(async () => (await at()) === 0))) u.fail('the arrow keys do not scroll it back');
+    // Pressed until it gets there: the browser merges presses that arrive
+    // while it is still scrolling, so a counted burst can stop short.
+    const scrolls = (key, there) => u.until(async () => there(await at()) || (await u.press(key), false));
+    if (!(await scrolls('ArrowRight', (x) => x > 0))) return u.fail('the arrow keys do not scroll it');
+    if (!(await scrolls('ArrowLeft', (x) => x === 0))) u.fail('the arrow keys do not scroll it back');
   } },
   { name: 'input chip: the remove button is a stop of its own', html: around('<label class="m3-chip m3-chip--input"><input class="m3-chip__input" type="checkbox" id="one" aria-labelledby="n"><span class="m3-chip__label" id="n">Ada</span><button class="m3-chip__remove" type="button" id="two" aria-label="Remove Ada"></button></label>'), async go(u) {
     await u.focus('#before');

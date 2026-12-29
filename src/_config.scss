@@ -172,6 +172,7 @@ $bootstrap-font-sizes: (
   6: (1rem, 1rem),
 ) !default;
 $bootstrap-mark-padding: 0.1875em !default;
+$bootstrap-kbd-padding: 0.1875rem 0.375rem !default;
 // Bootstrap's component dimensions (in px, emitted in rem) and monospace stack (its own --bs-* names,
 // so per-instance overrides keep working). Source: bootstrap/scss/_variables.scss.
 $-bootstrap-dimension-defaults: (

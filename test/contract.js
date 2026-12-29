@@ -11,7 +11,8 @@
 //             Material, which has its own colours, type, corners and
 //             shadows, to the rest.
 //   reboot    an element that carries a class still gets stock's reboot: the
-//             box of each tag, and a heading's size (docs/bootstrap-interop.md)
+//             box of each tag, a heading's size, and the look of the tags stock
+//             paints from its variables (docs/bootstrap-interop.md)
 //   triplets  each --bs-*-rgb is the colour its name says, in the light
 //             scheme, and in the dark one for those stock restates there
 //   links     a link and an underlined nav's link, at rest, hovered with a
@@ -158,25 +159,36 @@ async function layout(browser, theme, findings) {
   return checked;
 }
 
-// Every tag of stock's reboot that a page styles by class, and what of it the
-// library is held to: its box. Type is the theme's, except a heading's, which
-// is Bootstrap's scale.
-const TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'dl', 'dd', 'blockquote', 'figure', 'pre', 'address', 'hr', 'img', 'svg', 'label', 'textarea', 'fieldset', 'legend', 'kbd', 'table', 'caption', 'mark', 'th'];
+// The tags of stock's reboot that a page styles by class ("kbd kbd": one in
+// another), and what of them the library is held to: the box. Type is the
+// theme's, except a heading's, which is Bootstrap's scale, and what stock
+// takes from a variable or sizes in em.
+const TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'dl', 'dd', 'blockquote', 'figure', 'pre', 'address', 'hr', 'img', 'svg', 'label', 'textarea', 'fieldset', 'legend', 'kbd', 'kbd kbd', 'table', 'caption', 'mark', 'th'];
 const BOX = /^(margin|padding|border-.*-(width|style)$|border-collapse|caption-side|float|overflow|min-width|width|display|resize|vertical-align|font-style)/;
 const HEADING = /^(font-size|font-weight|line-height)$/;
+const PAINTED = {
+  kbd: /^(font-size|font-family|color|background-color|border-.*-radius)$/,
+  'kbd kbd': /^font-size$/,
+  pre: /^(font-size|font-family)$/,
+  caption: /^(color|text-align)$/,
+};
+// The page those are read on: its own type size, and its own values for the
+// variables, so that taking the variable is what is compared. The size is not
+// the root's, which would let a rem or px pass for an em.
+const PAGE = 'font-size:20px;--bs-body-color:#123456;--bs-body-bg:#fedcba;--bs-secondary-color:#345678;--bs-font-monospace:probe';
 // Where a classed element is not stock's: [tag, property, themes, why]. Only
 // these properties are let through, and one that no longer differs fails.
-// "Not rebooted" is work left to do in src/compat/bootstrap/_reboot.scss.
 const DIFFERS = [
-  ['address', /^font-style$/, null, 'not rebooted'],
-  ['caption', /^padding-(top|bottom)$/, null, 'not rebooted'],
-  ['dd', /^margin-bottom$/, null, 'not rebooted'],
-  ['kbd', /^padding/, null, 'not rebooted'],
-  ['pre', /^overflow/, null, 'not rebooted'],
-  ['table', /^(caption-side|border-collapse)$/, null, 'not rebooted'],
+  ['pre', /^font-family$/, null, 'the base layer gives every <pre> and <code> its monospace'],
+  ['kbd', /^border-.*-radius$/, (t) => ['neutral', 'fluent', 'carbon'].includes(t), 'the theme\'s smallest corner is tighter'],
   ['th', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see'],
   ['legend', /^float$/, null, 'a block of the full width, where stock floats one that wide'],
-  ['mark', /^padding/, (t) => t !== 'bootstrap', 'an em of the theme\'s own type size'],
+];
+// More than one tag's own rule at work: [name, markup, what stock settles].
+const TOGETHER = [
+  ['kbd in kbd[class]', '<kbd class="x"><kbd>K</kbd></kbd>', ['padding-top', 'padding-left', 'font-size', 'font-family', 'color', 'background-color']],
+  ['p.form-control-plaintext', '<p class="form-control-plaintext">T</p>', ['margin-top', 'margin-bottom']],
+  ['dd.form-control-plaintext', '<dd class="form-control-plaintext">T</dd>', ['margin-top', 'margin-bottom']],
 ];
 const REBOOT_WIDTHS = [500, 1300]; // either side of where the heading scale stops being fluid
 
@@ -205,16 +217,28 @@ function rebootRules(tags) {
   return out;
 }
 
-function rebooted(rules) {
-  const main = document.querySelector('main');
-  main.replaceChildren();
-  return Object.fromEntries(Object.entries(rules).flatMap(([tag, props]) => {
-    const el = tag === 'svg' ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : document.createElement(tag);
-    el.setAttribute('class', 'x');
-    main.append(el);
+function rebooted({ rules, style, together, dir }) {
+  const main = document.body.appendChild(document.createElement('main'));
+  main.style.cssText = style;
+  main.dir = dir;
+  // text-align in the direction it is read in.
+  const side = (v) => (v === 'start' ? (dir === 'rtl' ? 'right' : 'left') : v === 'end' ? (dir === 'rtl' ? 'left' : 'right') : v);
+  const out = Object.fromEntries(Object.entries(rules).flatMap(([tag, props]) => {
+    let el = main;
+    for (const name of tag.split(' ')) {
+      el = el.appendChild(document.createElementNS(`http://www.w3.org/${name === 'svg' ? '2000/svg' : '1999/xhtml'}`, name));
+      el.setAttribute('class', 'x');
+    }
     const cs = getComputedStyle(el);
-    return props.map((p) => [`${tag}[class]|${p}`, cs.getPropertyValue(p)]);
+    return props.map((p) => [`${tag}[class]|${p}`, side(cs.getPropertyValue(p))]);
   }));
+  for (const [name, html, props] of together) {
+    main.innerHTML = html;
+    const cs = getComputedStyle(main.querySelector(':scope *:not(:has(*))'));
+    for (const p of props) out[`${name}|${p}`] = cs.getPropertyValue(p);
+  }
+  main.remove();
+  return out;
 }
 
 // Names of the --bs-*-rgb properties at :root, and of those restated for dark.
@@ -285,13 +309,16 @@ async function elements(browser, built, findings) {
   const names = await blank(browser, stock('bootstrap-reboot.css'));
   const rules = await names.evaluate(rebootRules, TAGS);
   await names.close();
-  for (const [tag, props] of Object.entries(rules)) rules[tag] = props.filter((p) => BOX.test(p) || (/^h\d$/.test(tag) && HEADING.test(p)));
+  for (const [tag, props] of Object.entries(rules)) rules[tag] = props.filter((p) => BOX.test(p) || (/^h\d$/.test(tag) && HEADING.test(p)) || (PAINTED[tag] && PAINTED[tag].test(p)));
   const triplets = tripletNames(css);
   const wanted = {};
   for (const width of REBOOT_WIDTHS) {
     await reference.setViewportSize({ width, height: 800 });
-    wanted[width] = await reference.evaluate(rebooted, rules);
+    wanted[width] = await reference.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'ltr' });
   }
+  const mirrored = await blank(browser, stock('bootstrap.rtl.css'));
+  const rtl = await mirrored.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' });
+  await mirrored.close();
   const linked = await links(reference);
   await reference.close();
   let checked = 0;
@@ -312,8 +339,10 @@ async function elements(browser, built, findings) {
     };
     for (const width of REBOOT_WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
-      compare(wanted[width], await page.evaluate(rebooted, rules), ` at ${width}px`);
+      compare(wanted[width], await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'ltr' }), ` at ${width}px`);
     }
+    await page.setViewportSize({ width: REBOOT_WIDTHS[0], height: 800 });
+    compare(rtl, await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
     compare(linked, await links(page));
     // By the system's scheme, and by Bootstrap's own switch against it.
     for (const [scheme, system, attribute] of [['light', 'light'], ['dark', 'dark'], ['light', 'dark', 'light'], ['dark', 'light', 'dark']]) {
@@ -397,7 +426,7 @@ async function run() {
     ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
   failures.push(...counts.elements.stale);
   failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built().some((t) => key.startsWith(`${t.name} `))));
-  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values, ${counts.elements.checked} of elements, links and triplets (not rebooted when classed: ${DIFFERS.filter((d) => d[3] === 'not rebooted').map((d) => d[0]).join(', ')}); ${ledger.summary('contract')}`);
+  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values, ${counts.elements.checked} of elements, links and triplets; ${ledger.summary('contract')}`);
   return failures;
 }
 

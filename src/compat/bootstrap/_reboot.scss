@@ -18,6 +18,34 @@
     margin-block: #{t.role("space-none")} #{t.role("space-4")};
   }
 
+  :where(address[class]) {
+    font-style: normal;
+  }
+
+  :where(dd[class]) {
+    margin-block-end: #{t.role("space-2")};
+  }
+
+  :where(pre[class]) {
+    overflow: auto;
+    font-size: c.$bootstrap-small-font-size;
+  }
+
+  :where(kbd[class]) {
+    padding: c.$bootstrap-kbd-padding;
+    background-color: var(--bs-body-color);
+    color: var(--bs-body-bg);
+    border-radius: #{t.role("radius-xs")};
+    font-family: var(--bs-font-monospace);
+    font-size: c.$bootstrap-small-font-size;
+  }
+
+  // A key inside a key combination: the outer one is the box.
+  :where(kbd kbd[class]) {
+    padding: #{t.role("space-none")};
+    font-size: inherit;
+  }
+
   // Bootstrap's reboot is `padding-left: 2rem`. Components that are lists
   // (.dropdown-menu, .list-group, .nav, .pagination) restate their own inline
   // padding below, exactly as stock bootstrap.css does -- a longhand here
@@ -95,6 +123,17 @@
 
   :where(textarea[class]) {
     resize: vertical;
+  }
+
+  :where(table[class]) {
+    border-collapse: collapse;
+    caption-side: bottom;
+  }
+
+  :where(caption[class]) {
+    padding-block: #{t.role("space-2")};
+    color: var(--bs-secondary-color);
+    text-align: start;
   }
 
   :where(th[class]) {
