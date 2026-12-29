@@ -64,3 +64,16 @@ theme's specification breaks a rule above, record the exception in
 
 `npm test` runs the `motion` suite on every built theme
 (`test/motion.js`).
+
+## Regression loop
+
+`docs/regression-loop.md` describes it; the `regression-loop` skill
+(`.claude/skills/regression-loop/SKILL.md`) runs one round. For every change:
+
+- `test/ledger/` only shrinks. Closing a gap means fixing the library and
+  running `node test/contract.js --prune` (or `test/m3-tokens.js`), never
+  adding an entry or relabelling a gap as accepted.
+- A new or changed rule in `src/` needs a suite that notices when it breaks:
+  `node scripts/mutate.js --changed origin/main`.
+- A blind spot that gets closed goes into `test/fixtures/mutants.json`.
+- `npm run loop:guard` must not say **Blocked**.

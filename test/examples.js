@@ -263,7 +263,7 @@ async function run(opts = {}) {
       if (allowed >= 0) used.add(allowed);
       else failures.push(`${name}: ${f}`);
     }
-    if (!wanted.length) ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.match} matched nothing: remove it`); });
+    if (built.length === themes.THEMES.length) ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.match} matched nothing: remove it`); });
   } finally {
     await browser.close();
   }

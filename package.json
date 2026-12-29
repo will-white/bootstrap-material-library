@@ -52,6 +52,10 @@
     "test": "node test/run.js",
     "baseline": "node test/equivalence.js --record",
     "visual:record": "node test/visual.js --record",
+    "api:record": "node test/api.js --record",
+    "mutate": "node scripts/mutate.js",
+    "loop": "node scripts/loop.js",
+    "loop:guard": "node scripts/loop-guard.js",
     "shapes": "node scripts/shapes.js",
     "pages": "node scripts/pages.js"
   },
@@ -60,6 +64,7 @@
     "@carbon/themes": "^11.88.0",
     "@fluentui/tokens": "^1.0.0-alpha.25",
     "@fluentui/web-components": "3.3.0",
+    "@material/web": "2.5.0",
     "axe-core": "4.14.1",
     "bootstrap": "^5.3.8",
     "pixelmatch": "7.1.1",

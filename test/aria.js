@@ -74,7 +74,7 @@ const { docFiles } = require('./lib/docs-files');
 
 const ROOT = themes.ROOT;
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = themes.THEMES.map((t) => t.name);
+const THEMES = themes.built().map((t) => t.name);
 // Themes checked at a time, each in pages of its own.
 const AT_ONCE = 2;
 const SCHEMES = ['light', 'dark'];
@@ -420,7 +420,8 @@ async function run(opts = {}) {
   } finally {
     await browser.close();
   }
-  ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.rule} for ${a.where} matched nothing: remove it`); });
+  // Not when only some themes ran: an entry may belong to another.
+  if (THEMES.length === themes.THEMES.length) ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.rule} for ${a.where} matched nothing: remove it`); });
   if (Object.keys(counts).length) console.log(`[aria] findings by rule: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   else console.log(`[aria] ${list.length} examples and the demo pages pass axe and the APG checks in ${THEMES.join(' and ')}, light and dark`);
   return failures;

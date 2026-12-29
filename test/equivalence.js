@@ -1,5 +1,5 @@
-// Rendering equivalence: every element of the one-of-everything fixture,
-// every longhand that matters, compared against a baseline committed in
+// Rendering equivalence: every element of the one-of-everything fixture and
+// its ::before and ::after, every longhand that matters, compared against a baseline committed in
 // test/fixtures/baseline.json.
 //
 // The other suites assert intent -- M3's numbers, the namespace contract, the
@@ -43,6 +43,8 @@ const PROPS = [
   'z-index', 'translate', 'rotate', 'scale', 'transform', 'inset-block-start', 'inset-inline-start', 'inset-inline-end',
   'transition-property', 'transition-duration', 'transition-timing-function', 'animation-name', 'animation-duration',
   'mask-image', 'clip-path', 'content', 'accent-color', 'caret-color', 'aspect-ratio', 'object-fit', 'list-style-type',
+  'resize', 'vertical-align', 'border-right-color', 'border-left-color', 'border-right-style', 'border-left-style', 'inset-block-end',
+  'text-overflow', 'text-decoration-color', 'justify-self', 'align-self', 'user-select', 'appearance', 'mask-size',
 ];
 
 // The fixture's popovers and dialogs are opened so their surfaces render.
@@ -75,6 +77,12 @@ async function capture() {
         const cs = getComputedStyle(el);
         const key = `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''}#${i++}`;
         rows.push([key, PROPS.map((p) => cs.getPropertyValue(p))]);
+        // Handles, checkmarks, state layers, crosses and chevrons are
+        // generated boxes: half of what a control looks like.
+        for (const pseudo of ['::before', '::after']) {
+          const ps = getComputedStyle(el, pseudo);
+          if (ps.content !== 'none' && ps.content !== 'normal') rows.push([key + pseudo, PROPS.map((p) => ps.getPropertyValue(p))]);
+        }
       }
       return rows;
     }, PROPS);
@@ -116,7 +124,7 @@ async function record() {
   assertStyled(rows);
   fs.writeFileSync(BASELINE, JSON.stringify({ browser: browserVersion, ...encode(rows) }));
   const kb = Math.round(fs.statSync(BASELINE).size / 1024);
-  console.log(`recorded ${rows.length} elements x ${PROPS.length} properties -> test/fixtures/baseline.json (${kb} KB)`);
+  console.log(`recorded ${rows.length} elements and pseudo-elements x ${PROPS.length} properties -> test/fixtures/baseline.json (${kb} KB)`);
 }
 
 async function run() {
@@ -156,7 +164,7 @@ async function run() {
   }
 
   if (!failures.length) {
-    console.log(`[equivalence] ${now.size} elements x ${PROPS.length} properties match the baseline`);
+    console.log(`[equivalence] ${now.size} elements and pseudo-elements x ${PROPS.length} properties match the baseline`);
   }
   return failures;
 }
