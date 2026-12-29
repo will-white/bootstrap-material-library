@@ -16,6 +16,14 @@ All notable changes to m3x. The format follows
   what it does not set stays the theme's: no page that sets none looks any
   different. See [Component variables](docs/bootstrap-interop.md#component-variables).
 
+### Changed
+
+- `address`, `caption`, `dd`, `kbd`, `pre` and `table` with a class on them get
+  Bootstrap's base styles, as the same tags without one and every tag under
+  stock do. A classed `kbd` is a key again, a classed `pre` scrolls, a classed
+  `table` collapses its borders. Any class of the library's or your own still
+  wins. `$bootstrap-kbd-padding` sets the key's padding.
+
 ### Fixed
 
 - Material: text and icons on primary and tertiary (`--md-sys-color-on-primary`,

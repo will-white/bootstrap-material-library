@@ -34,7 +34,8 @@ no `@import`).
   $grid-columns: 12,
   $bootstrap-font-sizes: (...),    // the RFS heading and .fs-* sizes, (fluid, fixed) per level 1-6
   $bootstrap-mark-padding: 0.1875em, // reboot's <mark> padding
-  $bootstrap-small-font-size: 0.875em, // reboot's <small> size
+  $bootstrap-kbd-padding: 0.1875rem 0.375rem, // reboot's <kbd> padding
+  $bootstrap-small-font-size: 0.875em, // reboot's <small>, <kbd> and <pre> size
   $bootstrap-dimensions: (...),    // --bs-modal-width, -offcanvas-height, -toast-width, ... in px (a partial map keeps the other defaults)
   $bootstrap-font-monospace: (...), // --bs-font-monospace
   $toolbar-dense-collapse: ("low": 68rem, "medium": 56rem), // dense toolbar collapse widths
