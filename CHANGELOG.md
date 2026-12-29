@@ -6,12 +6,24 @@ All notable changes to m3x. The format follows
 
 ## Unreleased
 
+### Added
+
+- Bootstrap's per-component custom properties (`--bs-btn-bg`,
+  `--bs-card-spacer-x`, `--bs-modal-border-radius`, ...) work on every theme.
+  289 of them did nothing before. What a page sets on a component wins, and
+  what it does not set stays the theme's: no page that sets none looks any
+  different. See [Component variables](docs/bootstrap-interop.md#component-variables).
+
 ### Fixed
 
 - Material: text and icons on primary and tertiary (`--md-sys-color-on-primary`,
   `-on-tertiary`) were a pale pink in every browser that supports relative
   colour, and are now white, as M3 has them. The runtime palette kept the
   seed's chroma at tones 0 and 100, which are black and white.
+- `--bs-progress-bg`, `-height`, `-bar-bg` and the rest of the progress
+  variables set on a `.progress` have an effect.
+- A stock Bootstrap imported into `@layer bootstrap` no longer changes the
+  width of a modal or the height of an offcanvas.
 
 ## 1.9.0
 

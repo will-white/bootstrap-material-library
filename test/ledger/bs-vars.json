@@ -1,0 +1,94 @@
+{
+ "groups": [
+  {
+   "status": "gap",
+   "reason": "docs/bootstrap-interop.md, Component variables: the icon is the theme's drawn chevron, which an image cannot replace",
+   "entries": {
+    "apple --bs-accordion-btn-active-icon": "6c5b31eb",
+    "apple --bs-accordion-btn-icon": "5e9c8038",
+    "bootstrap --bs-accordion-btn-active-icon": "6c5b31eb",
+    "bootstrap --bs-accordion-btn-icon": "5e9c8038",
+    "carbon --bs-accordion-btn-active-icon": "6c5b31eb",
+    "carbon --bs-accordion-btn-icon": "5e9c8038",
+    "fluent --bs-accordion-btn-active-icon": "6c5b31eb",
+    "fluent --bs-accordion-btn-icon": "5e9c8038",
+    "material --bs-accordion-btn-active-icon": "6c5b31eb",
+    "material --bs-accordion-btn-icon": "5e9c8038",
+    "neutral --bs-accordion-btn-active-icon": "6c5b31eb",
+    "neutral --bs-accordion-btn-icon": "5e9c8038"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "docs/bootstrap-interop.md, Component variables: takes the place of the theme's half turn, from its own resting angle",
+   "entries": {
+    "apple --bs-accordion-btn-icon-transform": "f8f15dd6",
+    "bootstrap --bs-accordion-btn-icon-transform": "f8f15dd6",
+    "carbon --bs-accordion-btn-icon-transform": "f8f15dd6",
+    "fluent --bs-accordion-btn-icon-transform": "f8f15dd6",
+    "material --bs-accordion-btn-icon-transform": "f8f15dd6",
+    "neutral --bs-accordion-btn-icon-transform": "f8f15dd6"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "docs/bootstrap-interop.md, Component variables: a backdrop colour alone keeps the theme's translucency, so it never hides the page",
+   "entries": {
+    "apple --bs-backdrop-bg": "bb87cf66",
+    "bootstrap --bs-backdrop-bg": "b4a2c10a",
+    "carbon --bs-backdrop-bg": "7ccf93e6",
+    "fluent --bs-backdrop-bg": "bb87cf66",
+    "material --bs-backdrop-bg": "438dba40",
+    "neutral --bs-backdrop-bg": "bb87cf66"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "docs/bootstrap-interop.md, Component variables: indicators that are not current are faded in the colour, not by opacity",
+   "entries": {
+    "apple --bs-carousel-indicator-active-bg": "4c473230",
+    "bootstrap --bs-carousel-indicator-active-bg": "797040d4",
+    "carbon --bs-carousel-indicator-active-bg": "cff80a08",
+    "fluent --bs-carousel-indicator-active-bg": "4c473230",
+    "material --bs-carousel-indicator-active-bg": "4507c1f7",
+    "neutral --bs-carousel-indicator-active-bg": "4c473230"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "docs/bootstrap-interop.md, Component variables: items are spaced by gap, not by a margin around each",
+   "entries": {
+    "apple --bs-modal-footer-gap": "9e8b44aa",
+    "apple --bs-modal-padding": "0f56341a",
+    "apple --bs-toast-spacing": "7424d3a2",
+    "bootstrap --bs-modal-footer-gap": "dae0b69b",
+    "bootstrap --bs-modal-padding": "0f56341a",
+    "bootstrap --bs-toast-spacing": "7424d3a2",
+    "carbon --bs-modal-footer-gap": "dae0b69b",
+    "carbon --bs-modal-padding": "0f56341a",
+    "carbon --bs-toast-spacing": "7424d3a2",
+    "fluent --bs-modal-footer-gap": "9e8b44aa",
+    "fluent --bs-modal-padding": "0f56341a",
+    "fluent --bs-toast-spacing": "7424d3a2",
+    "material --bs-modal-footer-gap": "9e8b44aa",
+    "material --bs-modal-padding": "0f56341a",
+    "material --bs-toast-spacing": "7424d3a2",
+    "neutral --bs-modal-footer-gap": "9e8b44aa",
+    "neutral --bs-modal-padding": "0f56341a",
+    "neutral --bs-toast-spacing": "7424d3a2"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "docs/bootstrap-interop.md, Component variables: the header's corners allow for a border only when there is one",
+   "entries": {
+    "apple --bs-toast-border-radius": "5eeb5a9f",
+    "bootstrap --bs-toast-border-radius": "5eeb5a9f",
+    "carbon --bs-toast-border-radius": "5eeb5a9f",
+    "fluent --bs-toast-border-radius": "5eeb5a9f",
+    "material --bs-toast-border-radius": "5eeb5a9f",
+    "neutral --bs-toast-border-radius": "5eeb5a9f"
+   }
+  }
+ ]
+}

@@ -56,7 +56,7 @@ if (fs.existsSync(file)) {
     queue.push({ rank: 2, kind: 'blind spot', what: `${source}: ${list.length} mutant(s) survive`, how: list.map((s) => `\`${s.selector.slice(0, 80)} { ${s.prop} }\``).slice(0, 4).join(', ') });
   }
 }
-for (const suite of ['contract', 'm3-tokens']) {
+for (const suite of ['contract', 'bs-vars', 'm3-tokens']) {
   // Small groups first: they close.
   for (const g of ledger.read(suite).filter((x) => x.status === 'gap').sort((a, b) => Object.keys(a.entries).length - Object.keys(b.entries).length)) {
     const keys = Object.keys(g.entries);

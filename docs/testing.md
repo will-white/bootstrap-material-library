@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-one suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -338,6 +338,13 @@ changes, and an entry that is no longer true all fail
   tier, computes what it computes under stock, for exactly the properties
   stock declares. The Bootstrap theme is held to all of them, Material to
   everything but colour, type, corners and shadows.
+- **bs-vars** (`test/bs-vars.js`): every per-component custom property of
+  stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a
+  time, on stock and on every theme, at rest, hovered, focused and pressed;
+  what changes under stock takes the same value under the theme. Set on an
+  ancestor it reaches no further than in stock, and with stock Bootstrap in
+  `@layer bootstrap` the values stock gives them change nothing. Material
+  also in Firefox and WebKit.
 - **m3-tokens** (`test/m3-tokens.js`): Material against the tokens Google
   generates into `@material/web`: every colour role in light and dark as it
   is painted, shape, both typescales, state layers, easings, durations, and

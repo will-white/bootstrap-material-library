@@ -26,6 +26,7 @@
 @use "utilities/motion-patterns";
 @use "compat/bootstrap-vars";
 @use "compat/bootstrap-components";
+@use "compat/bootstrap-hooks";
 @use "compat/bootstrap-grid";
 @use "compat/bootstrap-utilities";
 @use "compat/bootstrap-helpers";
@@ -121,7 +122,7 @@
   // --- 4. bootstrap-compat -----------------------------------------------------
   @if c.$enable-bootstrap-compat {
     @layer bootstrap-compat {
-      @layer own, rules;
+      @layer own, rules, hooks;
 
       @layer rules {
         @include bootstrap-vars.remap;
@@ -132,6 +133,14 @@
 
         @if c.$enable-bootstrap-grid {
           @include bootstrap-grid.emit;
+        }
+      }
+
+      // Bootstrap's own custom properties, over the re-skin's rules: what a
+      // page sets on a component wins, what it does not falls through.
+      @if c.$enable-bootstrap-reskin {
+        @layer hooks {
+          @include bootstrap-hooks.emit;
         }
       }
 
