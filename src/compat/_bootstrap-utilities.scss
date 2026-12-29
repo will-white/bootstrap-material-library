@@ -284,14 +284,14 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
     }
   }
 
-  .text#{$infix}-start {
-    text-align: start;
-  }
-  .text#{$infix}-end {
-    text-align: end;
-  }
-  .text#{$infix}-center {
-    text-align: center;
+  // The parts of a component own their alignment, against a host's rules
+  // (m.emit-ownership), and take these classes' through the variable:
+  // `.card.text-center` centres its body.
+  @each $side in (start, end, center) {
+    .text#{$infix}-#{$side} {
+      text-align: #{$side};
+      --_text-align: #{$side};
+    }
   }
 }
 

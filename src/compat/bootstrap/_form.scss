@@ -172,11 +172,11 @@
     // the two is the taller.
     $line: t.role("type-body-medium-line-height");
     @each $part, $rows in (
-      "checkbox": (".form-check .form-check-input[type=\"checkbox\"]", ".form-check-label", checkbox.v("checkbox-size")),
+      "checkbox" "switch": (".form-check .form-check-input[type=\"checkbox\"]", ".form-check-label", checkbox.v("checkbox-size")),
       "radio": (".form-check .form-check-input[type=\"radio\"]", null, radio.v("radio-size")),
       "switch": (".form-switch .form-check-input[type=\"checkbox\"]", ".form-switch .form-check-label", switch.v("switch-height"))
     ) {
-      @if selection.on($part) {
+      @if selection.on($part...) {
         #{list.nth($rows, 1)} {
           margin-block-start: max(0px, calc((#{$line} - #{list.nth($rows, 3)}) / 2));
         }

@@ -136,7 +136,7 @@
       }
 
       @layer own {
-        @include m.emit-ownership($text-align: inherit);
+        @include m.emit-ownership($text-align: var(--_text-align, start));
       }
     }
   }

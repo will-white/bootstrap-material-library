@@ -13,7 +13,7 @@ All notable changes to m3x. The format follows
 - `.float-*-start` and `.float-*-end` swap sides in rtl.
 - `.bg-body-secondary` and `.bg-body-tertiary` (`--bs-secondary-bg`,
   `--bs-tertiary-bg`) were the wrong way round: tertiary is the fainter.
-- Text alignment reaches the parts of Bootstrap's components, so
+- `.text-start`, `-center` and `-end` reach the parts of a component inside, so
   `.card.text-center` centres its body. Pills in a column start where links do.
 - A checkbox, radio or switch in a `.form-check` sits level with the first
   line of its label in every theme.

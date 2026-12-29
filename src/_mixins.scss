@@ -687,8 +687,9 @@ $-own-pseudo-selectors: ();
 // collectors. The entry point includes this inside each layer's `own`
 // sub-layer, after the layer's `rules` sub-layer has been emitted.
 //
-// $text-align: what the boxes own of their text's alignment. Bootstrap's
-// parts follow the page's (`.card.text-center`); the library's start.
+// $text-align: the boxes' text alignment, where it is not plainly the start:
+// Bootstrap's parts take a `.text-center` around them through a variable,
+// and nothing else a host sets.
 @mixin emit-ownership($text-align: null) {
   $boxes: map.keys($-own-box-selectors);
   $regions: map.keys($-own-region-selectors);

@@ -30,7 +30,6 @@
       cursor: pointer;
       border: none;
       background-color: transparent;
-      text-align: inherit;
       @include m.typescale("label-large");
       @include m.focus-ring;
       @include m.motion((color, background-color) "color");
@@ -74,7 +73,7 @@
 
       .nav-link {
         @include tabs.pill;
-        text-align: inherit; // a pill as wide as its column starts where links do
+        text-align: var(--_text-align, start); // a pill as wide as its column starts where links do
       }
 
       button.nav-link {
@@ -117,12 +116,14 @@
     .nav-fill .nav-item {
       flex: 1 1 auto;
       text-align: center;
+      --_text-align: center;
     }
 
     .nav-justified > .nav-link,
     .nav-justified .nav-item {
       flex: 1 1 0;
       text-align: center;
+      --_text-align: center;
     }
 
     .tab-content > .tab-pane {
