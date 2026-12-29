@@ -160,9 +160,18 @@
       inline-size: #{t.role("icon-size-small")};
       block-size: #{t.role("icon-size-small")};
       fill: currentColor;
-      @include m.motion((translate) "color" "bs-icon-link");
+      @include m.motion((transform) "color" "bs-icon-link");
       @include m.inline-sign;
     }
+  }
+
+  // Stock moves it for keyboard focus as well. Here only a page's own
+  // transform does, and at once: keyboard actions do not animate.
+  // Before the hover rule, which wins on a link that is both.
+  .icon-link-hover:focus-visible > svg,
+  .icon-link-hover:focus-visible > .bi {
+    transform: var(--bs-icon-link-transform, none);
+    @include m.keyboard-instant;
   }
 
   // A nudge is hover motion: fine pointers only (motion rule 9).
@@ -171,7 +180,7 @@
     // reverses Bootstrap's translate3d(.25em, 0, 0).
     .icon-link-hover:hover > svg,
     .icon-link-hover:hover > .bi {
-      translate: calc(#{t.role("space-1")} * var(--_inline-sign, 1)) 0;
+      transform: var(--bs-icon-link-transform, translateX(calc(#{t.role("space-1")} * var(--_inline-sign, 1))));
     }
   }
 

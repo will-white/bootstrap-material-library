@@ -24,7 +24,7 @@ The **first statement** of the compiled CSS is exactly:
    spacing, elevation, state opacities).
 4. `bootstrap-compat` -- remaps `--bs-*` variables onto M3 tokens and emits the
    full Bootstrap component re-skin. Compiled only when enabled. Sits **after**
-   `bootstrap` so its definitions win. Split into `own` and `rules` sub-layers
+   `bootstrap` so its definitions win. Split into `own`, `rules` and `hooks` sub-layers
    (see *Box ownership* below).
 5. `base` -- element defaults: body typography, headings on the M3 typescale,
    links, `::selection`, scrollbar color, `accent-color`. Element rules

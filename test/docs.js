@@ -75,7 +75,7 @@ const pkg = require('../package.json');
 const ALLOW = {
   classes: new Set([
     'brand-cta', 'my-cta', 'sidebar', 'hero', 'section', 'compact-zone', // docs: the reader's own wrappers being themed
-    'slow-motion', 'brutalist', 'callout', 'url-field', 'avatar', // docs: the reader's own classes in CSS examples
+    'btn-brand', 'slow-motion', 'brutalist', 'callout', 'url-field', 'avatar', // docs: the reader's own classes in CSS examples
     'cat-support', // demo/catalog.html: an empty badge its stylesheet fills through [data-feature]
     'acme-btn', 'ax-btn', // docs: a build with $prefix renamed
     'sheet', // docs: the reader's own wrapper re-pointing the tint base

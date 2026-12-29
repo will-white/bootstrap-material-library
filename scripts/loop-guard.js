@@ -32,7 +32,7 @@ const blocked = [];
 const review = [];
 
 const entries = (text) => new Map((text ? JSON.parse(text).groups : []).flatMap((g) => Object.entries(g.entries).map(([k, sig]) => [k, { status: g.status, sig }])));
-for (const suite of ['contract', 'm3-tokens', 'mutants']) {
+for (const suite of ['contract', 'bs-vars', 'm3-tokens', 'mutants']) {
   const f = `test/ledger/${suite}.json`;
   const before = was(f);
   // The commit that introduces a ledger has nothing to be compared with.

@@ -1,0 +1,1414 @@
+// ============================================================================
+// Bootstrap's per-component custom properties (--bs-btn-bg, --bs-card-spacer-x,
+// --bs-modal-zindex, ...), layer: bootstrap-compat.hooks
+//
+// Bootstrap documents these as its per-instance API:
+//
+//   .btn-brand { --bs-btn-bg: rebeccapurple; --bs-btn-color: white; }
+//
+// The re-skin draws from the theme's tokens, so each one is honoured here, in
+// a sublayer above the re-skin's rules, with revert-layer as the fallback:
+//
+//   .btn { background-color: var(--bs-btn-bg, revert-layer); }
+//
+// A page that sets the property gets it; one that does not gets exactly what
+// the theme's rules say, so nothing here has a value of its own.
+//
+// Every property is reset (initial) where stock Bootstrap declares it, for
+// stock's scope: a card's --bs-card-bg does not reach a card inside it, and a
+// real Bootstrap in `@layer bootstrap` does not bring its own values along.
+// The few it reads and never declares (--bs-nav-link-font-size) inherit here
+// too.
+// The selectors are stock's. test/bs-vars.js sets every property on stock and
+// on each theme and compares what changes.
+// ============================================================================
+
+@use "sass:map";
+@use "../config" as c;
+@use "../selection";
+@use "../mixins" as m;
+@use "../base/theme" as t;
+@use "../components/dialog";
+@use "../components/menu";
+@use "../components/sheet";
+@use "../components/snackbar";
+@use "bootstrap/breakpoints";
+@use "bootstrap/state";
+@use "bootstrap/themes";
+
+// The value of the property when a page sets it, or what the theme's rules
+// say. For real properties only: Firefox takes a revert-layer that arrives in
+// a CUSTOM property by way of var() for an invalid value, so
+// `--_content: var(--bs-btn-color, revert-layer)` empties it on every page.
+@function hook($name) {
+  @return "var(--bs-#{$name}, revert-layer)";
+}
+
+@mixin -reset($prefix, $names...) {
+  @each $name in $names {
+    --bs-#{$prefix}-#{$name}: initial;
+  }
+}
+
+// A size the library publishes on :root (bootstrap-vars): taken from there,
+// never from a stock Bootstrap in its layer, which sets it on the component.
+@mixin -published($names...) {
+  @each $name in $names {
+    --bs-#{$name}: inherit;
+  }
+}
+
+@mixin -padding($name) {
+  padding-block: #{hook("#{$name}-padding-y")};
+  padding-inline: #{hook("#{$name}-padding-x")};
+}
+
+// A surface's own colour, and the colour nested controls are told they sit on:
+// $theme is what the component gives them (see hook for why it is named).
+@mixin -surface($name, $theme) {
+  background-color: #{hook($name)};
+  #{t.prop("container-color")}: var(--bs-#{$name}, #{$theme});
+}
+
+// A control's own colour under the state tint m.state-layer composes, so
+// hover and press answer on a page's colours too. A state with a colour of
+// its own falls back to this one: fill($name).
+@mixin -fill($name, $content) {
+  --_bs-fill: color-mix(
+    in srgb,
+    var(--bs-#{$content}, var(--_content)) var(--_state-opacity, 0%),
+    var(--bs-#{$name})
+  );
+  background-color: var(--_bs-fill, revert-layer);
+}
+
+@function fill($name) {
+  @return "var(--bs-#{$name}, var(--_bs-fill, revert-layer))";
+}
+
+// A value computed from a property that may not be set: var() inside calc()
+// has no fallback to the theme, so the sum goes through a private property,
+// which is invalid -- and falls back -- when the public one is not set.
+@mixin -from($property, $value) {
+  --_bs-#{$property}: #{$value};
+  #{$property}: var(--_bs-#{$property}, revert-layer);
+}
+
+// The border of something the theme may draw without one (border: none, which
+// has no style for a width to show in). In forced colours the edge is the
+// theme's.
+@mixin -edge($width, $sides: "") {
+  @media (forced-colors: none) {
+    border#{$sides}-style: solid;
+    border#{$sides}-width: var(--bs-#{$width}, 0);
+  }
+}
+
+// A floating surface has an edge where the theme chose one
+// (m.surface-outline); its width is then what this falls back to.
+@mixin -surface-edge($width, $sides: "") {
+  @if m.choice("surface-outline-color") {
+    border#{$sides}-width: #{hook($width)};
+  } @else {
+    @include -edge($width, $sides);
+  }
+}
+
+// The theme gives tabs, pills and page links a height; with their padding set
+// they are as tall as it makes them.
+@mixin -height-from($name) {
+  @include -from("height", calc(2 * var(--bs-#{$name}-padding-y) + #{t.role("type-label-large-line-height")}));
+}
+
+// $moves: what the theme moves, where stock moves the same thing by transform.
+// The page's duration and easing then drive the theme's movement, not a
+// property that never changes.
+@mixin -transition($name, $moves: null) {
+  // As in stock, not under reduced motion: the theme's own rules hold there.
+  @media (prefers-reduced-motion: no-preference) {
+    transition: #{hook($name)};
+    transition-property: $moves;
+  }
+}
+
+// The corners of one edge. To leave some of an element's corners the theme's,
+// revert the whole border-radius and set the others: Firefox's revert-layer
+// on a single corner passes over a theme's border-radius with a var() in it.
+@mixin -start-corners($value) {
+  border-start-start-radius: $value;
+  border-start-end-radius: $value;
+}
+
+@mixin -end-corners($value) {
+  border-end-start-radius: $value;
+  border-end-end-radius: $value;
+}
+
+@mixin emit {
+  @if c.$bootstrap-reskin-scope {
+    @scope (#{c.$bootstrap-reskin-scope}) {
+      @include -hooks;
+    }
+  } @else {
+    @include -hooks;
+  }
+}
+
+@mixin -hooks {
+  // Bootstrap sets these for a whole scheme, so a page may set them on any
+  // ancestor.
+  :root,
+  [data-bs-theme] {
+    @include -reset("btn-close", "filter");
+    @include -reset("carousel", "indicator-active-bg", "caption-color", "control-icon-filter");
+  }
+
+  @if selection.on("button") {
+    @include -button;
+  }
+  @include -close-button;
+  @if selection.on("badge") {
+    @include -badge;
+  }
+  @include -alert;
+  @include -breadcrumb;
+  @if selection.on("card") {
+    @include -card;
+  }
+  @include -accordion;
+  @if selection.on("list") {
+    @include -list-group;
+  }
+  @if selection.on("menu") {
+    @include -dropdown;
+  }
+  @if selection.on("tabs", "top-app-bar") {
+    @include -nav;
+  }
+  @if selection.on("top-app-bar") {
+    @include -navbar;
+  }
+  @if selection.on("dialog") {
+    @include -modal;
+  }
+  @if selection.on("sheet") {
+    @include -offcanvas;
+  }
+  @include -pagination;
+  @if selection.on("tooltip") {
+    @include -tooltip;
+  }
+  @if selection.on("progress") {
+    @include -progress;
+  }
+  @if selection.on("snackbar") {
+    @include -toast;
+  }
+  @if selection.on("carousel") {
+    @include -carousel;
+  }
+}
+
+@mixin -button {
+  .btn {
+    @include -reset("btn", "padding-x", "padding-y", "font-family", "font-size", "font-weight", "line-height",
+      "color", "bg", "border-width", "border-color", "border-radius", "box-shadow",
+      "hover-color", "hover-bg", "hover-border-color",
+      "active-color", "active-bg", "active-border-color", "active-shadow",
+      "disabled-color", "disabled-bg", "disabled-border-color", "disabled-opacity",
+      "focus-box-shadow", "focus-shadow-rgb");
+    color: #{hook("btn-color")};
+    @include -fill("btn-bg", "btn-color");
+    @include -padding("btn");
+    font-family: #{hook("btn-font-family")};
+    font-size: #{hook("btn-font-size")};
+    font-weight: #{hook("btn-font-weight")};
+    line-height: #{hook("btn-line-height")};
+    border-color: #{hook("btn-border-color")};
+    border-radius: #{hook("btn-border-radius")};
+    box-shadow: #{hook("btn-box-shadow")};
+
+    @include m.hover {
+      color: var(--bs-btn-hover-color, #{hook("btn-color")});
+      background-color: #{fill("btn-hover-bg")};
+      border-color: var(--bs-btn-hover-border-color, #{hook("btn-border-color")});
+    }
+
+    &:focus-visible {
+      color: var(--bs-btn-hover-color, #{hook("btn-color")});
+      background-color: #{fill("btn-hover-bg")};
+      border-color: var(--bs-btn-hover-border-color, #{hook("btn-border-color")});
+    }
+  }
+
+  .btn[class*="btn-outline-"] {
+    border-width: #{hook("btn-border-width")};
+  }
+
+  .btn:not([class*="btn-outline-"]) {
+    @include -edge("btn-border-width");
+  }
+
+  .btn:focus-visible,
+  .btn-check:focus-visible + .btn {
+    --_bs-box-shadow: var(
+      --bs-btn-focus-box-shadow,
+      0 0 0 #{t.role("space-1")} rgba(var(--bs-btn-focus-shadow-rgb), 0.5)
+    );
+    box-shadow: var(--_bs-box-shadow, revert-layer);
+  }
+
+  .btn-link:focus-visible {
+    color: #{hook("btn-color")};
+  }
+
+  .btn-check:checked + .btn,
+  :not(.btn-check) + .btn:active,
+  .btn:first-child:active,
+  .btn.active,
+  .btn.show {
+    color: #{hook("btn-active-color")};
+    background-color: #{hook("btn-active-bg")};
+    border-color: #{hook("btn-active-border-color")};
+
+    &:not(:focus-visible) {
+      box-shadow: #{hook("btn-active-shadow")};
+    }
+  }
+
+  .btn:disabled,
+  .btn.disabled,
+  fieldset:disabled .btn {
+    color: #{hook("btn-disabled-color")};
+    background-color: #{hook("btn-disabled-bg")};
+    border-color: #{hook("btn-disabled-border-color")};
+    opacity: #{hook("btn-disabled-opacity")};
+  }
+
+  // Where buttons join, the group's corners hold.
+  .btn-group > .btn:not(:first-child),
+  .btn-group > .btn-group:not(:first-child) > .btn {
+    border-start-start-radius: revert-layer;
+    border-end-start-radius: revert-layer;
+  }
+
+  .btn-group > .btn:not(:last-child),
+  .btn-group > .btn-group:not(:last-child) > .btn {
+    border-start-end-radius: revert-layer;
+    border-end-end-radius: revert-layer;
+  }
+
+  .btn-group-vertical > .btn {
+    border-radius: revert-layer;
+
+    &:first-child {
+      @include -start-corners(#{hook("btn-border-radius")});
+    }
+
+    &:last-child {
+      @include -end-corners(#{hook("btn-border-radius")});
+    }
+  }
+
+  .input-group > .btn {
+    border-radius: revert-layer;
+  }
+}
+
+@mixin -close-button {
+  .btn-close-white {
+    @include -reset("btn-close", "filter");
+  }
+
+  .btn-close {
+    @include -reset("btn-close", "color", "bg", "opacity", "hover-opacity", "focus-shadow", "focus-opacity", "disabled-opacity");
+    color: #{hook("btn-close-color")};
+    background-image: #{hook("btn-close-bg")};
+    filter: #{hook("btn-close-filter")};
+    opacity: #{hook("btn-close-opacity")};
+
+    @include m.hover {
+      opacity: #{hook("btn-close-hover-opacity")};
+    }
+
+    &:focus {
+      box-shadow: #{hook("btn-close-focus-shadow")};
+      opacity: #{hook("btn-close-focus-opacity")};
+    }
+
+    &:disabled,
+    &.disabled {
+      opacity: #{hook("btn-close-disabled-opacity")};
+    }
+  }
+}
+
+@mixin -badge {
+  .badge {
+    @include -reset("badge", "padding-x", "padding-y", "font-size", "font-weight", "color", "border-radius");
+    @include -padding("badge");
+    font-size: #{hook("badge-font-size")};
+    font-weight: #{hook("badge-font-weight")};
+    border-radius: #{hook("badge-border-radius")};
+  }
+
+  // .text-bg-* gives it its pair.
+  .badge:not([class*="text-bg-"]) {
+    color: #{hook("badge-color")};
+  }
+}
+
+@mixin -alert {
+  .alert {
+    @include -reset("alert", "bg", "padding-x", "padding-y", "margin-bottom", "color", "border-color", "border", "border-radius", "link-color");
+    @include -padding("alert");
+    background-color: #{hook("alert-bg")};
+    margin-block-end: #{hook("alert-margin-bottom")};
+    color: #{hook("alert-color")};
+    --_bs-border: #{t.role("stroke-hairline")} solid var(--bs-alert-border-color);
+    border: var(--bs-alert-border, var(--_bs-border, revert-layer));
+    border-radius: #{hook("alert-border-radius")};
+  }
+
+  .alert-link {
+    color: #{hook("alert-link-color")};
+  }
+
+  // The close button's room.
+  .alert-dismissible {
+    padding-inline-end: revert-layer;
+  }
+}
+
+@mixin -breadcrumb {
+  .breadcrumb {
+    @include -reset("breadcrumb", "padding-x", "padding-y", "margin-bottom", "bg", "border-radius",
+      "divider-color", "item-padding-x", "item-active-color");
+    @include -padding("breadcrumb");
+    margin-block-end: #{hook("breadcrumb-margin-bottom")};
+    font-size: #{hook("breadcrumb-font-size")};
+    background-color: #{hook("breadcrumb-bg")};
+    border-radius: #{hook("breadcrumb-border-radius")};
+  }
+
+  .breadcrumb-item {
+    + .breadcrumb-item {
+      padding-inline-start: #{hook("breadcrumb-item-padding-x")};
+
+      &::before {
+        padding-inline-end: #{hook("breadcrumb-item-padding-x")};
+        color: #{hook("breadcrumb-divider-color")};
+      }
+    }
+
+    &#{state.$current} {
+      color: #{hook("breadcrumb-item-active-color")};
+    }
+  }
+}
+
+@mixin -card {
+  .card {
+    @include -reset("card", "spacer-y", "spacer-x", "title-spacer-y", "title-color", "subtitle-color",
+      "border-width", "border-color", "border-radius", "box-shadow", "inner-border-radius",
+      "cap-padding-y", "cap-padding-x", "cap-bg", "cap-color", "height", "color", "bg",
+      "img-overlay-padding", "group-margin");
+    @include -surface("card-bg", var(--_container));
+    height: #{hook("card-height")};
+    border-width: #{hook("card-border-width")};
+    border-color: #{hook("card-border-color")};
+    border-radius: #{hook("card-border-radius")};
+    box-shadow: #{hook("card-box-shadow")};
+  }
+
+  .card-body {
+    padding-block: #{hook("card-spacer-y")};
+    padding-inline: #{hook("card-spacer-x")};
+    color: #{hook("card-color")};
+  }
+
+  .card-title {
+    margin-block-end: #{hook("card-title-spacer-y")};
+    color: #{hook("card-title-color")};
+  }
+
+  .card-subtitle {
+    @include -from("margin-block-start", calc(-0.5 * var(--bs-card-title-spacer-y)));
+    color: #{hook("card-subtitle-color")};
+  }
+
+  .card-text {
+    color: #{hook("card-color")};
+  }
+
+  .card-link + .card-link {
+    margin-inline-start: #{hook("card-spacer-x")};
+  }
+
+  .card-header,
+  .card-footer {
+    @include -padding("card-cap");
+    color: #{hook("card-cap-color")};
+    background-color: #{hook("card-cap-bg")};
+  }
+
+  .card-header {
+    border-block-end-width: #{hook("card-border-width")};
+    border-block-end-color: #{hook("card-border-color")};
+
+    &:first-child {
+      @include -start-corners(#{hook("card-inner-border-radius")});
+    }
+  }
+
+  .card-footer {
+    border-block-start-width: #{hook("card-border-width")};
+    border-block-start-color: #{hook("card-border-color")};
+
+    &:last-child {
+      @include -end-corners(#{hook("card-inner-border-radius")});
+    }
+  }
+
+  .nav.card-header-tabs {
+    @include -from("margin-block-end", calc(-1 * var(--bs-card-cap-padding-y)));
+
+    .nav-link#{state.$current} {
+      background-color: #{hook("card-bg")};
+      border-bottom-color: #{hook("card-bg")};
+    }
+  }
+
+  .nav.card-header-tabs,
+  .nav.card-header-pills {
+    @include -from("margin-inline", calc(-0.5 * var(--bs-card-cap-padding-x)));
+  }
+
+  .card-img-overlay {
+    padding: #{hook("card-img-overlay-padding")};
+    border-radius: #{hook("card-inner-border-radius")};
+  }
+
+  .card-img,
+  .card-img-top,
+  .card > .list-group:first-child {
+    @include -start-corners(#{hook("card-inner-border-radius")});
+  }
+
+  .card-img,
+  .card-img-bottom,
+  .card > .list-group:last-child {
+    @include -end-corners(#{hook("card-inner-border-radius")});
+  }
+
+  .card-group > .card {
+    margin-block-end: #{hook("card-group-margin")};
+  }
+
+  // In a row, the group's margins, shared borders and joined corners hold.
+  @include breakpoints.up(map.get(c.$grid-breakpoints, "sm")) {
+    .card-group > .card {
+      margin-block-end: revert-layer;
+
+      + .card {
+        border-inline-start-width: revert-layer;
+      }
+
+      &:not(:last-child) {
+        &,
+        > .card-img-top,
+        > .card-header,
+        > .card-img-bottom,
+        > .card-footer {
+          border-start-end-radius: revert-layer;
+          border-end-end-radius: revert-layer;
+        }
+      }
+
+      &:not(:first-child) {
+        &,
+        > .card-img-top,
+        > .card-header,
+        > .card-img-bottom,
+        > .card-footer {
+          border-start-start-radius: revert-layer;
+          border-end-start-radius: revert-layer;
+        }
+      }
+    }
+  }
+}
+
+@mixin -accordion {
+  .accordion {
+    @include -reset("accordion", "color", "bg", "transition", "border-color", "border-width", "border-radius", "inner-border-radius",
+      "btn-padding-x", "btn-padding-y", "btn-color", "btn-icon", "btn-icon-width", "btn-icon-transform",
+      "btn-icon-transition", "btn-active-icon", "btn-focus-box-shadow", "body-padding-x", "body-padding-y",
+      "active-color", "active-bg");
+    --bs-accordion-btn-bg: var(--bs-accordion-bg);
+  }
+
+  .accordion-item {
+    color: #{hook("accordion-color")};
+    background-color: #{hook("accordion-bg")};
+    border-width: #{hook("accordion-border-width")};
+    border-color: #{hook("accordion-border-color")};
+
+    // Items share the border between them.
+    &:not(:first-of-type) {
+      border-block-start-width: revert-layer;
+    }
+
+    &:first-of-type {
+      @include -start-corners(#{hook("accordion-border-radius")});
+
+      > .accordion-header .accordion-button {
+        @include -start-corners(#{hook("accordion-inner-border-radius")});
+      }
+    }
+
+    &:last-of-type {
+      @include -end-corners(#{hook("accordion-border-radius")});
+
+      > .accordion-header .accordion-button.collapsed {
+        @include -end-corners(#{hook("accordion-inner-border-radius")});
+      }
+
+      > .accordion-collapse {
+        @include -end-corners(#{hook("accordion-border-radius")});
+      }
+    }
+  }
+
+  .accordion-button {
+    @include -padding("accordion-btn");
+    color: #{hook("accordion-btn-color")};
+    @include -fill("accordion-btn-bg", "accordion-btn-color");
+    @include -transition("accordion-transition");
+
+    &::after {
+      width: #{hook("accordion-btn-icon-width")};
+      height: #{hook("accordion-btn-icon-width")};
+      background-size: #{hook("accordion-btn-icon-width")};
+      @include -transition("accordion-btn-icon-transition", (rotate, transform));
+    }
+
+    // The line between an open item's button and its body.
+    &:not(.collapsed) {
+      --_bs-line: inset 0 calc(-1 * #{t.role("stroke-hairline")}) 0 var(--bs-accordion-border-color);
+      --_bs-box-shadow: inset 0 calc(-1 * var(--bs-accordion-border-width)) 0
+        var(--bs-accordion-border-color, #{t.role("color-border-subtle")});
+      box-shadow: var(--_bs-box-shadow, var(--_bs-line, revert-layer));
+      color: #{hook("accordion-active-color")};
+      @include -fill("accordion-active-bg", "accordion-active-color");
+
+      &::after {
+        // In place of the theme's half turn, not on top of it.
+        @include -from("transform", rotate(-180deg) var(--bs-accordion-btn-icon-transform));
+      }
+    }
+
+    &:focus {
+      box-shadow: #{hook("accordion-btn-focus-box-shadow")};
+    }
+  }
+
+  .accordion-body {
+    @include -padding("accordion-body");
+    color: #{hook("accordion-color")};
+  }
+
+  .accordion-flush > .accordion-item {
+    @include -no-outer-edge("accordion", revert-layer);
+    border-inline-width: revert-layer;
+    border-radius: revert-layer;
+
+    > .accordion-collapse,
+    > .accordion-header .accordion-button,
+    > .accordion-header .accordion-button.collapsed {
+      border-radius: revert-layer;
+    }
+  }
+}
+
+@mixin -list-group {
+  .list-group {
+    @include -reset("list-group", "color", "bg", "border-color", "border-width", "border-radius", "item-padding-x", "item-padding-y",
+      "action-color", "action-hover-color", "action-hover-bg", "action-active-color", "action-active-bg",
+      "disabled-color", "disabled-bg", "active-color", "active-bg", "active-border-color");
+    border-radius: #{hook("list-group-border-radius")};
+  }
+
+  // A coloured item has colours of its own, not the group's.
+  @each $name, $def in themes.$themes {
+    .list-group-item-#{$name} {
+      @include -reset("list-group", "color", "bg", "border-color", "action-hover-color", "action-hover-bg", "action-active-color",
+        "action-active-bg", "active-color", "active-bg", "active-border-color");
+    }
+  }
+
+  .list-group-item {
+    @include -padding("list-group-item");
+    color: #{hook("list-group-color")};
+    background-color: #{hook("list-group-bg")};
+    border-width: #{hook("list-group-border-width")};
+    border-color: #{hook("list-group-border-color")};
+
+    // Items share the border between them; the current one draws its own over
+    // the shared one.
+    + .list-group-item {
+      border-block-start-width: 0;
+    }
+
+    + .list-group-item#{state.$current} {
+      @include -from("margin-block-start", calc(-1 * var(--bs-list-group-border-width)));
+      border-block-start-width: var(--bs-list-group-border-width, 0);
+    }
+  }
+
+  .list-group-item-action {
+    @include -edge("list-group-border-width");
+    color: #{hook("list-group-action-color")};
+
+    &:not(#{state.$current}) {
+      @include m.hover {
+        color: #{hook("list-group-action-hover-color")};
+        background-color: #{hook("list-group-action-hover-bg")};
+      }
+
+      &:focus {
+        color: #{hook("list-group-action-hover-color")};
+        background-color: #{hook("list-group-action-hover-bg")};
+      }
+
+      &:active {
+        color: #{hook("list-group-action-active-color")};
+        background-color: #{hook("list-group-action-active-bg")};
+      }
+    }
+  }
+
+  .list-group-item:is(.disabled, :disabled) {
+    color: #{hook("list-group-disabled-color")};
+    background-color: #{hook("list-group-disabled-bg")};
+  }
+
+  .list-group-item#{state.$current} {
+    color: #{hook("list-group-active-color")};
+    @include -fill("list-group-active-bg", "list-group-active-color");
+    border-color: var(--bs-list-group-active-border-color, #{hook("list-group-border-color")});
+  }
+
+  @each $bp, $width in c.$grid-breakpoints {
+    $infix: if($width == 0, "", "-#{$bp}");
+
+    @include breakpoints.up($width) {
+      .list-group-horizontal#{$infix} > .list-group-item + .list-group-item {
+        border-block-start-width: #{hook("list-group-border-width")};
+        border-inline-start-width: 0;
+        margin-block-start: revert-layer;
+
+        &#{state.$current} {
+          @include -from("margin-inline-start", calc(-1 * var(--bs-list-group-border-width)));
+          border-inline-start-width: var(--bs-list-group-border-width, 0);
+        }
+      }
+    }
+  }
+
+  .list-group-flush {
+    border-radius: revert-layer;
+  }
+
+  .list-group-flush > .list-group-item {
+    border-inline-width: 0;
+    @include -no-outer-edge("list-group", revert-layer);
+
+    // An action item has no border of the theme's to fall back to.
+    &.list-group-item-action {
+      @include -no-outer-edge("list-group", 0);
+    }
+  }
+}
+
+// A flush group's items keep only the lines between them once a page sets the
+// width; until then the theme's outer lines stay.
+@mixin -no-outer-edge($name, $theme) {
+  --_bs-none: calc(0 * var(--bs-#{$name}-border-width));
+
+  &:first-child {
+    border-block-start-width: var(--_bs-none, $theme);
+  }
+
+  &:last-child {
+    border-block-end-width: var(--_bs-none, $theme);
+  }
+}
+
+@mixin -dropdown {
+  .dropdown-menu {
+    @include -reset("dropdown", "zindex", "min-width", "padding-x", "padding-y", "spacer", "font-size", "color", "bg",
+      "border-color", "border-radius", "border-width", "inner-border-radius", "divider-bg", "divider-margin-y", "box-shadow",
+      "link-color", "link-hover-color", "link-hover-bg", "link-active-color", "link-active-bg", "link-disabled-color",
+      "item-padding-x", "item-padding-y", "header-color", "header-padding-x", "header-padding-y");
+    z-index: #{hook("dropdown-zindex")};
+    min-inline-size: #{hook("dropdown-min-width")};
+    @include -padding("dropdown");
+    margin-block-start: #{hook("dropdown-spacer")};
+    font-size: #{hook("dropdown-font-size")};
+    color: #{hook("dropdown-color")};
+    @include -surface("dropdown-bg", menu.v("menu-container-color"));
+    @include -surface-edge("dropdown-border-width");
+    border-color: #{hook("dropdown-border-color")};
+    border-radius: #{hook("dropdown-border-radius")};
+    box-shadow: #{hook("dropdown-box-shadow")};
+  }
+
+  // The gap is on the side the menu hangs from.
+  .dropup .dropdown-menu {
+    margin-block-start: revert-layer;
+    margin-block-end: #{hook("dropdown-spacer")};
+  }
+
+  .dropend .dropdown-menu {
+    margin-block-start: revert-layer;
+    margin-inline-start: #{hook("dropdown-spacer")};
+  }
+
+  .dropstart .dropdown-menu {
+    margin-block-start: revert-layer;
+    margin-inline-end: #{hook("dropdown-spacer")};
+  }
+
+  .dropdown-divider {
+    margin-block: #{hook("dropdown-divider-margin-y")};
+    border-block-start-color: #{hook("dropdown-divider-bg")};
+  }
+
+  .dropdown-item {
+    @include -padding("dropdown-item");
+    color: #{hook("dropdown-link-color")};
+    border-radius: #{hook("dropdown-item-border-radius")};
+
+    @include m.hover {
+      color: var(--bs-dropdown-link-hover-color, #{hook("dropdown-link-color")});
+      background-color: #{hook("dropdown-link-hover-bg")};
+    }
+
+    &:focus {
+      color: var(--bs-dropdown-link-hover-color, #{hook("dropdown-link-color")});
+      background-color: #{hook("dropdown-link-hover-bg")};
+    }
+
+    &#{state.$current},
+    &:active {
+      color: #{hook("dropdown-link-active-color")};
+      background-color: #{hook("dropdown-link-active-bg")};
+    }
+
+    &.disabled,
+    &:disabled {
+      color: #{hook("dropdown-link-disabled-color")};
+      background-color: revert-layer;
+    }
+  }
+
+  .dropdown-item-text {
+    @include -padding("dropdown-item");
+    color: #{hook("dropdown-link-color")};
+  }
+
+  .dropdown-header {
+    @include -padding("dropdown-header");
+    color: #{hook("dropdown-header-color")};
+  }
+}
+
+@mixin -nav {
+  .nav,
+  .navbar-nav {
+    @include -reset("nav", "link-padding-x", "link-padding-y", "link-font-weight", "link-color",
+      "link-hover-color", "link-disabled-color");
+  }
+
+  .nav-link {
+    @include -padding("nav-link");
+    font-size: #{hook("nav-link-font-size")};
+    font-weight: #{hook("nav-link-font-weight")};
+    color: #{hook("nav-link-color")};
+
+    @include m.hover {
+      color: #{hook("nav-link-hover-color")};
+    }
+
+    &:focus {
+      color: #{hook("nav-link-hover-color")};
+    }
+
+    &.disabled,
+    &:disabled {
+      color: #{hook("nav-link-disabled-color")};
+    }
+  }
+
+  @if selection.on("tabs") {
+    .nav-tabs {
+      @include -reset("nav-tabs", "border-width", "border-color", "border-radius", "link-hover-border-color",
+        "link-active-color", "link-active-bg", "link-active-border-color");
+      border-block-end-width: #{hook("nav-tabs-border-width")};
+      border-block-end-color: #{hook("nav-tabs-border-color")};
+
+      .nav-link {
+        @include -height-from("nav-link");
+        @include -from("margin-block-end", calc(-1 * var(--bs-nav-tabs-border-width)));
+        @include -edge("nav-tabs-border-width");
+        @include -start-corners(#{hook("nav-tabs-border-radius")});
+
+        @include m.hover {
+          border-color: #{hook("nav-tabs-link-hover-border-color")};
+        }
+
+        &:focus {
+          border-color: #{hook("nav-tabs-link-hover-border-color")};
+        }
+      }
+
+      .nav-link#{state.$current},
+      .nav-item.show .nav-link {
+        color: #{hook("nav-tabs-link-active-color")};
+        @include -fill("nav-tabs-link-active-bg", "nav-tabs-link-active-color");
+        border-color: #{hook("nav-tabs-link-active-border-color")};
+      }
+
+      .dropdown-menu {
+        border-radius: revert-layer;
+        @include -end-corners(#{hook("dropdown-border-radius")});
+        @include -from("margin-block-start", calc(-1 * var(--bs-nav-tabs-border-width)));
+      }
+    }
+
+    .nav-pills {
+      @include -reset("nav-pills", "border-radius", "link-active-color", "link-active-bg");
+
+      .nav-link {
+        @include -height-from("nav-link");
+        border-radius: #{hook("nav-pills-border-radius")};
+      }
+
+      .nav-link#{state.$current},
+      .show > .nav-link {
+        color: #{hook("nav-pills-link-active-color")};
+        @include -fill("nav-pills-link-active-bg", "nav-pills-link-active-color");
+      }
+    }
+
+    .nav-underline {
+      @include -reset("nav-underline", "gap", "border-width", "link-active-color");
+      gap: #{hook("nav-underline-gap")};
+
+      .nav-link {
+        padding-inline: revert-layer;
+        border-block-end-width: #{hook("nav-underline-border-width")};
+      }
+
+      .nav-link#{state.$current},
+      .show > .nav-link {
+        color: #{hook("nav-underline-link-active-color")};
+        font-weight: revert-layer;
+      }
+    }
+  }
+}
+
+@mixin -navbar {
+  .navbar {
+    @include -reset("navbar", "padding-x", "padding-y", "color", "hover-color", "disabled-color", "active-color",
+      "brand-padding-y", "brand-margin-end", "brand-font-size", "brand-color", "brand-hover-color", "nav-link-padding-x",
+      "toggler-padding-y", "toggler-padding-x", "toggler-font-size", "toggler-icon-bg", "toggler-border-color",
+      "toggler-border-radius", "toggler-focus-width", "toggler-transition");
+    @include -padding("navbar");
+  }
+
+  .navbar-brand {
+    padding-block: #{hook("navbar-brand-padding-y")};
+    margin-inline-end: #{hook("navbar-brand-margin-end")};
+    font-size: #{hook("navbar-brand-font-size")};
+    color: #{hook("navbar-brand-color")};
+
+    @include m.hover {
+      color: var(--bs-navbar-brand-hover-color, #{hook("navbar-brand-color")});
+    }
+
+    &:focus {
+      color: var(--bs-navbar-brand-hover-color, #{hook("navbar-brand-color")});
+    }
+  }
+
+  .navbar-nav {
+    --bs-nav-link-color: var(--bs-navbar-color);
+    --bs-nav-link-hover-color: var(--bs-navbar-hover-color);
+    --bs-nav-link-disabled-color: var(--bs-navbar-disabled-color);
+
+    .nav-link#{state.$current},
+    .nav-link.show {
+      color: #{hook("navbar-active-color")};
+    }
+  }
+
+  .navbar-text {
+    color: #{hook("navbar-color")};
+    --_bs-accent: #{t.role("color-accent")};
+    --_bs-text: #{t.role("color-text")};
+
+    // A bare link's colour is the base's, a layer above this one: re-point
+    // what it reads, on the link alone.
+    a {
+      #{t.prop("color-accent")}: var(--bs-navbar-active-color, var(--_bs-accent));
+      #{t.prop("color-text")}: var(--bs-navbar-active-color, var(--_bs-text));
+    }
+  }
+
+  .navbar-toggler {
+    @include -padding("navbar-toggler");
+    color: #{hook("navbar-color")};
+    font-size: #{hook("navbar-toggler-font-size")};
+    border-color: #{hook("navbar-toggler-border-color")};
+    border-radius: #{hook("navbar-toggler-border-radius")};
+    @include -transition("navbar-toggler-transition");
+
+    &:focus {
+      @include -from("box-shadow", 0 0 0 var(--bs-navbar-toggler-focus-width));
+    }
+  }
+
+  [data-bs-theme="dark"] .navbar-toggler-icon {
+    @include -reset("navbar", "toggler-icon-bg");
+  }
+
+  .navbar-toggler-icon {
+    background-image: #{hook("navbar-toggler-icon-bg")};
+  }
+
+  @each $bp, $width in c.$grid-breakpoints {
+    $infix: if($width == 0, "", "-#{$bp}");
+
+    @include breakpoints.up($width) {
+      .navbar-expand#{$infix} .navbar-nav .nav-link {
+        padding-inline: #{hook("navbar-nav-link-padding-x")};
+      }
+    }
+  }
+}
+
+@mixin -modal {
+  .modal {
+    @include -reset("modal", "zindex", "padding", "margin", "color", "bg", "border-color", "border-width", "border-radius",
+      "box-shadow", "inner-border-radius", "header-padding-x", "header-padding-y", "header-padding", "header-border-color",
+      "header-border-width", "title-line-height", "footer-gap", "footer-bg", "footer-border-color", "footer-border-width");
+    @include -published("modal-width");
+    z-index: #{hook("modal-zindex")};
+  }
+
+  .modal-dialog {
+    margin-block: #{hook("modal-margin")};
+    @include -from("inline-size", calc(100% - var(--bs-modal-margin) * 2));
+  }
+
+  .modal-dialog-centered {
+    @include -from("min-block-size", calc(100% - var(--bs-modal-margin) * 2));
+  }
+
+  .modal-dialog-scrollable {
+    @include -from("block-size", calc(100% - var(--bs-modal-margin) * 2));
+  }
+
+  .modal-content {
+    color: #{hook("modal-color")};
+    @include -surface("modal-bg", dialog.v("dialog-container-color"));
+    @include -surface-edge("modal-border-width");
+    border-color: #{hook("modal-border-color")};
+    border-radius: #{hook("modal-border-radius")};
+    box-shadow: #{hook("modal-box-shadow")};
+  }
+
+  .modal-header {
+    padding: #{hook("modal-header-padding")};
+    @include -edge("modal-header-border-width", "-block-end");
+    border-block-end-color: #{hook("modal-header-border-color")};
+    @include -start-corners(#{hook("modal-inner-border-radius")});
+
+    .btn-close {
+      @include -from("margin-block", calc(-0.5 * var(--bs-modal-header-padding-y)));
+      @include -from("margin-inline-end", calc(-0.5 * var(--bs-modal-header-padding-x)));
+      @include -from("padding-block", calc(0.5 * var(--bs-modal-header-padding-y)));
+      @include -from("padding-inline", calc(0.5 * var(--bs-modal-header-padding-x)));
+    }
+  }
+
+  .modal-title {
+    line-height: #{hook("modal-title-line-height")};
+  }
+
+  .modal-body {
+    padding: #{hook("modal-padding")};
+    color: #{hook("modal-color")};
+  }
+
+  .modal-footer {
+    padding: #{hook("modal-padding")};
+    gap: #{hook("modal-footer-gap")};
+    background-color: #{hook("modal-footer-bg")};
+    @include -edge("modal-footer-border-width", "-block-start");
+    border-block-start-color: #{hook("modal-footer-border-color")};
+    @include -end-corners(#{hook("modal-inner-border-radius")});
+  }
+
+  .modal-backdrop {
+    @include -reset("backdrop", "zindex", "bg", "opacity");
+    z-index: #{hook("backdrop-zindex")};
+    @include -backdrop-colour;
+
+    &.show {
+      opacity: #{hook("backdrop-opacity")};
+    }
+  }
+
+  .modal-fullscreen {
+    @include -fullscreen;
+  }
+
+  @each $bp, $width in c.$grid-breakpoints {
+    @if $width != 0 {
+      @include breakpoints.down($width) {
+        .modal-fullscreen-#{$bp}-down {
+          @include -fullscreen;
+        }
+      }
+    }
+  }
+}
+
+// Bootstrap's backdrop is an opaque colour faded by opacity; the theme's is a
+// translucent one at full opacity. With --bs-backdrop-opacity set the colour
+// is opaque, as Bootstrap's; a colour set alone keeps the theme's
+// translucency, so it never hides the page.
+@mixin -backdrop-colour {
+  --_bs-alpha: calc(100% + 0% * var(--bs-backdrop-opacity));
+  background-color: color-mix(
+    in srgb,
+    var(--bs-backdrop-bg, #{t.role("color-scrim")}) var(--_bs-alpha, #{t.role("opacity-scrim")}),
+    transparent
+  );
+}
+
+@mixin -fullscreen {
+  margin: revert-layer;
+  inline-size: revert-layer;
+  block-size: revert-layer;
+  min-block-size: revert-layer;
+
+  .modal-content {
+    border: revert-layer;
+    border-radius: revert-layer;
+  }
+
+  .modal-header,
+  .modal-footer {
+    border-radius: revert-layer;
+  }
+}
+
+@mixin -offcanvas {
+  $all: ".offcanvas";
+  @each $bp, $width in c.$grid-breakpoints {
+    @if $width != 0 {
+      $all: "#{$all}, .offcanvas-#{$bp}";
+    }
+  }
+
+  #{$all} {
+    @include -reset("offcanvas", "zindex", "width", "padding-x", "padding-y", "color", "bg", "border-width", "border-color",
+      "box-shadow", "transition", "title-line-height");
+  }
+
+  .offcanvas {
+    @include -panel;
+  }
+
+  @each $bp, $width in c.$grid-breakpoints {
+    @if $width != 0 {
+      @include breakpoints.down($width) {
+        .offcanvas-#{$bp} {
+          @include -panel;
+        }
+      }
+    }
+  }
+
+  .offcanvas-header {
+    @include -padding("offcanvas");
+
+    .btn-close {
+      @include -from("margin-block", calc(-0.5 * var(--bs-offcanvas-padding-y)));
+      @include -from("margin-inline-end", calc(-0.5 * var(--bs-offcanvas-padding-x)));
+      @include -from("padding-block", calc(0.5 * var(--bs-offcanvas-padding-y)));
+      @include -from("padding-inline", calc(0.5 * var(--bs-offcanvas-padding-x)));
+    }
+  }
+
+  .offcanvas-title {
+    line-height: #{hook("offcanvas-title-line-height")};
+  }
+
+  .offcanvas-body {
+    @include -padding("offcanvas");
+  }
+
+  // From its breakpoint up it is a plain container, not a panel.
+  @each $bp, $width in c.$grid-breakpoints {
+    @include breakpoints.up($width) {
+      @if $width != 0 {
+        .offcanvas-#{$bp} .offcanvas-body {
+          padding: revert-layer;
+        }
+      }
+
+      .navbar-expand#{if($width == 0, "", "-#{$bp}")} .offcanvas {
+        z-index: revert-layer;
+        inline-size: revert-layer;
+        background-color: revert-layer;
+        border: revert-layer;
+        box-shadow: revert-layer;
+        transition: revert-layer;
+
+        .offcanvas-body {
+          padding: revert-layer;
+        }
+      }
+    }
+  }
+}
+
+@mixin -panel {
+  @include -published("offcanvas-height");
+  z-index: #{hook("offcanvas-zindex")};
+  color: #{hook("offcanvas-color")};
+  @include -surface("offcanvas-bg", sheet.v("sheet-container-color"));
+  box-shadow: #{hook("offcanvas-box-shadow")};
+  @include -transition("offcanvas-transition", translate);
+
+  &.offcanvas-start,
+  &.offcanvas-end {
+    inline-size: #{hook("offcanvas-width")};
+  }
+
+  // One border, on the edge that faces the page.
+  @each $side, $edge in ("start": "inline-end", "end": "inline-start", "top": "block-end", "bottom": "block-start") {
+    &.offcanvas-#{$side} {
+      @include -surface-edge("offcanvas-border-width", "-#{$edge}");
+      border-#{$edge}-color: #{hook("offcanvas-border-color")};
+    }
+  }
+}
+
+@mixin -pagination {
+  .pagination {
+    @include -reset("pagination", "padding-x", "padding-y", "font-size", "color", "bg", "border-width", "border-color", "border-radius",
+      "hover-color", "hover-bg", "hover-border-color", "focus-color", "focus-bg", "focus-box-shadow",
+      "active-color", "active-bg", "active-border-color", "disabled-color", "disabled-bg", "disabled-border-color");
+  }
+
+  .page-link {
+    @include -padding("pagination");
+    @include -height-from("pagination");
+    font-size: #{hook("pagination-font-size")};
+    color: #{hook("pagination-color")};
+    @include -fill("pagination-bg", "pagination-color");
+    @include -edge("pagination-border-width");
+    border-color: #{hook("pagination-border-color")};
+    // Every link is a shape of its own here, not only the first and last.
+    border-radius: #{hook("pagination-border-radius")};
+
+    @include m.hover {
+      color: var(--bs-pagination-hover-color, #{hook("pagination-color")});
+      background-color: #{fill("pagination-hover-bg")};
+      border-color: var(--bs-pagination-hover-border-color, #{hook("pagination-border-color")});
+    }
+
+    &:focus {
+      color: var(--bs-pagination-focus-color, #{hook("pagination-color")});
+      background-color: #{fill("pagination-focus-bg")};
+      box-shadow: #{hook("pagination-focus-box-shadow")};
+    }
+  }
+
+  .page-item#{state.$current} > .page-link,
+  .page-link#{state.$current} {
+    color: #{hook("pagination-active-color")};
+    background-color: #{hook("pagination-active-bg")};
+    border-color: var(--bs-pagination-active-border-color, #{hook("pagination-border-color")});
+  }
+
+  .page-item.disabled > .page-link,
+  .page-link.disabled {
+    color: #{hook("pagination-disabled-color")};
+    background-color: #{hook("pagination-disabled-bg")};
+    border-color: var(--bs-pagination-disabled-border-color, #{hook("pagination-border-color")});
+  }
+}
+
+@mixin -tooltip {
+  .tooltip {
+    @include -reset("tooltip", "zindex", "max-width", "padding-x", "padding-y", "margin", "font-size", "color", "bg",
+      "border-radius", "opacity");
+    z-index: #{hook("tooltip-zindex")};
+    margin: #{hook("tooltip-margin")};
+    font-size: #{hook("tooltip-font-size")};
+
+    &.show {
+      opacity: #{hook("tooltip-opacity")};
+    }
+  }
+
+  .tooltip-inner {
+    max-inline-size: #{hook("tooltip-max-width")};
+    @include -padding("tooltip");
+    font-size: #{hook("tooltip-font-size")};
+    color: #{hook("tooltip-color")};
+    background-color: #{hook("tooltip-bg")};
+    border-radius: #{hook("tooltip-border-radius")};
+  }
+
+  .popover {
+    @include -reset("popover", "zindex", "max-width", "font-size", "bg", "border-width", "border-color", "border-radius",
+      "inner-border-radius", "box-shadow", "header-padding-x", "header-padding-y", "header-font-size", "header-color", "header-bg",
+      "body-padding-x", "body-padding-y", "body-color");
+    z-index: #{hook("popover-zindex")};
+    max-inline-size: #{hook("popover-max-width")};
+    font-size: #{hook("popover-font-size")};
+    background-color: #{hook("popover-bg")};
+    @include -surface-edge("popover-border-width");
+    border-color: #{hook("popover-border-color")};
+    border-radius: #{hook("popover-border-radius")};
+    box-shadow: #{hook("popover-box-shadow")};
+  }
+
+  .popover-header {
+    @include -padding("popover-header");
+    font-size: #{hook("popover-header-font-size")};
+    color: #{hook("popover-header-color")};
+    background-color: #{hook("popover-header-bg")};
+    @include -edge("popover-border-width", "-block-end");
+    border-block-end-color: #{hook("popover-border-color")};
+    @include -start-corners(#{hook("popover-inner-border-radius")});
+  }
+
+  .popover-body {
+    @include -padding("popover-body");
+    font-size: #{hook("popover-font-size")};
+    color: #{hook("popover-body-color")};
+  }
+}
+
+@mixin -progress {
+  .progress,
+  .progress-stacked {
+    @include -reset("progress", "height", "font-size", "bg", "border-radius", "box-shadow", "bar-color", "bar-bg", "bar-transition");
+    block-size: #{hook("progress-height")};
+    font-size: #{hook("progress-font-size")};
+    background-color: #{hook("progress-bg")};
+    border-radius: #{hook("progress-border-radius")};
+    box-shadow: #{hook("progress-box-shadow")};
+  }
+
+  .progress-bar {
+    color: #{hook("progress-bar-color")};
+    background-color: #{hook("progress-bar-bg")};
+    font-size: #{hook("progress-font-size")};
+    @include -transition("progress-bar-transition");
+  }
+
+  .spinner-border,
+  .spinner-grow {
+    @include -reset("spinner", "width", "height", "vertical-align", "border-width", "animation-speed", "animation-name");
+    inline-size: #{hook("spinner-width")};
+    block-size: #{hook("spinner-height")};
+    vertical-align: #{hook("spinner-vertical-align")};
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation-duration: #{hook("spinner-animation-speed")};
+      animation-name: #{hook("spinner-animation-name")};
+    }
+  }
+
+  .spinner-border {
+    border-width: #{hook("spinner-border-width")};
+  }
+}
+
+@mixin -toast {
+  .toast {
+    @include -reset("toast", "zindex", "padding-x", "padding-y", "spacing", "max-width", "font-size", "color", "bg",
+      "border-width", "border-color", "border-radius", "box-shadow", "header-color", "header-bg", "header-border-color");
+    inline-size: #{hook("toast-max-width")};
+    font-size: #{hook("toast-font-size")};
+    color: #{hook("toast-color")};
+    @include -surface("toast-bg", snackbar.v("snackbar-container-color"));
+    @include -edge("toast-border-width");
+    border-color: #{hook("toast-border-color")};
+    border-radius: #{hook("toast-border-radius")};
+    box-shadow: #{hook("toast-box-shadow")};
+  }
+
+  .toast-container {
+    @include -reset("toast", "zindex", "spacing");
+    z-index: #{hook("toast-zindex")};
+    gap: #{hook("toast-spacing")};
+  }
+
+  .toast-header {
+    @include -padding("toast");
+    color: #{hook("toast-header-color")};
+    background-color: #{hook("toast-header-bg")};
+    border-block-end-width: #{hook("toast-border-width")};
+    border-block-end-color: #{hook("toast-header-border-color")};
+    // The toast's corners, inside its border.
+    --_bs-radius: calc(var(--bs-toast-border-radius) - var(--bs-toast-border-width, 0px));
+    @include -start-corners(var(--_bs-radius, revert-layer));
+
+    .btn-close {
+      @include -from("margin-inline-end", calc(-0.5 * var(--bs-toast-padding-x)));
+      margin-inline-start: #{hook("toast-padding-x")};
+    }
+  }
+
+  .toast-body {
+    padding: #{hook("toast-padding-x")};
+    font-size: #{hook("toast-font-size")};
+    color: #{hook("toast-color")};
+  }
+}
+
+@mixin -carousel {
+  .carousel-control-prev,
+  .carousel-control-next {
+    filter: #{hook("carousel-control-icon-filter")};
+  }
+
+  // One colour for them all, as in stock, which fades the ones that are not
+  // current; faded here as the theme fades them.
+  .carousel-indicators [data-bs-target] {
+    @include -from(
+      "background-color",
+      color-mix(in srgb, var(--bs-carousel-indicator-active-bg) #{t.role("disabled-content-opacity")}, transparent)
+    );
+
+    &#{state.$current} {
+      background-color: #{hook("carousel-indicator-active-bg")};
+    }
+  }
+
+  .carousel-caption {
+    color: #{hook("carousel-caption-color")};
+  }
+}
