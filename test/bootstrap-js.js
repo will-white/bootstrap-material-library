@@ -149,6 +149,9 @@ const SCENARIOS = [
   } },
   { name: 'modal: a static backdrop keeps it open', html: opener('m') + modal('m', 'Body', '', 'data-bs-backdrop="static" data-bs-keyboard="false"'), async go(u) {
     await u.during('#m', 'shown.bs.modal', () => u.click('#t'));
+    // Bootstrap says shown on its own timer, a frame or so before the entrance
+    // ends, and that end would cut a nudge begun in between: click it at rest.
+    await u.page.waitForFunction(() => !document.querySelector('#m .modal-dialog').getAnimations().length);
     const widths = await u.page.evaluate(() => {
       const dialog = document.querySelector('#m .modal-dialog');
       const seen = [dialog.getBoundingClientRect().width];
