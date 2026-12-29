@@ -187,6 +187,8 @@ const DIFFERS = [
 // More than one tag's own rule at work: [name, markup, what stock settles].
 const TOGETHER = [
   ['kbd in kbd[class]', '<kbd class="x"><kbd>K</kbd></kbd>', ['padding-top', 'padding-left', 'font-size', 'font-family', 'color', 'background-color']],
+  ['table without a class', '<table></table>', ['border-collapse', 'caption-side']],
+  ['caption without a class', '<table><caption>C</caption></table>', ['padding-top', 'padding-bottom', 'text-align', 'caption-side']],
   ['p.form-control-plaintext', '<p class="form-control-plaintext">T</p>', ['margin-top', 'margin-bottom']],
   ['dd.form-control-plaintext', '<dd class="form-control-plaintext">T</dd>', ['margin-top', 'margin-bottom']],
 ];
@@ -235,7 +237,7 @@ function rebooted({ rules, style, together, dir }) {
   for (const [name, html, props] of together) {
     main.innerHTML = html;
     const cs = getComputedStyle(main.querySelector(':scope *:not(:has(*))'));
-    for (const p of props) out[`${name}|${p}`] = cs.getPropertyValue(p);
+    for (const p of props) out[`${name}|${p}`] = side(cs.getPropertyValue(p));
   }
   main.remove();
   return out;
@@ -343,6 +345,18 @@ async function elements(browser, built, findings) {
     }
     await page.setViewportSize({ width: REBOOT_WIDTHS[0], height: 800 });
     compare(rtl, await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
+    // The base layer paints a caption from the theme's role, a classed one is
+    // painted from stock's variable: on a page that sets neither, one colour.
+    checked++;
+    const [plain, classed, text] = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      main.innerHTML = '<table><caption>C</caption></table><table><caption class="x">C</caption></table>';
+      const out = [...main.querySelectorAll('caption'), main].map((e) => getComputedStyle(e).color);
+      main.replaceChildren();
+      return out;
+    });
+    if (normal(plain) !== normal(classed)) add('caption without a class', `color ${normal(plain)}, a classed one's is ${normal(classed)}`);
+    if (classed === text) add('caption[class]', 'is the text\'s colour, not the muted one');
     compare(linked, await links(page));
     // By the system's scheme, and by Bootstrap's own switch against it.
     for (const [scheme, system, attribute] of [['light', 'light'], ['dark', 'dark'], ['light', 'dark', 'light'], ['dark', 'light', 'dark']]) {

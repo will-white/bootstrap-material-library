@@ -53,8 +53,8 @@ Three pieces:
   `.blockquote(-footer)`, `.mark`, `.small`, `.initialism`,
   `.list-unstyled`/`.list-inline`, `.img-fluid`/`.img-thumbnail`,
   `.figure*`). Reboot-level element defaults (lists, `blockquote`, `mark`,
-  `sub`/`sup`, `abbr`, `kbd`, `pre`, `fieldset`/`legend`, `[hidden]`) live in
-  the `base` layer.
+  `sub`/`sup`, `abbr`, `kbd`, `pre`, `table`, `caption`,
+  `fieldset`/`legend`, `[hidden]`) live in the `base` layer.
 
 Together these cover what a typical Bootstrap app consumes from
 `bootstrap.css`; the components table below lists what still needs

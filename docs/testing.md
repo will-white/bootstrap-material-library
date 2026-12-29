@@ -358,8 +358,8 @@ changes, and an entry that is no longer true all fail
   stock declares. The Bootstrap theme is held to all of them, Material to
   everything but colour, type, corners and shadows. In every theme, an
   element with a class keeps stock's reboot (its box, a heading's size, a
-  `kbd`'s and a `caption`'s colours),
-  each `--bs-*-rgb` is the colour it names, by the system's scheme and by
+  `kbd`'s and a `caption`'s colours), a `table` and a `caption` without one do
+  too, each `--bs-*-rgb` is the colour it names, by the system's scheme and by
   `data-bs-theme`, and links take the page's link variables.
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of
   stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a

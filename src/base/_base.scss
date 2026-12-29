@@ -240,6 +240,17 @@
     font-size: #{t.role("type-body-small-size")};
   }
 
+  table:where(:not([class])) {
+    border-collapse: collapse;
+    caption-side: bottom;
+  }
+
+  caption:where(:not([class])) {
+    padding-block: #{t.role("space-2")};
+    color: #{t.role("color-text-muted")};
+    text-align: start;
+  }
+
   figure:where(:not([class])) {
     margin-block: #{t.role("space-none")} #{t.role("space-4")};
   }

@@ -4,6 +4,14 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- A `<table>` and a `<caption>` without a class get Bootstrap's base styles, as
+  the classed ones do since 1.11.0: borders collapse, and the caption is below
+  the table, muted, padded and aligned to the start.
+
 ## 1.11.0
 
 ### Added
