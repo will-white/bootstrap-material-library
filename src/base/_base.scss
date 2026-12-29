@@ -245,9 +245,10 @@
     caption-side: bottom;
   }
 
+  // Its colour stays the surface's: the page's muted text, which Bootstrap
+  // gives it, does not read on a toast, a tooltip or a filled block.
   caption:where(:not([class])) {
     padding-block: #{t.role("space-2")};
-    color: #{t.role("color-text-muted")};
     text-align: start;
   }
 

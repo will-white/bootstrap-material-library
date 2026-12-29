@@ -345,18 +345,19 @@ async function elements(browser, built, findings) {
     }
     await page.setViewportSize({ width: REBOOT_WIDTHS[0], height: 800 });
     compare(rtl, await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
-    // The base layer paints a caption from the theme's role, a classed one is
-    // painted from stock's variable: on a page that sets neither, one colour.
+    // Stock mutes a caption with the page's text colour, wherever it is. The
+    // library's toast is an inverse surface, where that is unreadable, so a
+    // caption without a class takes the colour around it.
     checked++;
-    const [plain, classed, text] = await page.evaluate(() => {
+    const [caption, toast, around] = await page.evaluate(() => {
       const main = document.querySelector('main');
-      main.innerHTML = '<table><caption>C</caption></table><table><caption class="x">C</caption></table>';
-      const out = [...main.querySelectorAll('caption'), main].map((e) => getComputedStyle(e).color);
+      main.innerHTML = '<div class="toast show"><table><caption>C</caption></table></div>';
+      const out = [main.querySelector('caption'), main.querySelector('.toast'), main].map((e) => getComputedStyle(e).color);
       main.replaceChildren();
       return out;
     });
-    if (normal(plain) !== normal(classed)) add('caption without a class', `color ${normal(plain)}, a classed one's is ${normal(classed)}`);
-    if (classed === text) add('caption[class]', 'is the text\'s colour, not the muted one');
+    if (toast === around) add('caption without a class', 'cannot be read on a surface: the toast has the page\'s text colour');
+    if (caption !== toast) add('caption without a class', `color ${normal(caption)} in a toast, whose text is ${normal(toast)}`);
     compare(linked, await links(page));
     // By the system's scheme, and by Bootstrap's own switch against it.
     for (const [scheme, system, attribute] of [['light', 'light'], ['dark', 'dark'], ['light', 'dark', 'light'], ['dark', 'light', 'dark']]) {

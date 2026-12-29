@@ -8,9 +8,10 @@ All notable changes to m3x. The format follows
 
 ### Changed
 
-- A `<table>` and a `<caption>` without a class get Bootstrap's base styles, as
-  the classed ones do since 1.11.0: borders collapse, and the caption is below
-  the table, muted, padded and aligned to the start.
+- A `<table>` and a `<caption>` without a class get Bootstrap's base styles:
+  borders collapse, and the caption is below the table, padded and aligned to
+  the start. The caption keeps the text colour around it, where Bootstrap mutes
+  it, so that it reads on a toast or a filled block.
 
 ## 1.11.0
 
