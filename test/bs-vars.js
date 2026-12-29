@@ -314,6 +314,9 @@ async function alone(browser, theme, width, note) {
   return checked;
 }
 
+// Whether this run looked at a ledger entry's theme (M3X_THEMES).
+const tested = (key) => key.startsWith('--') || themes.built().some((t) => key.startsWith(`${t.name} `));
+
 async function find() {
   const built = themes.built();
   const findings = new Map();
@@ -338,6 +341,9 @@ async function find() {
   } finally {
     await browser.close();
   }
+  // Mutation testing asks only whether the suite fails (scripts/mutate.js):
+  // once it has, the other engines cannot change the answer.
+  if (process.env.M3X_FIRST_FAILURE && ledger.reconcile('bs-vars', findings, tested).length) return { findings, counts };
   const material = built.filter((t) => t.name === 'material');
   for (const engine of ['firefox', 'webkit'].filter((n) => material.length && fs.existsSync(pw[n].executablePath()))) {
     const other = await pw[engine].launch();
@@ -440,7 +446,7 @@ async function compare(browser, built, findings, counts) {
 async function run() {
   const { findings, counts } = await find();
   const failures = counts.properties < 250 || counts.values < 5000 || counts.alone < 300 ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
-  failures.push(...ledger.reconcile('bs-vars', findings, (key) => key.startsWith('--') || themes.built().some((t) => key.startsWith(`${t.name} `))));
+  failures.push(...ledger.reconcile('bs-vars', findings, tested));
   console.log(`[bs-vars] ${counts.properties} component properties of stock Bootstrap set on ${themes.built().length} theme(s), ${counts.values} values compared (${counts.engines.join(', ')}); ${ledger.summary('bs-vars')}`);
   return failures;
 }
