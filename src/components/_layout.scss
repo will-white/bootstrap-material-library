@@ -265,6 +265,12 @@ $tokens: (
       @include m.hover {
         @include m.hover-opacity;
       }
+
+      // The drawer's label colour, over the rail's from the tier below.
+      &.active,
+      &[aria-current="page"] {
+        color: var(--_content);
+      }
     }
 
     #{$icon} {

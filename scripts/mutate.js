@@ -46,7 +46,7 @@ const ledger = require('../test/lib/ledger');
 // either cannot see a fault planted in dist/ or fail on any (core,
 // components and optimize compare dist/ with a build of their own).
 const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'interop', 'api'];
-const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'bs-vars', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria'];
+const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'bs-vars', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria', 'layout', 'keyboard', 'examples'];
 // These run in real time, so with nothing beside them, as in test/run.js:
 // under load they would "catch" faults they never saw.
 const ALONE = new Set(['motion', 'bootstrap-js']);

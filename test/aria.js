@@ -3,8 +3,8 @@
 // m3x ships CSS only, so what a screen reader announces is whatever markup a
 // consumer copies from the documentation. This suite holds that markup to
 // the WAI-ARIA Authoring Practices (APG) and HTML-AAM, with axe-core (a
-// devDependency) and with the library's own checks below, in Material and
-// in Neutral (one `ui` theme), light and dark:
+// devDependency) and with the library's own checks below, in every theme,
+// light and dark:
 //
 //   pages     test/fixtures/sink.html, demo/index.html, demo/catalog.html
 //             (Material; the other theme sees its component sections through
@@ -74,7 +74,9 @@ const { docFiles } = require('./lib/docs-files');
 
 const ROOT = themes.ROOT;
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = ['material', 'neutral'];
+const THEMES = themes.built().map((t) => t.name);
+// Themes checked at a time, each in pages of its own.
+const AT_ONCE = 2;
 const SCHEMES = ['light', 'dark'];
 
 // Documented, justified exceptions. `where` matches the context
@@ -361,7 +363,8 @@ async function run(opts = {}) {
   const counts = {};
   const list = examples();
   try {
-    for (const theme of themes.built().filter((t) => THEMES.includes(t.name))) {
+    const queue = themes.built();
+    const check = async (theme) => {
       const memory = { '/theme.css': themes.css(theme), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html'), '/parity.html': parityPage(theme) };
       list.forEach((e, i) => { memory[`/example/${i}.html`] = examplePage(theme, e.html); });
       const server = await serve(ROOT, memory);
@@ -412,11 +415,13 @@ async function run(opts = {}) {
       } finally {
         server.close();
       }
-    }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (queue.length) await check(queue.shift()); }));
   } finally {
     await browser.close();
   }
-  ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.rule} for ${a.where} matched nothing: remove it`); });
+  // Not when only some themes ran: an entry may belong to another.
+  if (THEMES.length === themes.THEMES.length) ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.rule} for ${a.where} matched nothing: remove it`); });
   if (Object.keys(counts).length) console.log(`[aria] findings by rule: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   else console.log(`[aria] ${list.length} examples and the demo pages pass axe and the APG checks in ${THEMES.join(' and ')}, light and dark`);
   return failures;

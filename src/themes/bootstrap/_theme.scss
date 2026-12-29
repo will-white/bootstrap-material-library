@@ -62,7 +62,7 @@ $colors: (
   "color-on-secondary-container": -s(#2b2f32, #a7acb1),
   // Bootstrap has no tertiary: $indigo, through the same tint/shade steps
   // Bootstrap uses for its theme colours (~).
-  "color-tertiary": -s(#6610f2, #a370f7),
+  "color-tertiary": -s(#6610f2, #c29ffa),
   "color-on-tertiary": -s(#ffffff, #000000),
   "color-tertiary-container": -s(#e0cffc, #140330),
   "color-on-tertiary-container": -s(#290661, #a370f7),
@@ -90,7 +90,7 @@ $colors: (
   "color-surface-low": -s(#f8f9fa, #2b3035),
   "color-surface-container": -s(#f8f9fa, #2b3035),
   "color-surface-high": -s(#e9ecef, #343a40),
-  "color-surface-highest": -s(#dee2e6, #495057),
+  "color-surface-highest": -s(#dee2e6, #343a40), // dark: $gray-800; on $gray-700 muted text is 3.9:1
   "color-background": -s(#ffffff, #212529),
   "color-on-background": -s(#212529, #dee2e6),
   "color-text": -s(#212529, #dee2e6), // $body-color(-dark)

@@ -44,6 +44,8 @@ In a clone, `npm install`, serve the repository root statically and open:
 #                       collapsing large app bar, and a list-detail layout
 #   demo/themes.html    every component in each of the six themes, with
 #                       scheme, contrast and density switches
+#   demo/examples/      whole pages in Bootstrap's markup and JavaScript: a
+#                       dashboard, a checkout, a sign-in and a landing page
 ```
 
 ## Token export
