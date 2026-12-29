@@ -1,0 +1,94 @@
+# The measuring half of the regression loop (docs/regression-loop.md).
+#
+#   every night      plant mutants in several themes, seeded by the date, and
+#                    replay every fault a suite once learnt to catch
+#   a pull request   the same replay; mutants only in the partials it
+#                    changes; and what it does to the checks themselves
+#
+# Survivors do not fail a run: they are the loop's work, in the run's summary
+# and its artifacts. A known fault that goes unnoticed does.
+name: regression
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: Mutants per theme
+        default: '80'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: node scripts/mutate.js --replay
+
+  hunt:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [material, bootstrap, neutral]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: node scripts/mutate.js --theme ${{ matrix.theme }} --count "$COUNT"
+        env:
+          COUNT: ${{ inputs.count || '80' }}
+      - run: cat test/.mutants/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutants-${{ matrix.theme }}
+          path: test/.mutants/
+          include-hidden-files: true
+
+  changed:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: node scripts/mutate.js --changed "origin/$BASE" --count 30
+        env:
+          BASE: ${{ github.base_ref }}
+      - run: if [ -f test/.mutants/report.md ]; then cat test/.mutants/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+  # Runs the base branch's copy of the guard, so a pull request cannot edit
+  # the guard that judges it. It fails an agent's branch; on anyone else's it
+  # reports.
+  guard:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          LOOP_GUARD_ROOT: ${{ github.workspace }}
+        run: |
+          if ! git show "origin/$BASE:scripts/loop-guard.js" > "$RUNNER_TEMP/loop-guard.js"; then
+            echo "The base branch has no guard yet." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          status=0
+          node "$RUNNER_TEMP/loop-guard.js" "origin/$BASE" > "$RUNNER_TEMP/guard.md" || status=$?
+          cat "$RUNNER_TEMP/guard.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$HEAD" in loop/*|claude/*) exit "$status" ;; esac

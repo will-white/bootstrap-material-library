@@ -4,10 +4,8 @@
 # section, unless the tag already exists, and publishes to npm when an
 # NPM_TOKEN secret is set: bump the version to release.
 #
-# The suites compare rendered geometry with recorded baselines, so the runner
-# gets the same fonts as the machine that recorded them: Inter, preferred for
-# sans-serif and the system-font names (test/fixtures/fonts), and Liberation
-# for Helvetica and Arial.
+# .github/actions/setup gives the runner the fonts and the Chrome the
+# baselines were recorded with. Mutation testing is regression.yml.
 name: test
 
 on:
@@ -22,32 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Fonts and poppler (test/print.js rasterises PDFs)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-inter fonts-liberation fonts-dejavu-core poppler-utils
-          sudo cp test/fixtures/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
-          fc-cache -f
-          fc-match sans-serif
-      - run: npm ci
-      # Browsers serialise computed values differently between releases, so
-      # the suites run in the exact Chrome the equivalence baseline was
-      # recorded with (Chrome for Testing; the version is in the baseline).
-      - name: Chrome
-        run: |
-          npx playwright-core install-deps chromium
-          version=$(node -p "require('./test/fixtures/baseline.json').browser")
-          curl -fsSL -o /tmp/chrome.zip "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chrome-linux64.zip"
-          unzip -q /tmp/chrome.zip -d "$RUNNER_TEMP"
-          echo "CHROME_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
-          "$RUNNER_TEMP/chrome-linux64/chrome" --version
-      # Firefox and WebKit for the cross-browser suite (test/browsers.js).
-      - name: Firefox and WebKit
-        run: npx playwright-core install --with-deps firefox webkit
+      # Node, the baselines' fonts, npm ci, their Chrome, Firefox and WebKit.
+      - uses: ./.github/actions/setup
       # npm ci built dist/ (the prepare script); npm test rebuilds it first.
       - run: npm test
       # test/visual.js writes the actual and diff image of every snapshot

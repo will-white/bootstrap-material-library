@@ -39,6 +39,8 @@ one-line summary of each component. Everything else is here.
 - [Build and built artifacts](artifacts.md): the build commands, the optimizer,
   the demo pages, the token export
 - [Tests](testing.md): what each suite checks
+- [The regression loop](regression-loop.md): mutation testing, known gaps, and
+  the agent that closes them
 - [Changelog](../CHANGELOG.md)
 - [An Apache ECharts theme](echarts.md): the design of a script that reads the
   chart tokens

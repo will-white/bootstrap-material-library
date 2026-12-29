@@ -1,0 +1,42 @@
+# The machine every suite expects: test.yml and regression.yml use it.
+#
+# The suites compare rendered geometry with recorded baselines, so the runner
+# gets the same fonts as the machine that recorded them: Inter, preferred for
+# sans-serif and the system-font names (test/fixtures/fonts), and Liberation
+# for Helvetica and Arial.
+name: Set up for the suites
+description: Node, fonts, dependencies (which builds dist/) and the browsers
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - name: Fonts and poppler (test/print.js rasterises PDFs)
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends fonts-inter fonts-liberation fonts-dejavu-core poppler-utils
+        sudo cp test/fixtures/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
+        fc-cache -f
+        fc-match sans-serif
+    - shell: bash
+      run: npm ci
+    # Browsers serialise computed values differently between releases, so the
+    # suites run in the exact Chrome the equivalence baseline was recorded
+    # with (Chrome for Testing; the version is in the baseline).
+    - name: Chrome
+      shell: bash
+      run: |
+        npx playwright-core install-deps chromium
+        version=$(node -p "require('./test/fixtures/baseline.json').browser")
+        curl -fsSL -o /tmp/chrome.zip "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chrome-linux64.zip"
+        unzip -q /tmp/chrome.zip -d "$RUNNER_TEMP"
+        echo "CHROME_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+        "$RUNNER_TEMP/chrome-linux64/chrome" --version
+    # Firefox and WebKit for the cross-browser suites (test/browsers.js,
+    # test/bootstrap-parity.js).
+    - name: Firefox and WebKit
+      shell: bash
+      run: npx playwright-core install --with-deps firefox webkit

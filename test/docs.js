@@ -96,9 +96,10 @@ const ALLOW = {
     '__inner-circle', // docs/motion.md: material-components-web's mdc-radio__inner-circle
   ]),
   // Generated, not committed: npm run pages writes site/, test/visual.js
-  // writes failures to test/.visual-out/.
+  // writes failures to test/.visual-out/, scripts/mutate.js reports to
+  // test/.mutants/.
   paths: new Set([
-    'site/', 'test/.visual-out/',
+    'site/', 'test/.visual-out/', 'test/.mutants/', 'test/.mutants/report.md',
     'src/themes/acme/', // docs/theming.md: what scripts/new-theme.js acme would write
     'docs/motion-reviews/known-issues.md', // docs/motion.md: named as removed
   ]),

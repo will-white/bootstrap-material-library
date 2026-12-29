@@ -42,9 +42,12 @@ const THEMES = [
   { name: 'fluent', title: 'Fluent 2', file: 'fluent.css', prefix: 'ui', unofficial: true },
 ];
 
-// Only themes whose stylesheet has been built (npm run build).
+// Only themes whose stylesheet has been built (npm run build). M3X_THEMES
+// (comma-separated names) narrows it further: scripts/mutate.js changes one
+// theme's stylesheet and need not test the others.
 function built() {
-  return THEMES.filter((t) => fs.existsSync(path.join(ROOT, 'dist', t.file)));
+  const only = process.env.M3X_THEMES && process.env.M3X_THEMES.split(',');
+  return THEMES.filter((t) => fs.existsSync(path.join(ROOT, 'dist', t.file)) && (!only || only.includes(t.name)));
 }
 
 function css(theme) {

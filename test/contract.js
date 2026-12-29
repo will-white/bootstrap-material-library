@@ -1,0 +1,189 @@
+// The Bootstrap 5.3 contract, read from the installed bootstrap package, so
+// nothing depends on a fixture remembering to use a class:
+//
+//   names     every class and every --bs-* property stock bootstrap.css
+//             uses is known to every built theme
+//   layout    every single-class rule of stock's utilities, helpers and grid
+//             (bootstrap-utilities.css, bootstrap-grid.css), at a width in
+//             each breakpoint tier: an element with that class computes, for
+//             exactly the properties stock declares there, what it computes
+//             under stock. The Bootstrap theme is held to every property;
+//             Material, which has its own colours, type, corners and
+//             shadows, to the rest.
+//
+// Known differences are in test/ledger/contract.json (test/lib/ledger.js).
+const fs = require('fs');
+const path = require('path');
+const { launch } = require('./lib/browser');
+const themes = require('./lib/themes');
+const ledger = require('./lib/ledger');
+
+const BOOTSTRAP = path.join(path.dirname(require.resolve('bootstrap/package.json')), 'dist/css');
+const stock = (f) => fs.readFileSync(path.join(BOOTSTRAP, f), 'utf8');
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g, 'url()');
+const classesIn = (css) => new Set([...strip(css).matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]));
+const propsIn = (css) => new Set([...strip(css).matchAll(/--bs-[\w-]+/g)].map((m) => m[0]));
+
+// One width inside each tier of $grid-breakpoints (0/576/768/992/1200/1400).
+const WIDTHS = [400, 600, 800, 1000, 1300, 1500];
+// What a theme that is not Bootstrap draws its own way.
+const LOOK = /color|^font|^line-height|^letter-spacing|shadow|radius|^background|^outline|^text-decoration/;
+const LAYOUT_THEMES = new Set(['material', 'bootstrap']);
+
+// In the page: { "class|child?|property": value } for every rule that is
+// one class (or one class > *), as listed by `wanted`.
+function measure(wanted) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:relative;width:360px;height:200px;font:16px/24px sans-serif;display:block';
+  document.body.replaceChildren(host);
+  const made = wanted.map(([cls, child]) => {
+    const el = document.createElement('div');
+    el.className = cls;
+    const kid = document.createElement('div');
+    el.append(kid);
+    host.append(el);
+    return child ? kid : el;
+  });
+  // transform and the translate property do the same thing: compare how far
+  // the box moves.
+  const moved = (el) => {
+    const a = el.getBoundingClientRect();
+    const was = el.style.cssText;
+    el.style.cssText += ';transform:none!important;translate:none!important;rotate:none!important;scale:none!important';
+    const b = el.getBoundingClientRect();
+    el.style.cssText = was;
+    return `moves ${a.left - b.left}px ${a.top - b.top}px`;
+  };
+  const out = {};
+  wanted.forEach(([cls, child, props], i) => {
+    const cs = getComputedStyle(made[i]);
+    for (const p of props) out[`${cls}${child ? ' > *' : ''}|${p}`] = p === 'transform' ? moved(made[i]) : cs.getPropertyValue(p);
+  });
+  // Gutters are custom properties: compare the length they resolve to.
+  for (const [cls, , , gutters] of wanted) {
+    for (const g of gutters || []) {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.innerHTML = `<i style="display:block;width:var(${g})"></i>`;
+      host.append(el);
+      out[`${cls}|${g}`] = getComputedStyle(el.firstChild).width;
+    }
+  }
+  return out;
+}
+
+// In the stock page: every rule that applies to one class at this width.
+function collect() {
+  const wanted = new Map();
+  const visit = (rules) => {
+    for (const r of rules) {
+      if (r.media) {
+        if (matchMedia(r.media.mediaText).matches) visit(r.cssRules);
+        continue;
+      }
+      for (const sel of (r.selectorText || '').split(/,\s*/)) {
+        const m = /^\.([\w-]+)(\s*>\s*\*)?$/.exec(sel);
+        if (!m) continue;
+        const key = `${m[1]}|${m[2] ? 1 : ''}`;
+        if (!wanted.has(key)) wanted.set(key, [m[1], !!m[2], new Set(), new Set()]);
+        const w = wanted.get(key);
+        for (const p of r.style) {
+          if (!p.startsWith('--')) w[2].add(p);
+          else if (/^--bs-gutter-/.test(p)) w[3].add(p);
+        }
+      }
+    }
+  };
+  for (const s of document.styleSheets) visit(s.cssRules);
+  return [...wanted.values()].map(([c, k, p, g]) => [c, k, [...p], [...g]]);
+}
+
+// Colours to sRGB bytes, lengths to 0.1px, zero percent to zero, and logical
+// text-align to physical (the page is ltr), so notation never differs.
+function normal(v) {
+  const colour = (r, g, b, a) => `rgba(${[r, g, b].map((n) => Math.round(Math.min(255, Math.max(0, n)))).join()},${Math.round((a ?? 1) * 100) / 100})`;
+  return v
+    .replace(/^start$/, 'left')
+    .replace(/^end$/, 'right')
+    .replace(/(^|\s)0%/g, '$10px')
+    // A pill is any radius past half the box.
+    .replace(/^(800|9999)px$/, 'pill')
+    .replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/g, (_, r, g, b, a) => colour(r * 255, g * 255, b * 255, a))
+    .replace(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/g, (_, r, g, b, a) => colour(+r, +g, +b, a))
+    .replace(/rgba\(\d+,\d+,\d+,0\)/g, 'transparent')
+    .replace(/-?\d+\.\d+px/g, (n) => `${Math.round(parseFloat(n) * 10) / 10}px`);
+}
+
+async function layout(browser, theme, findings) {
+  const prefix = theme.name;
+  const head = '<!doctype html><html><head><style>*{transition:none!important}</style>';
+  const open = async (css) => {
+    const page = await browser.newPage({ viewport: { width: WIDTHS[0], height: 800 }, reducedMotion: 'reduce' });
+    await page.setContent(`${head}<style>${css}</style></head><body></body></html>`);
+    return page;
+  };
+  // Full stock for the values (its variables and reboot); the utilities and
+  // grid files name the rules.
+  const [names, reference, ours] = await Promise.all([
+    open(`${stock('bootstrap-grid.css')}\n${stock('bootstrap-utilities.css')}`), open(stock('bootstrap.css')), open(themes.css(theme)),
+  ]);
+  let checked = 0;
+  const bad = new Map();
+  for (const width of WIDTHS) {
+    for (const p of [names, reference, ours]) await p.setViewportSize({ width, height: 800 });
+    const wanted = await names.evaluate(collect);
+    const [a, b] = await Promise.all([reference.evaluate(measure, wanted), ours.evaluate(measure, wanted)]);
+    for (const [key, value] of Object.entries(a)) {
+      const [cls, prop] = key.split('|');
+      if (theme.name !== 'bootstrap' && LOOK.test(prop)) continue;
+      checked++;
+      if (normal(value) === normal(b[key])) continue;
+      const id = `${prefix} .${cls}`;
+      if (!bad.has(id)) bad.set(id, []);
+      bad.get(id).push(`${prop} ${normal(b[key])}, stock ${normal(value)} at ${width}px`);
+    }
+  }
+  await Promise.all([names, reference, ours].map((p) => p.close()));
+  for (const [id, list] of bad) findings.set(id, list.join('; '));
+  return checked;
+}
+
+async function find() {
+  const findings = new Map();
+  const css = stock('bootstrap.css');
+  const built = themes.built();
+  for (const [what, names] of [['class', classesIn], ['property', propsIn]]) {
+    const have = built.map((t) => [t.name, names(themes.css(t))]);
+    for (const n of names(css)) {
+      const missing = have.filter(([, set]) => !set.has(n)).map(([t]) => t);
+      if (missing.length) findings.set(what === 'class' ? `.${n}` : n, `stock Bootstrap's ${what} is unknown to ${missing.length === have.length ? 'every theme' : missing.join(', ')}`);
+    }
+  }
+  const counts = { classes: classesIn(css).size, properties: propsIn(css).size, layout: 0 };
+  const browser = await launch();
+  try {
+    const n = await Promise.all(built.filter((t) => LAYOUT_THEMES.has(t.name)).map((t) => layout(browser, t, findings)));
+    counts.layout = n.reduce((a, b) => a + b, 0);
+  } finally {
+    await browser.close();
+  }
+  // A class nobody knows is one finding, not one per theme and rule.
+  for (const id of [...findings.keys()]) {
+    const m = /^(?:material|bootstrap) (\.[\w-]+)/.exec(id);
+    if (m && findings.has(m[1])) findings.delete(id);
+  }
+  return { findings, counts };
+}
+
+async function run() {
+  const { findings, counts } = await find();
+  // A collector that finds nothing would pass everything.
+  const failures = counts.classes < 1500 || counts.properties < 300 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
+    ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
+  failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built().some((t) => key.startsWith(`${t.name} `))));
+  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values; ${ledger.summary('contract')}`);
+  return failures;
+}
+
+module.exports = { run, find };
+if (require.main === module) ledger.main('contract', module.exports);

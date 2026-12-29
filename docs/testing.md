@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs thirty-six suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -56,8 +56,8 @@ the last group runs on every theme:
   timeline -- the 30% split where the outgoing half ends and the incoming one
   begins, and both endpoints -- since those need a page without reduced
   motion, which this suite already has.
-- **equivalence** (`test/equivalence.js`): every element of the fixture, 83
-  computed longhands each, against a baseline committed in
+- **equivalence** (`test/equivalence.js`): every element of the fixture and
+  its `::before` and `::after`, 97 computed longhands each, against a baseline committed in
   `test/fixtures/baseline.json`. The other suites assert intent; this one
   asserts that nothing else moved, which is what a behaviour-preserving
   refactor needs. It refuses to compare a page that rendered unstyled, so a
@@ -327,6 +327,31 @@ Across the themes:
   dark menu match what they stand beside or in for. A theme's
   intended exceptions are listed in the suite with their reasons.
 
+Against sources outside the repository. Their known differences are listed in
+`test/ledger/`, which only shrinks: a new difference, a known one that
+changes, and an entry that is no longer true all fail
+([The regression loop](regression-loop.md)).
+
+- **contract** (`test/contract.js`): every class and every `--bs-*` property
+  of stock `bootstrap.css` is known to every theme; and every single-class
+  rule of stock's utilities, helpers and grid, at a width in each breakpoint
+  tier, computes what it computes under stock, for exactly the properties
+  stock declares. The Bootstrap theme is held to all of them, Material to
+  everything but colour, type, corners and shadows.
+- **m3-tokens** (`test/m3-tokens.js`): Material against the tokens Google
+  generates into `@material/web`: every colour role in light and dark as it
+  is painted, shape, both typescales, state layers, easings, durations, and
+  the container sizes, corners, paddings and icon sizes of components.
+- **bootstrap-parity** (`test/bootstrap-parity.js`): where bootstrap-js asks
+  whether each plugin works, this asks whether it works as under stock:
+  every plugin is driven by clicks and keys under stock CSS and under each
+  theme, and at every step the same events fire, the same things are
+  visible, on the same side or edge, with the same focus and ARIA state. In
+  Chromium, and for Material and Bootstrap also Firefox and WebKit.
+- **api** (`test/api.js`, no browser): every class, custom property and Sass
+  option, function and mixin of the last release still exists, unless the
+  major version moved. A release commit runs `npm run api:record`.
+
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds
 and runs `npm test`. When a push to `main`
@@ -334,7 +359,7 @@ passes, it tags the commit `v<version>` from `package.json` and makes a
 GitHub release from that version's CHANGELOG section, unless the tag
 exists, and publishes the version to npm when the repository has an
 `NPM_TOKEN` secret and the version is not there yet. Bumping the version
-(with its CHANGELOG section) is the release step.
+(with its CHANGELOG section, and `npm run api:record`) is the release step.
 
 Chromium comes from `CHROME_PATH`, `npx playwright-core install chromium`, or
 a `PLAYWRIGHT_BROWSERS_PATH` directory, in that order.
