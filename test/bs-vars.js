@@ -48,7 +48,7 @@ const dialog = (cls) => `<div class="modal show" style="display:block;position:s
 const toast = `<div class="toast show"><div class="toast-header"><strong class="me-auto">Title</strong>${close}</div><div class="toast-body">Body</div></div>`;
 const FIXTURES = {
   button: `${['', 'btn-primary', 'btn-outline-success', 'btn-link', 'btn-dark btn-lg', 'btn-primary active', 'btn-primary show'].map((c) => btn(c)).join('<i></i>')}<i></i>${btn('btn-primary', 'disabled')}<input type="checkbox" class="btn-check" checked id="k"><label class="btn btn-secondary" for="k">Check</label>`,
-  group: `<div class="btn-group">${btn('btn-primary')}${btn('btn-primary')}${btn('btn-primary')}</div><div class="btn-group-vertical">${btn('btn-primary')}${btn('btn-primary')}</div>`,
+  group: `<div class="btn-group">${btn('btn-primary')}${btn('btn-primary')}${btn('btn-primary')}</div><div class="btn-group-vertical">${btn('btn-primary')}${btn('btn-primary')}</div><div class="btn-group-vertical"><input class="btn-check" type="radio">${btn('btn-primary')}<div class="btn-group">${btn('btn-primary dropdown-toggle')}<ul class="dropdown-menu"></ul></div></div>`,
   close: `${close}<button type="button" class="btn-close" disabled></button>`,
   badge: '<span class="badge">1</span><span class="badge text-bg-primary">1</span>',
   alert: `<div class="alert">A <a href="#" class="alert-link">link</a></div><div class="alert alert-primary alert-dismissible">A <a href="#" class="alert-link">link</a>${close}</div>`,

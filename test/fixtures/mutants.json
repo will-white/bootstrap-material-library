@@ -20,6 +20,7 @@
  { "theme": "material", "at": "@layer bootstrap-compat / @layer hooks", "selector": ".modal-body", "prop": "color", "to": null, "suite": "bs-vars" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer hooks / @media (min-width: 576px)", "selector": ".list-group-horizontal-sm > .list-group-item + .list-group-item:is(.active, [aria-current=page], [aria-current=true], [aria-selected=true])", "prop": "margin-inline-start", "to": null, "suite": "bs-vars" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer hooks / @media (prefers-reduced-motion: no-preference)", "selector": ".offcanvas", "prop": "transition-property", "to": null, "suite": "bs-vars" },
+ { "theme": "material", "selector": ".btn-group-vertical > :not(.btn-check) + .btn, .btn-group-vertical > .btn ~ .btn, .btn-group-vertical > .btn-group:not(:first-child) > .btn", "prop": "border-start-end-radius", "to": null, "suite": "layout" },
  { "theme": "material", "selector": ".valid-feedback", "prop": "display", "to": "block", "suite": "layout" },
  { "theme": "material", "selector": ".popover", "prop": "--_text-align", "to": null, "suite": "layout" },
  { "theme": "material", "selector": ".nav-justified > .nav-link, .nav-justified .nav-item", "prop": "text-align", "to": "start", "suite": "layout" },

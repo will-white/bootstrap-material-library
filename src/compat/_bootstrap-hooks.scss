@@ -241,6 +241,15 @@
     }
   }
 
+  // As in stock, a checkbox's or radio's label has no hover of its own.
+  .btn-check + .btn {
+    @include m.hover {
+      color: #{hook("btn-color")};
+      background-color: var(--_bs-fill, revert-layer);
+      border-color: #{hook("btn-border-color")};
+    }
+  }
+
   .btn[class*="btn-outline-"] {
     border-width: #{hook("btn-border-width")};
   }
@@ -298,16 +307,21 @@
     border-end-end-radius: revert-layer;
   }
 
-  .btn-group-vertical > .btn {
+  .btn-group-vertical > .btn,
+  .btn-group-vertical > .btn-group > .btn {
     border-radius: revert-layer;
+  }
 
-    &:first-child {
-      @include -start-corners(#{hook("btn-border-radius")});
-    }
+  .btn-group-vertical > .btn:first-child,
+  .btn-group-vertical > .btn-check:first-child + .btn,
+  .btn-group-vertical > .btn-group:first-child > .btn {
+    @include -start-corners(#{hook("btn-border-radius")});
+  }
 
-    &:last-child {
-      @include -end-corners(#{hook("btn-border-radius")});
-    }
+  .btn-group-vertical > .btn:last-child,
+  .btn-group-vertical > .btn.dropdown-toggle,
+  .btn-group-vertical > .btn-group:last-child > .btn {
+    @include -end-corners(#{hook("btn-border-radius")});
   }
 
   .input-group > .btn {
