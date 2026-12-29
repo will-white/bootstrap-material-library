@@ -40,9 +40,6 @@ All notable changes to m3x. The format follows
   is 3.1:1) and the text of `.text-bg-light` and `.btn-light`.
 - `--bs-font-monospace` is Bootstrap's list; it no longer starts with
   `ui-monospace`.
-
-### Changed
-
 - `address`, `caption`, `dd`, `kbd`, `pre` and `table` with a class on them get
   Bootstrap's base styles, as under stock: a classed `kbd` is a key again, a
   classed `pre` scrolls, a classed `table` collapses its borders. They have no
@@ -53,6 +50,11 @@ All notable changes to m3x. The format follows
 
 - A `kbd` inside a `kbd` no longer draws a second box.
 - `.form-control-plaintext` on a `<p>` has no margin below it, as in stock.
+- Fluent 2: `.text-body-tertiary` (`--bs-tertiary-color`) is readable. It was
+  the border colour, 1.5:1 on white and 2.9:1 on the dark page, and is now
+  Fluent's own `colorNeutralForeground4`, 5.0:1 and 5.8:1.
+- `.text-body-tertiary` in a token island is the island's muted text colour, in
+  every theme. It was the page's border colour, invisible on some islands.
 - Material: text and icons on primary and tertiary (`--md-sys-color-on-primary`,
   `-on-tertiary`) were a pale pink in every browser that supports relative
   colour, and are now white, as M3 has them. The runtime palette kept the

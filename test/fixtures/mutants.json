@@ -60,5 +60,7 @@
  { "theme": "material", "selector": ":where(caption[class])", "prop": "text-align", "to": "left", "suite": "contract" },
  { "theme": "material", "selector": ".form-control-plaintext", "prop": "margin-block-end", "to": null, "suite": "contract" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer hooks", "selector": ".focus-ring:focus-visible", "prop": "box-shadow", "to": "none", "suite": "bs-vars" },
- { "theme": "material", "at": "@layer bootstrap-compat / @layer hooks", "selector": ".form-check-input::after", "prop": "mask", "to": null, "suite": "bs-vars" }
+ { "theme": "material", "at": "@layer bootstrap-compat / @layer hooks", "selector": ".form-check-input::after", "prop": "mask", "to": null, "suite": "bs-vars" },
+ { "theme": "fluent", "at": "@layer bootstrap-compat / @layer rules", "selector": ":root", "prop": "--bs-tertiary-color", "to": "var(--ui-color-border)", "suite": "contrast" },
+ { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".m3-island--inverse, .m3-island--primary, .m3-island--tertiary", "prop": "--bs-tertiary-color", "to": null, "suite": "contrast" }
 ]

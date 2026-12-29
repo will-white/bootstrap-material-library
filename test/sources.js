@@ -101,6 +101,7 @@ const FLUENT_COLOURS = {
   'color-surface-highest': ['colorNeutralBackground1Selected', 'colorSubtleBackgroundHover'], // ~ dark
   'color-text': 'colorNeutralForeground1',
   'color-text-muted': 'colorNeutralForeground3',
+  'color-text-tertiary': 'colorNeutralForeground4',
   'color-border': 'colorNeutralStroke1',
   'color-border-subtle': 'colorNeutralStroke2',
   'color-stroke-accessible': 'colorNeutralStrokeAccessible',
