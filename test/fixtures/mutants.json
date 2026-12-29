@@ -52,5 +52,10 @@
  { "theme": "material", "selector": ":where(table[class])", "prop": "caption-side", "to": null, "suite": "contract" },
  { "theme": "material", "selector": ":where(caption[class])", "prop": "padding-block", "to": null, "suite": "contract" },
  { "theme": "material", "selector": ":where(caption[class])", "prop": "color", "to": null, "suite": "contract" },
- { "theme": "material", "selector": ":where(caption[class])", "prop": "text-align", "to": null, "suite": "contract" }
+ { "theme": "material", "selector": ":where(caption[class])", "prop": "text-align", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": "kbd kbd:where(:not([class]))", "prop": "padding", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": "kbd kbd:where(:not([class]))", "prop": "background-color", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": ":where(kbd[class])", "prop": "font-size", "to": "0.875rem", "suite": "contract" },
+ { "theme": "material", "selector": ":where(caption[class])", "prop": "text-align", "to": "left", "suite": "contract" },
+ { "theme": "material", "selector": ".form-control-plaintext", "prop": "margin-block-end", "to": null, "suite": "contract" }
 ]

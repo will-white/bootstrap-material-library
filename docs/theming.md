@@ -656,7 +656,7 @@ scripts/screenshots.js`) and its builds in `dist/`.
   and roles.** `$prefix` remains configurable. The demo rewrites the class
   prefix when it switches between Material and the others.
 - **Bootstrap's own values are config, not theme.** The `.fs-*`/heading
-  sizes, reboot's `<mark>` padding and `<small>` size, component dimensions
+  sizes, reboot's `<mark>` and `<kbd>` padding and `<small>` size, component dimensions
   (`--bs-modal-width` ...) and the monospace stack are Bootstrap's API, the
   same in every theme. They live in `src/_config.scss`
   (`$bootstrap-font-sizes`, `$bootstrap-dimensions`, ...) next to the grid

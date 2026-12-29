@@ -74,6 +74,8 @@
       background-color: transparent;
       border: none;
       padding-inline: #{t.role("space-none")};
+      // Restated: on a <p> or <dd> the classed reboot is later than own-box.
+      margin-block-end: #{t.role("space-none")};
     }
 
     // The sizes re-point the field height the control reads, so its minimum

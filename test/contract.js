@@ -167,18 +167,26 @@ const HEADING = /^(font-size|font-weight|line-height)$/;
 const PAINTED = {
   kbd: /^(font-size|font-family|color|background-color|border-.*-radius)$/,
   'kbd kbd': /^font-size$/,
-  pre: /^font-size$/,
+  pre: /^(font-size|font-family)$/,
   caption: /^(color|text-align)$/,
 };
 // The page those are read on: its own type size, and its own values for the
-// variables, so that taking the variable is what is compared.
-const PAGE = 'font-size:16px;--bs-body-color:#123456;--bs-body-bg:#fedcba;--bs-secondary-color:#345678;--bs-font-monospace:probe';
+// variables, so that taking the variable is what is compared. The size is not
+// the root's, which would let a rem or px pass for an em.
+const PAGE = 'font-size:20px;--bs-body-color:#123456;--bs-body-bg:#fedcba;--bs-secondary-color:#345678;--bs-font-monospace:probe';
 // Where a classed element is not stock's: [tag, property, themes, why]. Only
 // these properties are let through, and one that no longer differs fails.
 const DIFFERS = [
+  ['pre', /^font-family$/, null, 'the base layer gives every <pre> and <code> its monospace'],
   ['kbd', /^border-.*-radius$/, (t) => ['neutral', 'fluent', 'carbon'].includes(t), 'the theme\'s smallest corner is tighter'],
   ['th', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see'],
   ['legend', /^float$/, null, 'a block of the full width, where stock floats one that wide'],
+];
+// More than one tag's own rule at work: [name, markup, what stock settles].
+const TOGETHER = [
+  ['kbd in kbd[class]', '<kbd class="x"><kbd>K</kbd></kbd>', ['padding-top', 'padding-left', 'font-size', 'font-family', 'color', 'background-color']],
+  ['p.form-control-plaintext', '<p class="form-control-plaintext">T</p>', ['margin-top', 'margin-bottom']],
+  ['dd.form-control-plaintext', '<dd class="form-control-plaintext">T</dd>', ['margin-top', 'margin-bottom']],
 ];
 const REBOOT_WIDTHS = [500, 1300]; // either side of where the heading scale stops being fluid
 
@@ -207,9 +215,12 @@ function rebootRules(tags) {
   return out;
 }
 
-function rebooted({ rules, style }) {
+function rebooted({ rules, style, together, dir }) {
   const main = document.body.appendChild(document.createElement('main'));
   main.style.cssText = style;
+  main.dir = dir;
+  // text-align in the direction it is read in.
+  const side = (v) => (v === 'start' ? (dir === 'rtl' ? 'right' : 'left') : v === 'end' ? (dir === 'rtl' ? 'left' : 'right') : v);
   const out = Object.fromEntries(Object.entries(rules).flatMap(([tag, props]) => {
     let el = main;
     for (const name of tag.split(' ')) {
@@ -217,8 +228,13 @@ function rebooted({ rules, style }) {
       el.setAttribute('class', 'x');
     }
     const cs = getComputedStyle(el);
-    return props.map((p) => [`${tag}[class]|${p}`, cs.getPropertyValue(p)]);
+    return props.map((p) => [`${tag}[class]|${p}`, side(cs.getPropertyValue(p))]);
   }));
+  for (const [name, html, props] of together) {
+    main.innerHTML = html;
+    const cs = getComputedStyle(main.querySelector(':scope *:not(:has(*))'));
+    for (const p of props) out[`${name}|${p}`] = cs.getPropertyValue(p);
+  }
   main.remove();
   return out;
 }
@@ -295,8 +311,11 @@ async function elements(browser, built, findings) {
   const wanted = {};
   for (const width of REBOOT_WIDTHS) {
     await reference.setViewportSize({ width, height: 800 });
-    wanted[width] = await reference.evaluate(rebooted, { rules, style: PAGE });
+    wanted[width] = await reference.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'ltr' });
   }
+  const mirrored = await blank(browser, stock('bootstrap.rtl.css'));
+  const rtl = await mirrored.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' });
+  await mirrored.close();
   const linked = await links(reference);
   await reference.close();
   let checked = 0;
@@ -317,8 +336,10 @@ async function elements(browser, built, findings) {
     };
     for (const width of REBOOT_WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
-      compare(wanted[width], await page.evaluate(rebooted, { rules, style: PAGE }), ` at ${width}px`);
+      compare(wanted[width], await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'ltr' }), ` at ${width}px`);
     }
+    await page.setViewportSize({ width: REBOOT_WIDTHS[0], height: 800 });
+    compare(rtl, await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
     compare(linked, await links(page));
     // By the system's scheme, and by Bootstrap's own switch against it.
     for (const [scheme, system, attribute] of [['light', 'light'], ['dark', 'dark'], ['light', 'dark', 'light'], ['dark', 'light', 'dark']]) {

@@ -19,13 +19,15 @@ All notable changes to m3x. The format follows
 ### Changed
 
 - `address`, `caption`, `dd`, `kbd`, `pre` and `table` with a class on them get
-  Bootstrap's base styles, as the same tags without one and every tag under
-  stock do. A classed `kbd` is a key again, a classed `pre` scrolls, a classed
-  `table` collapses its borders. Any class of the library's or your own still
-  wins. `$bootstrap-kbd-padding` sets the key's padding.
+  Bootstrap's base styles, as under stock: a classed `kbd` is a key again, a
+  classed `pre` scrolls, a classed `table` collapses its borders. They have no
+  specificity, so what a class sets still wins. `$bootstrap-kbd-padding` sets
+  the key's padding.
 
 ### Fixed
 
+- A `kbd` inside a `kbd` no longer draws a second box.
+- `.form-control-plaintext` on a `<p>` has no margin below it, as in stock.
 - Material: text and icons on primary and tertiary (`--md-sys-color-on-primary`,
   `-on-tertiary`) were a pale pink in every browser that supports relative
   colour, and are now white, as M3 has them. The runtime palette kept the

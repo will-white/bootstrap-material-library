@@ -224,6 +224,15 @@
     font-size: #{t.role("type-body-small-size")};
   }
 
+  // A key inside a key combination: the outer one, classed or not, is the box.
+  kbd kbd:where(:not([class])) {
+    padding: #{t.role("space-none")};
+    background-color: inherit;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+  }
+
   pre:where(:not([class])) {
     display: block;
     margin-block: #{t.role("space-none")} #{t.role("space-4")};
