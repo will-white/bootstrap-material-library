@@ -358,8 +358,8 @@ changes, and an entry that is no longer true all fail
   stock declares. The Bootstrap theme is held to all of them, Material to
   everything but colour, type, corners and shadows. In every theme, an
   element with a class keeps stock's reboot (its box, a heading's size),
-  each `--bs-*-rgb` is the colour it names, and links take the page's link
-  variables at rest and hovered.
+  each `--bs-*-rgb` is the colour it names, by the system's scheme and by
+  `data-bs-theme`, and links take the page's link variables.
 - **m3-tokens** (`test/m3-tokens.js`): Material against the tokens Google
   generates into `@material/web`: every colour role in light and dark as it
   is painted, shape, both typescales, state layers, easings, durations, and

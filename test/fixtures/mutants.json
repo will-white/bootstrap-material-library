@@ -15,7 +15,7 @@
  { "theme": "material", "selector": ":root", "prop": "--bs-link-color-rgb", "to": null, "suite": "contract" },
  { "theme": "material", "selector": ".card.text-bg-light", "prop": "--md-sys-color-on-surface-variant", "to": null, "suite": "layout" },
  { "theme": "material", "selector": ".m3-hide-large", "prop": "display", "to": "block", "suite": "variants" },
- { "theme": "material", "selector": ".m3-toolbar__stepper-input", "prop": "transition-duration", "to": null, "suite": "motion" },
+ { "theme": "material", "at": "@layer components / @layer rules / @media (prefers-reduced-motion: no-preference)", "selector": ".m3-toolbar__stepper-input", "prop": "transition-duration", "to": null, "suite": "motion" },
  { "theme": "material", "selector": ".card.text-bg-info", "prop": "--md-sys-color-on-surface-variant", "to": null, "suite": "layout" },
  { "theme": "material", "selector": ":where(a[class]):hover", "prop": "color", "to": null, "suite": "contract" },
  { "theme": "material", "selector": ".m3-only-medium", "prop": "display", "to": null, "suite": "variants" }

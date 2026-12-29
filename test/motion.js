@@ -16,7 +16,8 @@
 //   RT   a backdrop-filter has a solid surface under
 //        prefers-reduced-transparency: reduce and prefers-contrast: more
 //   RD   a rule that names what it animates gives it a duration, itself or
-//        in another rule for the same selector: without one it jumps
+//        in another rule for the same selector, in each motion preference
+//        it applies in: without one it jumps
 //
 // Browser checks, per surface the theme ships (reduced motion off):
 //   exit   after close, the surface's opacity/translate/transform change
@@ -165,11 +166,19 @@ function staticFindings(theme, { rules, keyframes }) {
     if (negScale(keyframes[name])) add('R4', `flip@keyframes ${name}`, 'keyframes animate a reflection (a negative scale passes through 0)');
   }
   const zero = (v) => !v || v.split(',').every((x) => /^\s*0?m?s?\s*$/.test(x));
-  const timed = new Set(rules.filter((r) => !zero(r.decl['transition-duration'])).map((r) => r.sel));
+  // The motion preferences a rule applies in: most are written once for each.
+  const preferences = (r) => {
+    if (r.ctx.some((c) => /prefers-reduced-motion:\s*no-preference/.test(c))) return ['no-preference'];
+    if (r.ctx.some((c) => /prefers-reduced-motion:\s*reduce/.test(c))) return ['reduce'];
+    return ['no-preference', 'reduce'];
+  };
+  const timed = new Set(rules.filter((r) => !zero(r.decl['transition-duration'])).flatMap((r) => preferences(r).map((p) => `${p} ${r.sel}`)));
   for (const r of rules) {
     const s = short(r.sel, theme.prefix);
     const d = r.decl;
-    if (d['transition-property'] && !/^(none|all)$/.test(d['transition-property']) && !timed.has(r.sel)) add('RD', `duration@${s}`, `transitions ${d['transition-property']} with no duration`);
+    if (d['transition-property'] && !/^(none|all)$/.test(d['transition-property'])) {
+      for (const p of preferences(r)) if (!timed.has(`${p} ${r.sel}`)) add('RD', `duration@${s}@${p}`, `transitions ${d['transition-property']} with no duration under prefers-reduced-motion: ${p}`);
+    }
     const props = (d['transition-property'] || '').split(',').map((p) => p.trim()).filter(Boolean);
     const durations = (d['transition-duration'] || '0s').split(',').map((x) => x.trim());
     const animated = props.length && !(props.length === 1 && props[0] === 'none') && durations.some((x) => !/^0m?s$/.test(x));
