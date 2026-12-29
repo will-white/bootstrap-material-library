@@ -1,0 +1,104 @@
+// ============================================================================
+// Accordion (Bootstrap JS toggles .collapse/.collapsing; visuals here)
+// ============================================================================
+
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+
+@mixin rules {
+  .accordion {
+    @include m.own-box;
+    display: block;
+    border-radius: #{t.role("radius-md")};
+  }
+
+  .accordion-item {
+    @include m.own-box;
+    display: block;
+    background-color: #{t.role("color-surface")};
+    border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+
+    &:not(:first-of-type) {
+      border-block-start: none;
+    }
+
+    &:first-of-type {
+      border-start-start-radius: #{t.role("radius-md")};
+      border-start-end-radius: #{t.role("radius-md")};
+      overflow: clip;
+    }
+
+    &:last-of-type {
+      border-end-start-radius: #{t.role("radius-md")};
+      border-end-end-radius: #{t.role("radius-md")};
+      overflow: clip;
+    }
+  }
+
+  .accordion-header {
+    @include m.own-box;
+    display: block;
+    margin: #{t.role("space-none")};
+  }
+
+  .accordion-button {
+    @include m.own-box;
+    --_container: transparent;
+    --_content: #{t.role("color-text")};
+
+    display: flex;
+    align-items: center;
+    gap: #{t.role("space-3")};
+    inline-size: 100%;
+    padding: #{t.role("space-4")};
+    border: none;
+    text-align: start;
+    cursor: pointer;
+    @include m.typescale("title-medium");
+    @include m.state-layer;
+    @include m.focus-ring;
+    @include m.motion((background-color, color) "color");
+
+    // The first and last items clip their corners (overflow: clip), so a
+    // ring outside the button is cut away -- all of it in a one-item
+    // accordion. Draw it just inside the button's edge.
+    &:focus-visible {
+      outline-offset: calc(-1 * #{t.role("focus-ring-width")});
+    }
+
+    &::after {
+      @include m.own-pseudo;
+      content: "";
+      flex: none;
+      margin-inline-start: auto;
+      @include m.chevron-icon;
+      @include m.motion((rotate) "move" "icon-turn");
+    }
+
+    &:not(.collapsed) {
+      --_content: #{t.role("color-accent")};
+
+      &::after {
+        rotate: 225deg;
+      }
+    }
+  }
+
+  .accordion-body {
+    @include m.own-box;
+    display: block;
+    padding: #{t.role("space-4")};
+    padding-block-start: #{t.role("space-none")};
+    @include m.typescale("body-medium");
+    color: #{t.role("color-text-muted")};
+  }
+
+  .accordion-flush {
+    border-radius: #{t.role("radius-none")};
+
+    .accordion-item {
+      border-inline: none;
+      border-radius: #{t.role("radius-none")};
+    }
+  }
+}

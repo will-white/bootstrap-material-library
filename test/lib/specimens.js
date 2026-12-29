@@ -88,6 +88,7 @@ const OWN = {
   'layout': ['pane-layout', 'pane', 'adaptive-layout', 'adaptive-nav', ...['compact', 'medium', 'expanded', 'large', 'extra-large'].flatMap((s) => [`hide-${s}`, `only-${s}`])],
   'icon': ['icon'],
   'disclosure': ['disclosure'],
+  'chart': ['chart', 'chart-palette'],
 };
 
 // Content a component can hold that is not one of its parts (see the
@@ -139,7 +140,7 @@ const HOLDS = {
 // "The Bootstrap layer"), as a function the page runs. It returns one group
 // per class: the components any one of which emits that class's re-skin
 // (.btn-group emits with button-group or split-button). Kept in step with
-// the @if selection.on(...) gates in src/compat/_bootstrap-components.scss.
+// the @if selection.on(...) gates in src/compat/bootstrap/.
 function bootstrapOwners(el, prefix) {
   const out = [];
   const add = (...names) => out.push(names);

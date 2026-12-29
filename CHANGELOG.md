@@ -58,6 +58,70 @@ All notable changes to m3x. The format follows
   `.small`, `.initialism` and `.fs-*` take their own style's rather than the
   body's; Apple's and Carbon's floated labels take their small text's.
 
+## 1.7.0
+
+### Added
+
+- **Chart tokens** (`chart` in `$components`): a contract between the theme
+  and a chart library that draws on a canvas, which cannot read `var()`,
+  `light-dark()` or `color-mix()`. `.m3-chart` resolves every `--m3-chart-*`
+  token into a registered readout, `--_chart-<token>`, so
+  `getComputedStyle()` answers with absolute colours, pixels and numbers in
+  either scheme, at any contrast level and inside an island. Eight
+  categorical colours, seven sequential and seven diverging steps;
+  `--ordinal`, `--sequential` and `--diverging` choose what fills
+  `--m3-chart-series-1` to `-8`, and `.m3-chart-palette` paints the same
+  colours as a strip, without a script. The library still ships no
+  JavaScript: `docs/components/chart.md` shows how to read the values and
+  `docs/echarts.md` designs an Apache ECharts theme on them.
+- Every theme brings its own series: the HIG's system colours in Apple,
+  `@fluentui/react-charts`' palette in Fluent 2, `@carbon/charts`' in Carbon
+  (with its blue and its red and cyan ramps), Bootstrap's own hues, and
+  m3x's own in Material and Neutral. `test/chart.js` holds them to
+  colour-vision, lightness, chroma and contrast gates and lists where a
+  published palette misses one; `test/sources.js` checks the values against
+  their sources.
+- `dist/*.tokens.json` carry the chart tokens. The build grows by about
+  21 KB minified (2-5%); leave `chart` out of `$components` to drop it.
+- Bootstrap components draw their current item from the ARIA state that
+  announces it as well as from `.active`: `aria-current="page"` or `"true"`
+  and `aria-selected="true"` on `.nav-link` (tabs, pills, underline, navbar),
+  `.page-item` and `.page-link`, `.list-group-item`, `.dropdown-item`,
+  `.breadcrumb-item` and carousel indicators. The specificity is `.active`'s.
+
+### Changed
+
+- `npm run watch` skips the optimizer and builds themes in parallel, so an
+  edit shows sooner; `npm test` and `npm pack` rebuild what it leaves.
+  `npm run build` builds themes in parallel too.
+- `src/compat/_bootstrap-components.scss` is split into one partial per
+  Bootstrap component under `src/compat/bootstrap/`. The output is the same.
+- Build plumbing is no longer forwarded by `@use "m3x/src"`: the mixins
+  `accent-fill-reset`, `accent-state`, `emit-ownership`, `emphasis-layer`,
+  `enter-travel-property`, `fill-state`, `global-token` and
+  `own-*-declarations`, and the functions `accent-states`, `cap-chroma`,
+  `oklch-str`, `raw`, `rgb-triplet`, `scheme-scopes` and `tone-l-str`. None
+  was documented; every documented function and mixin, and every component
+  mixin, is still there.
+- The README is a front page now (3,266 lines became about 400): quick start,
+  themes and sizes, a line on each component, and how to override. Everything
+  else moved, word for word, to `docs/`: one page per component in
+  `docs/components/`, and pages for colour, tokens, typography, elevation,
+  motion and shape, icons, states, utilities, conformance, Bootstrap interop,
+  cascade layers, browser support, accessibility, printing, the Sass API, the
+  build and the tests. [docs/README.md](docs/README.md) lists them. The
+  README keeps an anchor for each component and main section, so old links to
+  those still land on a line that leads to the page.
+- The npm package includes those pages (`docs/*.md`, `docs/components/`; not
+  the screenshots or the motion review records), so what the README used to
+  hold is still there offline.
+- The last five rows of the Bootstrap interop table (grid, utilities, helpers,
+  content classes, `.btn-toolbar`) are part of the table again; a blank line
+  had cut them off.
+- `test/docs.js` checks every relative link and `#anchor` in the README,
+  `CLAUDE.md`, `docs/` and the whole changelog, and that `docs/README.md`
+  links to every page; `test/aria.js` runs the examples on every page.
+
 ## 1.6.0
 
 ### Fixed

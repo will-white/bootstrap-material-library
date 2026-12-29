@@ -12,9 +12,101 @@
 // Emitted only with $enable-bootstrap-important-parity: true.
 // ============================================================================
 
-@use "../config" as c;
-@use "bootstrap-components" as components;
+@use "sass:list";
+@use "sass:map";
+@use "../mixins" as m;
+@use "../base/theme" as t;
+@use "bootstrap-vars" as vars;
+@use "bootstrap/themes";
 
+// A .link-<name> on hover or focus, at stock's importance.
+@mixin -link-shade-important($name) {
+  color: color-mix(
+    in srgb,
+    #{t.role("color-text")}
+      #{t.role("state-hover-opacity")},
+    var(--bs-#{$name})
+  ) !important;
+  text-decoration-color: color-mix(
+    in srgb,
+    #{t.role("color-text")}
+      #{t.role("state-hover-opacity")},
+    var(--bs-#{$name})
+  ) !important;
+}
+
+// Literal-valued stock !important declarations, re-emitted with !important
+// for $enable-bootstrap-important-parity (see compat/bootstrap-important).
+// Only what stock forces with a literal: everything else is var(--bs-*)
+// driven and already computes to M3 values through the remap.
 @mixin parity {
-  @include components.important-parity;
+  @each $name, $def in themes.$themes {
+    // .text-bg-*: stock forces #fff / #000 text; M3 uses the role's on-color.
+    // Its background is triplet-driven, so it needs re-emitting too (below).
+    .text-bg-#{$name} {
+      background-color: var(#{list.nth($def, 1)}) !important;
+      color: var(#{list.nth($def, 2)}) !important;
+    }
+
+    // Stock's colour utilities read RGBA(var(--bs-*-rgb)). A raw channel list
+    // cannot be a var() reference, so the triplets are build-time literals
+    // that stay on the page palette inside a token island or a forced
+    // [data-contrast] subtree -- where --bs-#{$name} itself re-resolves and
+    // m3x's own utilities follow. Re-emit the same declarations m3x's
+    // utilities layer makes, with !important, so both agree everywhere.
+    .text-#{$name} {
+      color: color-mix(
+        in srgb,
+        var(--bs-#{$name}) calc(var(--bs-text-opacity, 1) * 100%),
+        transparent
+      ) !important;
+    }
+    .bg-#{$name} {
+      background-color: color-mix(
+        in srgb,
+        var(--bs-#{$name}) calc(var(--bs-bg-opacity, 1) * 100%),
+        transparent
+      ) !important;
+    }
+    @if map.has-key(vars.$accent-roles, $name) {
+      @supports (color: light-dark(#000, #fff)) {
+        .bg-#{$name} {
+          background-color: color-mix(
+            in srgb,
+            #{vars.fixed-accent($name)} calc(var(--bs-bg-opacity, 1) * 100%),
+            transparent
+          ) !important;
+        }
+      }
+    }
+    .border-#{$name} {
+      border-color: color-mix(
+        in srgb,
+        var(--bs-#{$name}) calc(var(--bs-border-opacity, 1) * 100%),
+        transparent
+      ) !important;
+    }
+    .link-#{$name} {
+      color: color-mix(
+        in srgb,
+        var(--bs-#{$name}) calc(var(--bs-link-opacity, 1) * 100%),
+        transparent
+      ) !important;
+      text-decoration-color: color-mix(
+        in srgb,
+        var(--bs-#{$name}) calc(var(--bs-link-underline-opacity, 1) * 100%),
+        transparent
+      ) !important;
+
+      // Stock hardcodes a shaded hex here, so this one is literal-valued in
+      // every context, island or not. Focus always; hover where the pointer
+      // can hover.
+      &:focus {
+        @include -link-shade-important($name);
+      }
+      @include m.hover {
+        @include -link-shade-important($name);
+      }
+    }
+  }
 }

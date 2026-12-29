@@ -145,7 +145,8 @@ Next (test/checklist.js checks each):
   2. npm run build -- ${name}
   3. demo/themes.html: an <option value="${name}"> (label it "(unofficial)" if
      it is) and an entry for ${name} in the THEMES object.
-  4. README.md: the themes table and the sizes table (dist/${name}.css).
+  4. README.md: the themes table and the two size tables (dist/${name}.css;
+     node test/docs.js --sizes prints them).
   5. docs/motion.md: the theme's motion values and any exceptions.
   6. node scripts/screenshots.js, for docs/screenshots/${name}-light.png and -dark.png.
   7. npm test`);

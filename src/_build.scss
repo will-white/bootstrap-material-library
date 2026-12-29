@@ -71,6 +71,7 @@
 @use "components/layout";
 @use "components/icon";
 @use "components/disclosure";
+@use "components/chart";
 
 // The module namespace each catalog name is loaded under above.
 @function -namespace($name) {
@@ -107,7 +108,7 @@
 
   // --- 3. tokens ---------------------------------------------------------------
   @layer tokens {
-    @include meta.apply($tokens, $icon: -tokens-on("icon"));
+    @include meta.apply($tokens, $icon: -tokens-on("icon"), $chart: selection.on("chart"));
     @include base.scheme-scopes;
   }
 

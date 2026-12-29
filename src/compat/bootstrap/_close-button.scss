@@ -1,0 +1,23 @@
+// ============================================================================
+// Close button
+// ============================================================================
+
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/icon-button";
+
+@mixin rules {
+  .btn-close {
+    @include icon-button.base;
+    @include icon-button.standard;
+    @include m.cross-icon(#{t.role("icon-size-small")}, #{t.role("stroke-thick")});
+
+    &:disabled {
+      @include m.disabled-bare;
+    }
+  }
+
+  .btn-close-white {
+    --_content: #{t.role("color-on-inverse-surface")};
+  }
+}

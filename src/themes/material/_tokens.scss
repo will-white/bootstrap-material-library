@@ -17,10 +17,11 @@
 @use "tokens/motion";
 @use "tokens/state";
 @use "../../components/icon";
+@use "../../components/chart";
 @use "../../mixins" as m;
 
-// $icon: whether the icon component's tokens are in the build.
-@mixin emit($icon: true) {
+// $icon, $chart: whether that component's tokens are in the build.
+@mixin emit($icon: true, $chart: true) {
   // @property registrations (system tier + animatable numerics only).
   @include color-scheme.properties;
   @include shape.properties;
@@ -30,6 +31,9 @@
   @include m.enter-travel-property;
   @if $icon {
     @include icon.properties;
+  }
+  @if $chart {
+    @include chart.properties;
   }
 
   // Scheme control: color-scheme on :root, [data-theme] switches.

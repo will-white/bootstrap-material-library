@@ -1,0 +1,189 @@
+// ============================================================================
+// Cards
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/card";
+@use "themes";
+
+@mixin rules {
+  @if selection.on("card") {
+    .card {
+      @include card.container;
+      @include card.outlined;
+    }
+
+    .card-body {
+      @include m.own-box;
+      display: block;
+      padding: #{card.v("card-padding")};
+      flex: 1 1 auto;
+    }
+
+    .card-title {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("title-large");
+      margin-block-end: #{t.role("space-1")};
+    }
+
+    .card-subtitle {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("title-small");
+      color: #{t.role("color-text-muted")};
+      margin-block-end: #{t.role("space-2")};
+    }
+
+    .card-text {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("body-medium");
+      color: #{t.role("color-text-muted")};
+
+      &:last-child {
+        margin-block-end: #{t.role("space-none")};
+      }
+    }
+
+    .card-header {
+      @include m.own-box;
+      display: block;
+      padding: #{t.role("space-3")} #{card.v("card-padding")};
+      background-color: #{t.role("color-surface-low")};
+      border-block-end: #{card.v("card-outline-width")} solid
+        #{card.v("card-outline-color")};
+      @include m.typescale("title-medium");
+    }
+
+    .card-footer {
+      @include m.own-box;
+      display: block;
+      padding: #{t.role("space-3")} #{card.v("card-padding")};
+      background-color: #{t.role("color-surface-low")};
+      border-block-start: #{card.v("card-outline-width")} solid
+        #{card.v("card-outline-color")};
+    }
+
+    .card-img-top,
+    .card-img {
+      @include m.own-box;
+      display: block;
+      inline-size: 100%;
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+
+    .card-img-bottom {
+      @include m.own-box;
+      inline-size: 100%;
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+
+    .card-link + .card-link {
+      margin-inline-start: #{t.role("space-3")};
+    }
+
+    // Text over the card's image, filling the card (Bootstrap _card.scss:
+    // absolute, inset 0, the card's padding and inner radius).
+    .card-img-overlay {
+      @include m.own-region;
+      display: block;
+      position: absolute;
+      inset: #{t.role("space-none")};
+      padding: #{card.v("card-padding")};
+      border-radius: inherit;
+    }
+
+    // .text-bg-* on a card fills the card itself (stock's utility is
+    // !important, so it beats the card's own background): the card's
+    // container and content take the pair, its muted text follows the
+    // content colour, and its header and footer tint it as stock's cap does.
+    @each $name, $def in themes.$themes {
+      .card.text-bg-#{$name} {
+        --_container: var(#{list.nth($def, 1)});
+        --_content: var(#{list.nth($def, 2)});
+        #{t.prop("color-text")}: var(#{list.nth($def, 2)});
+        #{t.prop("color-text-muted")}: var(#{list.nth($def, 2)});
+        @include m.surface-focus-ring(var(#{list.nth($def, 2)}), var(#{list.nth($def, 1)}));
+      }
+    }
+
+    .card[class*="text-bg-"] {
+      > .card-header,
+      > .card-footer {
+        background-color: color-mix(
+          in srgb,
+          var(--_content) #{t.role("state-hover-opacity")},
+          transparent
+        );
+      }
+    }
+
+    // Card groups: stacked with a gap below sm, then one row of equal cards
+    // sharing their borders, square where they meet (Bootstrap _card.scss).
+    .card-group {
+      @include m.own-box;
+      display: block;
+
+      > .card {
+        margin-block-end: #{t.role("space-3")};
+      }
+    }
+
+    @media (min-width: #{map.get(c.$grid-breakpoints, "sm")}) {
+      .card-group {
+        display: flex;
+        flex-flow: row wrap;
+
+        > .card {
+          flex: 1 0 0;
+          margin-block-end: #{t.role("space-none")};
+
+          + .card {
+            margin-inline-start: #{t.role("space-none")};
+            border-inline-start: none;
+          }
+
+          &:not(:last-child) {
+            border-start-end-radius: #{t.role("radius-none")};
+            border-end-end-radius: #{t.role("radius-none")};
+
+            > .card-img-top,
+            > .card-header {
+              border-start-end-radius: #{t.role("radius-none")};
+            }
+
+            > .card-img-bottom,
+            > .card-footer {
+              border-end-end-radius: #{t.role("radius-none")};
+            }
+          }
+
+          &:not(:first-child) {
+            border-start-start-radius: #{t.role("radius-none")};
+            border-end-start-radius: #{t.role("radius-none")};
+
+            > .card-img-top,
+            > .card-header {
+              border-start-start-radius: #{t.role("radius-none")};
+            }
+
+            > .card-img-bottom,
+            > .card-footer {
+              border-end-start-radius: #{t.role("radius-none")};
+            }
+          }
+        }
+      }
+    }
+
+    @include card.internals(".card", ".card-body");
+  }
+}

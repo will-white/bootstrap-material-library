@@ -32,7 +32,7 @@ const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
 
 const ROOT = themes.ROOT;
-const SECTIONS = ['actions', 'communication', 'containment', 'navigation', 'selection', 'inputs'];
+const SECTIONS = ['actions', 'communication', 'containment', 'navigation', 'selection', 'inputs', 'charts'];
 const WIDTHS = [320, 768, 1200];
 
 // Nothing animates and no external resource loads, so boxes are final.

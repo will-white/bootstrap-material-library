@@ -1,0 +1,90 @@
+// ============================================================================
+// Reboot parity for CLASSED elements. The base layer styles unclassed
+// elements only (so it can never beat a compat component); Bootstrap's
+// reboot applies to every element. These carry zero specificity and come
+// first, so every component rule below overrides them -- exactly what
+// happens with stock bootstrap.css present. Values are Bootstrap's.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../../config" as c;
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+
+@mixin rules {
+  :where(p[class], ul[class], ol[class], dl[class], blockquote[class],
+      figure[class], pre[class], address[class]) {
+    margin-block: #{t.role("space-none")} #{t.role("space-4")};
+  }
+
+  // Bootstrap's reboot is `padding-left: 2rem`. Components that are lists
+  // (.dropdown-menu, .list-group, .nav, .pagination) restate their own inline
+  // padding below, exactly as stock bootstrap.css does -- a longhand here
+  // would otherwise beat the shared `padding: 0` ownership rule, which is a
+  // shorthand in an earlier sub-layer.
+  :where(ul[class], ol[class]) {
+    padding-inline-start: #{t.role("space-6")};
+  }
+
+  :where(h1[class], h2[class], h3[class], h4[class], h5[class], h6[class]) {
+    margin-block: #{t.role("space-none")} #{t.role("space-2")};
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  @each $n, $sizes in c.$bootstrap-font-sizes {
+    :where(h#{$n}[class]) { font-size: list.nth($sizes, 1); }
+  }
+
+  @media (min-width: #{map.get(c.$grid-breakpoints, "xl")}) {
+    @each $n, $sizes in c.$bootstrap-font-sizes {
+      @if list.nth($sizes, 1) != list.nth($sizes, 2) {
+        :where(h#{$n}[class]) { font-size: list.nth($sizes, 2); }
+      }
+    }
+  }
+
+  :where(a[class]) {
+    color: var(--bs-link-color);
+    text-decoration: underline;
+
+    @include m.hover {
+      color: var(--bs-link-hover-color);
+    }
+  }
+
+  :where(img[class], svg[class]) {
+    vertical-align: middle;
+  }
+
+  :where(mark[class]) {
+    padding: c.$bootstrap-mark-padding;
+    background-color: var(--bs-highlight-bg);
+    color: var(--bs-highlight-color);
+  }
+
+  :where(hr[class]) {
+    margin-block: #{t.role("space-4")};
+    color: inherit;
+    border: none;
+    border-block-start: var(--bs-border-width) solid;
+    opacity: 0.25;
+  }
+
+  :where(small[class]) {
+    font-size: c.$bootstrap-small-font-size;
+  }
+
+  :where(label[class]) {
+    display: inline-block;
+  }
+
+  :where(textarea[class]) {
+    resize: vertical;
+  }
+
+  :where(th[class]) {
+    text-align: inherit;
+  }
+}

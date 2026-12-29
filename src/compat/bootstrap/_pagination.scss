@@ -1,0 +1,56 @@
+// ============================================================================
+// Pagination (no M3 ancestor: state-layered circular page links)
+// ============================================================================
+
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "state";
+
+@mixin rules {
+  .pagination {
+    @include m.own-box;
+    display: flex;
+    list-style: none;
+    gap: #{t.role("space-1")};
+    padding-inline: #{t.role("space-none")};
+    margin-block: #{t.role("space-2")};
+  }
+
+  .page-link {
+    @include m.own-box;
+    text-align: center;
+    --_container: transparent;
+    --_content: #{t.role("color-text-muted")};
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--bs-pagination-size);
+    block-size: var(--bs-pagination-size);
+    padding-inline: #{t.role("space-2")};
+    border: none;
+    border-radius: #{t.role("radius-full")};
+    text-decoration: none;
+    cursor: pointer;
+    @include m.typescale("label-large");
+    @include m.state-layer;
+    @include m.focus-ring;
+    @include m.motion((background-color, color) "color");
+  }
+
+  .page-item {
+    @include m.own-box;
+    display: block;
+  }
+
+  // Stated on the item (Bootstrap's docs) or on the link itself.
+  .page-item#{state.$current} .page-link,
+  .page-item .page-link:is([aria-current="page"], [aria-current="true"]) {
+    --_container: #{t.role("color-accent")};
+    --_content: #{t.role("color-on-accent")};
+  }
+
+  .page-item.disabled .page-link {
+    @include m.disabled-bare;
+  }
+}

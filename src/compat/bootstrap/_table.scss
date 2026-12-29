@@ -1,0 +1,211 @@
+// ============================================================================
+// Tables (no M3 ancestor: styled natively from system tokens; striped and
+// hover rows use the state-layer opacities). Bootstrap's model
+// (scss/_tables.scss): every cell reads its colour and fill from the
+// --bs-table-* properties, which .table sets and a variant, .table-active,
+// a striped row or a hovered one re-points on ANY table element -- the
+// table, a <thead>, a <tr>, a cell. The accent (stripe, active, hover)
+// lies over the cell's fill; stock paints it with an inset box-shadow, here
+// it is a background layer, the same paint.
+// ============================================================================
+
+@use "sass:list";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "themes";
+
+@mixin rules {
+  $-table-accent: var(
+    --bs-table-bg-state,
+    var(--bs-table-bg-type, var(--bs-table-accent-bg))
+  );
+
+  .table {
+    @include m.own-box;
+    // Reset for nested tables.
+    --bs-table-color-type: initial;
+    --bs-table-bg-type: initial;
+    --bs-table-color-state: initial;
+    --bs-table-bg-state: initial;
+    --_table-head-color: initial;
+    --bs-table-color: #{t.role("color-text")};
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #{t.role("color-border-subtle")};
+    --bs-table-accent-bg: transparent;
+    --bs-table-striped-color: #{t.role("color-text")};
+    --bs-table-striped-bg: color-mix(
+      in srgb,
+      #{t.role("color-text")} #{t.role("state-hover-opacity")},
+      transparent
+    );
+    --bs-table-active-color: #{t.role("color-text")};
+    --bs-table-active-bg: color-mix(
+      in srgb,
+      #{t.role("color-text")} #{t.role("state-dragged-opacity")},
+      transparent
+    );
+    --bs-table-hover-color: #{t.role("color-text")};
+    --bs-table-hover-bg: color-mix(
+      in srgb,
+      #{t.role("color-text")} #{t.role("state-pressed-opacity")},
+      transparent
+    );
+    display: table;
+    inline-size: 100%;
+    margin-block-end: #{t.role("space-4")};
+    border-collapse: collapse;
+    color: var(--bs-table-color);
+    border-color: var(--bs-table-border-color);
+    caption-side: bottom;
+    @include m.typescale("body-medium");
+
+    // The row groups and rows are owned too: the variant classes Bootstrap
+    // documents on them (<thead class="table-dark">, <tr class="table-active">)
+    // make them chrome, and a host rule must not paint behind the cells.
+    > thead,
+    > tbody,
+    > tfoot,
+    > thead > *,
+    > tbody > *,
+    > tfoot > * {
+      @include m.own-region;
+      vertical-align: middle;
+    }
+
+    > thead {
+      display: table-header-group;
+    }
+
+    > tbody {
+      display: table-row-group;
+    }
+
+    > tfoot {
+      display: table-footer-group;
+    }
+
+    > thead > *,
+    > tbody > *,
+    > tfoot > * {
+      display: table-row;
+    }
+
+    > :not(caption) > * > * {
+      @include m.own-box;
+      display: table-cell;
+      // M3 data-table rows center their cells (the UA inherits this from
+      // <tr>; owning the box means saying so).
+      vertical-align: middle;
+      padding: #{t.role("space-3")} #{t.role("space-3")};
+      color: var(
+        --bs-table-color-state,
+        var(--bs-table-color-type, var(--bs-table-color))
+      );
+      background-color: var(--bs-table-bg);
+      background-image: linear-gradient(#{$-table-accent}, #{$-table-accent});
+      border-block-end: #{t.role("stroke-hairline")} solid
+        var(--bs-table-border-color);
+    }
+
+    // Header labels are muted on the page's table; a variant gives them its
+    // own content colour.
+    > thead th {
+      @include m.own-box;
+      @include m.typescale("label-large");
+      color: var(
+        --bs-table-color-state,
+        var(
+          --bs-table-color-type,
+          var(--_table-head-color, #{t.role("color-text-muted")})
+        )
+      );
+      text-align: start;
+    }
+
+    caption {
+      padding-block: #{t.role("space-2")};
+      color: #{t.role("color-text-muted")};
+      text-align: start;
+    }
+  }
+
+  .caption-top {
+    caption-side: top;
+  }
+
+  .table-sm > :not(caption) > * > * {
+    padding: #{t.role("space-1")} #{t.role("space-2")};
+  }
+
+  .table-bordered > :not(caption) > * > * {
+    border: #{t.role("stroke-hairline")} solid var(--bs-table-border-color);
+  }
+
+  .table-borderless > :not(caption) > * > * {
+    border-block-end: none;
+  }
+
+  .table-group-divider {
+    border-block-start: #{t.role("stroke-thick")} solid
+      #{t.role("color-border-subtle")};
+  }
+
+  .table-striped > tbody > tr:nth-of-type(odd) > *,
+  .table-striped-columns > :not(caption) > tr > :nth-child(even) {
+    --bs-table-color-type: var(--bs-table-striped-color);
+    --bs-table-bg-type: var(--bs-table-striped-bg);
+  }
+
+  .table-active {
+    --bs-table-color-state: var(--bs-table-active-color);
+    --bs-table-bg-state: var(--bs-table-active-bg);
+  }
+
+  @include m.hover-selector(".table-hover > tbody > tr:hover > *") {
+    --bs-table-color-state: var(--bs-table-hover-color);
+    --bs-table-bg-state: var(--bs-table-hover-bg);
+  }
+
+  // Variants, on any table element: the container pair fills the cells,
+  // the stripe, active and hover tints are its content colour at the
+  // state-layer opacities, and its border is the content colour at stock's
+  // $table-border-factor (20%).
+  @each $name, $def in themes.$themes {
+    $bg: var(#{list.nth($def, 3)});
+    $on: var(#{list.nth($def, 4)});
+
+    .table-#{$name} {
+      --bs-table-color: #{$on};
+      --bs-table-bg: #{$bg};
+      --bs-table-border-color: color-mix(in srgb, #{$on} 20%, #{$bg});
+      --bs-table-striped-color: #{$on};
+      --bs-table-striped-bg: color-mix(
+        in srgb,
+        #{$on} #{t.role("state-hover-opacity")},
+        transparent
+      );
+      --bs-table-active-color: #{$on};
+      --bs-table-active-bg: color-mix(
+        in srgb,
+        #{$on} #{t.role("state-dragged-opacity")},
+        transparent
+      );
+      --bs-table-hover-color: #{$on};
+      --bs-table-hover-bg: color-mix(
+        in srgb,
+        #{$on} #{t.role("state-pressed-opacity")},
+        transparent
+      );
+      --_table-head-color: var(--bs-table-color);
+      color: var(--bs-table-color);
+      border-color: var(--bs-table-border-color);
+    }
+  }
+
+  .table-responsive {
+    @include m.own-box;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
