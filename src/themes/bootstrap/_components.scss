@@ -107,6 +107,28 @@ $tokens: (
   "field-label-error-color": -r("color-on-danger-container"),
   "field-label-float-scale": 0.85, // $form-floating-label-transform scale(.85)
 
+  // Bootstrap's own variables, where the shared mapping (compat/bootstrap-vars)
+  // is not the value it has: role names, one for each --bs-<name>.
+  "bs-emphasis-color": "color-emphasis",
+  "bs-on-light": "color-emphasis", // color-contrast($light)
+  "bs-tertiary-color": "color-text-tertiary",
+  "bs-primary-border-subtle": "color-primary-border-subtle",
+  "bs-secondary-border-subtle": "color-secondary-border-subtle",
+  "bs-success-border-subtle": "color-success-border-subtle",
+  "bs-info-border-subtle": "color-info-border-subtle",
+  "bs-warning-border-subtle": "color-warning-border-subtle",
+  "bs-danger-border-subtle": "color-danger-border-subtle",
+  "bs-light-border-subtle": "color-light-border-subtle",
+  "bs-dark-border-subtle": "color-dark-border-subtle",
+  "bs-light-bg-subtle": "color-light-bg-subtle",
+  "bs-light-text-emphasis": "color-light-text-emphasis",
+  "bs-dark-bg-subtle": "color-dark-bg-subtle",
+  "bs-dark-text-emphasis": "color-dark-text-emphasis",
+  "bs-border-radius": "radius-md",
+  "bs-border-radius-lg": "radius-lg",
+  "bs-border-radius-xl": "radius-xl",
+  "bs-border-radius-xxl": "radius-2xl",
+
   // Chart. Bootstrap has no charts: the series are its own hues ($blue,
   // $red, $cyan, $orange, $purple, $green, $indigo, $teal) at the shade,
   // 400 to 600, that reads on each scheme's body background; increased

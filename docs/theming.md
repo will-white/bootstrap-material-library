@@ -517,6 +517,13 @@ scales), the element base, the utility classes and the motion patterns. The
 state layer, focus ring, touch target and elevation are mixins each
 component includes into its own rules, so they come with the component.
 
+**Bootstrap's own variables.** The compat layer maps each `--bs-*` colour and
+radius to a shared role. A theme that wants another role for one names it in
+its `components` map under `bs-<variable>`: `"bs-emphasis-color":
+"color-emphasis"`, `"bs-border-radius": "radius-md"`. The value is a role
+name, since the `-rgb` triplets need its build-time colour. Token islands keep
+the shared roles, the only ones they re-point.
+
 **The Bootstrap layer.** With `$enable-bootstrap-compat` on, the re-skin
 follows the selection wherever a Bootstrap component renders through one of
 the library's:

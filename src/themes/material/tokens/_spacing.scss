@@ -60,10 +60,13 @@ $steps: (4, 8, 12, 16, 24, 32, 48, 64);
 
   // z-index scale (native <dialog> and [popover] use the top layer and need
   // none of these).
+  // The layers of a page, numbered in Bootstrap's range (its $zindex-sticky,
+  // -fixed, -modal, -popover and -tooltip), so a page that numbers its own
+  // against Bootstrap keeps them in order here.
   @include m.global-token("z-raised", 10);
-  @include m.global-token("z-sticky", 30);
-  @include m.global-token("z-nav", 40);
-  @include m.global-token("z-overlay", 50);
-  @include m.global-token("z-snackbar", 60);
-  @include m.global-token("z-tooltip", 70);
+  @include m.global-token("z-sticky", 1020);
+  @include m.global-token("z-nav", 1030);
+  @include m.global-token("z-overlay", 1055);
+  @include m.global-token("z-snackbar", 1070);
+  @include m.global-token("z-tooltip", 1080);
 }
