@@ -18,5 +18,7 @@
  { "theme": "material", "at": "@layer components / @layer rules / @media (prefers-reduced-motion: no-preference)", "selector": ".m3-toolbar__stepper-input", "prop": "transition-duration", "to": null, "suite": "motion" },
  { "theme": "material", "selector": ".card.text-bg-info", "prop": "--md-sys-color-on-surface-variant", "to": null, "suite": "layout" },
  { "theme": "material", "selector": ":where(a[class]):hover", "prop": "color", "to": null, "suite": "contract" },
- { "theme": "material", "selector": ".m3-only-medium", "prop": "display", "to": null, "suite": "variants" }
+ { "theme": "material", "selector": ".m3-only-medium", "prop": "display", "to": null, "suite": "variants" },
+ { "theme": "material", "at": "@layer bootstrap-compat / @layer rules / @media print", "selector": ":root:not([data-theme=light]):not([data-bs-theme=light]), [data-theme=dark], [data-bs-theme=dark], .navbar-dark, .dropdown-menu-dark", "prop": "--bs-link-hover-color-rgb", "to": null, "suite": "print" },
+ { "theme": "material", "at": "@layer bootstrap-compat / @layer rules / @media print", "selector": ":root:not([data-theme=light]):not([data-bs-theme=light]), [data-theme=dark], [data-bs-theme=dark], .navbar-dark, .dropdown-menu-dark", "prop": "--bs-secondary-color-rgb", "to": null, "suite": "print" }
 ]
