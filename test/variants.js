@@ -19,6 +19,8 @@
 //             short screen, scrolls, and keeps its title and actions in view;
 //   from      a class with a breakpoint in its name does what the plain one
 //             does on its side of the breakpoint and nothing on the other;
+//   windows   .m3-only-* and .m3-hide-* show and hide in the window size
+//             class they name and no other, and keep the element's display;
 //   paired    a label beside a field is level with its value, tabs meet the
 //             edge of a card header, a heading class looks like the heading,
 //             a dark menu is the theme's own dark menu;
@@ -350,6 +352,34 @@ async function responsive(browser, port, add) {
   }
 }
 
+// The library's own size classes: M3's window size classes, by the width each
+// starts at (m3.material.io, Layout: applying layout, window size classes).
+const WINDOWS = { compact: 0, medium: 600, expanded: 840, large: 1200, 'extra-large': 1600 };
+
+async function windows(browser, port, prefix, add) {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto(`http://127.0.0.1:${port}/windows.html`);
+    const starts = Object.entries(WINDOWS);
+    for (const width of [320, ...starts.slice(1).flatMap(([, w]) => [w - 1, w]), 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      const now = starts.findLast(([, w]) => width >= w)[0];
+      const shown = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-window]')].map((e) => [e.dataset.window, getComputedStyle(e).display])));
+      for (const [name] of starts) {
+        for (const [tag, own] of [['div', 'block'], ['span', 'inline']]) {
+          for (const kind of ['only', 'hide']) {
+            const want = (kind === 'only') === (name === now) ? own : 'none';
+            const got = shown[`${tag}-${kind}-${name}`];
+            if (got !== want) add(`.${prefix}-${kind}-${name} on a ${tag} is display: ${got} at ${width}px, a ${now} window: should be ${want}`);
+          }
+        }
+      }
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 const LABELS = ['-sm', '', '-lg'];
 const PAIRED = [
   ...LABELS.map((s) => `<div class="row" data-label="${s}"><label class="col-3 col-form-label ${s && `col-form-label${s}`}" for="cl${s}">Label</label><div class="col-9"><input class="form-control ${s && `form-control${s}`}" id="cl${s}"></div></div>`),
@@ -427,6 +457,7 @@ function pages(theme) {
     ...WRAPPED.map(([, html], i) => ['Word', LONG].map((t, k) => `<div class="narrow" data-wrap="${i}-${k}">${html(t).replace(/(id|for)="(\w+)"/g, `$1="$2${k}"`)}</div>`).join('')),
   ].join('')));
   put('responsive', shell(RESPONSIVE.map(([, html, always, at], i) => [['off', ''], ['on', always], ...Object.keys(BREAKPOINTS).map((b) => [b, at(b)])].map(([k, c]) => `<div data-resp="${i}-${k}" style="position:relative;block-size:120px">${html(c)}</div>`).join('')).join('').replace(/dropdown-menu-end dropdown-menu-start force-start/g, 'dropdown-menu-start')));
+  put('windows', shell(Object.keys(WINDOWS).flatMap((w) => ['div', 'span'].flatMap((t) => ['only', 'hide'].map((k) => `<${t} class="m3-${k}-${w}" data-window="${t}-${k}-${w}">x</${t}>`))).join('')));
   for (const scheme of ['light', 'dark']) put(`paired-${scheme}`, shell(PAIRED.join(''), scheme));
   LONGS.forEach(([, html], i) => put(`long-${i}`, shell(html)));
   put('optional', shell(dialog('', 'Body', true, 'no-title') + dialog('Title', 'Body', false, 'no-actions') + dialog('', 'Body', false, 'bare') + dialog('Under', paragraphs(5), true, 'under') + dialog('Over', 'Body', true, 'over')));
@@ -447,7 +478,7 @@ async function run(names = []) {
         else failures.push(`${theme.name}: ${f}`);
       };
       try {
-        await Promise.all([distinct(browser, server.port, add), geometry(browser, server.port, theme.prefix, add), surfaces(browser, server.port, theme.prefix, add), responsive(browser, server.port, add), paired(browser, server.port, add)]);
+        await Promise.all([distinct(browser, server.port, add), geometry(browser, server.port, theme.prefix, add), surfaces(browser, server.port, theme.prefix, add), responsive(browser, server.port, add), windows(browser, server.port, theme.prefix, add), paired(browser, server.port, add)]);
       } finally {
         server.close();
       }

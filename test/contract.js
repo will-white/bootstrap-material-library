@@ -10,6 +10,14 @@
 //             under stock. The Bootstrap theme is held to every property;
 //             Material, which has its own colours, type, corners and
 //             shadows, to the rest.
+//   reboot    an element that carries a class still gets stock's reboot: the
+//             box of each tag, and a heading's size (docs/bootstrap-interop.md)
+//   triplets  each --bs-*-rgb is the colour its name says, in the light
+//             scheme, and in the dark one for those stock restates there
+//   links     a link and an underlined nav's link, at rest, hovered with a
+//             real pointer and focused: a link takes the page's link
+//             variables as under stock, and the nav's underline is drawn, in
+//             its text's colour, when stock's is
 //
 // Known differences are in test/ledger/contract.json (test/lib/ledger.js).
 const fs = require('fs');
@@ -148,6 +156,181 @@ async function layout(browser, theme, findings) {
   return checked;
 }
 
+// Every tag of stock's reboot that a page styles by class, and what of it the
+// library is held to: its box. Type is the theme's, except a heading's, which
+// is Bootstrap's scale.
+const TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'dl', 'dd', 'blockquote', 'figure', 'pre', 'address', 'hr', 'img', 'svg', 'label', 'textarea', 'fieldset', 'legend', 'kbd', 'table', 'caption', 'mark', 'th'];
+const BOX = /^(margin|padding|border-.*-(width|style)$|border-collapse|caption-side|float|overflow|min-width|width|display|resize|vertical-align|font-style)/;
+const HEADING = /^(font-size|font-weight|line-height)$/;
+// Where a classed element is not stock's: [tag, property, themes, why]. Only
+// these properties are let through, and one that no longer differs fails.
+// "Not rebooted" is work left to do in src/compat/bootstrap/_reboot.scss.
+const DIFFERS = [
+  ['address', /^font-style$/, null, 'not rebooted'],
+  ['caption', /^padding-(top|bottom)$/, null, 'not rebooted'],
+  ['dd', /^margin-bottom$/, null, 'not rebooted'],
+  ['kbd', /^padding/, null, 'not rebooted'],
+  ['pre', /^overflow/, null, 'not rebooted'],
+  ['table', /^(caption-side|border-collapse)$/, null, 'not rebooted'],
+  ['th', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see'],
+  ['legend', /^float$/, null, 'a block of the full width, where stock floats one that wide'],
+  ['mark', /^padding/, (t) => t !== 'bootstrap', 'an em of the theme\'s own type size'],
+];
+const REBOOT_WIDTHS = [500, 1300]; // either side of where the heading scale stops being fluid
+
+const blank = async (browser, css) => {
+  const page = await browser.newPage({ viewport: { width: REBOOT_WIDTHS[0], height: 800 }, reducedMotion: 'reduce' });
+  await page.setContent(`<!doctype html><html><head><style>*{transition:none!important}</style><style>${css}</style></head><body><main></main></body></html>`);
+  return page;
+};
+
+// In a page with stock's reboot: tag -> the properties its own rules set.
+function rebootRules(tags) {
+  const out = {};
+  for (const s of document.styleSheets) {
+    const visit = (rules) => {
+      for (const r of rules) {
+        if (r.media) { visit(r.cssRules); continue; }
+        for (const sel of (r.selectorText || '').split(/,\s*/)) {
+          if (!tags.includes(sel)) continue;
+          out[sel] ||= [];
+          for (const p of r.style) if (!p.startsWith('--') && !out[sel].includes(p)) out[sel].push(p);
+        }
+      }
+    };
+    visit(s.cssRules);
+  }
+  return out;
+}
+
+function rebooted(rules) {
+  const main = document.querySelector('main');
+  main.replaceChildren();
+  return Object.fromEntries(Object.entries(rules).flatMap(([tag, props]) => {
+    const el = tag === 'svg' ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : document.createElement(tag);
+    el.setAttribute('class', 'x');
+    main.append(el);
+    const cs = getComputedStyle(el);
+    return props.map((p) => [`${tag}[class]|${p}`, cs.getPropertyValue(p)]);
+  }));
+}
+
+// Names of the --bs-*-rgb properties at :root, and of those restated for dark.
+function tripletNames(css) {
+  const names = (text) => [...new Set([...text.matchAll(/(--bs-[\w-]+)-rgb\s*:/g)].map((m) => m[1]))];
+  const bare = strip(css);
+  return { light: names(bare.match(/:root,\s*\[data-bs-theme=light\]\s*\{([^}]*)\}/)?.[1] || ''), dark: names(bare.match(/\[data-bs-theme=dark\]\s*\{([^}]*)\}/)?.[1] || '') };
+}
+
+// Each pair as painted sRGB bytes; null for a triplet that is not there.
+function paintedPairs({ names, resting }) {
+  const root = getComputedStyle(document.documentElement);
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  // What an invalid colour falls back to: nothing any theme paints.
+  const parent = document.body.appendChild(document.createElement('b'));
+  parent.style.color = 'rgb(1, 254, 3)';
+  const probe = parent.appendChild(document.createElement('i'));
+  const bytes = (value) => {
+    probe.style.color = value;
+    ctx.fillStyle = getComputedStyle(probe).color;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const out = names.map((n) => [n, root.getPropertyValue(`${n}-rgb`).trim() ? bytes(`rgb(var(${n}-rgb))`) : null, bytes(`var(${resting[n] || n})`)]);
+  parent.remove();
+  return out;
+}
+
+// The library's triplets are built in sRGB from the colour it paints in
+// OKLCH: out of gamut, the two clip a few steps apart.
+const STEPS = 6;
+// The hover triplet is the resting link's: the hover colour is mixed at run
+// time and has no channels at build time.
+const RESTING = { '--bs-link-hover-color': '--bs-link-color' };
+
+// Set both spellings of the link colours, as a page that re-themes them does.
+const LINKS = `<div style="padding:40px;--bs-link-color:#0a5c36;--bs-link-color-rgb:10,92,54;--bs-link-hover-color:#8a1f5c;--bs-link-hover-color-rgb:138,31,92">
+  <a class="x" id="link" href="#">Link</a>
+  <ul class="nav nav-underline"><li class="nav-item"><a class="nav-link" id="nav" href="#">Link</a></li></ul></div>`;
+
+async function links(page) {
+  await page.evaluate((html) => { document.querySelector('main').innerHTML = html; }, LINKS);
+  const read = () => page.evaluate(() => {
+    const [a, n] = ['link', 'nav'].map((id) => getComputedStyle(document.getElementById(id)));
+    const drawn = parseFloat(n.borderBottomWidth) > 0 && n.borderBottomStyle !== 'none';
+    return { 'a[class] color': a.color, '.nav-underline .nav-link underline': !drawn ? 'none' : n.borderBottomColor === n.color ? 'in the text\'s colour' : /, 0\)$|\/ 0\)$|^transparent$/.test(n.borderBottomColor) ? 'none' : n.borderBottomColor };
+  });
+  const out = {};
+  const keep = async (state) => { for (const [k, v] of Object.entries(await read())) out[`${k}|${state}`] = v; };
+  await page.mouse.move(0, 0);
+  await keep('at rest');
+  // One at a time: the other stays at rest and says so.
+  await page.hover('#link');
+  await keep('with the link hovered');
+  await page.hover('#nav');
+  await keep('with the nav link hovered');
+  await page.mouse.move(0, 0);
+  await page.focus('#link');
+  await page.keyboard.press('Tab');
+  await keep('with the nav link focused');
+  return out;
+}
+
+async function elements(browser, built, findings) {
+  const css = stock('bootstrap.css');
+  const reference = await blank(browser, css);
+  const names = await blank(browser, stock('bootstrap-reboot.css'));
+  const rules = await names.evaluate(rebootRules, TAGS);
+  await names.close();
+  for (const [tag, props] of Object.entries(rules)) rules[tag] = props.filter((p) => BOX.test(p) || (/^h\d$/.test(tag) && HEADING.test(p)));
+  const triplets = tripletNames(css);
+  const wanted = {};
+  for (const width of REBOOT_WIDTHS) {
+    await reference.setViewportSize({ width, height: 800 });
+    wanted[width] = await reference.evaluate(rebooted, rules);
+  }
+  const linked = await links(reference);
+  await reference.close();
+  let checked = 0;
+  const used = new Set();
+  await Promise.all(built.map(async (theme) => {
+    const page = await blank(browser, themes.css(theme));
+    const bad = new Map();
+    const add = (id, text) => bad.set(id, [...(bad.get(id) || []), text]);
+    const compare = (a, b, at = '') => {
+      for (const [key, value] of Object.entries(a)) {
+        checked++;
+        const [what, prop] = key.split('|');
+        if (normal(value) === normal(b[key])) continue;
+        const left = DIFFERS.findIndex(([tag, re, themed]) => what === `${tag}[class]` && re.test(prop) && (!themed || themed(theme.name)));
+        if (left >= 0) used.add(left);
+        else add(what, `${prop} ${normal(b[key])}, stock ${normal(value)}${at}`);
+      }
+    };
+    for (const width of REBOOT_WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      compare(wanted[width], await page.evaluate(rebooted, rules), ` at ${width}px`);
+    }
+    compare(linked, await links(page));
+    // By the system's scheme, and by Bootstrap's own switch against it.
+    for (const [scheme, system, attribute] of [['light', 'light'], ['dark', 'dark'], ['light', 'dark', 'light'], ['dark', 'light', 'dark']]) {
+      await page.emulateMedia({ colorScheme: system });
+      await page.evaluate((a) => { if (a) document.documentElement.dataset.bsTheme = a; else delete document.documentElement.dataset.bsTheme; }, attribute);
+      const where = attribute ? `data-bs-theme="${scheme}"` : scheme;
+      const list = await page.evaluate(paintedPairs, { names: triplets[scheme], resting: RESTING });
+      for (const [name, a, b] of list) {
+        checked++;
+        if (!a) add(`${name}-rgb`, `is not defined (${where})`);
+        else if (a.some((n, i) => Math.abs(n - b[i]) > STEPS)) add(`${name}-rgb`, `is ${a}, ${RESTING[name] || name} is ${b} (${where})`);
+      }
+    }
+    await page.close();
+    for (const [id, list] of bad) findings.set(`${theme.name} ${id}`, list.join('; '));
+  }));
+  const stale = DIFFERS.filter((_, i) => !used.has(i)).filter(([, , themed]) => !themed || built.some((t) => themed(t.name)));
+  return { checked, stale: stale.map(([tag]) => `DIFFERS in test/contract.js lists ${tag}[class], which no longer differs: remove it`), tags: Object.values(rules).filter((p) => p.length).length, triplets: Math.min(triplets.light.length, triplets.dark.length) };
+}
+
 async function find() {
   const findings = new Map();
   const css = stock('bootstrap.css');
@@ -164,6 +347,7 @@ async function find() {
   try {
     const n = await Promise.all(built.filter((t) => LAYOUT_THEMES.has(t.name)).map((t) => layout(browser, t, findings)));
     counts.layout = n.reduce((a, b) => a + b, 0);
+    counts.elements = await elements(browser, built, findings);
   } finally {
     await browser.close();
   }
@@ -178,10 +362,11 @@ async function find() {
 async function run() {
   const { findings, counts } = await find();
   // A collector that finds nothing would pass everything.
-  const failures = counts.classes < 1500 || counts.properties < 300 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
+  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
     ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
+  failures.push(...counts.elements.stale);
   failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built().some((t) => key.startsWith(`${t.name} `))));
-  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values; ${ledger.summary('contract')}`);
+  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values, ${counts.elements.checked} of elements, links and triplets (not rebooted when classed: ${DIFFERS.filter((d) => d[3] === 'not rebooted').map((d) => d[0]).join(', ')}); ${ledger.summary('contract')}`);
   return failures;
 }
 

@@ -323,14 +323,16 @@ Across the themes:
   that wraps; a dialog, menu, sheet or drawer with more than fits stays on a
   short screen, scrolls, and keeps its title and actions in view; a class
   with a breakpoint in its name does what the plain one does, on its side of
-  the breakpoint only; labels, heading classes, card header tabs and the
+  the breakpoint only; `.m3-only-*` and `.m3-hide-*` follow M3's window size
+  classes; labels, heading classes, card header tabs and the
   dark menu match what they stand beside or in for. A theme's
   intended exceptions are listed in the suite with their reasons.
 - **layout** (`test/layout.js`): every Bootstrap class with a breakpoint in
   its name, its plain counterpart, and eighteen grid layouts compute to what
   stock `bootstrap.css` gives them, at a width on each side of each
   breakpoint, ltr and rtl. Parts of components inside an alignment class,
-  and validation feedback, are shown and aligned as in stock.
+  and validation feedback, are shown and aligned as in stock, and a filled
+  card's text is all in the card's colour.
 - **keyboard** (`test/keyboard.js`): Tab walks through every documented
   example: each control on screen is reached, once, in the order it reads,
   and nothing hidden is. Then the keys the browser gives the library's own
@@ -354,7 +356,10 @@ changes, and an entry that is no longer true all fail
   rule of stock's utilities, helpers and grid, at a width in each breakpoint
   tier, computes what it computes under stock, for exactly the properties
   stock declares. The Bootstrap theme is held to all of them, Material to
-  everything but colour, type, corners and shadows.
+  everything but colour, type, corners and shadows. In every theme, an
+  element with a class keeps stock's reboot (its box, a heading's size),
+  each `--bs-*-rgb` is the colour it names, by the system's scheme and by
+  `data-bs-theme`, and links take the page's link variables.
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of
   stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a
   time, on stock and on every theme, at rest, hovered, focused and pressed;
