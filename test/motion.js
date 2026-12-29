@@ -15,6 +15,8 @@
 //        no-preference, or a reduce rule for the same selector
 //   RT   a backdrop-filter has a solid surface under
 //        prefers-reduced-transparency: reduce and prefers-contrast: more
+//   RD   a rule that names what it animates gives it a duration, itself or
+//        in another rule for the same selector: without one it jumps
 //
 // Browser checks, per surface the theme ships (reduced motion off):
 //   exit   after close, the surface's opacity/translate/transform change
@@ -162,9 +164,12 @@ function staticFindings(theme, { rules, keyframes }) {
     if (low !== null) add('R4', `@keyframes ${name}`, `keyframes scale ${low} (< 0.9)`);
     if (negScale(keyframes[name])) add('R4', `flip@keyframes ${name}`, 'keyframes animate a reflection (a negative scale passes through 0)');
   }
+  const zero = (v) => !v || v.split(',').every((x) => /^\s*0?m?s?\s*$/.test(x));
+  const timed = new Set(rules.filter((r) => !zero(r.decl['transition-duration'])).map((r) => r.sel));
   for (const r of rules) {
     const s = short(r.sel, theme.prefix);
     const d = r.decl;
+    if (d['transition-property'] && !/^(none|all)$/.test(d['transition-property']) && !timed.has(r.sel)) add('RD', `duration@${s}`, `transitions ${d['transition-property']} with no duration`);
     const props = (d['transition-property'] || '').split(',').map((p) => p.trim()).filter(Boolean);
     const durations = (d['transition-duration'] || '0s').split(',').map((x) => x.trim());
     const animated = props.length && !(props.length === 1 && props[0] === 'none') && durations.some((x) => !/^0m?s$/.test(x));

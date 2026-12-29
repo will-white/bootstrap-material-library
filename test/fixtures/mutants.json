@@ -9,5 +9,14 @@
  { "theme": "material", "selector": ".popover", "prop": "--_text-align", "to": null, "suite": "layout" },
  { "theme": "material", "selector": ".nav-justified > .nav-link, .nav-justified .nav-item", "prop": "text-align", "to": "start", "suite": "layout" },
  { "theme": "material", "selector": ".text-center", "prop": "--_text-align", "to": null, "suite": "layout" },
- { "theme": "material", "selector": ":where(fieldset[class])", "prop": "border", "to": null, "suite": "examples" }
+ { "theme": "material", "selector": ":where(fieldset[class])", "prop": "border", "to": null, "suite": "examples" },
+ { "theme": "material", "selector": ":where(h5[class])", "prop": "font-size", "to": "1.875rem", "suite": "contract" },
+ { "theme": "material", "selector": ".nav-underline .nav-link:hover", "prop": "border-block-end-color", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": ":root", "prop": "--bs-link-color-rgb", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": ".card.text-bg-light", "prop": "--md-sys-color-on-surface-variant", "to": null, "suite": "layout" },
+ { "theme": "material", "selector": ".m3-hide-large", "prop": "display", "to": "block", "suite": "variants" },
+ { "theme": "material", "selector": ".m3-toolbar__stepper-input", "prop": "transition-duration", "to": null, "suite": "motion" },
+ { "theme": "material", "selector": ".card.text-bg-info", "prop": "--md-sys-color-on-surface-variant", "to": null, "suite": "layout" },
+ { "theme": "material", "selector": ":where(a[class]):hover", "prop": "color", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": ".m3-only-medium", "prop": "display", "to": null, "suite": "variants" }
 ]

@@ -1,3 +1,12 @@
 {
- "groups": []
+ "groups": [
+  {
+   "status": "accepted",
+   "reason": "The own sublayer of @layer components already gives these selectors outline: none and a transparent background (m.own-box), and no later rule sets either, so the declaration repeats what is there. Checked by dropping each and comparing every computed style of 10 selects and search fields at rest, focused by pointer, focused by key and hovered, in light, dark, forced colours, print, more contrast and reduced motion, with and without a host stylesheet that paints and outlines every element: 0 of 480 differ for either.",
+   "entries": {
+    "material @layer components / @layer rules / .m3-search__input:focus, .m3-search__input:focus-visible, select.m3-select:focus, select.m3-select:focus-visible { outline: none -> dropped }": "harmless",
+    "material @layer components / @layer rules / select.m3-select { background-color: transparent -> dropped }": "harmless"
+   }
+  }
+ ]
 }
