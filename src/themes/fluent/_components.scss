@@ -92,7 +92,8 @@ $tokens: (
   "field-height": fn.rem(32),
   "field-filled-height": fn.rem(52), // ~ Fluent has no floating label; room above the value for it
   "field-shape": $-rounded,
-  "field-padding-inline": -r("space-3"), // $spacingHorizontalM
+  // $spacingHorizontalM inside the 1px stroke.
+  "field-padding-inline": calc(#{-r("space-3")} + #{-r("stroke-hairline")}),
   "field-padding-block": fn.rem(5), // (32 - 20 line - 2 border) / 2
   "field-container-color": -r("color-surface"), // filled-lighter: $colorNeutralBackground1
   "field-indicator-color": -r("color-stroke-accessible"),

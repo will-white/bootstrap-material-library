@@ -805,7 +805,9 @@ $-own-pseudo-selectors: ();
   font-stretch: normal;
   font-kerning: auto;
   font-feature-settings: normal;
-  letter-spacing: normal;
+  // Body text's own tracking, as the page sets it: a card or a sheet's text
+  // is body text. A component with its own type style overrides it.
+  letter-spacing: #{t.role("type-body-medium-tracking")};
   word-spacing: normal;
   text-indent: #{t.role("space-none")};
   text-transform: none;

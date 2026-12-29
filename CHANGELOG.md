@@ -4,6 +4,60 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- A prefix reserves its own width, whatever its length, where the browser has
+  `:has()` and container query units. `--m3-field-affix-size` is now what a
+  suffix reserves (and a prefix in older browsers), and defaults to 48px
+  instead of 24px, so `USD` no longer runs into the value. A field
+  with a prefix is a size container.
+- In a labelled field, the prefix and suffix are hidden until the label
+  floats, as in M3, and the label sits on the text column rather than after
+  the prefix.
+- A filled field with a floating label (`.m3-field--filled`,
+  `.form-floating`) stops shrinking with density where its label and value
+  would overlap: 48px in Material, Neutral and Apple, 53px in Bootstrap,
+  44px in Fluent 2, 42px in Carbon.
+
+### Added
+
+- `--m3-field-affix-gap`, the space between a prefix and the value (2px in
+  Material, 4px elsewhere).
+
+### Fixed
+
+- Filled fields centre the floated label and the value as one block: they
+  were 1.5 to 4px apart with 10 to 13px empty below, and overlapped at
+  compact density. Material now matches M3's 8dp / 16dp / 24dp / 8dp, and
+  `.form-floating` uses the same geometry.
+- An outlined field's label, floated label and value share one text column;
+  they were up to 3px apart.
+- Selects centre their value at every size and density: it sat up to 7px off
+  and ran into the bottom border at compact density. Nav pills centre their
+  label, which spilled out of a compact pill.
+- Fields, selects and nav pills never get shorter than their text (Fluent 2's
+  `.form-control-sm` shrank to 12px around a 20px line).
+- A placeholder no longer paints under a resting label: it shows once the
+  label floats (with `:has()`), as in `.form-floating`.
+- A filled textarea's text, and a `.form-floating` textarea's, scrolls under
+  the floated label instead of over it.
+- A prefix or suffix in a textarea sits on its first line; it was centred in
+  the field's height, up to 3px off, or 7px at compact density.
+- Labels, values and supporting text share one column in every field and
+  control: `--m3-field-padding-inline` now measures from the box's edge, its
+  border included. Outlined controls add no pixel to it (16px in Material,
+  Neutral and Apple); Bootstrap and Fluent 2 use their own 13px, labelled
+  fields too.
+- `.fs-1` to `.fs-6` take Bootstrap's 1.5 line height instead of the body's
+  fixed one, which overlapped wrapped `.fs-1` to `.fs-4` lines. Headings keep
+  their own.
+- Text in cards, sheets, carousels, tables and other surfaces keeps the body
+  style's letter-spacing instead of `normal`; `<small>`, `<sub>`, `<sup>`,
+  `.small`, `.initialism` and `.fs-*` take their own style's rather than the
+  body's; Apple's and Carbon's floated labels take their small text's.
+
 ## 1.7.0
 
 ### Added

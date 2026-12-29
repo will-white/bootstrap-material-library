@@ -243,9 +243,23 @@
       display: block;
       position: relative;
 
-      > .form-control,
-      > .form-select {
-        padding-block-start: #{t.role("space-5")};
+      // The value sits under the floated label as in the filled field,
+      // whichever borders the theme's control and select draw.
+      $borders: (
+        "form-control": field.variant("control"),
+        "form-select": field.variant("control-outlined"),
+      );
+      @each $class, $variant in $borders {
+        > .#{$class} {
+          @if $variant == "filled" or $variant == "underlined" {
+            @include field.value-below-label($end: field.v("field-indicator-width"));
+          } @else {
+            @include field.value-below-label(
+              field.v("field-outline-width"),
+              field.v("field-outline-width")
+            );
+          }
+        }
       }
 
       // The label stands in for the placeholder: it is never painted, so
@@ -255,16 +269,13 @@
       }
       // A textarea's first line starts where the floated label ends, as in
       // the filled field (a single-line control centres its value instead).
-      > textarea.form-control {
-        @include field.textarea-filled;
-      }
-
-      // A filled control drawn centred when bare keeps the filled field's
-      // small bottom space here, below the label that floats inside it.
       $control: field.variant("control");
-      @if $control == "filled" or $control == "underlined" {
-        > .form-control {
-          padding-block-end: #{t.role("space-1")};
+      $filled: $control == "filled" or $control == "underlined";
+      > textarea.form-control {
+        @if $filled {
+          @include field.textarea-filled;
+        } @else {
+          @include field.textarea-outlined;
         }
       }
 
@@ -284,6 +295,23 @@
 
       > .form-select + label {
         @include field.label-float-filled;
+      }
+      @if not $filled {
+        > textarea.form-control:focus + label {
+          @include field.textarea-label-backdrop;
+        }
+        > textarea.form-control:not(:placeholder-shown) + label {
+          @include field.textarea-label-backdrop;
+        }
+        > textarea.form-control:disabled + label {
+          --_tint: #{field.v("field-disabled-outlined-container-color")};
+        }
+        // A layered field's outline grows at the bottom only.
+        @if $control == "outlined" {
+          > textarea.form-control {
+            @include field.textarea-label-backdrop-focused;
+          }
+        }
       }
       // Bootstrap: `> :disabled ~ label` takes $form-floating-label-disabled-color.
       > :disabled ~ label {

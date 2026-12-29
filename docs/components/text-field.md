@@ -8,7 +8,7 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 | Classes | `.m3-field` + `--filled` / `--outlined`, and `--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` (below); `__input`, `__label`, `__supporting`, `__counter`, `__leading`, `__trailing`, `__prefix`, `__suffix` |
 | Tokens | `--m3-field-*` (`src/components/_text-field.scss`) |
 | Bootstrap | `.form-control` (filled) and its sizes, `.form-floating` (the same markup shape: input, then label), `.input-group`; `.is-invalid` / `.was-validated` |
-| Yours | the counter's number; a long affix's width; `aria-labelledby` and `aria-describedby` on the input when the field carries supporting text, a counter or a button (a wrapping `<label>` names the input with all of its text) |
+| Yours | the counter's number; a long suffix's width; `aria-labelledby` and `aria-describedby` on the input when the field carries supporting text, a counter or a button (a wrapping `<label>` names the input with all of its text) |
 
 Beyond the input, the label and the supporting text, M3's text field has a
 leading icon, a trailing icon, a prefix, a suffix and a character counter.
@@ -40,8 +40,9 @@ starts the text 16dp after it, so the text starts at 52dp
 (`--m3-field-icon-slot`); the slot itself is a 48dp touch target flush with
 the edge, which is the same geometry as Android's 48dp icon view plus its 4dp
 margin. That 52dp *replaces* the 16dp a plain field uses rather than adding
-to it. A prefix or suffix then reserves `--m3-field-affix-size` inside
-whatever the icon left, so a field can carry both.
+to it. A prefix or suffix then reserves its own space inside whatever the
+icon left, so a field can carry both. In a field with a label they appear
+once the label floats, as in M3: until then the label stands in their place.
 
 **Reserving the space.** Two mechanisms set the same values:
 
@@ -54,14 +55,18 @@ So the modifier is only required for Firefox < 121 and Chrome < 105; write it
 if you support those, leave it off if you don't. Setting both is harmless —
 they set the same value.
 
-**An affix's width is a token, not its content width.** Nothing in CSS can
-hand an absolutely positioned element's width to a sibling's padding, and the
-input has to stay the container for the Bootstrap surface to work.
-`--m3-field-affix-size` defaults to 24px, which fits one glyph (`$`, `@`,
-`#`); re-point it for a longer one:
+**A prefix takes its own width** (`$`, `US$`, `https://`), with
+`--m3-field-affix-gap` before the value. That uses `:has()` and container
+query units, which make the field a size container: a shrink-to-fit field with
+a prefix is as wide as a default input rather than sized by its content.
+Browsers without them reserve `--m3-field-affix-size` instead.
+
+**A suffix's width is a token**, `--m3-field-affix-size`: 48px by default,
+which fits a unit or a currency code (`kg`, `USD`). Re-point it for a
+longer one:
 
 ```css
-.url-field { --m3-field-affix-size: 5.5rem; }  /* "https://" */
+.url-field { --m3-field-affix-size: 7rem; }  /* "@example.com" */
 ```
 
 **Error state** reaches the trailing icon and the counter as well as the

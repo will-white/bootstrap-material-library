@@ -133,6 +133,9 @@ buttons** -- with no selector wars. Works per instance via `style=""`, per
 region via any ancestor, or globally via `:root`. Every height-based
 interactive control participates in density:
 `height: calc(var(--m3-btn-height) + var(--m3-sys-density) * 4px)`.
+A filled field with a floating label stops shrinking where its label and value
+would no longer fit one above the other (48px in Material), and every field,
+select and nav pill where its text would no longer fit.
 (Selection-control glyphs -- checkbox, radio, switch, slider thumb -- are
 fixed-size per the M3 spec; their >=48px touch targets stay constant.)
 

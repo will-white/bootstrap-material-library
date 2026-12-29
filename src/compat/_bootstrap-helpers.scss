@@ -234,10 +234,12 @@
 
   .small {
     font-size: #{t.role("type-body-small-size")};
+    letter-spacing: #{t.role("type-body-small-tracking")};
   }
 
   .initialism {
     font-size: #{t.role("type-label-medium-size")};
+    letter-spacing: #{t.role("type-label-medium-tracking")};
     text-transform: uppercase;
   }
 

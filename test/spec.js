@@ -437,25 +437,35 @@ async function run() {
         const iconsBox = box('f-icons');
         const leadBox = box('f-leading');
         const trailBox = box('f-trailing');
+        // From the container edge, so an outlined field's border counts.
+        const textStart = (id) => num(parseFloat(cs(id).paddingLeft) + parseFloat(cs(id).borderLeftWidth));
         out.misc.fieldAnatomy = {
-          padStart: num(cs('f-icons-input').paddingLeft),
-          padEnd: num(cs('f-icons-input').paddingRight),
+          padStart: textStart('f-icons-input'),
+          padEnd: num(parseFloat(cs('f-icons-input').paddingRight) + parseFloat(cs('f-icons-input').borderRightWidth)),
           // The 48dp slot is flush with the edge; the 24dp icon centres to 12dp.
           slotWidth: num(leadBox.width),
           iconInset: num(leadBox.left - iconsBox.left + (leadBox.width - 24) / 2),
           trailingInset: num(iconsBox.right - trailBox.right + (trailBox.width - 24) / 2),
           // The label follows the text, not the container edge.
-          labelStart: num(el('f-icons').querySelector('.m3-field__label').getBoundingClientRect().left - iconsBox.left),
+          labelStart: (() => {
+            // The text itself: an outlined label's box adds its notch padding.
+            const range = document.createRange();
+            range.selectNodeContents(el('f-icons').querySelector('.m3-field__label'));
+            return num(range.getBoundingClientRect().left - iconsBox.left);
+          })(),
           counterEnd: num(iconsBox.right - box('f-counter').right),
           // An affix reserves its own space on top of whatever the text
           // padding already was, and sits where the text starts.
           affixPadStart: num(cs('f-affix-input').paddingLeft),
+          // A prefix reserves its own width; its glyphs' depend on the font.
+          prefixWidth: num(box('f-prefix').width),
+          bothPrefixWidth: num(el('f-both').querySelector('.m3-field__prefix').getBoundingClientRect().width),
           affixPadEnd: num(cs('f-affix-input').paddingRight),
           prefixStart: num(box('f-prefix').left - box('f-affix').left),
-          // Icon and affix stack: 52 + 24.
-          bothPadStart: num(cs('f-both-input').paddingLeft),
+          // Icon and affix stack: 52 + the prefix.
+          bothPadStart: textStart('f-both-input'),
           // A field with no slots is untouched, and so is a bare .form-control.
-          plainPadStart: num(cs('f-outlined').paddingLeft),
+          plainPadStart: textStart('f-outlined'),
         };
 
         // M3 tonal elevation: the surface-tint role composited over surface at
@@ -659,14 +669,16 @@ async function run() {
 
   // M3 text field anatomy. A leading icon sits 12dp in from the container
   // edge and the text starts 52dp in; the 16dp a plain field uses is replaced
-  // by that, not added to it. A prefix then reserves its own space inside.
+  // by that, not added to it. A prefix then reserves its own width inside.
   {
     const a = r.misc.fieldAnatomy;
+    const near = (a, b) => Math.abs(a - b) <= 0.1;
+    expect(a.prefixWidth > 2 && near(a.affixPadStart, 16 + a.prefixWidth), `field anatomy: the value starts at ${a.affixPadStart}, expected 16 + the prefix's ${a.prefixWidth}`);
+    expect(near(a.bothPadStart, 52 + a.bothPrefixWidth), `field anatomy: icon + prefix start the value at ${a.bothPadStart}, expected 52 + the prefix's ${a.bothPrefixWidth}`);
     const want = {
       padStart: 52, padEnd: 52, slotWidth: 48, iconInset: 12, trailingInset: 12,
       labelStart: 52, counterEnd: 0,
-      affixPadStart: 40, affixPadEnd: 40, prefixStart: 16,
-      bothPadStart: 76, plainPadStart: 16,
+      affixPadEnd: 64, prefixStart: 16, plainPadStart: 16,
     };
     for (const [k, v] of Object.entries(want)) {
       expect(a[k] === v, `field anatomy ${k}: ${a[k]}, expected ${v}`);

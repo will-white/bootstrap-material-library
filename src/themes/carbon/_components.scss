@@ -153,6 +153,7 @@ $tokens: (
   // Carbon's label sits above the field in label-01 (12px) over
   // body-compact-01 (14px) text; a floating label settles at that ratio.
   "field-label-float-scale": 0.8571,
+  "field-label-float-tracking": calc(#{-r("type-body-small-tracking")} / 0.8571), // label-01's 0.32px
 
   // Chart (@carbon/charts 1.27.28, scss/_color-palette.scss; the colours are
   // @carbon/colors'). Series: the first eight of the 14-colour palette, white

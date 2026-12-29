@@ -150,13 +150,20 @@ be edited: a disabled or `readonly` input gives none, in every theme.
 | `field-read-only-container-color`, `field-read-only-indicator-color` | -- (off: a read-only input looks enabled) | Carbon transparent over `$border-subtle` |
 | `field-invalid-outline-width` | -- (off: the indicator alone turns the error colour) | Carbon 2px, inset |
 
+A floated label is the resting one scaled by `field-label-float-scale`, its
+letter-spacing with it. A theme whose small text is tracked differently sets
+`field-label-float-tracking` (that tracking divided by the scale), as Apple
+and Carbon do.
+
 ### Field heights
 
 `field-height` is the height of every single-line control -- `.form-control`,
 `.form-select`, `.<p>-select`, `.<p>-datetime`, an outlined field -- whatever
 its padding and line height add up to: the browser centres the value in it.
 A filled field and a bare filled control take `field-filled-height`, so the
-value clears the room a label takes. Textareas and list boxes grow with their
+value clears the room a label takes: the floated label's `body-small` line and
+the value's `body-large` line are centred in it as one block. Density shrinks
+it no further than those two lines and `space-1` above and below. Textareas and list boxes grow with their
 content from the same minimum. Give `field-padding-block` as
 `(field-height - line height - borders) / 2` all the same: a select draws
 its value from the top of its content box, so a padding that leaves less
