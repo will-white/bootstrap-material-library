@@ -1,0 +1,183 @@
+// ============================================================================
+// Modal (Bootstrap JS drives .show; surface from the dialog mixins)
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/dialog";
+@use "breakpoints";
+
+@mixin -modal-fullscreen {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  margin: #{t.role("space-none")};
+
+  .modal-content {
+    block-size: 100%;
+    border-radius: #{t.role("radius-none")};
+  }
+
+  // The title and actions stay while a long body scrolls (stock).
+  .modal-body {
+    overflow-y: auto;
+  }
+}
+
+@mixin rules {
+  @if selection.on("dialog") {
+    .modal {
+      @include m.own-box;
+      position: fixed;
+      inset: #{t.role("space-none")};
+      z-index: #{t.role("z-overlay")};
+      display: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      outline: none;
+
+      &.show {
+        display: block;
+      }
+    }
+
+    .modal-dialog {
+      @include m.own-box;
+      position: relative;
+      margin: #{t.role("space-4")} auto;
+      max-inline-size: var(--bs-modal-width);
+      inline-size: calc(100% - #{t.role("space-4")} * 2);
+      pointer-events: none;
+    }
+
+    // Bootstrap JS toggles .show: the dialog drops in on the enter timing and,
+    // when .show goes, rises back out on the (faster) exit timing.
+    .modal.fade .modal-dialog {
+      translate: 0 calc(-1 * #{t.role("space-4")});
+      @include m.motion((translate) "exit" "bs-modal-exit", (scale) "press");
+    }
+
+    .modal.show .modal-dialog {
+      translate: 0 0;
+      @include m.motion((translate) "enter" "bs-modal", (scale) "press");
+    }
+
+    // A modal that will not close answers the click on its backdrop, or
+    // Escape: the dialog swells and settles. Bootstrap's JS drops the class
+    // when the swell ends or its timer runs out; the timer reads the first
+    // duration listed above, so translate stays first.
+    // Movement, so not under reduced motion; and not without .fade, which is
+    // how a page asks for a modal that does not animate.
+    @media (prefers-reduced-motion: no-preference) {
+      .modal.fade.modal-static .modal-dialog {
+        scale: 1.02;
+      }
+    }
+
+    .modal-dialog-centered {
+      display: flex;
+      align-items: center;
+      min-block-size: calc(100% - #{t.role("space-4")} * 2);
+    }
+
+    .modal-dialog-scrollable {
+      block-size: calc(100% - #{t.role("space-4")} * 2);
+
+      .modal-content {
+        max-block-size: 100%;
+        overflow: hidden;
+      }
+
+      .modal-body {
+        overflow-y: auto;
+      }
+    }
+
+    .modal-content {
+      @include dialog.container;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      inline-size: 100%;
+      padding: #{t.role("space-none")};
+      pointer-events: auto;
+      outline: none;
+    }
+
+    .modal-header {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: #{t.role("space-2")};
+      padding: #{dialog.v("dialog-padding")};
+      padding-block-end: #{t.role("space-2")};
+    }
+
+    .modal-title {
+      @include dialog.title;
+      margin-block-end: #{t.role("space-none")};
+    }
+
+    .modal-body {
+      @include m.own-box;
+      display: block;
+      @include dialog.content;
+      flex: 1 1 auto;
+      padding: #{t.role("space-2")} #{dialog.v("dialog-padding")};
+    }
+
+    .modal-footer {
+      @include m.own-box;
+      @include dialog.actions;
+      margin-block-start: #{t.role("space-none")};
+      padding: #{dialog.v("dialog-padding")};
+      padding-block-start: #{t.role("space-2")};
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      @include m.own-box;
+      position: fixed;
+      inset: #{t.role("space-none")};
+      z-index: calc(#{t.role("z-overlay")} - 1);
+      @include dialog.backdrop-fill;
+
+      &.fade {
+        opacity: #{t.role("opacity-hidden")};
+      }
+
+      &.show {
+        opacity: #{t.role("opacity-full")};
+      }
+    }
+
+    .modal-sm {
+      max-inline-size: var(--bs-modal-width-sm);
+    }
+
+    .modal-lg {
+      max-inline-size: var(--bs-modal-width-lg);
+    }
+
+    .modal-xl {
+      max-inline-size: var(--bs-modal-width-xl);
+    }
+
+    .modal-fullscreen {
+      @include -modal-fullscreen;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include breakpoints.down($width) {
+          .modal-fullscreen-#{$bp}-down {
+            @include -modal-fullscreen;
+          }
+        }
+      }
+    }
+  }
+}

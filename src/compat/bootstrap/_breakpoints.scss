@@ -1,0 +1,21 @@
+// ============================================================================
+// Bootstrap's breakpoint media queries, for the classes with one in the name.
+// ============================================================================
+
+// From a breakpoint's minimum width up (the smallest, 0, applies always).
+@mixin up($width) {
+  @if $width == 0 {
+    @content;
+  } @else {
+    @media (min-width: #{$width}) {
+      @content;
+    }
+  }
+}
+
+// Below a breakpoint (Bootstrap's media-breakpoint-down).
+@mixin down($width) {
+  @media (max-width: #{$width - 0.02px}) { // static-ok: media-range epsilon (Bootstrap's breakpoint-max), not a design value
+    @content;
+  }
+}

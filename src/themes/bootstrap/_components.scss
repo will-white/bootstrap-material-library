@@ -46,7 +46,8 @@ $tokens: (
   "field-height": fn.rem(38), // $input-height
   "field-filled-height": fn.rem(58), // .form-floating: $form-floating-height (3.5rem + 2px border)
   "field-shape": -r("radius-md"),
-  "field-padding-inline": -r("space-3"), // $input-padding-x .75rem
+  // $input-padding-x .75rem inside $input-border-width.
+  "field-padding-inline": calc(#{-r("space-3")} + #{-r("stroke-hairline")}),
   "select-padding-end": fn.rem(36), // $form-select-indicator-padding: $form-select-padding-x * 3
   // Disabled (.form-control:disabled, .form-select:disabled): the
   // $input-disabled-bg fill, var(--bs-secondary-bg); $input-disabled-color and
@@ -103,4 +104,18 @@ $tokens: (
   "loading-indicator-cycle": 0.75s,
   "tooltip-show-delay": 0ms, // Bootstrap tooltips show at once
   "field-label-float-scale": 0.85, // $form-floating-label-transform scale(.85)
+
+  // Chart. Bootstrap has no charts: the series are its own hues ($blue,
+  // $red, $cyan, $orange, $purple, $green, $indigo, $teal) at the shade,
+  // 400 to 600, that reads on each scheme's body background; increased
+  // contrast takes a shade further from it. The order is this theme's (~),
+  // chosen so neighbours stay apart in every colour vision.
+  "chart-categorical-1": (light: #0d6efd, dark: #3d8bfd, light-high: #0a58ca, dark-high: #6ea8fe),
+  "chart-categorical-2": (light: #dc3545, dark: #dc3545, light-high: #b02a37, dark-high: #e35d6a),
+  "chart-categorical-3": (light: #0aa2c0, dark: #0aa2c0, light-high: #087990, dark-high: #0dcaf0),
+  "chart-categorical-4": (light: #fd7e14, dark: #ca6510, light-high: #ca6510, dark-high: #fd7e14),
+  "chart-categorical-5": (light: #6f42c1, dark: #8c68cd, light-high: #59359a, dark-high: #a98eda),
+  "chart-categorical-6": (light: #198754, dark: #198754, light-high: #146c43, dark-high: #479f76),
+  "chart-categorical-7": (light: #6610f2, dark: #8540f5, light-high: #520dc2, dark-high: #a370f7),
+  "chart-categorical-8": (light: #1aa179, dark: #1aa179, light-high: #13795b, dark-high: #20c997),
 );

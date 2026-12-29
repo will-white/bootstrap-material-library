@@ -1,0 +1,196 @@
+// ============================================================================
+// Offcanvas (renders through the sheet mixins; Bootstrap JS drives classes)
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/dialog";
+@use "../../components/sheet";
+@use "breakpoints";
+
+// The offcanvas panel: fixed at its edge, hidden and slid out until shown.
+// .offcanvas always; .offcanvas-<bp> below its breakpoint (Bootstrap
+// _offcanvas.scss, media-breakpoint-down).
+@mixin -offcanvas-panel {
+  @include sheet.container;
+  position: fixed;
+  z-index: #{t.role("z-overlay")};
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 100%;
+  visibility: hidden;
+  @include m.inline-sign;
+  // Closed and closing (.hiding): back out to the edge on the exit timing.
+  // visibility is not transitioned: through an open or a close Bootstrap
+  // holds .showing, .show or .hiding until the slide ends, so a transition
+  // would only start then, and keep the closed panel rendered (its links in
+  // the tab order) after hidden.bs.offcanvas. A panel closed before it has
+  // finished opening, or whose .show is removed without Bootstrap's
+  // JavaScript, hides at once, as in stock.
+  @include m.motion((translate) "exit" "bs-offcanvas-exit");
+
+  &.showing,
+  &.show:not(.hiding) {
+    translate: 0 0;
+    visibility: visible;
+    @include m.motion((translate) "enter" "bs-offcanvas");
+  }
+
+  &.showing,
+  &.hiding,
+  &.show {
+    visibility: visible;
+  }
+
+  // Reduced motion: the panel appears in place, so it fades like the
+  // surface-motion overlays instead of snapping (the travel is dropped by
+  // m.motion's calm set).
+  @media (prefers-reduced-motion: reduce) {
+    opacity: #{t.role("opacity-hidden")};
+
+    &,
+    &.showing,
+    &.show:not(.hiding) {
+      transition-property: opacity;
+      transition-duration: #{m.duration("color")};
+      transition-timing-function: #{m.easing("color")};
+    }
+
+    &.showing,
+    &.show:not(.hiding) {
+      opacity: #{t.role("opacity-full")};
+    }
+  }
+}
+
+@mixin rules {
+  @if selection.on("sheet") {
+    .offcanvas {
+      @include -offcanvas-panel;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include breakpoints.down($width) {
+          .offcanvas-#{$bp} {
+            @include -offcanvas-panel;
+          }
+        }
+      }
+    }
+
+    .offcanvas-start {
+      inset-block: #{t.role("space-none")};
+      inset-inline-start: #{t.role("space-none")};
+      inline-size: #{sheet.v("sheet-side-width")};
+      // Logical insets put the start edge on the right in RTL; the slide follows.
+      translate: calc(-100% * #{m.$inline-sign}) 0;
+      border-start-end-radius: #{t.role("radius-lg")};
+      border-end-end-radius: #{t.role("radius-lg")};
+    }
+
+    .offcanvas-end {
+      inset-block: #{t.role("space-none")};
+      inset-inline-end: #{t.role("space-none")};
+      inline-size: #{sheet.v("sheet-side-width")};
+      translate: calc(100% * #{m.$inline-sign}) 0;
+      border-start-start-radius: #{t.role("radius-lg")};
+      border-end-start-radius: #{t.role("radius-lg")};
+    }
+
+    .offcanvas-top {
+      inset-inline: #{t.role("space-none")};
+      inset-block-start: #{t.role("space-none")};
+      block-size: var(--bs-offcanvas-height);
+      translate: 0 -100%;
+      border-end-start-radius: #{sheet.v("sheet-shape")};
+      border-end-end-radius: #{sheet.v("sheet-shape")};
+    }
+
+    .offcanvas-bottom {
+      inset-inline: #{t.role("space-none")};
+      inset-block-end: #{t.role("space-none")};
+      block-size: var(--bs-offcanvas-height);
+      translate: 0 100%;
+      border-start-start-radius: #{sheet.v("sheet-shape")};
+      border-start-end-radius: #{sheet.v("sheet-shape")};
+    }
+
+    .offcanvas-header {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: #{t.role("space-2")};
+      padding: #{t.role("space-4")};
+      padding-block-end: #{t.role("space-2")};
+    }
+
+    .offcanvas-title {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("title-large");
+      margin-block: #{t.role("space-none")};
+    }
+
+    .offcanvas-body {
+      @include m.own-box;
+      display: block;
+      flex: 1 1 auto;
+      padding: #{t.role("space-4")};
+      padding-block-start: #{t.role("space-2")};
+      overflow-y: auto;
+    }
+
+    .offcanvas-backdrop {
+      @include m.own-box;
+      position: fixed;
+      inset: #{t.role("space-none")};
+      z-index: calc(#{t.role("z-overlay")} - 1);
+      @include dialog.backdrop-fill;
+
+      &.fade {
+        opacity: #{t.role("opacity-hidden")};
+      }
+
+      &.show {
+        opacity: #{t.role("opacity-full")};
+      }
+    }
+
+    // From its breakpoint up, a responsive offcanvas is a plain container in
+    // the flow: static, visible, transparent, unmoved, its header hidden and
+    // its body a flex row (Bootstrap _offcanvas.scss, media-breakpoint-up).
+    // The placement classes above position only the panel, so they are
+    // undone here.
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @media (min-width: #{$width}) {
+          .offcanvas-#{$bp} {
+            --bs-offcanvas-height: auto;
+            display: block;
+            inset: auto;
+            inline-size: auto;
+            block-size: auto;
+            translate: none;
+            border-radius: #{t.role("radius-none")};
+            background-color: transparent;
+
+            .offcanvas-header {
+              display: none;
+            }
+
+            .offcanvas-body {
+              display: flex;
+              flex-grow: 0;
+              padding: #{t.role("space-none")};
+              overflow-y: visible;
+            }
+          }
+        }
+      }
+    }
+  }
+}

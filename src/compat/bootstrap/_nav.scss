@@ -1,0 +1,131 @@
+// ============================================================================
+// Navs / tabs / pills (render through the tabs mixins). .nav, .nav-item and
+// .nav-link are also a navbar's own markup (.navbar-nav is a .nav of
+// .nav-links), so they emit with the top app bar too.
+// ============================================================================
+
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/tabs";
+@use "state";
+
+@mixin rules {
+  @if selection.on("tabs", "top-app-bar") {
+    .nav {
+      @include m.own-box;
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      margin-block: #{t.role("space-none")};
+      padding-inline: #{t.role("space-none")};
+    }
+
+    .nav-link {
+      @include m.own-box;
+      display: block;
+      padding: #{t.role("space-2")} #{t.role("space-4")};
+      color: #{tabs.v("tabs-label-color")};
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background-color: transparent;
+      @include m.typescale("label-large");
+      @include m.focus-ring;
+      @include m.motion((color, background-color) "color");
+
+      @include m.hover {
+        color: #{t.role("color-text")};
+      }
+
+      &.disabled,
+      &:disabled {
+        @include m.disabled-bare;
+      }
+    }
+  }
+
+  @if selection.on("tabs") {
+    .nav-tabs {
+      @include tabs.bar;
+
+      .nav-link {
+        @include tabs.tab;
+      }
+
+      .nav-link#{state.$current},
+      .nav-item.show .nav-link {
+        @include tabs.tab-active;
+      }
+    }
+  }
+
+  @if selection.on("tabs", "top-app-bar") {
+    .nav-item {
+      @include m.own-box;
+      display: block;
+    }
+  }
+
+  @if selection.on("tabs") {
+    .nav-pills {
+      gap: #{t.role("space-1")};
+
+      .nav-link {
+        @include tabs.pill;
+      }
+
+      .nav-link#{state.$current},
+      .show > .nav-link {
+        @include tabs.pill-active;
+      }
+    }
+
+    // Underline: links without inline padding, a gap between them, and the
+    // active one underlined in the tab indicator (Bootstrap _nav.scss; a
+    // hovered or focused link shows the underline in its own colour).
+    .nav-underline {
+      gap: #{t.role("space-4")};
+
+      .nav-link {
+        padding-inline: #{t.role("space-none")};
+        border-block-end: #{tabs.v("tabs-indicator-thickness")} solid transparent;
+
+        @include m.hover {
+          border-block-end-color: currentColor;
+        }
+
+        &:focus-visible {
+          border-block-end-color: currentColor;
+        }
+      }
+
+      .nav-link#{state.$current},
+      .show > .nav-link {
+        color: #{tabs.v("tabs-active-label-color")};
+        border-block-end-color: #{tabs.v("tabs-indicator-color")};
+      }
+    }
+
+    .nav-fill > .nav-link,
+    .nav-fill .nav-item {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .nav-justified > .nav-link,
+    .nav-justified .nav-item {
+      flex: 1 1 0;
+      text-align: center;
+    }
+
+    .tab-content > .tab-pane {
+      @include m.own-box;
+      display: none;
+    }
+
+    .tab-content > .active {
+      display: block;
+    }
+  }
+}

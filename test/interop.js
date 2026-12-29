@@ -19,9 +19,9 @@ const themes = require('./lib/themes');
 
 // Left out on purpose, with the reason the README gives.
 const LEFT_OUT = [
-  { why: 'Bootstrap\'s arrow placement; tooltips and popovers have no arrow (README, Interop table)', classes: ['auto', 'top', 'end', 'bottom', 'start'].flatMap((d) => [`bs-tooltip-${d}`, `bs-popover-${d}`]) },
-  { why: 'placeholder sizes are not shipped (README, Interop table)', classes: ['placeholder-xs', 'placeholder-sm', 'placeholder-lg'] },
-  { why: 'fixed black and white text, which no theme or scheme can re-point (README, Interop table)', classes: ['text-black-50', 'text-white-50'] },
+  { why: 'Bootstrap\'s arrow placement; tooltips and popovers have no arrow (docs/bootstrap-interop.md)', classes: ['auto', 'top', 'end', 'bottom', 'start'].flatMap((d) => [`bs-tooltip-${d}`, `bs-popover-${d}`]) },
+  { why: 'placeholder sizes are not shipped (docs/bootstrap-interop.md)', classes: ['placeholder-xs', 'placeholder-sm', 'placeholder-lg'] },
+  { why: 'fixed black and white text, which no theme or scheme can re-point (docs/bootstrap-interop.md)', classes: ['text-black-50', 'text-white-50'] },
 ];
 
 // Gaps: Bootstrap's classes that do nothing here yet, as { what, classes }.

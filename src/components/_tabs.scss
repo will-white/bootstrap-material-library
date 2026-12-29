@@ -190,7 +190,11 @@ $tokens: (
   --_content: #{v("tabs-label-color")};
 
   border-radius: #{t.role("radius-full")};
-  @include m.control-height(v("tabs-pill-height"));
+  // The pill's height with density, never less than its label's line, and the
+  // label centred in it (a block, so its inline badge keeps its space).
+  $height: "max(#{v("tabs-pill-height")} + #{t.role("density")} * #{t.role("density-step")}, #{t.role("type-label-large-line-height")})";
+  height: #{$height};
+  padding-block: calc((#{$height} - #{t.role("type-label-large-line-height")}) / 2);
   padding-inline: #{t.role("space-4")};
   @include m.typescale("label-large");
   @include m.state-layer;

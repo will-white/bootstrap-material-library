@@ -1,0 +1,54 @@
+// ============================================================================
+// Tooltips + popovers (styling the elements Bootstrap JS injects)
+// ============================================================================
+
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/tooltip";
+
+@mixin rules {
+  @if selection.on("tooltip") {
+    .tooltip {
+      @include m.own-box;
+      z-index: #{t.role("z-tooltip")};
+      opacity: #{t.role("opacity-hidden")};
+      @include m.typescale("body-small");
+
+      &.show {
+        opacity: #{t.role("opacity-full")};
+      }
+
+      .tooltip-arrow {
+        @include m.own-box;
+        display: none;
+      }
+    }
+
+    .tooltip-inner {
+      @include tooltip.plain;
+      display: block;
+    }
+
+    .popover {
+      @include m.own-box;
+      @include tooltip.rich;
+      z-index: #{t.role("z-tooltip")};
+
+      .popover-arrow {
+        @include m.own-box;
+        display: none;
+      }
+    }
+
+    .popover-header {
+      @include tooltip.rich-title;
+    }
+
+    .popover-body {
+      @include m.own-box;
+      display: block;
+      @include m.typescale("body-medium");
+    }
+  }
+}

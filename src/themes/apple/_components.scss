@@ -95,6 +95,9 @@ $tokens: (
   // ~ motion: alerts settle from a slightly larger size; Apple publishes no
   // scale for UIAlertController's entrance (HIG Alerts gives none).
   "dialog-enter-scale": 1.1,
+  // The floated label is Footnote-sized: Footnote's tracking, over the 0.75
+  // it is scaled by (Body's -0.43px is far too tight at that size).
+  "field-label-float-tracking": calc(#{-r("type-body-small-tracking")} / 0.75),
   "field-shape": -r("radius-md"),
   "list-item-height": fn.rem(44), // [HIG-layout] 44pt default control size
   "list-item-height-two-line": fn.rem(60),
@@ -145,4 +148,19 @@ $tokens: (
   "progress-circle-size": fn.rem(20), // ~ UIActivityIndicatorView's medium style (its reference gives no size)
   "progress-circle-thickness": fn.rem(2),
   "loading-indicator-cycle": 1s, // one turn, the loop role's rate
+
+  // Chart. The series are [HIG-color]'s system colours, Default and Increased
+  // contrast. HIG Charting data names no order, so the order is this theme's
+  // (~), chosen so neighbours stay apart in every colour vision; Yellow and
+  // Brown are left out (too light, too grey, to be told apart as marks). The
+  // dark Cyan, Orange, Green and Mint are lighter than test/chart.js's band
+  // for the scheme: recorded there, not altered.
+  "chart-categorical-1": (light: #0088ff, dark: #0091ff, light-high: #1e6ef4, dark-high: #5cb8ff),
+  "chart-categorical-2": (light: #ff383c, dark: #ff4245, light-high: #e9152d, dark-high: #ff6165),
+  "chart-categorical-3": (light: #00c0e8, dark: #3cd3fe, light-high: #007eae, dark-high: #6dd9ff),
+  "chart-categorical-4": (light: #ff8d28, dark: #ff9230, light-high: #c55300, dark-high: #ffa056),
+  "chart-categorical-5": (light: #cb30e0, dark: #db34f2, light-high: #b02fc2, dark-high: #ea8dff),
+  "chart-categorical-6": (light: #34c759, dark: #30d158, light-high: #008932, dark-high: #4ad968),
+  "chart-categorical-7": (light: #6155f5, dark: #6d7cff, light-high: #564ade, dark-high: #a7aaff),
+  "chart-categorical-8": (light: #00c8b3, dark: #00dac3, light-high: #008575, dark-high: #54dfcb),
 );

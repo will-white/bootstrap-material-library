@@ -157,4 +157,51 @@ $tokens: (
   // Carbon's label sits above the field in label-01 (12px) over
   // body-compact-01 (14px) text; a floating label settles at that ratio.
   "field-label-float-scale": 0.8571,
+  "field-label-float-tracking": calc(#{-r("type-body-small-tracking")} / 0.8571), // label-01's 0.32px
+
+  // Chart (@carbon/charts 1.27.28, scss/_color-palette.scss; the colours are
+  // @carbon/colors'). Series: the first eight of the 14-colour palette, white
+  // theme and gray-100 theme. It does not meet all of test/chart.js's gates
+  // (red-90 and blue-80 are darker than the light band, red-10 is nearly
+  // white): recorded there, not altered. Sequential: the mono-2 (blue) ramp,
+  // steps 3 to 9 of its 11. Diverging: diverge-1 (red and cyan about white),
+  // steps 3, 5 and 8 from its middle on each arm; the red arm is the high
+  // one here, as in every theme (~). Carbon states every step, so
+  // these two do not follow chart-accent-color; the ordinal steps do (~).
+  "chart-categorical-1": (light: #6929c4, dark: #8a3ffc),
+  "chart-categorical-2": (light: #1192e8, dark: #33b1ff),
+  "chart-categorical-3": (light: #005d5d, dark: #007d79),
+  "chart-categorical-4": (light: #9f1853, dark: #ff7eb6),
+  "chart-categorical-5": (light: #fa4d56, dark: #fa4d56),
+  "chart-categorical-6": (light: #520408, dark: #fff1f1),
+  "chart-categorical-7": (light: #198038, dark: #6fdc8c),
+  "chart-categorical-8": (light: #002d9c, dark: #4589ff),
+  "chart-sequential-low-color": (light: #d0e2ff, dark: #002d9c),
+  "chart-sequential-high-color": (light: #002d9c, dark: #d0e2ff),
+  "chart-sequential-1": (light: #d0e2ff, dark: #002d9c),
+  "chart-sequential-2": (light: #a6c8ff, dark: #0043ce),
+  "chart-sequential-3": (light: #78a9ff, dark: #0f62fe),
+  "chart-sequential-4": (light: #4589ff, dark: #4589ff),
+  "chart-sequential-5": (light: #0f62fe, dark: #78a9ff),
+  "chart-sequential-6": (light: #0043ce, dark: #a6c8ff),
+  "chart-sequential-7": (light: #002d9c, dark: #d0e2ff),
+  "chart-diverging-low-color": (light: #003a6d, dark: #e5f6ff),
+  "chart-diverging-mid-color": #ffffff,
+  "chart-diverging-high-color": (light: #750e13, dark: #fff1f1),
+  "chart-diverging-1": (light: #003a6d, dark: #e5f6ff),
+  "chart-diverging-2": (light: #1192e8, dark: #33b1ff),
+  "chart-diverging-3": (light: #82cfff, dark: #0072c3),
+  "chart-diverging-4": (light: #ffffff, dark: #ffffff),
+  "chart-diverging-5": (light: #ffb3b8, dark: #da1e28),
+  "chart-diverging-6": (light: #fa4d56, dark: #ff8389),
+  "chart-diverging-7": (light: #750e13, dark: #fff1f1),
+  // Axis $border-strong-01, grid $layer-accent-01, labels $text-secondary
+  // (the base's), tooltip $layer-02 and $text-primary, the zoom handle
+  // $icon-secondary; lines 1.5px.
+  "chart-axis-color": "color-border",
+  "chart-grid-color": "color-surface-highest",
+  "chart-tooltip-container-color": "color-surface-bright",
+  "chart-tooltip-content-color": "color-text",
+  "chart-zoom-handle-color": "color-text-muted",
+  "chart-line-width": fn.rem(1.5),
 );

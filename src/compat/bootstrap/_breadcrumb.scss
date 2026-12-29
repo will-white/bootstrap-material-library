@@ -1,0 +1,40 @@
+// ============================================================================
+// Breadcrumb (no M3 ancestor)
+// ============================================================================
+
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "state";
+
+@mixin rules {
+  .breadcrumb {
+    @include m.own-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: #{t.role("space-2")};
+    list-style: none;
+    padding: #{t.role("space-none")};
+    margin-block: #{t.role("space-2")};
+    @include m.typescale("label-large");
+    color: #{t.role("color-text-muted")};
+  }
+
+  .breadcrumb-item {
+    @include m.own-box;
+    @include m.inherit-text;
+    display: flex;
+    gap: #{t.role("space-2")};
+
+    // Single-level var() fallback (not a nested pyramid): Bootstrap's public
+    // contract lets consumers change the divider via --bs-breadcrumb-divider.
+    + .breadcrumb-item::before {
+      @include m.own-pseudo;
+      content: var(--bs-breadcrumb-divider, "/");
+      color: #{t.role("color-border")};
+    }
+
+    &#{state.$current} {
+      color: #{t.role("color-text")};
+    }
+  }
+}

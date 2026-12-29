@@ -1,0 +1,60 @@
+// ============================================================================
+// Placeholders (skeletons; no M3 ancestor)
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+
+@mixin rules {
+  .placeholder {
+    @include m.own-box;
+    display: inline-block;
+    min-block-size: #{t.role("type-body-medium-size")};
+    vertical-align: middle;
+    color: inherit;
+    background-color: currentColor;
+    opacity: #{t.role("disabled-content-opacity")};
+    border-radius: #{t.role("radius-xs")};
+    cursor: wait;
+  }
+
+  .placeholder-glow,
+  .placeholder-wave {
+    @include m.own-box;
+    display: inline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .placeholder-glow .placeholder {
+      animation: #{c.$prefix}-bs-placeholder-glow
+        calc(#{m.duration("loop", "bs-placeholder-glow")} * 2)
+        #{m.easing("loop", "bs-placeholder-glow")} infinite;
+    }
+
+    .placeholder-wave {
+      mask-image: linear-gradient(
+        130deg,
+        currentColor 55%,
+        color-mix(in srgb, currentColor 80%, transparent) 75%,
+        currentColor 95%
+      );
+      mask-size: 200% 100%;
+      animation: #{c.$prefix}-bs-placeholder-wave
+        calc(#{m.duration("loop", "bs-placeholder-wave")} * 2)
+        #{m.easing("loop", "bs-placeholder-wave")} infinite;
+    }
+  }
+
+  @keyframes #{c.$prefix}-bs-placeholder-glow {
+    50% {
+      opacity: #{t.role("state-pressed-opacity")};
+    }
+  }
+
+  @keyframes #{c.$prefix}-bs-placeholder-wave {
+    to {
+      mask-position: -200% 0%;
+    }
+  }
+}

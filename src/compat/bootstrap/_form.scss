@@ -1,0 +1,483 @@
+// ============================================================================
+// Forms suite (renders through the field/checkbox/radio/switch/slider/
+// select mixins; validation maps onto the exact :user-invalid treatment)
+// ============================================================================
+
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/button";
+@use "../../components/checkbox";
+@use "../../components/radio";
+@use "../../components/switch";
+@use "../../components/slider";
+@use "../../components/text-field" as field;
+@use "../../components/select";
+
+@mixin rules {
+  .form-label {
+    @include m.own-box;
+    display: block;
+    cursor: default;
+    margin-block-end: #{t.role("space-1")};
+    color: #{t.role("color-text-muted")};
+    @include m.typescale("label-large");
+  }
+
+  @if selection.on("text-field", "select") {
+    // Beside its field: the first line level with the field's value, the same
+    // way a select centres its own.
+    .col-form-label {
+      @include m.typescale("body-large");
+      margin-block-end: #{t.role("space-none")};
+      @include field.centred-value("0px"); // static-ok: no border drawn
+    }
+
+    .col-form-label-sm {
+      --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+    }
+
+    .col-form-label-lg {
+      --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+    }
+  }
+
+  .form-text {
+    @include m.own-box;
+    @include field.supporting;
+    padding-inline: #{t.role("space-none")};
+  }
+
+  @if selection.on("text-field") {
+    .form-control {
+      @include field.input-base;
+      @include field.input(field.variant("control"));
+    }
+
+    textarea.form-control {
+      block-size: auto;
+      min-block-size: calc(
+        #{field.v("field-height")} + #{t.role("density")} * #{t.role("density-step")}
+      );
+      resize: vertical;
+
+      @supports (field-sizing: content) {
+        field-sizing: content;
+      }
+    }
+
+    .form-control-plaintext {
+      @include m.own-box;
+      @include field.input-base;
+      background-color: transparent;
+      border: none;
+      padding-inline: #{t.role("space-none")};
+    }
+
+    // The sizes re-point the field height the control reads, so its minimum
+    // and its single-line height move together.
+    .form-control-sm {
+      --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+    }
+
+    .form-control-lg {
+      --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+    }
+
+    .form-control[type="file"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+      cursor: pointer;
+
+      &::file-selector-button {
+        margin-inline-end: #{t.role("space-3")};
+        padding-block: #{t.role("space-1")};
+        padding-inline: #{t.role("space-3")};
+        border: none;
+        border-radius: #{t.role("radius-full")};
+        background-color: #{t.role("color-secondary-container")};
+        color: #{t.role("color-on-secondary-container")};
+        @include m.typescale("label-large");
+        cursor: pointer;
+      }
+    }
+
+    .form-control-color {
+      inline-size: #{t.role("space-7")};
+      padding: #{t.role("space-1")};
+      cursor: pointer;
+
+      &::-webkit-color-swatch {
+        border: none;
+        border-radius: #{t.role("radius-xs")};
+      }
+
+      &::-moz-color-swatch {
+        border: none;
+        border-radius: #{t.role("radius-xs")};
+      }
+    }
+  }
+
+  @if selection.on("select") {
+    .form-select {
+      @include select.control;
+    }
+
+    .form-select-sm {
+      --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+    }
+
+    .form-select-lg {
+      --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+    }
+  }
+
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check {
+      @include m.own-box;
+      display: flex;
+      align-items: flex-start;
+      gap: #{t.role("space-2")};
+      margin-block: #{t.role("space-1")};
+      min-block-size: #{t.role("space-5")};
+    }
+
+    .form-check-label {
+      @include m.own-box;
+      color: #{t.role("color-text")};
+      @include m.typescale("body-medium");
+      cursor: pointer;
+    }
+  }
+
+  @if selection.on("checkbox", "switch") {
+    .form-check-input[type="checkbox"] {
+      @include checkbox.control;
+    }
+  }
+
+  @if selection.on("radio") {
+    .form-check-input[type="radio"] {
+      @include radio.control;
+    }
+  }
+
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check-inline {
+      display: inline-flex;
+      margin-inline-end: #{t.role("space-4")};
+    }
+
+    .form-check-reverse {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      text-align: end;
+    }
+  }
+
+  @if selection.on("switch") {
+    // A Bootstrap switch is an input[type="checkbox"], so the checkbox mapping
+    // above matches it too. Source order settles the unchecked rules, but the
+    // checkbox's `:checked::after` tick is one specificity step higher than this
+    // block and would reshape the switch's state layer into a 5x12 rotated
+    // sliver, so the pseudo is re-asserted at that specificity.
+    .form-switch .form-check-input {
+      @include switch.control;
+    }
+
+    .form-switch .form-check-input:checked::after {
+      @include switch.state-layer-pseudo;
+    }
+  }
+
+  @if selection.on("slider") {
+    .form-range {
+      @include slider.control;
+    }
+  }
+
+  @if selection.on("text-field", "select") {
+    // Bootstrap forms/_input-group.scss: the group wraps, so validation
+    // feedback (100% wide) takes a line of its own below the field; a
+    // control or a .form-floating grows from a 1% basis to fill the row; the
+    // corners where members meet are square -- the .form-floating's control
+    // rather than the wrapper, and in a .has-validation group the feedback
+    // after the field does not count as a member.
+    .input-group {
+      @include m.own-box;
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      inline-size: 100%;
+
+      > .form-control,
+      > .form-select,
+      > .form-floating {
+        flex: 1 1 auto;
+        inline-size: 1%;
+        min-inline-size: #{t.role("space-none")};
+      }
+
+      // The field sets the row's height and a button stretches to it, also
+      // where the theme's buttons are the taller.
+      > .btn {
+        min-block-size: #{t.role("space-none")};
+      }
+
+      > :not(:first-child):not(.valid-feedback):not(.invalid-feedback):not(.valid-tooltip):not(.invalid-tooltip),
+      > .form-floating:not(:first-child) > .form-control,
+      > .form-floating:not(:first-child) > .form-select {
+        border-start-start-radius: #{t.role("radius-none")};
+        border-end-start-radius: #{t.role("radius-none")};
+      }
+
+      &:not(.has-validation) > :not(:last-child):not(.form-floating),
+      &:not(.has-validation) > .form-floating:not(:last-child) > .form-control,
+      &:not(.has-validation) > .form-floating:not(:last-child) > .form-select,
+      &.has-validation > :nth-last-child(n + 3):not(.form-floating),
+      &.has-validation > .form-floating:nth-last-child(n + 3) > .form-control,
+      &.has-validation > .form-floating:nth-last-child(n + 3) > .form-select {
+        border-start-end-radius: #{t.role("radius-none")};
+        border-end-end-radius: #{t.role("radius-none")};
+      }
+    }
+
+    .input-group-text {
+      @include m.own-box;
+      display: flex;
+      align-items: center;
+      padding-inline: #{t.role("space-4")};
+      background-color: #{field.v("field-container-color")};
+      border-block-end: #{field.v("field-indicator-width")} solid
+        #{field.v("field-indicator-color")};
+      color: #{t.role("color-text-muted")};
+      @include m.typescale("body-large");
+      white-space: nowrap;
+    }
+
+    // The group's size is its members': the fields' height, as
+    // .form-control-sm and -lg set it, and the button sizes'.
+    .input-group-sm {
+      > .form-control,
+      > .form-select {
+        --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+      }
+
+      > .input-group-text {
+        padding-inline: #{t.role("space-3")};
+      }
+
+      @if selection.on("button") {
+        > .btn {
+          @include button.bootstrap-small;
+          min-block-size: #{t.role("space-none")};
+        }
+      }
+    }
+
+    .input-group-lg {
+      > .form-control,
+      > .form-select {
+        --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+      }
+
+      > .input-group-text {
+        padding-inline: #{t.role("space-5")};
+      }
+
+      @if selection.on("button") {
+        > .btn {
+          @include button.bootstrap-large;
+          min-block-size: #{t.role("space-none")};
+        }
+      }
+    }
+  }
+
+  @if selection.on("text-field", "select") {
+    // Floating labels: Bootstrap's markup (input then label) matches the m3x
+    // field anatomy exactly, so the same label mixins drive it.
+    .form-floating {
+      @include m.own-box;
+      @include field.filled-height;
+      display: block;
+      position: relative;
+
+      // The value sits under the floated label as in the filled field,
+      // whichever borders the theme's control and select draw.
+      $borders: (
+        "form-control": field.variant("control"),
+        "form-select": field.variant("control-outlined"),
+      );
+      @each $class, $variant in $borders {
+        > .#{$class} {
+          @if $variant == "filled" or $variant == "underlined" {
+            @include field.value-below-label($end: field.v("field-indicator-width"));
+          } @else {
+            @include field.value-below-label(
+              field.v("field-outline-width"),
+              field.v("field-outline-width")
+            );
+          }
+        }
+      }
+
+      // The label stands in for the placeholder: it is never painted, so
+      // the two cannot overlap (Bootstrap forms/_floating-labels.scss).
+      > .form-control::placeholder {
+        color: transparent;
+      }
+      // A textarea's first line starts where the floated label ends, as in
+      // the filled field (a single-line control centres its value instead).
+      $control: field.variant("control");
+      $filled: $control == "filled" or $control == "underlined";
+      > textarea.form-control {
+        @if $filled {
+          @include field.textarea-filled;
+        } @else {
+          @include field.textarea-outlined;
+        }
+      }
+
+      > label {
+        @include field.label-resting;
+        z-index: #{t.role("z-raised")};
+      }
+
+      > .form-control:focus + label {
+        @include field.label-float-filled;
+        @include field.label-focused;
+      }
+
+      > .form-control:not(:placeholder-shown) + label {
+        @include field.label-float-filled;
+      }
+
+      > .form-select + label {
+        @include field.label-float-filled;
+      }
+      @if not $filled {
+        > textarea.form-control:focus + label {
+          @include field.textarea-label-backdrop;
+        }
+        > textarea.form-control:not(:placeholder-shown) + label {
+          @include field.textarea-label-backdrop;
+        }
+        > textarea.form-control:disabled + label {
+          --_tint: #{field.v("field-disabled-outlined-container-color")};
+        }
+        // A layered field's outline grows at the bottom only.
+        @if $control == "outlined" {
+          > textarea.form-control {
+            @include field.textarea-label-backdrop-focused;
+          }
+        }
+      }
+      // Bootstrap: `> :disabled ~ label` takes $form-floating-label-disabled-color.
+      > :disabled ~ label {
+        @include field.label-disabled;
+      }
+    }
+  }
+
+  // Validation: .is-invalid / .is-valid / .was-validated are wired INSIDE the
+  // field mixins (identical rendering to :user-invalid). Here: feedback text
+  // and check/radio/select coloring only. Selector lists never mix
+  // :user-invalid with class selectors (older-browser safety).
+  .invalid-feedback {
+    @include m.own-box;
+    display: none;
+    inline-size: 100%;
+    @include field.supporting;
+    @include field.supporting-invalid;
+    padding-inline: #{t.role("space-none")};
+  }
+
+  .valid-feedback {
+    @include m.own-box;
+    display: none;
+    inline-size: 100%;
+    @include field.supporting;
+    @include field.supporting-valid;
+    padding-inline: #{t.role("space-none")};
+  }
+
+  // Tooltip feedback: the message floats just under its field, over what
+  // follows, in the state's colour pair (Bootstrap mixins/_forms.scss,
+  // form-validation-state: absolute at top: 100%, a contained width, the
+  // tooltip's padding and radius). The field's parent is the positioned
+  // box (.position-relative in the docs).
+  .valid-tooltip,
+  .invalid-tooltip {
+    @include m.own-box;
+    position: absolute;
+    inset-block-start: 100%;
+    z-index: #{t.role("z-raised")};
+    display: none;
+    max-inline-size: 100%;
+    margin-block-start: #{t.role("space-1")};
+    padding: #{t.role("space-1")} #{t.role("space-2")};
+    border-radius: #{t.role("radius-xs")};
+    @include m.typescale("body-small");
+  }
+
+  .invalid-tooltip {
+    background-color: #{t.role("color-danger")};
+    color: #{t.role("color-on-danger")};
+  }
+
+  .valid-tooltip {
+    background-color: #{t.role("color-success")};
+    color: #{t.role("color-on-success")};
+  }
+
+  .is-invalid ~ .invalid-feedback,
+  .is-invalid ~ .invalid-tooltip {
+    display: block;
+  }
+
+  :user-invalid ~ .invalid-feedback,
+  :user-invalid ~ .invalid-tooltip {
+    display: block;
+  }
+
+  .was-validated :invalid ~ .invalid-feedback,
+  .was-validated :invalid ~ .invalid-tooltip {
+    display: block;
+  }
+
+  .is-valid ~ .valid-feedback,
+  .is-valid ~ .valid-tooltip {
+    display: block;
+  }
+
+  .was-validated :valid ~ .valid-feedback,
+  .was-validated :valid ~ .valid-tooltip {
+    display: block;
+  }
+
+  @if selection.on("checkbox", "radio", "switch") {
+    .form-check-input.is-invalid {
+      border-color: #{field.v("field-error-color")};
+    }
+
+    .form-check-input:user-invalid {
+      border-color: #{field.v("field-error-color")};
+    }
+
+    .form-check-input:user-invalid ~ .form-check-label {
+      color: #{field.v("field-error-color")};
+    }
+
+    .was-validated .form-check-input:invalid {
+      border-color: #{field.v("field-error-color")};
+    }
+
+    .form-check-input.is-invalid ~ .form-check-label {
+      color: #{field.v("field-error-color")};
+    }
+  }
+}

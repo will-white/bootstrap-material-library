@@ -9,9 +9,10 @@
 //   pages     test/fixtures/sink.html, demo/index.html, demo/catalog.html
 //             (Material; the other theme sees its component sections through
 //             the theme demo) and the theme demo, demo/themes.html#<theme>
-//   examples  every ```html block in README.md and every markup example in
-//             the comment header of a src/components/ partial, each rendered
-//             alone on a page of its own, closed dialogs and popovers opened
+//   examples  every ```html block in README.md and the pages under docs/, and
+//             every markup example in the comment header of a
+//             src/components/ partial, each rendered alone on a page of its
+//             own, closed dialogs and popovers opened
 //
 // Each page and example runs axe's full rule set (WCAG 2.x A and AA and best
 // practices; colour contrast stays on, though test/contrast.js owns it for
@@ -51,12 +52,13 @@
 //
 // And state parity, so what is drawn and what is announced cannot disagree:
 //
-//   invalid-parity         a text field whose input states aria-invalid="true"
-//                          (what a validating script sets for assistive tech)
-//                          is drawn exactly as one with .is-invalid -- every
-//                          computed style of the field, its input, label,
-//                          supporting text and their pseudo-elements, filled
-//                          and outlined -- and differently from a valid one
+//   state-parity           a text field whose input states aria-invalid="true"
+//                          is drawn exactly as one with .is-invalid, and a
+//                          Bootstrap component's current item that states
+//                          aria-current or aria-selected exactly as one with
+//                          .active: every computed style
+//                          of the specimen, its parts and pseudo-elements --
+//                          and differently from the resting one
 //
 // A finding is fixed in the markup (or in the CSS that causes it) or listed
 // in ALLOW below with its reason. An ALLOW entry that matches nothing in a
@@ -68,6 +70,7 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { docFiles } = require('./lib/docs-files');
 
 const ROOT = themes.ROOT;
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -87,7 +90,7 @@ const ALLOW = [
   // mix in its lists, because test/fixtures/baseline.json keys every
   // element by tag and position: a changed tag would drop it from
   // test/equivalence.js until the baseline is re-recorded. The documented
-  // markup (README, partials, demos) uses <nav>.
+  // markup (docs/, partials, demos) uses <nav>.
   { where: / sink$/, rule: 'm3x-nav-landmark', target: 'aside', why: 'baseline keys (tag and position) in test/fixtures/baseline.json' },
   { where: / sink$/, rule: 'list', target: 'ul.m3-list, ul.ui-list, ul.list-group', why: 'baseline keys: the fixture exercises .m3-list-item on <a> and <button> directly inside the list for the computed-style suites' },
   // Bootstrap's tooltip and popover specimens: Bootstrap's JS wires the
@@ -99,9 +102,9 @@ const ALLOW = [
   // computed-style suites; it is not a pattern anyone would ship.
   { where: / sink$/, rule: 'color-contrast', target: '.shadow.opacity-50', why: 'a utility stress specimen, text-primary on bg-primary' },
   // Examples are fragments, not pages.
-  { where: / (README\.md|src\/components\/)/, rule: 'region', why: 'an example is a fragment of a page, not a page' },
-  { where: / (README\.md|src\/components\/)/, rule: 'landmark-one-main', why: 'an example is a fragment of a page, not a page' },
-  { where: / (README\.md|src\/components\/)/, rule: 'page-has-heading-one', why: 'an example is a fragment of a page, not a page' },
+  { where: / (README\.md|docs\/|src\/components\/)/, rule: 'region', why: 'an example is a fragment of a page, not a page' },
+  { where: / (README\.md|docs\/|src\/components\/)/, rule: 'landmark-one-main', why: 'an example is a fragment of a page, not a page' },
+  { where: / (README\.md|docs\/|src\/components\/)/, rule: 'page-has-heading-one', why: 'an example is a fragment of a page, not a page' },
 ];
 
 // --- what to check --------------------------------------------------------
@@ -122,18 +125,20 @@ function demoPage(theme, file) {
   return themes.adapt(html, theme);
 }
 
-// Every ```html block in README.md, and every markup example in a partial's
+// Every ```html block in README.md and docs/, and every markup example in a partial's
 // comment header: an indented comment line that starts with a tag, and the
 // more-indented lines under it.
 function examples() {
   const out = [];
-  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').split('\n');
-  for (let i = 0; i < readme.length; i++) {
-    if (readme[i].trim() !== '```html') continue;
-    const start = i + 1;
-    const body = [];
-    for (i++; i < readme.length && readme[i].trim() !== '```'; i++) body.push(readme[i]);
-    out.push({ id: `README.md:${start}`, html: body.join('\n') });
+  for (const file of docFiles()) {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n');
+    for (let i = 0; i < text.length; i++) {
+      if (text[i].trim() !== '```html') continue;
+      const start = i + 1;
+      const body = [];
+      for (i++; i < text.length && text[i].trim() !== '```'; i++) body.push(text[i]);
+      out.push({ id: `${file}:${start}`, html: body.join('\n') });
+    }
   }
   const dir = path.join(ROOT, 'src/components');
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.scss')).sort()) {
@@ -170,14 +175,42 @@ ${html}
 
 const FIELD = (p, variant, attrs) => `<label class="${p}-field ${p}-field--${variant}"><input class="${p}-field__input" placeholder=" " aria-describedby="s" ${attrs}><span class="${p}-field__label">Name</span><span class="${p}-field__supporting" id="s">Required</span></label>`;
 
+// Bootstrap components whose current item is .active, each stated
+// as Bootstrap's documentation states it for assistive tech.
+const CURRENT = {
+  'nav-link': (c, a) => `<ul class="nav"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul>`,
+  'nav-tabs link': (c, a) => `<ul class="nav nav-tabs"><li class="nav-item"><button class="nav-link${c}" ${a} type="button">x</button></li></ul>`,
+  'nav-pills link': (c, a) => `<ul class="nav nav-pills"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul>`,
+  'nav-underline link': (c, a) => `<ul class="nav nav-underline"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul>`,
+  'navbar link': (c, a) => `<nav class="navbar navbar-expand"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link${c}" ${a} href="#">x</a></li></ul></nav>`,
+  'page-item': (c, a) => `<ul class="pagination"><li class="page-item${c}" ${a}><a class="page-link" href="#">x</a></li></ul>`,
+  'page-link': (c, a) => `<ul class="pagination"><li class="page-item${c}"><a class="page-link" ${a} href="#">x</a></li></ul>`,
+  'list-group-item': (c, a) => `<div class="list-group"><a class="list-group-item list-group-item-action${c}" ${a} href="#">x</a></div>`,
+  'dropdown-item': (c, a) => `<ul class="dropdown-menu show" style="position: static"><li><a class="dropdown-item${c}" ${a} href="#">x</a></li></ul>`,
+  'breadcrumb-item': (c, a) => `<ol class="breadcrumb"><li class="breadcrumb-item${c}" ${a}>x</li></ol>`,
+  'carousel indicator': (c, a) => `<div class="carousel"><div class="carousel-indicators"><button type="button" data-bs-target="#c" class="${c.trim()}" ${a} aria-label="1"></button></div></div>`,
+};
+const STATED = { 'nav-tabs link': 'aria-selected="true"', 'list-group-item': 'aria-current="true"', 'dropdown-item': 'aria-current="true"', 'carousel indicator': 'aria-current="true"' };
+// .nav-link alone draws no current state, in stock Bootstrap either.
+const STATELESS = new Set(['nav-link']);
+
+// Each specimen three times: plain, with the class, with the ARIA state.
+function parityCases(p) {
+  const cases = {};
+  for (const v of ['filled', 'outlined']) {
+    cases[`field ${v}`] = [FIELD(p, v, ''), FIELD(p, v, '').replace(`${p}-field__input"`, `${p}-field__input is-invalid"`), FIELD(p, v, 'aria-invalid="true"')];
+  }
+  for (const [name, html] of Object.entries(CURRENT)) cases[name] = [html('', ''), html(' active', ''), html('', STATED[name] || 'aria-current="page"')];
+  return cases;
+}
+
 function parityPage(theme) {
-  const p = theme.prefix;
-  const fields = ['filled', 'outlined'].map((v) => ['', 'class-extra', 'aria-invalid="true"'].map((a, i) => `<div data-v="${v}" data-k="${i}">${FIELD(p, v, a)}</div>`).join('')).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"></head><body><main>${fields.replace(/class="([^"]*)" placeholder=" " aria-describedby="s" class-extra/g, 'class="$1 is-invalid" placeholder=" " aria-describedby="s"')}</main></body></html>`;
+  const body = Object.entries(parityCases(theme.prefix)).flatMap(([name, kinds]) => kinds.map((html, i) => `<div data-v="${name}" data-k="${i}">${html}</div>`)).join('\n');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"></head><body><main>${body}</main></body></html>`;
 }
 
 // Computed styles of every element (and its ::before and ::after) of each
-// field, keyed by variant and kind: 0 valid, 1 .is-invalid, 2 aria-invalid.
+// specimen, keyed by name and kind: 0 plain, 1 the class, 2 the ARIA state.
 function parityStyles() {
   const out = {};
   for (const box of document.querySelectorAll('[data-v]')) {
@@ -197,12 +230,12 @@ function parityStyles() {
 
 function parity(styles, where) {
   const failures = [];
-  for (const v of ['filled', 'outlined']) {
-    const [valid, cls, aria] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
+  for (const v of new Set(Object.keys(styles).map((k) => k.slice(0, k.lastIndexOf(':'))))) {
+    const [plain, cls, aria] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
     const diff = (a, b) => a.flatMap((r, i) => Object.keys(r.row).filter((k) => r.row[k] !== b[i].row[k]).map((k) => `${r.el} ${k}: ${r.row[k]} vs ${b[i].row[k]}`));
     const off = diff(cls, aria);
-    if (off.length) failures.push(`${where}: invalid-parity: a ${v} field with aria-invalid="true" is not drawn as .is-invalid (${off.length}): ${off.slice(0, 3).join('; ')}`);
-    if (!diff(valid, cls).length) failures.push(`${where}: invalid-parity: a ${v} .is-invalid field is drawn as a valid one, so the check proves nothing`);
+    if (off.length) failures.push(`${where}: state-parity: ${v} with the ARIA state is not drawn as with the class (${off.length}): ${off.slice(0, 3).join('; ')}`);
+    if (!STATELESS.has(v) && !diff(plain, cls).length) failures.push(`${where}: state-parity: ${v} is drawn the same with and without its state class, so the check proves nothing`);
   }
   return failures;
 }
@@ -373,7 +406,7 @@ async function run(opts = {}) {
           await page.goto(`${base}/parity.html`);
           await settle(page);
           failures.push(...parity(await page.evaluate(parityStyles), `${theme.name} ${scheme}`));
-          console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked, invalid state parity checked`);
+          console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked, state parity checked`);
           await context.close();
         }
       } finally {

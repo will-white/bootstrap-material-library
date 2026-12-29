@@ -98,7 +98,8 @@ $tokens: (
   "field-height": fn.rem(32),
   "field-filled-height": fn.rem(52), // ~ Fluent has no floating label; room above the value for it
   "field-shape": $-rounded,
-  "field-padding-inline": -r("space-3"), // $spacingHorizontalM
+  // $spacingHorizontalM inside the 1px stroke.
+  "field-padding-inline": calc(#{-r("space-3")} + #{-r("stroke-hairline")}),
   "field-padding-block": fn.rem(5), // (32 - 20 line - 2 border) / 2
   "field-container-color": -r("color-surface"), // filled-lighter: $colorNeutralBackground1
   "field-indicator-color": -r("color-stroke-accessible"),
@@ -204,4 +205,30 @@ $tokens: (
   // (14px) text; a floating label settles at that ratio (~).
   "field-label-float-scale": 0.8571,
   "dialog-enter-scale": 0.85, // DialogSurfaceMotion outScale 0.85
+
+  // Chart (@fluentui/react-charts 9.3.30). Series: DataVizPalette's
+  // qualitative.1-8 (utilities/colors), the same in both schemes. It does not
+  // meet test/chart.js's colour-vision gates at 2-3 and 7-8, or its chroma
+  // floor at 3: recorded there, not altered. Semantic colours: the palette's
+  // success and error. Axis text $colorNeutralForeground1 in caption2 (10px),
+  // axis and grid lines the same colour at 20%, 4px lines, the tooltip on
+  // $colorNeutralBackground1. The package has no sequential or diverging
+  // palette, so the ramps run on the theme's accent and status colours (~).
+  "chart-categorical-1": #637cef,
+  "chart-categorical-2": #e3008c,
+  "chart-categorical-3": #2aa0a4,
+  "chart-categorical-4": #9373c0,
+  "chart-categorical-5": #13a10e,
+  "chart-categorical-6": #3a96dd,
+  "chart-categorical-7": #ca5010,
+  "chart-categorical-8": #57811b,
+  "chart-positive-color": (light: #107c10, dark: #54b054),
+  "chart-negative-color": (light: #c50f1f, dark: #dc626d),
+  "chart-label-color": "color-text",
+  "chart-label-size": "type-label-small-size",
+  "chart-axis-color": ("color-text" 20%),
+  "chart-grid-color": ("color-text" 20%),
+  "chart-line-width": fn.rem(4),
+  "chart-tooltip-container-color": (light: #ffffff, dark: #292929),
+  "chart-tooltip-content-color": "color-text",
 );

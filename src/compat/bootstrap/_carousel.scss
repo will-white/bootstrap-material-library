@@ -1,0 +1,192 @@
+// ============================================================================
+// Carousel (Bootstrap JS drives the sliding; item shape + indicators come
+// from the carousel component tokens/mixins)
+// ============================================================================
+
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/carousel";
+@use "state";
+
+@mixin rules {
+  @if selection.on("carousel") {
+    .carousel {
+      @include m.own-box;
+      display: block;
+      position: relative;
+    }
+
+    .carousel.pointer-event {
+      touch-action: pan-y;
+    }
+
+    .carousel-inner {
+      @include m.own-box;
+      display: block;
+      position: relative;
+      inline-size: 100%;
+      overflow: hidden;
+      border-radius: #{carousel.v("carousel-shape")};
+    }
+
+    .carousel-item {
+      @include m.own-box;
+      position: relative;
+      display: none;
+      float: inline-start;
+      inline-size: 100%;
+      margin-inline-end: -100%;
+      backface-visibility: hidden;
+      // The slides travel along the inline axis: the next one enters from
+      // the inline end (the right in ltr, the left in rtl, as
+      // bootstrap.rtl.css has it).
+      @include m.inline-sign;
+      @include m.motion((transform) "move" "bs-carousel");
+
+      > img {
+        inline-size: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .carousel-item.active,
+    .carousel-item-next,
+    .carousel-item-prev {
+      display: block;
+    }
+
+    .carousel-item-next:not(.carousel-item-start),
+    .active.carousel-item-end {
+      transform: translateX(calc(100% * #{m.$inline-sign}));
+    }
+
+    .carousel-item-prev:not(.carousel-item-end),
+    .active.carousel-item-start {
+      transform: translateX(calc(-100% * #{m.$inline-sign}));
+    }
+
+    .carousel-fade {
+      .carousel-item {
+        opacity: #{t.role("opacity-hidden")};
+        transform: none;
+        @include m.motion((opacity) "color" "bs-carousel-fade");
+      }
+
+      .carousel-item.active,
+      .carousel-item-next.carousel-item-start,
+      .carousel-item-prev.carousel-item-end {
+        opacity: #{t.role("opacity-full")};
+      }
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+      @include m.own-box;
+      position: absolute;
+      inset-block: #{t.role("space-none")};
+      z-index: #{t.role("z-raised")};
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 15%;
+      border: none;
+      background-color: transparent;
+      color: #{t.role("color-on-inverse-surface")};
+      cursor: pointer;
+      @include m.focus-ring;
+    }
+
+    .carousel-control-prev {
+      inset-inline-start: #{t.role("space-none")};
+    }
+
+    .carousel-control-next {
+      inset-inline-end: #{t.role("space-none")};
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+      @include m.own-box;
+      color: inherit;
+      display: inline-block;
+      @include m.chevron-icon(#{t.role("chevron-size")}, #{t.role("stroke-heavy")});
+    }
+
+    // Each chevron points outward, toward its own edge: the previous one to
+    // the inline start, so the pair swaps in rtl.
+    .carousel-control-prev-icon {
+      rotate: 135deg;
+
+      &:dir(rtl) {
+        rotate: -45deg;
+      }
+    }
+
+    .carousel-control-next-icon {
+      rotate: -45deg;
+
+      &:dir(rtl) {
+        rotate: 135deg;
+      }
+    }
+
+    .carousel-indicators {
+      @include m.own-box;
+      position: absolute;
+      inset-inline: #{t.role("space-none")};
+      inset-block-end: #{t.role("space-none")};
+      z-index: #{t.role("z-raised")};
+      display: flex;
+      justify-content: center;
+      gap: #{t.role("space-2")};
+      margin-block-end: #{t.role("space-3")};
+      list-style: none;
+      padding: #{t.role("space-none")};
+
+      [data-bs-target] {
+        @include carousel.indicator;
+        display: inline-block;
+
+        &#{state.$current} {
+          background-color: #{carousel.v("carousel-indicator-active-color")};
+        }
+      }
+    }
+
+    .carousel-caption {
+      @include m.own-box;
+      display: block;
+      position: absolute;
+      inset-inline: 15%;
+      inset-block-end: #{t.role("space-6")};
+      padding: #{t.role("space-3")} #{t.role("space-4")};
+      background-color: #{t.role("color-inverse-surface")};
+      color: #{t.role("color-on-inverse-surface")};
+      // Its headings and text (the docs' bare <h5> and <p>) take the caption's
+      // colour, as stock's inherit: the page's text roles are re-pointed for
+      // what it holds.
+      #{t.prop("color-text")}: #{t.role("color-on-inverse-surface")};
+      #{t.prop("color-text-muted")}: #{t.role("color-on-inverse-surface")};
+      border-radius: #{t.role("radius-md")};
+      text-align: center;
+    }
+
+    // On light slides: the carousel is in the light scheme (fn.scheme-scopes),
+    // its controls take that scheme's text, and its caption the inverse pair
+    // the other way round.
+    .carousel-dark {
+      .carousel-control-prev,
+      .carousel-control-next {
+        color: #{t.role("color-text")};
+      }
+
+      .carousel-caption {
+        background-color: #{t.role("color-on-inverse-surface")};
+        color: #{t.role("color-inverse-surface")};
+        #{t.prop("color-text")}: #{t.role("color-inverse-surface")};
+        #{t.prop("color-text-muted")}: #{t.role("color-inverse-surface")};
+      }
+    }
+  }
+}

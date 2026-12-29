@@ -1,0 +1,142 @@
+// ============================================================================
+// Dropdowns (Bootstrap JS positions the menu; visuals from menu mixins)
+// ============================================================================
+
+@use "../../config" as c;
+@use "../../selection";
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+@use "../../components/menu";
+@use "breakpoints";
+@use "state";
+
+// Which edge of its wrapper a menu hangs from. Bootstrap's JavaScript reads
+// --bs-position; the insets place a menu opened without Popper.
+@mixin -menu-start {
+  --bs-position: start;
+  inset-inline-start: #{t.role("space-none")};
+  inset-inline-end: auto;
+}
+
+@mixin -menu-end {
+  --bs-position: end;
+  inset-inline-start: auto;
+  inset-inline-end: #{t.role("space-none")};
+}
+
+@mixin rules {
+  @if selection.on("menu") {
+    .dropdown,
+    .dropdown-center,
+    .dropup,
+    .dropup-center,
+    .dropend,
+    .dropstart {
+      @include m.own-box;
+      position: relative;
+    }
+
+    .dropdown-menu {
+      @include menu.surface;
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: #{t.role("space-none")};
+      z-index: #{t.role("z-overlay")};
+      display: none;
+      // Stock is `margin: 0` plus the popper spacer; the <ul> reboot above
+      // would otherwise leave a bottom margin on an absolutely positioned menu.
+      margin-block: #{t.role("space-1")} #{t.role("space-none")};
+      list-style: none;
+
+      &.show {
+        display: block;
+      }
+    }
+
+    .dropdown-menu-start {
+      @include -menu-start;
+    }
+
+    .dropdown-menu-end {
+      @include -menu-end;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include breakpoints.up($width) {
+          .dropdown-menu-#{$bp}-start {
+            @include -menu-start;
+          }
+
+          .dropdown-menu-#{$bp}-end {
+            @include -menu-end;
+          }
+        }
+      }
+    }
+
+    .dropup .dropdown-menu {
+      inset-block-start: auto;
+      inset-block-end: 100%;
+      margin-block-start: #{t.role("space-none")};
+      margin-block-end: #{t.role("space-1")};
+    }
+
+    .dropend .dropdown-menu {
+      inset-block-start: #{t.role("space-none")};
+      inset-inline-start: 100%;
+      margin-block-start: #{t.role("space-none")};
+      margin-inline-start: #{t.role("space-1")};
+    }
+
+    .dropstart .dropdown-menu {
+      inset-block-start: #{t.role("space-none")};
+      inset-inline-start: auto;
+      inset-inline-end: 100%;
+      margin-block-start: #{t.role("space-none")};
+      margin-inline-end: #{t.role("space-1")};
+    }
+
+    .dropdown-item {
+      @include menu.item;
+
+      &#{state.$current} {
+        --_container: #{t.role("color-secondary-container")};
+        --_content: #{t.role("color-on-secondary-container")};
+      }
+    }
+
+    .dropdown-header {
+      @include menu.header;
+    }
+
+    .dropdown-item-text {
+      @include m.own-box;
+      display: block;
+      padding-inline: #{t.role("space-3")};
+      padding-block: #{t.role("space-2")};
+      color: #{t.role("color-text")};
+      @include m.typescale("body-medium");
+    }
+
+    .dropdown-divider {
+      @include m.own-box;
+      display: block;
+      border: none;
+      border-block-start: #{t.role("stroke-hairline")} solid
+        #{t.role("color-border-subtle")};
+      margin-block: #{t.role("space-2")};
+      overflow: hidden;
+    }
+
+    .dropdown-toggle::after {
+      @include m.own-pseudo;
+      content: "";
+      display: inline-block;
+      flex: none;
+      @include m.chevron-icon(calc(#{t.role("chevron-size")} / 2 + #{t.role("stroke-thick")}));
+      margin-inline-start: #{t.role("space-2")};
+      translate: 0 -25%;
+    }
+  }
+}

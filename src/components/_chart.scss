@@ -1,0 +1,452 @@
+// ============================================================================
+// m3x chart: the token contract for charts a script draws, plus a pure-CSS
+// palette strip.
+//
+// A chart library paints on a canvas from plain values, so it cannot read
+// var(), light-dark() or color-mix(). The host resolves every chart token
+// into a REGISTERED private readout (--_chart-<token>, @property <color>,
+// <length> or <number>), so getComputedStyle() on it answers with absolute
+// values: the scheme, a forced contrast level and a token island above the
+// host are already applied, lengths are in px, and an override that is not a
+// valid value falls back to the registered initial value. Reading the
+// readouts is the script's part (docs/components/chart.md); the library
+// ships none (docs/echarts.md).
+//
+// PUBLIC VARIABLE API (tier-3 tokens; defaults are the theme's)
+//   Chrome
+//   --m3-chart-block-size             the host's height (a canvas needs a sized box)
+//   --m3-chart-background-color       transparent: the chart sits on its card
+//   --m3-chart-text-color             title, emphasised labels
+//   --m3-chart-label-color            axis labels, legend, subtitle
+//   --m3-chart-axis-color             axis lines and ticks
+//   --m3-chart-grid-color             split lines
+//   --m3-chart-hover-color            the axis pointer's band
+//   --m3-chart-tooltip-container-color, -tooltip-content-color, -tooltip-shape
+//   --m3-chart-gap-color, -gap-width  the gap between touching fills, in the
+//                                     colour of the surface under the chart
+//   --m3-chart-line-width, -marker-size, -mark-radius
+//   --m3-chart-positive-color, -negative-color   up and down, good and bad
+//   --m3-chart-zoom-fill-color, -zoom-handle-color
+//   --m3-chart-font, -label-size, -title-size, -title-weight
+//   --m3-chart-swatch-size, -swatch-shape        the palette strip's cells
+//
+//   Families
+//   --m3-chart-categorical-1 .. -8    identity: eight hues in a fixed order
+//   --m3-chart-accent-color           the hue the magnitude ramps take
+//   --m3-chart-sequential-low-color, -sequential-high-color
+//   --m3-chart-sequential-1 .. -7     magnitude: low to high
+//   --m3-chart-diverging-low-color, -diverging-mid-color, -diverging-high-color
+//   --m3-chart-diverging-1 .. -7      polarity: low, neutral, high
+//   --m3-chart-series-1 .. -8         what a chart's series take: categorical
+//                                     unless a modifier says otherwise
+//
+// Modifiers (on .m3-chart and .m3-chart-palette alike)
+//   --ordinal     series 1-6 take ordered steps of the accent; 7-8 repeat 6
+//   --sequential  series 1-7 take the sequential steps; 8 repeats 7
+//   --diverging   series 1-7 take the diverging steps; 8 repeats 7
+//
+// Markup
+//   <div class="m3-chart" role="img" aria-label="Sales by month"></div>
+//   <div class="m3-chart-palette" role="img" aria-label="Series colours">
+//     <span class="m3-chart-palette__swatch"></span>
+//     <span class="m3-chart-palette__swatch"></span>
+//   </div>
+//   .m3-chart-palette--ramp joins the cells into one bar.
+//
+// THEMES
+// A default here, or in a theme's "components" map, is one of
+//   "color-text"                      a role, by name
+//   ("color-accent" 12%)              a role at an opacity (a percentage, or
+//                                     the name of an opacity role)
+//   (light: a, dark: b, light-high: c, dark-high: d)
+//                                     a colour per scheme, with the variants
+//                                     a role value takes (base/_schemes.scss)
+//   a colour, a number or CSS
+// so that each has a build-time value as well: a registered property's
+// initial value must be absolute. A theme supplies the eight categorical
+// colours and the sizes left null below.
+// ============================================================================
+
+@use "sass:color";
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "sass:string";
+@use "../base/schemes";
+@use "../base/theme" as t;
+@use "../config" as c;
+@use "../functions" as fn;
+@use "../mixins" as m;
+
+// Token defaults, emitted as the fallback where the host's readouts read
+// them (see mixins.scss "component token defaults"). The ramps mix in OKLab,
+// not OKLCH: against a nearly grey surface or middle, browsers disagree on
+// whether its hue counts (CSS Color 4, "powerless"), and a hue that does
+// count swings the steps through colours neither end has.
+$tokens: (
+  "chart-block-size": null,
+  "chart-background-color": transparent,
+  "chart-text-color": "color-text",
+  "chart-label-color": "color-text-muted",
+  "chart-axis-color": "color-border-subtle",
+  "chart-grid-color": ("color-border-subtle" 50%),
+  "chart-hover-color": ("color-text" "state-hover-opacity"),
+  "chart-tooltip-container-color": "color-inverse-surface",
+  "chart-tooltip-content-color": "color-on-inverse-surface",
+  "chart-tooltip-shape": "radius-xs",
+  "chart-gap-color": var(t.prop("container-color"), t.role("color-surface")),
+  "chart-gap-width": "stroke-thick",
+  "chart-line-width": "stroke-thick",
+  "chart-marker-size": null,
+  "chart-mark-radius": "radius-xs",
+  "chart-positive-color": "color-success",
+  "chart-negative-color": "color-danger",
+  "chart-zoom-fill-color": ("color-accent" 12%),
+  "chart-zoom-handle-color": "color-accent",
+  "chart-font": "type-body-small-font",
+  "chart-label-size": "type-body-small-size",
+  "chart-title-size": "type-title-medium-size",
+  "chart-title-weight": "type-title-medium-weight",
+  "chart-swatch-size": null,
+  "chart-swatch-shape": "radius-xs",
+  "chart-accent-color": "color-accent",
+  "chart-sequential-low-color": color-mix(in oklab, t.role("color-surface") 85%, var(--_chart-accent-color)),
+  "chart-sequential-high-color": var(--_chart-accent-color),
+  "chart-diverging-low-color": "color-info",
+  "chart-diverging-mid-color": "color-surface-highest",
+  "chart-diverging-high-color": "color-danger",
+  "chart-categorical-1": null,
+  "chart-categorical-2": null,
+  "chart-categorical-3": null,
+  "chart-categorical-4": null,
+  "chart-categorical-5": null,
+  "chart-categorical-6": null,
+  "chart-categorical-7": null,
+  "chart-categorical-8": null,
+  "chart-sequential-1": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 0%),
+  "chart-sequential-2": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 16.667%),
+  "chart-sequential-3": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 33.333%),
+  "chart-sequential-4": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 50%),
+  "chart-sequential-5": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 66.667%),
+  "chart-sequential-6": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 83.333%),
+  "chart-sequential-7": color-mix(in oklab, var(--_chart-sequential-low-color), var(--_chart-sequential-high-color) 100%),
+  "chart-diverging-1": color-mix(in oklab, var(--_chart-diverging-low-color), var(--_chart-diverging-mid-color) 0%),
+  "chart-diverging-2": color-mix(in oklab, var(--_chart-diverging-low-color), var(--_chart-diverging-mid-color) 33.333%),
+  "chart-diverging-3": color-mix(in oklab, var(--_chart-diverging-low-color), var(--_chart-diverging-mid-color) 66.667%),
+  "chart-diverging-4": color-mix(in oklab, var(--_chart-diverging-low-color), var(--_chart-diverging-mid-color) 100%),
+  "chart-diverging-5": color-mix(in oklab, var(--_chart-diverging-mid-color), var(--_chart-diverging-high-color) 33.333%),
+  "chart-diverging-6": color-mix(in oklab, var(--_chart-diverging-mid-color), var(--_chart-diverging-high-color) 66.667%),
+  "chart-diverging-7": color-mix(in oklab, var(--_chart-diverging-mid-color), var(--_chart-diverging-high-color) 100%),
+  "chart-series-1": var(--_chart-slot-1),
+  "chart-series-2": var(--_chart-slot-2),
+  "chart-series-3": var(--_chart-slot-3),
+  "chart-series-4": var(--_chart-slot-4),
+  "chart-series-5": var(--_chart-slot-5),
+  "chart-series-6": var(--_chart-slot-6),
+  "chart-series-7": var(--_chart-slot-7),
+  "chart-series-8": var(--_chart-slot-8),
+);
+
+// --- defaults: the CSS a token reads, and its build-time value --------------
+
+@function -is-role($value) {
+  @return meta.type-of($value) == "string" and string.index($value, "(") == null;
+}
+
+// A default as CSS.
+@function -css($name) {
+  $value: t.component-default($tokens, $name);
+  @if meta.type-of($value) == "map" {
+    @return var(--_#{$name}-default);
+  }
+  @if meta.type-of($value) == "list" {
+    $amount: list.nth($value, 2);
+    @if meta.type-of($amount) == "string" {
+      $amount: t.role($amount);
+    }
+    @return color-mix(in srgb, t.role(list.nth($value, 1)) #{$amount}, transparent);
+  }
+  @if -is-role($value) {
+    @return t.role($value);
+  }
+  @return $value;
+}
+
+@function v($name) {
+  @return string.unquote("var(--#{c.$prefix}-#{$name}, #{-css($name)})");
+}
+
+// The build-time value of a role that is not a colour: the theme's own, or
+// what it lists under "chart-static" when it declares its roles elsewhere.
+@function -static-role($role) {
+  $static: map.merge(t.values(), m.choice("chart-static") or ());
+  @if not map.has-key($static, $role) {
+    @error "Theme \"#{t.name()}\" has no build-time value for \"#{$role}\"; list it under \"chart-static\"";
+  }
+  @return map.get($static, $role);
+}
+
+// The contrast level the build is made at, where the theme can bake one in.
+@function -built-level() {
+  @return m.choice("chart-contrast") or "standard";
+}
+
+@function -static-color($name) {
+  $value: t.component-default($tokens, "chart-#{$name}");
+  @if meta.type-of($value) == "map" {
+    @return schemes.pick($value, "light", -built-level());
+  }
+  @if meta.type-of($value) == "list" {
+    $amount: list.nth($value, 2);
+    @if meta.type-of($amount) == "string" {
+      $amount: -static-role($amount);
+    }
+    @return color.change(t.color-value(list.nth($value, 1), "light"), $alpha: math.div($amount, 100%));
+  }
+  @if meta.type-of($value) == "color" {
+    @return $value;
+  }
+  @if -is-role($value) {
+    @return t.color-value($value, "light");
+  }
+  @return -static-derived($name);
+}
+
+// What the base's own CSS defaults compute to.
+@function -static-derived($name) {
+  @if $name == "gap-color" {
+    @return t.color-value("color-surface", "light");
+  }
+  @if $name == "sequential-high-color" {
+    @return -static-color("accent-color");
+  }
+  @if $name == "sequential-low-color" {
+    @return color.mix(t.color-value("color-surface", "light"), -static-color("accent-color"), 85%, $method: oklab);
+  }
+  $step: string.index("12345678", string.slice($name, -1));
+  $at: math.div(($step - 1) * 100%, 6);
+  @if string.index($name, "sequential-") == 1 {
+    @return color.mix(-static-color("sequential-high-color"), -static-color("sequential-low-color"), $at, $method: oklab);
+  }
+  @if string.index($name, "diverging-") == 1 {
+    @if $at <= 50% {
+      @return color.mix(-static-color("diverging-mid-color"), -static-color("diverging-low-color"), $at * 2, $method: oklab);
+    }
+    @return color.mix(-static-color("diverging-high-color"), -static-color("diverging-mid-color"), $at * 2 - 100%, $method: oklab);
+  }
+  @if string.index($name, "series-") == 1 {
+    @return -static-color("categorical-#{$step}");
+  }
+  @error "chart-#{$name} is CSS, which has no build-time value; give it a role or a colour";
+}
+
+@function -static-size($name) {
+  $value: t.component-default($tokens, "chart-#{$name}");
+  @if -is-role($value) {
+    $value: -static-role($value);
+  }
+  @return $value;
+}
+
+// --- readouts ---------------------------------------------------------------
+
+$-colors: (
+  "background-color", "text-color", "label-color", "axis-color", "grid-color", "hover-color",
+  "tooltip-container-color", "tooltip-content-color", "gap-color", "positive-color", "negative-color",
+  "zoom-fill-color", "zoom-handle-color", "accent-color",
+  "sequential-low-color", "sequential-high-color",
+  "diverging-low-color", "diverging-mid-color", "diverging-high-color",
+  "categorical-1", "categorical-2", "categorical-3", "categorical-4",
+  "categorical-5", "categorical-6", "categorical-7", "categorical-8",
+  "sequential-1", "sequential-2", "sequential-3", "sequential-4", "sequential-5", "sequential-6", "sequential-7",
+  "diverging-1", "diverging-2", "diverging-3", "diverging-4", "diverging-5", "diverging-6", "diverging-7",
+  "series-1", "series-2", "series-3", "series-4", "series-5", "series-6", "series-7", "series-8"
+);
+$-lengths: ("tooltip-shape", "gap-width", "line-width", "marker-size", "mark-radius", "title-size", "label-size");
+$-numbers: ("title-weight",);
+
+@mixin -register($name, $syntax, $initial) {
+  @property --_chart-#{$name} {
+    syntax: "#{$syntax}";
+    inherits: true;
+    initial-value: #{$initial};
+  }
+}
+
+// The readouts' registrations. The initial value is the light default: what
+// a script gets for an override that is not a valid value. A length's is in
+// px, because an initial value may not depend on anything computed (CSS
+// Properties and Values API 1, "computationally independent"): one in rem
+// makes the whole registration invalid, and the readout unparsed text.
+@mixin properties {
+  @each $name in $-colors {
+    @include -register($name, "<color>", fn.hex8(-static-color($name)));
+  }
+  @each $name in $-lengths {
+    @include -register($name, "<length>", fn.px(-static-size($name)));
+  }
+  @each $name in $-numbers {
+    @include -register($name, "<number>", -static-size($name));
+  }
+}
+
+// Every token resolved on the element, and which family fills the series.
+@mixin readouts {
+  @each $name in list.join(list.join($-colors, $-lengths), $-numbers) {
+    --_chart-#{$name}: #{v("chart-#{$name}")};
+  }
+  @for $n from 1 through 8 {
+    --_chart-slot-#{$n}: var(--_chart-categorical-#{$n});
+  }
+}
+
+// --- host and palette strip ---------------------------------------------------
+
+@mixin -label-type {
+  @include m.typescale("body-small");
+  font-family: #{v("chart-font")};
+  font-size: #{v("chart-label-size")};
+  color: #{v("chart-label-color")};
+}
+
+@mixin host {
+  @include m.own-box;
+  display: block;
+  position: relative;
+  inline-size: 100%;
+  block-size: #{v("chart-block-size")};
+  background-color: #{v("chart-background-color")};
+  @include -label-type;
+  @include readouts;
+}
+
+@mixin palette {
+  @include m.own-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: #{v("chart-gap-width")};
+  inline-size: fit-content;
+  @include -label-type;
+  // The fills are the content: kept in economy printing (m.print-exact)
+  // and, on the swatches, under forced colours.
+  @include m.print-exact;
+  @include readouts;
+}
+
+@mixin swatch {
+  @include m.own-box;
+  display: block;
+  inline-size: #{v("chart-swatch-size")};
+  block-size: #{v("chart-swatch-size")};
+  border-radius: #{v("chart-swatch-shape")};
+  background-color: var(--_chart-series-1);
+  forced-color-adjust: none;
+}
+
+@mixin ramp {
+  gap: 0;
+
+  > * {
+    border-radius: 0;
+  }
+
+  > :first-child {
+    border-start-start-radius: #{v("chart-swatch-shape")};
+    border-end-start-radius: #{v("chart-swatch-shape")};
+  }
+
+  > :last-child {
+    border-start-end-radius: #{v("chart-swatch-shape")};
+    border-end-end-radius: #{v("chart-swatch-shape")};
+  }
+}
+
+// --- family modifiers -------------------------------------------------------
+
+// Six ordered steps, from the accent toward the surface. The faintest keeps
+// 2:1 on the surface, which a magnitude ramp's low end does not
+// (test/chart.js measures it).
+@mixin ordinal {
+  @for $k from 1 through 6 {
+    --_chart-slot-#{$k}: color-mix(in oklab, var(--_chart-accent-color), #{t.role("color-surface")} #{(6 - $k) * 9%});
+  }
+  --_chart-slot-7: var(--_chart-slot-6);
+  --_chart-slot-8: var(--_chart-slot-6);
+}
+
+@mixin -steps($family) {
+  @for $k from 1 through 7 {
+    --_chart-slot-#{$k}: var(--_chart-#{$family}-#{$k});
+  }
+  --_chart-slot-8: var(--_chart-#{$family}-7);
+}
+
+@mixin sequential {
+  @include -steps("sequential");
+}
+
+@mixin diverging {
+  @include -steps("diverging");
+}
+
+// The defaults a theme gives per scheme, as privates tiered the way its
+// roles are (base/_values.scss): light on :root, dark by preference, a
+// light-dark() pair where the browser has it, and the contrast levels.
+// Unregistered, so a pair is inherited as written and the scheme of the
+// host, not of the root, picks its side.
+@mixin -scheme-defaults {
+  $schemed: ();
+  @each $name, $_ in $tokens {
+    @if meta.type-of(t.component-default($tokens, $name)) == "map" {
+      $schemed: map.set($schemed, "#{$name}-default", t.component-default($tokens, $name));
+    }
+  }
+  @if $schemed != () {
+    @include schemes.level-block(":root", $schemed, -built-level(), "--_");
+    @include schemes.contrast-levels($schemed, "--_", -built-level());
+  }
+}
+
+@mixin classes {
+  $p: c.$prefix;
+
+  @include -scheme-defaults;
+
+  .#{$p}-chart {
+    @include host;
+  }
+
+  .#{$p}-chart-palette {
+    @include palette;
+  }
+
+  .#{$p}-chart-palette__swatch {
+    @include swatch;
+  }
+
+  @for $n from 2 through 8 {
+    .#{$p}-chart-palette__swatch:nth-child(#{$n}) {
+      background-color: var(--_chart-series-#{$n});
+    }
+  }
+
+  .#{$p}-chart-palette--ramp {
+    @include ramp;
+  }
+
+  .#{$p}-chart--ordinal,
+  .#{$p}-chart-palette--ordinal {
+    @include ordinal;
+  }
+
+  .#{$p}-chart--sequential,
+  .#{$p}-chart-palette--sequential {
+    @include sequential;
+  }
+
+  .#{$p}-chart--diverging,
+  .#{$p}-chart-palette--diverging {
+    @include diverging;
+  }
+}

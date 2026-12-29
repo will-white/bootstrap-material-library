@@ -1,0 +1,40 @@
+// ============================================================================
+// Transition contract: .fade / .collapse / .collapsing (Bootstrap JS drives
+// the class changes; timing re-mapped onto motion tokens).
+// ============================================================================
+
+@use "../../mixins" as m;
+@use "../../base/theme" as t;
+
+@mixin rules {
+  .fade {
+    @include m.own-box;
+    @include m.motion((opacity) "color" "bs-fade");
+
+    &:not(.show) {
+      opacity: #{t.role("opacity-hidden")};
+    }
+  }
+
+  .collapse:not(.show) {
+    display: none;
+  }
+
+  .accordion-collapse {
+    @include m.own-box;
+    display: block;
+  }
+
+  .collapsing {
+    @include m.own-box;
+    block-size: #{t.role("space-none")};
+    overflow: hidden;
+    @include m.motion((height) "move" "bs-collapse");
+
+    &.collapse-horizontal {
+      inline-size: #{t.role("space-none")};
+      block-size: auto;
+      @include m.motion((width) "move" "bs-collapse");
+    }
+  }
+}

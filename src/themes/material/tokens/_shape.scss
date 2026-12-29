@@ -66,7 +66,7 @@ $corners: (
   // from here, which no family re-points.
   @include m.global-token("shape-pill", 9999px);
 
-  // Library extensions (documented as such in the README): stroke widths so
+  // Library extensions (documented as such in docs/tokens.md): stroke widths so
   // components never hardcode a border, even hairlines. They sit in the
   // library's own system tier, --<prefix>-sys-*.
   @include m.global-token("stroke-hairline", 1px);

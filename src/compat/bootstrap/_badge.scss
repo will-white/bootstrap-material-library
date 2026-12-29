@@ -1,0 +1,26 @@
+// ============================================================================
+// Badges (+ the .text-bg-* pairing utilities badges rely on)
+// ============================================================================
+
+@use "sass:list";
+@use "../../config" as c;
+@use "../../selection";
+@use "../../components/badge";
+@use "themes";
+
+@mixin rules {
+  @if selection.on("badge") {
+    .badge {
+      @include badge.numbered;
+    }
+  }
+
+  @each $name, $def in themes.$themes {
+    .text-bg-#{$name} {
+      --#{c.$prefix}-badge-container-color: var(#{list.nth($def, 1)});
+      --#{c.$prefix}-badge-label-color: var(#{list.nth($def, 2)});
+      background-color: var(#{list.nth($def, 1)});
+      color: var(#{list.nth($def, 2)});
+    }
+  }
+}

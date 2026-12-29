@@ -1,9 +1,11 @@
 // npm run watch: rebuild themes whenever anything under src/ changes.
 // `npm run watch` watches all six; `npm run watch -- carbon fluent` only the
-// ones named. Each rebuild writes the same files as `npm run build`.
+// ones named. Each rebuild writes the files `npm run build` does, but skips
+// the optimizer: the same rules, larger files, sooner. `npm test` and
+// `npm pack` rebuild what a watch left behind.
 const fs = require('fs');
 const path = require('path');
-const { THEMES, build } = require('./build');
+const { THEMES, buildAll } = require('./build');
 
 const SRC = path.resolve(__dirname, '../src');
 const names = process.argv.slice(2).filter((a) => !a.startsWith('-'));
@@ -12,17 +14,17 @@ for (const name of targets) if (!THEMES[name]) throw new Error(`unknown theme "$
 
 let timer = null;
 let changed = new Set();
-function rebuild() {
+let building = false;
+async function rebuild() {
+  // A change during a build waits for it: two builds would share files.
+  if (building) return;
+  building = true;
   const files = [...changed];
   changed = new Set();
   console.log(`\n${files.slice(0, 3).join(', ')}${files.length > 3 ? ` and ${files.length - 3} more` : ''} changed`);
-  for (const name of targets) {
-    try {
-      build(name);
-    } catch (e) {
-      console.error(`${name}: ${e.message}`);
-    }
-  }
+  await buildAll(targets, { fast: true });
+  building = false;
+  if (changed.size) rebuild();
 }
 
 fs.mkdirSync(path.resolve(__dirname, '../dist'), { recursive: true });

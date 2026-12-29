@@ -52,6 +52,14 @@
   @return math.div($px, config.$root-font-size) * 1rem;
 }
 
+// A length in rem -> px at the configured root font size; any other as it is.
+@function px($length) {
+  @if math.unit($length) == "rem" {
+    @return math.div($length, 1rem) * config.$root-font-size * 1px;
+  }
+  @return $length;
+}
+
 // --- tone engine ------------------------------------------------------------
 
 // The 13 standard M3 tones.
@@ -124,6 +132,15 @@ $all-tones: (
   $g: math.div(color.channel($rgb, "green"), 1);
   $b: math.div(color.channel($rgb, "blue"), 1);
   @return raw("#" + -hex-byte($r) + -hex-byte($g) + -hex-byte($b));
+}
+
+// The same with an alpha byte (#rrggbbaa) for a colour that is not opaque.
+@function hex8($c) {
+  $alpha: color.channel($c, "alpha");
+  @if $alpha == 1 {
+    @return hex($c);
+  }
+  @return raw(hex($c) + -hex-byte($alpha * 255));
 }
 
 // "R, G, B" triplet string for the --bs-*-rgb compatibility variables.
