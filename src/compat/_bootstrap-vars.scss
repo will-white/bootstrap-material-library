@@ -36,6 +36,16 @@ $-subtle-map: (
   "dark": ("color-surface-highest", "color-text"),
 );
 
+// The role behind one of Bootstrap's variables: the shared one, or the
+// theme's own choice, a role name under "bs-<variable>" in its components.
+// $own: false keeps to the shared ones (token islands re-point only those).
+@function role-for($name, $default, $own: true) {
+  @if $own and t.overrides("bs-#{$name}") {
+    @return t.constant("bs-#{$name}");
+  }
+  @return $default;
+}
+
 // Extra RGB triplets beyond the 8 theme colors: bs-name -> role.
 $-extra-triplets: (
   "body-color": "color-text",
@@ -95,7 +105,7 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
     --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($def, light))};
   }
   @each $name, $role in $-extra-triplets {
-    --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value($role, $scheme))};
+    --bs-#{$name}-rgb: #{fn.rgb-triplet(t.color-value(role-for($name, $role), $scheme))};
   }
 }
 
@@ -108,6 +118,10 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-white: #{t.constant("bs-white")};
   --bs-black-rgb: 0, 0, 0;
   --bs-white-rgb: 255, 255, 255;
+  // Its named colours.
+  @each $name, $color in c.$bootstrap-colors {
+    --bs-#{$name}: #{fn.hex($color)};
+  }
   --bs-gradient: linear-gradient(
     180deg,
     color-mix(in srgb, var(--bs-white) 15%, transparent),
@@ -154,7 +168,10 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
 // island or a forced-contrast subtree while the M3 vocabulary followed.
 // The --bs-*-rgb triplets cannot follow: they are raw channel lists computed
 // at build time, so rgba(var(--bs-primary-rgb), a) stays the page's primary.
-@mixin color-aliases {
+//
+// $own: whether the theme's own choices (role-for) apply. Not in a token island,
+// which re-points the shared roles alone.
+@mixin color-aliases($own: true) {
   // Theme colors.
   @each $name, $def in $-theme-map {
     --bs-#{$name}: #{t.role($def)};
@@ -162,27 +179,32 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   // The text on the fixed ones (see $-fixed): library-private, Bootstrap has
   // none (it writes #000 / #fff).
   @each $name, $pair in $-fixed {
-    --_bs-on-#{$name}: #{t.role(list.nth($pair, 2))};
+    --_bs-on-#{$name}: #{t.role(role-for("on-#{$name}", list.nth($pair, 2), $own))};
   }
 
   // Subtle backgrounds, borders, and text emphasis (alerts, list groups,
   // tables lean on these).
   @each $name, $def in $-subtle-map {
-    --bs-#{$name}-bg-subtle: #{t.role(list.nth($def, 1))};
-    --bs-#{$name}-text-emphasis: #{t.role(list.nth($def, 2))};
-    --bs-#{$name}-border-subtle: color-mix(
-      in srgb,
-      #{t.role(list.nth($def, 2))} 25%,
-      #{t.role(list.nth($def, 1))}
-    );
+    --bs-#{$name}-bg-subtle: #{t.role(role-for("#{$name}-bg-subtle", list.nth($def, 1), $own))};
+    --bs-#{$name}-text-emphasis: #{t.role(role-for("#{$name}-text-emphasis", list.nth($def, 2), $own))};
+    $border: role-for("#{$name}-border-subtle", null, $own);
+    @if $border {
+      --bs-#{$name}-border-subtle: #{t.role($border)};
+    } @else {
+      --bs-#{$name}-border-subtle: color-mix(
+        in srgb,
+        #{t.role(list.nth($def, 2))} 25%,
+        #{t.role(list.nth($def, 1))}
+      );
+    }
   }
 
   // Body + emphasis.
   --bs-body-bg: #{t.role("color-surface")};
   --bs-body-color: #{t.role("color-text")};
-  --bs-emphasis-color: #{t.role("color-text")};
+  --bs-emphasis-color: #{t.role(role-for("emphasis-color", "color-text", $own))};
   --bs-secondary-color: #{t.role("color-text-muted")};
-  --bs-tertiary-color: #{t.role("color-border")};
+  --bs-tertiary-color: #{t.role(role-for("tertiary-color", "color-border", $own))};
   // The fainter step off the page is the tertiary one.
   --bs-secondary-bg: #{t.role("color-surface-high")};
   --bs-tertiary-bg: #{t.role("color-surface-container")};
@@ -209,6 +231,13 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-highlight-bg: #{t.role("color-warning-container")};
   --bs-highlight-color: #{t.role("color-on-warning-container")};
 
+  // The validation colours, for a page to read. Fields take theirs from the
+  // role where they are, so a subtree that re-points it reaches them.
+  --bs-form-valid-color: #{t.role("color-success")};
+  --bs-form-valid-border-color: #{t.role("color-success")};
+  --bs-form-invalid-color: #{t.role("color-danger")};
+  --bs-form-invalid-border-color: #{t.role("color-danger")};
+
   // Progress paint (its box is a dimension token, in -static-aliases).
   --bs-progress-bg: #{t.role("color-secondary-container")};
   --bs-progress-bar-color: #{t.role("color-on-accent")};
@@ -225,7 +254,7 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   @supports (color: light-dark(#000, #fff)) {
     @each $name, $pair in $-fixed {
       --bs-#{$name}: #{fixed(list.nth($pair, 1))};
-      --_bs-on-#{$name}: #{fixed(list.nth($pair, 2))};
+      --_bs-on-#{$name}: #{fixed(role-for("on-#{$name}", list.nth($pair, 2), $own))};
     }
   }
 }
@@ -236,6 +265,8 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-border-width: #{t.role("stroke-hairline")};
   --bs-border-style: solid;
   --bs-focus-ring-width: #{t.role("focus-ring-width")};
+  --bs-focus-ring-opacity: 0.25;
+  --bs-link-decoration: underline;
 
   --bs-font-monospace: #{meta.inspect(c.$bootstrap-font-monospace)};
   --bs-body-font-family: #{t.role("font-plain")};
@@ -254,11 +285,13 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
 // do that and Bootstrap's scale follows:
 //   .compact-zone { --md-sys-shape-corner-medium: 4px; @include m3.bootstrap-shape-aliases; }
 @mixin shape-aliases {
-  --bs-border-radius-sm: #{t.role("radius-xs")};
-  --bs-border-radius: #{t.role("radius-sm")};
-  --bs-border-radius-lg: #{t.role("radius-md")};
-  --bs-border-radius-xl: #{t.role("radius-lg")};
-  --bs-border-radius-xxl: #{t.role("radius-xl")};
+  --bs-border-radius-sm: #{t.role(role-for("border-radius-sm", "radius-xs"))};
+  --bs-border-radius: #{t.role(role-for("border-radius", "radius-sm"))};
+  --bs-border-radius-lg: #{t.role(role-for("border-radius-lg", "radius-md"))};
+  --bs-border-radius-xl: #{t.role(role-for("border-radius-xl", "radius-lg"))};
+  --bs-border-radius-xxl: #{t.role(role-for("border-radius-xxl", "radius-xl"))};
+  // Bootstrap's former name for it.
+  --bs-border-radius-2xl: var(--bs-border-radius-xxl);
   --bs-border-radius-pill: #{t.role("radius-full")};
 }
 
@@ -306,11 +339,13 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   // <color> resolves them where they are declared, so an alias declared on
   // :root alone reaches a [data-theme] subtree in the page's scheme.
   [data-contrast],
-  #{fn.scheme-scopes()},
+  #{fn.scheme-scopes()} {
+    @include color-aliases;
+  }
   .#{c.$prefix}-island--inverse,
   .#{c.$prefix}-island--primary,
   .#{c.$prefix}-island--tertiary {
-    @include color-aliases;
+    @include color-aliases($own: false);
   }
 
 

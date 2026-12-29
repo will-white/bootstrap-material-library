@@ -68,6 +68,7 @@ const FIXTURES = {
   progress: '<div class="progress"><div class="progress-bar" style="width:50%">50%</div></div><div class="progress-stacked"><div class="progress"><div class="progress-bar">1</div></div></div><div class="spinner-border"></div><div class="spinner-border spinner-border-sm"></div><div class="spinner-grow"></div>',
   toast: `<div class="toast-container">${toast}${toast}</div>`,
   carousel: '<div class="carousel slide"><div class="carousel-indicators"><button type="button" data-bs-target="#c" class="active"></button><button type="button" data-bs-target="#c"></button></div><div class="carousel-inner"><div class="carousel-item active"><div class="carousel-caption">Caption</div></div></div><button class="carousel-control-prev" type="button"><span class="carousel-control-prev-icon"></span></button><button class="carousel-control-next" type="button"><span class="carousel-control-next-icon"></span></button></div>',
+  form: '<div class="form-check"><input class="form-check-input" type="checkbox"><input class="form-check-input" type="checkbox" checked><input class="form-check-input" type="radio"><input class="form-check-input" type="radio" checked></div><div class="form-check form-switch"><input class="form-check-input" type="checkbox"><input class="form-check-input" type="checkbox" checked></div><select class="form-select"><option>A</option></select><select class="form-select" multiple><option>A</option></select><a class="focus-ring" href="#">Ring</a>',
   icon: `<a class="icon-link icon-link-hover" href="#">${icon}Text</a>`,
 };
 // Read by both, but set by a component rather than by a page: what the grid,
@@ -205,6 +206,8 @@ const describe = () => {
 
 // What stock leaves to inheritance or to two properties together, and the
 // theme has to pass on itself: { markup, what is set, where, what it gives }.
+// `is: null`: what it was without the property.
+const IMAGE = 'url("data:,x")';
 const VIEW = { width: 700, height: 900 };
 const OWN = [
   { html: FIXTURES.modal, set: { '--bs-modal-color': 'rgb(1, 2, 3)' }, on: '.modal', at: '.modal-body', prop: 'color', is: 'rgb(1, 2, 3)' },
@@ -217,6 +220,44 @@ const OWN = [
   // them (no theme does on an alert, a popover or an accordion).
   ...[['modal', 'modal', '.modal-content'], ['dropdown', 'dropdown', '.dropdown-menu'], ['offcanvas', 'offcanvas', '.offcanvas'], ['offcanvas', 'offcanvas', '.offcanvas-lg'], ['toast', 'toast', '.toast']]
     .map(([fixture, name, at]) => ({ html: FIXTURES[fixture], set: { [`--bs-${name}-bg`]: 'rgb(1, 2, 3)' }, on: name === 'dropdown' ? '.dropdown-menu' : name === 'offcanvas' ? at : `.${name}`, at, prop: 'container', is: 'rgb(1, 2, 3)' })),
+  // Form controls: what a page's colour or image replaces, and what stays.
+  // Stock draws these with images, so the other suites' stock comparison
+  // leaves them out (NOT_COMPONENTS).
+  ...[
+    ['check-bg', 'rgb(1, 2, 3)', '[type=checkbox]:not(:checked)', 'background-color', 'rgb(1, 2, 3)'],
+    ['check-bg', 'rgb(1, 2, 3)', '[type=radio]:not(:checked)', 'background-color', 'rgb(1, 2, 3)'],
+    ['check-bg', 'rgb(1, 2, 3)', '.form-switch [type=checkbox]:not(:checked)', 'background-color', 'rgb(1, 2, 3)'],
+    ['check-bg', 'rgb(1, 2, 3)', '[type=checkbox]:checked', 'background-color', null],
+    ['check-bg-image', IMAGE, '[type=checkbox]:checked', 'background-image', IMAGE],
+    ['check-bg-image', IMAGE, '[type=checkbox]:checked', 'background-size', 'contain'],
+    ['check-bg-image', IMAGE, '[type=checkbox]:checked', 'background-color', null],
+    ['check-bg-image', IMAGE, '[type=checkbox]:checked', 'mask-size', '0px 0px', '::after'],
+    ['check-bg-image', IMAGE, '[type=radio]:checked', 'background-image', IMAGE],
+    ['check-bg-image', IMAGE, '[type=radio]:checked', 'mask-size', '0px 0px', '::after'],
+    ['switch-bg', IMAGE, '.form-switch [type=checkbox]:not(:checked)', 'background-image', IMAGE],
+    ['switch-bg', IMAGE, '.form-switch [type=checkbox]:not(:checked)', 'background-position', '0% 50%'],
+    ['switch-bg', IMAGE, '.form-switch [type=checkbox]:checked', 'background-position', '100% 50%'],
+    ['switch-bg', IMAGE, '.form-switch [type=checkbox]:checked', 'background-color', null],
+    ['switch-bg', IMAGE, '.form-switch [type=checkbox]:checked', 'mask-size', '0px 0px', '::before'],
+    ['switch-bg', IMAGE, '.form-switch [type=checkbox]:checked', 'mask-size', null, '::after'],
+    ['select-bg-img', IMAGE, '.form-select:not([multiple])', 'background-image', `${IMAGE}, none`],
+    ['select-bg-img', IMAGE, '.form-select:not([multiple])', 'background-color', null],
+    ['select-bg-img', IMAGE, '.form-select[multiple]', 'background-image', 'none'],
+  ].map(([name, value, at, prop, is, pseudo]) => ({ html: FIXTURES.form, set: { [`--bs-form-${name}`]: value }, on: at, at, prop, is, pseudo })),
+  { html: FIXTURES.form, set: { '--bs-form-select-bg-img': IMAGE, '--bs-form-select-bg-icon': 'url("data:,y")' }, on: '.form-select', at: '.form-select', prop: 'background-image', is: `${IMAGE}, url("data:,y")` },
+  // Any one of the three moves the focus ring from the outline to a shadow.
+  ...[['x', '5px 0px 0px'], ['y', '0px 5px 0px'], ['blur', '0px 0px 5px']].flatMap(([name, at]) => [
+    { prop: 'box-shadow', is: `rgb(1, 2, 3) ${at} 6px` }, { prop: 'outline-width', is: '0px' },
+  ].map((c) => ({ ...c, html: FIXTURES.form, focus: true, set: { [`--bs-focus-ring-${name}`]: '5px', '--bs-focus-ring-width': '6px', '--bs-focus-ring-color': 'rgb(1, 2, 3)' }, on: '.focus-ring', at: '.focus-ring' }))),
+  // A bare 0 is a length too: one ring, not two.
+  ...['x', 'y', 'blur'].flatMap((name) => ['0', '-4px'].filter((v) => name !== 'blur' || v === '0').map((v) => ({ html: FIXTURES.form, focus: true, set: { [`--bs-focus-ring-${name}`]: v, '--bs-focus-ring-width': '6px' }, on: '.focus-ring', at: '.focus-ring', prop: 'outline-width', is: '0px' }))),
+  { html: FIXTURES.form, focus: true, set: { '--bs-focus-ring-width': '0' }, on: '.focus-ring', at: '.focus-ring', prop: 'outline-width', is: '0px' },
+  // A .shadow stays while its element has the focus, and so does the outline.
+  { html: '<a class="focus-ring shadow" href="#">A</a>', focus: true, set: { '--bs-box-shadow': 'rgb(1, 2, 3) 1px 2px 3px 4px' }, on: 'a', at: 'a', prop: 'box-shadow', is: 'rgb(1, 2, 3) 1px 2px 3px 4px' },
+  { html: '<a class="focus-ring shadow" href="#">A</a>', focus: true, set: { '--bs-focus-ring-x': '5px' }, on: 'a', at: 'a', prop: 'outline-width', is: null },
+  ...['ltr', 'rtl'].map((dir) => ({ html: `<div class="form-check form-switch" dir="${dir}"><input class="form-check-input" type="checkbox"></div>`, indeterminate: true, set: { '--bs-form-check-bg': 'rgb(1, 2, 3)' }, on: 'input', at: 'input', prop: 'background-color', is: null })),
+  { html: FIXTURES.form, focus: true, set: { '--bs-focus-ring-width': '6px' }, on: '.focus-ring', at: '.focus-ring', prop: 'outline-width', is: '6px' },
+  { html: '<p>Text</p>', set: { '--bs-body-text-align': 'right' }, on: 'body', at: 'p', prop: 'text-align', is: 'right' },
 ];
 
 async function passedOn(browser, theme, note) {
@@ -227,12 +268,22 @@ async function passedOn(browser, theme, note) {
   await page.setContent(`<!doctype html><html><head><style>${css}</style><style>* { transition: none !important }</style></head><body><div id="root"></div></body></html>`);
   for (const c of OWN) {
     const prop = c.prop === 'container' ? container : c.prop;
-    const got = await page.evaluate(([x, p]) => {
+    const [was, got] = await page.evaluate(([x, p]) => {
       document.getElementById('root').innerHTML = x.html;
-      for (const el of document.querySelectorAll(x.on)) for (const [k, v] of Object.entries(x.set)) el.style.setProperty(k, v);
-      return getComputedStyle(document.querySelector(x.at)).getPropertyValue(p).trim();
+      const at = document.querySelector(x.at);
+      if (x.indeterminate) at.indeterminate = true;
+      if (x.focus) at.focus({ focusVisible: true });
+      const read = () => getComputedStyle(at, x.pseudo || null).getPropertyValue(p).trim();
+      const before = read();
+      const set = [...document.querySelectorAll(x.on)];
+      for (const el of set) for (const [k, v] of Object.entries(x.set)) el.style.setProperty(k, v);
+      const after = read();
+      for (const el of set) for (const k of Object.keys(x.set)) el.style.removeProperty(k);
+      return [before, after];
     }, [c, prop]);
-    if (normal(got) !== normal(c.is)) note(`${Object.keys(c.set).join(' and ')} on ${c.on}: ${c.at} ${c.prop} ${normal(got)}, not ${normal(c.is)}`);
+    const want = c.is ?? was;
+    if (c.is && normal(was) === normal(want) && want !== 'none') note(`${c.at} ${c.prop} is ${normal(want)} already: nothing is tested`);
+    if (normal(got) !== normal(want)) note(`${Object.keys(c.set).join(' and ')} on ${c.on}: ${c.at}${c.pseudo || ''} ${c.prop} ${normal(got)}, not ${normal(want)}`);
   }
   await page.close();
 }

@@ -93,6 +93,9 @@ exact. `test/bs-vars.js` compares each with stock, with these differences:
 | `--bs-accordion-btn-icon-transform` | takes the place of the theme's half turn; a list of transforms, not `none` (use `rotate(0)`) |
 | `--bs-offcanvas-transition`, `--bs-accordion-btn-icon-transition` | the duration and easing are yours, the property is the one the theme moves |
 | `--bs-spinner-animation-name` | keyframes of your own: stock's `spinner-border` and `spinner-grow` are not in the build |
+| `--bs-form-valid-*`, `--bs-form-invalid-*` | for a page to read; the fields take the danger and success colours where they are, and `--m3-field-error-color` and `--m3-field-valid-color` change them |
+| `--bs-form-check-bg-image`, `--bs-form-switch-bg` | your image in place of the theme's mark or handle; not set, the theme's is drawn, so they have no value to read |
+| `--bs-form-select-bg-img` | your image in place of the theme's chevron; `--bs-form-select-bg-icon` shows with it, not alone |
 | the arrow variables of popovers and tooltips | nothing: the arrows are not drawn |
 
 ## Running alongside real Bootstrap (optional)

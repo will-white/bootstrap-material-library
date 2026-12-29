@@ -18,6 +18,8 @@
 //             real pointer and focused: a link takes the page's link
 //             variables as under stock, and the nav's underline is drawn, in
 //             its text's colour, when stock's is
+//   colours   Bootstrap's named colours (--bs-blue, --bs-gray-100, ...) hold
+//             stock's values in every built theme, light and dark
 //
 // Known differences are in test/ledger/contract.json (test/lib/ledger.js).
 const fs = require('fs');
@@ -233,6 +235,7 @@ function paintedPairs({ names, resting }) {
   const bytes = (value) => {
     probe.style.color = value;
     ctx.fillStyle = getComputedStyle(probe).color;
+    ctx.clearRect(0, 0, 1, 1); // a translucent colour's own channels, not a blend
     ctx.fillRect(0, 0, 1, 1);
     return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
   };
@@ -331,6 +334,33 @@ async function elements(browser, built, findings) {
   return { checked, stale: stale.map(([tag]) => `DIFFERS in test/contract.js lists ${tag}[class], which no longer differs: remove it`), tags: Object.values(rules).filter((p) => p.length).length, triplets: Math.min(triplets.light.length, triplets.dark.length) };
 }
 
+// The named colours: the ones stock declares once and never again for a scheme.
+const NAMED = /^--bs-(blue|indigo|purple|pink|red|orange|yellow|green|teal|cyan|gray(-\w+)?)$/;
+
+async function named(browser, built, findings) {
+  const read = async (css) => {
+    const page = await browser.newPage();
+    await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body></body></html>`);
+    const names = [...propsIn(stock('bootstrap.css'))].filter((n) => NAMED.test(n));
+    const out = await page.evaluate((list) => ['light', 'dark'].flatMap((mode) => {
+      document.documentElement.dataset.bsTheme = mode;
+      return list.map((n) => {
+        document.body.style.color = 'transparent';
+        document.body.style.color = `var(${n})`;
+        return [`${n} ${mode}`, getComputedStyle(document.body).color];
+      });
+    }), names);
+    await page.close();
+    return out;
+  };
+  const [want, ...got] = await Promise.all([stock('bootstrap.css'), ...built.map((t) => themes.css(t))].map(read));
+  built.forEach((t, i) => {
+    const bad = want.filter(([, v], n) => normal(v) !== normal(got[i][n][1])).map(([id, v]) => `${id}: not ${normal(v)}`);
+    if (bad.length) findings.set(`${t.name} named colours`, bad.join('; '));
+  });
+  return want.length;
+}
+
 async function find() {
   const findings = new Map();
   const css = stock('bootstrap.css');
@@ -342,10 +372,11 @@ async function find() {
       if (missing.length) findings.set(what === 'class' ? `.${n}` : n, `stock Bootstrap's ${what} is unknown to ${missing.length === have.length ? 'every theme' : missing.join(', ')}`);
     }
   }
-  const counts = { classes: classesIn(css).size, properties: propsIn(css).size, layout: 0 };
+  const counts = { classes: classesIn(css).size, properties: propsIn(css).size, layout: 0, colours: 0 };
   const browser = await launch();
   try {
     const n = await Promise.all(built.filter((t) => LAYOUT_THEMES.has(t.name)).map((t) => layout(browser, t, findings)));
+    counts.colours = await named(browser, built, findings);
     counts.layout = n.reduce((a, b) => a + b, 0);
     counts.elements = await elements(browser, built, findings);
   } finally {
@@ -362,7 +393,7 @@ async function find() {
 async function run() {
   const { findings, counts } = await find();
   // A collector that finds nothing would pass everything.
-  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
+  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || counts.colours < 42 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
     ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
   failures.push(...counts.elements.stale);
   failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built().some((t) => key.startsWith(`${t.name} `))));

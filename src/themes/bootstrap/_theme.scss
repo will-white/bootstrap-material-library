@@ -100,6 +100,23 @@ $colors: (
   // An off switch's knob: $form-switch-color rgba($black, .25) light,
   // $form-switch-color-dark rgba($white, .25) dark; high AA as color-border.
   "color-switch-knob": -hc(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.25), #6c757d, #adb5bd),
+  // Bootstrap's variables with no shared role of the same value: the "bs-"
+  // entries in _components.scss point the compat layer at these.
+  "color-emphasis": -s(#000000, #ffffff), // $body-emphasis-color(-dark)
+  "color-text-tertiary": -hc(rgb(33 37 41 / 0.5), rgb(222 226 230 / 0.5), #6c757d, #adb5bd), // $body-tertiary-color(-dark); high: as color-border
+  // $primary-border-subtle(-dark) and so on.
+  "color-primary-border-subtle": -s(#9ec5fe, #084298),
+  "color-secondary-border-subtle": -s(#c4c8cb, #41464b),
+  "color-success-border-subtle": -s(#a3cfbb, #0f5132),
+  "color-info-border-subtle": -s(#9eeaf9, #087990),
+  "color-warning-border-subtle": -s(#ffe69c, #997404),
+  "color-danger-border-subtle": -s(#f1aeb5, #842029),
+  "color-light-border-subtle": -s(#e9ecef, #495057),
+  "color-dark-border-subtle": -s(#adb5bd, #343a40),
+  "color-light-bg-subtle": -s(#fcfcfd, #343a40),
+  "color-light-text-emphasis": -s(#495057, #f8f9fa),
+  "color-dark-bg-subtle": -s(#ced4da, #1a1d20),
+  "color-dark-text-emphasis": -s(#495057, #dee2e6),
   "color-inverse-surface": -s(#212529, #dee2e6),
   "color-on-inverse-surface": -s(#ffffff, #212529),
   "color-inverse-accent": -hc(#6ea8fe, #0a58ca, #9ec5fe, #084298), // the other scheme's accent

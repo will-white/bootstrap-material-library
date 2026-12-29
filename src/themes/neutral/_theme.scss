@@ -177,12 +177,15 @@ $layout: (
   "opacity-hidden": 0,
   "opacity-full": 1,
   "opacity-scrim": 40%,
+  // The layers of a page, numbered in Bootstrap's range (its $zindex-sticky,
+  // -fixed, -modal, -popover and -tooltip), so a page that numbers its own
+  // against Bootstrap keeps them in order here.
   "z-raised": 10,
-  "z-sticky": 30,
-  "z-nav": 40,
-  "z-overlay": 50,
-  "z-snackbar": 60,
-  "z-tooltip": 70,
+  "z-sticky": 1020,
+  "z-nav": 1030,
+  "z-overlay": 1055,
+  "z-snackbar": 1070,
+  "z-tooltip": 1080,
 );
 
 // Raised surfaces are drawn by a hairline ring and a soft shadow. The ring
