@@ -553,8 +553,8 @@ $tokens: (
   }
 }
 
-// Connected group (also emitted for Bootstrap's .btn-group): outer corners
-// keep the button shape, inner corners flatten to extra-small.
+// Connected group: outer corners keep the button shape, inner corners flatten
+// to extra-small.
 @mixin group($item: ".#{c.$prefix}-btn") {
   @include m.own-box;
   display: inline-flex;
@@ -575,6 +575,48 @@ $tokens: (
       border-start-end-radius: #{t.role("radius-xs")};
       border-end-end-radius: #{t.role("radius-xs")};
     }
+  }
+}
+
+// Buttons stacked in a group: the first member's top and the last one's
+// bottom are the button's own, and the edges between them are joined. A
+// $check input before a member is not one, and a $toggle keeps its bottom, as
+// in Bootstrap: what follows it is its hidden menu. A nested $group joins by
+// its place.
+@mixin stack($item, $check, $group, $toggle) {
+  @include m.own-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+
+  > #{$item} {
+    @include m.focus-ring;
+    @include no-min-inline-size;
+    @include no-padding-inline-end($item);
+  }
+
+  > #{$group} > #{$toggle}:first-child {
+    border-radius: m.pill(#{v("btn-shape")});
+  }
+
+  > :not(#{$check}) + #{$item},
+  > #{$item} ~ #{$item},
+  > #{$group}:not(:first-child) > #{$item} {
+    border-start-start-radius: #{t.role("radius-xs")};
+    border-start-end-radius: #{t.role("radius-xs")};
+  }
+
+  > #{$item}:not(:last-child, #{$toggle}),
+  > #{$group}:not(:last-child) > #{$item} {
+    border-end-start-radius: #{t.role("radius-xs")};
+    border-end-end-radius: #{t.role("radius-xs")};
+  }
+
+  > :not(#{$check}) + #{$item},
+  > #{$item} ~ #{$item},
+  > #{$group}:not(:first-child) {
+    margin-block-start: #{t.role("stroke-hairline")};
   }
 }
 
