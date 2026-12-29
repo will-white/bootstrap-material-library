@@ -9,6 +9,9 @@
 //             computes to must be stock's.
 //   layouts   pages that use the classes together, where what matters is
 //             where things land: every box within a pixel of stock's.
+//   parts     components inside an alignment class, and validation feedback
+//             beside its field: every part is on or off, and its text at the
+//             side, that stock gives it.
 //
 // Stock is bootstrap.css, in rtl its own bootstrap.rtl.css: the library
 // serves both directions from one stylesheet with logical properties. The
@@ -110,6 +113,37 @@ const LAYOUTS = {
   floats: `<div class="clearfix" data-b="clearfix">${box('float-sm-start w-25')}${box('float-sm-end w-25')}${box('float-md-start w-25')}</div><div class="clearfix">${box('float-start float-md-none w-25')}${box('float-end float-lg-start w-25')}</div>`,
 };
 
+// Parts of components, each marked data-c with a name of its own. The parts
+// own their alignment (m.emit-ownership) and take a class's around them.
+const part = (tag, cls, inner = 'x') => `<${tag} class="${cls}" data-c="PLACE ${cls}">${inner}</${tag}>`;
+const FAMILIES = [
+  part('div', 'card', part('div', 'card-header') + part('div', 'card-body', part('h5', 'card-title') + part('h6', 'card-subtitle') + part('p', 'card-text')) + part('div', 'card-footer')),
+  part('div', 'alert alert-info', part('h4', 'alert-heading')),
+  part('ul', 'list-group', part('li', 'list-group-item')),
+  part('div', 'dropdown', part('ul', 'dropdown-menu', `<li>${part('h6', 'dropdown-header')}</li><li>${part('a', 'dropdown-item')}</li>`)),
+  part('div', 'tooltip', 'x'),
+  part('div', 'popover', part('h3', 'popover-header') + part('div', 'popover-body')),
+  part('div', 'toast show', part('div', 'toast-header') + part('div', 'toast-body')),
+  part('div', 'modal-content', `<div class="modal-header">${part('h5', 'modal-title')}</div>${part('div', 'modal-body')}`),
+  part('nav', 'nav flex-column', part('a', 'nav-link')) + part('nav', 'nav nav-pills flex-column', part('a', 'nav-link active')),
+].join('');
+const PARTS = [
+  ...['', 'text-start', 'text-center', 'text-end', 'text-md-center', 'text-center text-lg-end'].map((c) => `<div class="${c}">${FAMILIES.replaceAll('PLACE', c || 'no class')}</div>`),
+  ...['nav-fill', 'nav-justified'].map((c) => `<ul class="nav nav-pills ${c}">${`<li class="nav-item">${part('a', 'nav-link')}</li>`.replaceAll('PLACE', c)}</ul>`),
+  ...['nav-fill', 'nav-justified'].map((c) => `<nav class="nav nav-pills ${c}">${part('a', 'nav-link').replaceAll('PLACE', `bare ${c}`)}</nav>`),
+  ...[['a plain field', ''], ['a valid field', 'is-valid'], ['an invalid field', 'is-invalid']].map(([w, c]) => `<div><input class="form-control ${c}">${['valid-feedback', 'invalid-feedback', 'valid-tooltip', 'invalid-tooltip'].map((f) => part('div', f)).join('').replaceAll('PLACE', w)}</div>`),
+  ...[['valid', ''], ['invalid', 'required']].map(([w, a]) => `<form class="was-validated"><input class="form-control" ${a}>${['valid-feedback', 'invalid-feedback'].map((f) => part('div', f)).join('').replaceAll('PLACE', `was-validated, ${w}`)}</form>`),
+].join('');
+
+// On screen or not, rather than which display: that is the theme's.
+function sides(dir) {
+  return [...document.querySelectorAll('[data-c]')].map((e) => {
+    const s = getComputedStyle(e);
+    const v = s.textAlign;
+    return [e.dataset.c, s.display === 'none' ? 'hidden' : 'shown', /^(left|right|center)$/.test(v) ? v : (/start$/.test(v)) === (dir === 'ltr') ? 'left' : 'right'];
+  });
+}
+
 function page(css, dir, body) {
   return `<!doctype html><html lang="en" dir="${dir}"><head><meta charset="utf-8"><style>${css}</style><style>${RESET}</style></head><body>${body}</body></html>`;
 }
@@ -146,11 +180,12 @@ async function measure(browser, css, dir, names) {
     await p.close();
     return out;
   };
-  const [styles, layouts] = await Promise.all([
+  const [styles, layouts, parts] = await Promise.all([
     read(names.map(specimen).join(''), computed, { props: PROPERTIES, dir }),
     read(Object.entries(LAYOUTS).map(([k, v]) => `<section data-layout="${k}" style="display:flow-root;overflow:hidden">${v}</section>`).join(''), boxes),
+    read(PARTS, sides, dir),
   ]);
-  return { styles, layouts };
+  return { styles, layouts, parts };
 }
 
 // "12px" and "12.0001px" are one width.
@@ -181,6 +216,11 @@ async function run(opts = {}) {
             if (e >= 0) used.add(e);
             else add(`.${name} ${PROPERTIES[p]}`, width, `is ${mine}, stock ${v}`);
           }));
+          control.parts[width].forEach(([name, on, side], i) => {
+            const [, onHere, sideHere] = own.parts[width][i];
+            if (on !== onHere) add(`part "${name}"`, width, `is ${onHere}, stock ${on}`);
+            else if (side !== sideHere) add(`part "${name}"`, width, `text is at the ${sideHere}, stock ${side}`);
+          });
           control.layouts[width].forEach(([layout, parts], i) => parts.forEach(([part, b], k) => {
             const mine = own.layouts[width][i][1][k][1];
             if (!b && !mine) return;

@@ -329,7 +329,8 @@ Across the themes:
 - **layout** (`test/layout.js`): every Bootstrap class with a breakpoint in
   its name, its plain counterpart, and eighteen grid layouts compute to what
   stock `bootstrap.css` gives them, at a width on each side of each
-  breakpoint, ltr and rtl.
+  breakpoint, ltr and rtl. Parts of components inside an alignment class,
+  and validation feedback, are shown and aligned as in stock.
 - **keyboard** (`test/keyboard.js`): Tab walks through every documented
   example: each control on screen is reached, once, in the order it reads,
   and nothing hidden is. Then the keys the browser gives the library's own
