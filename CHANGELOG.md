@@ -4,7 +4,7 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.10.0
 
 ### Fixed
 
@@ -40,6 +40,10 @@ All notable changes to m3x. The format follows
   and a landing page.
 - Three test suites on every theme: `test/layout.js`, `test/keyboard.js` and
   `test/examples.js`. `test/aria.js` now runs on every theme too.
+- The regression loop ([docs/regression-loop.md](docs/regression-loop.md)):
+  suites that hold the library to the published Bootstrap and Material
+  packages and to the last release's API, and mutation testing
+  (`npm run mutate`).
 
 ## 1.9.0
 
