@@ -218,7 +218,7 @@ const OWN = [
 
 async function passedOn(browser, theme, note) {
   const css = themes.css(theme);
-  const container = /--[\w-]*sys-container-color(?=:)/.exec(css)?.[0];
+  const container = /--(?:m3-sys|ui)-container-color(?=:)/.exec(css)?.[0];
   if (!container) throw new Error(`bs-vars: ${theme.name} has no container colour`);
   const page = await browser.newPage({ viewport: VIEW });
   await page.setContent(`<!doctype html><html><head><style>${css}</style><style>* { transition: none !important }</style></head><body><div id="root"></div></body></html>`);
