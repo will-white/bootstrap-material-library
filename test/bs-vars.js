@@ -11,6 +11,7 @@
 //   alone     with stock Bootstrap in the reserved `@layer bootstrap`, the
 //             values stock gives these properties change nothing: only a
 //             page's do
+//   unset     a page that sets none looks as it does without the hooks
 //   passed on what stock leaves to inheritance reaches the theme's parts
 //
 // The first two in Chromium for every theme; the first also in Firefox and
@@ -20,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const pw = require('playwright-core');
+const postcss = require('postcss');
 const { launch } = require('./lib/browser');
 const themes = require('./lib/themes');
 const ledger = require('./lib/ledger');
@@ -211,8 +213,9 @@ const OWN = [
   { html: FIXTURES.accordion, set: { '--bs-accordion-color': 'rgb(1, 2, 3)' }, on: '.accordion', at: '.accordion-body', prop: 'color', is: 'rgb(1, 2, 3)' },
   { html: '<div class="modal-backdrop show"></div>', set: { '--bs-backdrop-bg': 'rgb(1, 2, 3)', '--bs-backdrop-opacity': '0.5' }, on: '.modal-backdrop', at: '.modal-backdrop', prop: 'background-color', is: 'rgb(1, 2, 3)' },
   { html: '<div class="modal show"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"></div></div></div>', set: { '--bs-modal-margin': '20px' }, on: '.modal', at: '.modal-dialog', prop: 'height', is: `${VIEW.height - 40}px` },
-  // The colour nested controls are told they sit on.
-  ...[['modal', 'modal', '.modal-content'], ['dropdown', 'dropdown', '.dropdown-menu'], ['offcanvas', 'offcanvas', '.offcanvas'], ['offcanvas', 'offcanvas', '.offcanvas-lg'], ['alert', 'alert', '.alert'], ['toast', 'toast', '.toast'], ['tooltip', 'popover', '.popover'], ['accordion', 'accordion', '.accordion-item']]
+  // The colour nested controls are told they sit on, where the theme tells
+  // them (no theme does on an alert, a popover or an accordion).
+  ...[['modal', 'modal', '.modal-content'], ['dropdown', 'dropdown', '.dropdown-menu'], ['offcanvas', 'offcanvas', '.offcanvas'], ['offcanvas', 'offcanvas', '.offcanvas-lg'], ['toast', 'toast', '.toast']]
     .map(([fixture, name, at]) => ({ html: FIXTURES[fixture], set: { [`--bs-${name}-bg`]: 'rgb(1, 2, 3)' }, on: name === 'dropdown' ? '.dropdown-menu' : name === 'offcanvas' ? at : `.${name}`, at, prop: 'container', is: 'rgb(1, 2, 3)' })),
 ];
 
@@ -232,6 +235,48 @@ async function passedOn(browser, theme, note) {
     if (normal(got) !== normal(c.is)) note(`${Object.keys(c.set).join(' and ')} on ${c.on}: ${c.at} ${c.prop} ${normal(got)}, not ${normal(c.is)}`);
   }
   await page.close();
+}
+
+// A page that sets none of them looks as it would without the hooks. Asked of
+// every engine: Firefox once drew each button without a background.
+async function unset(browser, theme, note) {
+  const css = themes.css(theme);
+  const root = postcss.parse(css);
+  let layers = 0;
+  root.walkAtRules('layer', (r) => { if (r.nodes && r.params === 'hooks') { layers++; r.remove(); } });
+  if (!layers) throw new Error(`bs-vars: ${theme.name} has no hooks layer`);
+  const pages = [];
+  for (const sheet of [css, root.toString()]) {
+    const page = await browser.newPage({ viewport: { width: WIDTHS[0], height: 900 } });
+    await page.setContent(`<!doctype html><html><head><style>${sheet}</style><style>* { transition: none !important; animation: none !important }</style></head><body><div id="root"></div></body></html>`);
+    pages.push(page);
+  }
+  for (const html of Object.values(FIXTURES)) {
+    const read = ([h]) => {
+      document.getElementById('root').innerHTML = h;
+      return [...document.querySelectorAll('#root *')].flatMap((el) => [null, '::before', '::after'].map((ps) => {
+        const cs = getComputedStyle(el, ps);
+        // A border of no width may have a style: it shows none.
+        // The accordion's icon also names transform, for a page that turns it
+        // that way; the theme turns it by rotate, and transform holds still.
+        const skip = (p) => p.startsWith('--') || (p === 'transition-property' && ps === '::after' && el.matches('.accordion-button')) || (/^border-.*-style$/.test(p) && cs.getPropertyValue(p.replace(/style$/, 'width')) === '0px');
+        return [`${el.localName}.${el.getAttribute('class') || ''}${ps || ''}`, Object.fromEntries([...cs].filter((p) => !skip(p)).map((p) => [p, cs.getPropertyValue(p)]))];
+      }));
+    };
+    const a = await pages[0].evaluate(read, [html]);
+    const b = await pages[1].evaluate(read, [html]);
+    a.forEach(([label, props], i) => { for (const p of Object.keys(props)) if (p in b[i][1] && props[p] !== b[i][1][p]) note(`${label} ${p} ${normal(props[p])}, ${normal(b[i][1][p])} without`); });
+  }
+  await Promise.all(pages.map((p) => p.close()));
+}
+
+// Firefox takes a revert-layer that reaches a custom property through var()
+// for an invalid value. Read from the stylesheet, so that a run with
+// Chromium alone notices.
+function reverted(theme, note) {
+  postcss.parse(themes.css(theme)).walkDecls(/^--/, (d) => {
+    if (/var\([^;]*revert-layer/.test(d.value)) note(`${d.parent.selector} { ${d.prop}: ${d.value} }`);
+  });
 }
 
 // Every value stock's own values reach, with stock in its layer less them.
@@ -282,6 +327,12 @@ async function find() {
       const lost = [];
       await passedOn(browser, t, (text) => lost.push(text));
       if (lost.length) findings.set(`${t.name} passed on`, lost.join('; '));
+      const moved = new Set();
+      await unset(browser, t, (text) => moved.add(text));
+      if (moved.size) findings.set(`${t.name} unset`, `with nothing set: ${[...moved].join('; ')}`);
+      const invalid = new Set();
+      reverted(t, (text) => invalid.add(text));
+      if (invalid.size) findings.set(`${t.name} revert-layer in a custom property`, [...invalid].join('; '));
       if (leaks.size) findings.set(`${t.name} alone`, `with stock Bootstrap in its layer: ${[...leaks].sort().join('; ')}`);
     }));
   } finally {
@@ -293,6 +344,12 @@ async function find() {
     try {
       const found = new Map();
       await compare(other, material, found, { properties: 0, values: 0 });
+      const lost = [];
+      await passedOn(other, material[0], (text) => lost.push(text));
+      if (lost.length) found.set('material passed on', lost.join('; '));
+      const moved = new Set();
+      await unset(other, material[0], (text) => moved.add(text));
+      if (moved.size) found.set('material unset', `with nothing set: ${[...moved].join('; ')}`);
       // The same differences as in Chromium are the ledger's.
       for (const [id, text] of found) if (!findings.has(id)) findings.set(`${id} in ${engine}`, text);
       counts.engines.push(engine);

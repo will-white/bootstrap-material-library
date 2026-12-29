@@ -358,7 +358,9 @@ changes, and an entry that is no longer true all fail
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of
   stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a
   time, on stock and on every theme, at rest, hovered, focused and pressed;
-  what changes under stock takes the same value under the theme. Set on an
+  what changes under stock takes the same value under the theme, and what
+  stock keeps is kept. With none set, a page looks as it does without the
+  hooks. Set on an
   ancestor it reaches no further than in stock, and with stock Bootstrap in
   `@layer bootstrap` the values stock gives them change nothing. Material
   also in Firefox and WebKit.

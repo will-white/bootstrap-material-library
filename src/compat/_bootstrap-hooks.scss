@@ -28,11 +28,18 @@
 @use "../selection";
 @use "../mixins" as m;
 @use "../base/theme" as t;
+@use "../components/dialog";
+@use "../components/menu";
+@use "../components/sheet";
+@use "../components/snackbar";
 @use "bootstrap/breakpoints";
 @use "bootstrap/state";
 @use "bootstrap/themes";
 
-// The value of the first property set, or what the theme's rules say.
+// The value of the property when a page sets it, or what the theme's rules
+// say. For real properties only: Firefox takes a revert-layer that arrives in
+// a CUSTOM property by way of var() for an invalid value, so
+// `--_content: var(--bs-btn-color, revert-layer)` empties it on every page.
 @function hook($name) {
   @return "var(--bs-#{$name}, revert-layer)";
 }
@@ -56,11 +63,27 @@
   padding-inline: #{hook("#{$name}-padding-x")};
 }
 
-// A plain surface's own colour, and the colour nested controls are told they
-// sit on.
-@mixin -surface($name) {
+// A surface's own colour, and the colour nested controls are told they sit on:
+// $theme is what the component gives them (see hook for why it is named).
+@mixin -surface($name, $theme) {
   background-color: #{hook($name)};
-  #{t.prop("container-color")}: #{hook($name)};
+  #{t.prop("container-color")}: var(--bs-#{$name}, #{$theme});
+}
+
+// A control's own colour under the state tint m.state-layer composes, so
+// hover and press answer on a page's colours too. A state with a colour of
+// its own falls back to this one: fill($name).
+@mixin -fill($name, $content) {
+  --_bs-fill: color-mix(
+    in srgb,
+    var(--bs-#{$content}, var(--_content)) var(--_state-opacity, 0%),
+    var(--bs-#{$name})
+  );
+  background-color: var(--_bs-fill, revert-layer);
+}
+
+@function fill($name) {
+  @return "var(--bs-#{$name}, var(--_bs-fill, revert-layer))";
 }
 
 // A value computed from a property that may not be set: var() inside calc()
@@ -108,6 +131,9 @@
   }
 }
 
+// The corners of one edge. To leave some of an element's corners the theme's,
+// revert the whole border-radius and set the others: Firefox's revert-layer
+// on a single corner passes over a theme's border-radius with a var() in it.
 @mixin -start-corners($value) {
   border-start-start-radius: $value;
   border-start-end-radius: $value;
@@ -191,10 +217,8 @@
       "active-color", "active-bg", "active-border-color", "active-shadow",
       "disabled-color", "disabled-bg", "disabled-border-color", "disabled-opacity",
       "focus-box-shadow", "focus-shadow-rgb");
-    // The state layer tints --_container with --_content, so hover and press
-    // answer on a page's own colours too.
-    --_container: #{hook("btn-bg")};
-    --_content: #{hook("btn-color")};
+    color: #{hook("btn-color")};
+    @include -fill("btn-bg", "btn-color");
     @include -padding("btn");
     font-family: #{hook("btn-font-family")};
     font-size: #{hook("btn-font-size")};
@@ -205,14 +229,14 @@
     box-shadow: #{hook("btn-box-shadow")};
 
     @include m.hover {
-      color: #{hook("btn-hover-color")};
-      background-color: #{hook("btn-hover-bg")};
+      color: var(--bs-btn-hover-color, #{hook("btn-color")});
+      background-color: #{fill("btn-hover-bg")};
       border-color: var(--bs-btn-hover-border-color, #{hook("btn-border-color")});
     }
 
     &:focus-visible {
-      color: #{hook("btn-hover-color")};
-      background-color: #{hook("btn-hover-bg")};
+      color: var(--bs-btn-hover-color, #{hook("btn-color")});
+      background-color: #{fill("btn-hover-bg")};
       border-color: var(--bs-btn-hover-border-color, #{hook("btn-border-color")});
     }
   }
@@ -243,8 +267,6 @@
   .btn:first-child:active,
   .btn.active,
   .btn.show {
-    --_container: #{hook("btn-active-bg")};
-    --_content: #{hook("btn-active-color")};
     color: #{hook("btn-active-color")};
     background-color: #{hook("btn-active-bg")};
     border-color: #{hook("btn-active-border-color")};
@@ -257,8 +279,6 @@
   .btn:disabled,
   .btn.disabled,
   fieldset:disabled .btn {
-    --_container: #{hook("btn-disabled-bg")};
-    --_content: #{hook("btn-disabled-color")};
     color: #{hook("btn-disabled-color")};
     background-color: #{hook("btn-disabled-bg")};
     border-color: #{hook("btn-disabled-border-color")};
@@ -278,12 +298,16 @@
     border-end-end-radius: revert-layer;
   }
 
-  .btn-group-vertical > .btn:not(:first-child) {
-    @include -start-corners(revert-layer);
-  }
+  .btn-group-vertical > .btn {
+    border-radius: revert-layer;
 
-  .btn-group-vertical > .btn:not(:last-child) {
-    @include -end-corners(revert-layer);
+    &:first-child {
+      @include -start-corners(#{hook("btn-border-radius")});
+    }
+
+    &:last-child {
+      @include -end-corners(#{hook("btn-border-radius")});
+    }
   }
 
   .input-group > .btn {
@@ -298,7 +322,7 @@
 
   .btn-close {
     @include -reset("btn-close", "color", "bg", "opacity", "hover-opacity", "focus-shadow", "focus-opacity", "disabled-opacity");
-    --_content: #{hook("btn-close-color")};
+    color: #{hook("btn-close-color")};
     background-image: #{hook("btn-close-bg")};
     filter: #{hook("btn-close-filter")};
     opacity: #{hook("btn-close-opacity")};
@@ -338,7 +362,7 @@
   .alert {
     @include -reset("alert", "bg", "padding-x", "padding-y", "margin-bottom", "color", "border-color", "border", "border-radius", "link-color");
     @include -padding("alert");
-    @include -surface("alert-bg");
+    background-color: #{hook("alert-bg")};
     margin-block-end: #{hook("alert-margin-bottom")};
     color: #{hook("alert-color")};
     --_bs-border: #{t.role("stroke-hairline")} solid var(--bs-alert-border-color);
@@ -389,7 +413,7 @@
       "border-width", "border-color", "border-radius", "box-shadow", "inner-border-radius",
       "cap-padding-y", "cap-padding-x", "cap-bg", "cap-color", "height", "color", "bg",
       "img-overlay-padding", "group-margin");
-    --_container: #{hook("card-bg")};
+    @include -surface("card-bg", var(--_container));
     height: #{hook("card-height")};
     border-width: #{hook("card-border-width")};
     border-color: #{hook("card-border-color")};
@@ -450,7 +474,7 @@
     @include -from("margin-block-end", calc(-1 * var(--bs-card-cap-padding-y)));
 
     .nav-link#{state.$current} {
-      --_container: #{hook("card-bg")};
+      background-color: #{hook("card-bg")};
       border-bottom-color: #{hook("card-bg")};
     }
   }
@@ -526,7 +550,7 @@
 
   .accordion-item {
     color: #{hook("accordion-color")};
-    @include -surface("accordion-bg");
+    background-color: #{hook("accordion-bg")};
     border-width: #{hook("accordion-border-width")};
     border-color: #{hook("accordion-border-color")};
 
@@ -558,8 +582,8 @@
 
   .accordion-button {
     @include -padding("accordion-btn");
-    --_container: #{hook("accordion-btn-bg")};
-    --_content: #{hook("accordion-btn-color")};
+    color: #{hook("accordion-btn-color")};
+    @include -fill("accordion-btn-bg", "accordion-btn-color");
     @include -transition("accordion-transition");
 
     &::after {
@@ -575,8 +599,8 @@
       --_bs-box-shadow: inset 0 calc(-1 * var(--bs-accordion-border-width)) 0
         var(--bs-accordion-border-color, #{t.role("color-border-subtle")});
       box-shadow: var(--_bs-box-shadow, var(--_bs-line, revert-layer));
-      --_container: #{hook("accordion-active-bg")};
-      --_content: #{hook("accordion-active-color")};
+      color: #{hook("accordion-active-color")};
+      @include -fill("accordion-active-bg", "accordion-active-color");
 
       &::after {
         // In place of the theme's half turn, not on top of it.
@@ -625,8 +649,8 @@
 
   .list-group-item {
     @include -padding("list-group-item");
-    --_container: #{hook("list-group-bg")};
-    --_content: #{hook("list-group-color")};
+    color: #{hook("list-group-color")};
+    background-color: #{hook("list-group-bg")};
     border-width: #{hook("list-group-border-width")};
     border-color: #{hook("list-group-border-color")};
 
@@ -644,7 +668,6 @@
 
   .list-group-item-action {
     @include -edge("list-group-border-width");
-    --_content: #{hook("list-group-action-color")};
     color: #{hook("list-group-action-color")};
 
     &:not(#{state.$current}) {
@@ -666,15 +689,13 @@
   }
 
   .list-group-item:is(.disabled, :disabled) {
-    --_container: #{hook("list-group-disabled-bg")};
-    --_content: #{hook("list-group-disabled-color")};
     color: #{hook("list-group-disabled-color")};
+    background-color: #{hook("list-group-disabled-bg")};
   }
 
   .list-group-item#{state.$current} {
-    --_container: #{hook("list-group-active-bg")};
-    --_content: #{hook("list-group-active-color")};
     color: #{hook("list-group-active-color")};
+    @include -fill("list-group-active-bg", "list-group-active-color");
     border-color: var(--bs-list-group-active-border-color, #{hook("list-group-border-color")});
   }
 
@@ -736,7 +757,7 @@
     margin-block-start: #{hook("dropdown-spacer")};
     font-size: #{hook("dropdown-font-size")};
     color: #{hook("dropdown-color")};
-    @include -surface("dropdown-bg");
+    @include -surface("dropdown-bg", menu.v("menu-container-color"));
     @include -surface-edge("dropdown-border-width");
     border-color: #{hook("dropdown-border-color")};
     border-radius: #{hook("dropdown-border-radius")};
@@ -766,30 +787,27 @@
 
   .dropdown-item {
     @include -padding("dropdown-item");
-    --_content: #{hook("dropdown-link-color")};
+    color: #{hook("dropdown-link-color")};
     border-radius: #{hook("dropdown-item-border-radius")};
 
     @include m.hover {
-      color: #{hook("dropdown-link-hover-color")};
+      color: var(--bs-dropdown-link-hover-color, #{hook("dropdown-link-color")});
       background-color: #{hook("dropdown-link-hover-bg")};
     }
 
     &:focus {
-      color: #{hook("dropdown-link-hover-color")};
+      color: var(--bs-dropdown-link-hover-color, #{hook("dropdown-link-color")});
       background-color: #{hook("dropdown-link-hover-bg")};
     }
 
     &#{state.$current},
     &:active {
-      --_container: #{hook("dropdown-link-active-bg")};
-      --_content: #{hook("dropdown-link-active-color")};
       color: #{hook("dropdown-link-active-color")};
       background-color: #{hook("dropdown-link-active-bg")};
     }
 
     &.disabled,
     &:disabled {
-      --_content: #{hook("dropdown-link-disabled-color")};
       color: #{hook("dropdown-link-disabled-color")};
       background-color: revert-layer;
     }
@@ -818,7 +836,6 @@
     font-size: #{hook("nav-link-font-size")};
     font-weight: #{hook("nav-link-font-weight")};
     color: #{hook("nav-link-color")};
-    --_content: #{hook("nav-link-color")};
 
     @include m.hover {
       color: #{hook("nav-link-hover-color")};
@@ -831,7 +848,6 @@
     &.disabled,
     &:disabled {
       color: #{hook("nav-link-disabled-color")};
-      --_content: #{hook("nav-link-disabled-color")};
     }
   }
 
@@ -859,14 +875,14 @@
 
       .nav-link#{state.$current},
       .nav-item.show .nav-link {
-        --_container: #{hook("nav-tabs-link-active-bg")};
-        --_content: #{hook("nav-tabs-link-active-color")};
         color: #{hook("nav-tabs-link-active-color")};
+        @include -fill("nav-tabs-link-active-bg", "nav-tabs-link-active-color");
         border-color: #{hook("nav-tabs-link-active-border-color")};
       }
 
       .dropdown-menu {
-        @include -start-corners(revert-layer);
+        border-radius: revert-layer;
+        @include -end-corners(#{hook("dropdown-border-radius")});
         @include -from("margin-block-start", calc(-1 * var(--bs-nav-tabs-border-width)));
       }
     }
@@ -881,9 +897,8 @@
 
       .nav-link#{state.$current},
       .show > .nav-link {
-        --_container: #{hook("nav-pills-link-active-bg")};
-        --_content: #{hook("nav-pills-link-active-color")};
         color: #{hook("nav-pills-link-active-color")};
+        @include -fill("nav-pills-link-active-bg", "nav-pills-link-active-color");
       }
     }
 
@@ -942,18 +957,20 @@
 
   .navbar-text {
     color: #{hook("navbar-color")};
+    --_bs-accent: #{t.role("color-accent")};
+    --_bs-text: #{t.role("color-text")};
 
     // A bare link's colour is the base's, a layer above this one: re-point
     // what it reads, on the link alone.
     a {
-      #{t.prop("color-accent")}: #{hook("navbar-active-color")};
-      #{t.prop("color-text")}: #{hook("navbar-active-color")};
+      #{t.prop("color-accent")}: var(--bs-navbar-active-color, var(--_bs-accent));
+      #{t.prop("color-text")}: var(--bs-navbar-active-color, var(--_bs-text));
     }
   }
 
   .navbar-toggler {
     @include -padding("navbar-toggler");
-    --_content: #{hook("navbar-color")};
+    color: #{hook("navbar-color")};
     font-size: #{hook("navbar-toggler-font-size")};
     border-color: #{hook("navbar-toggler-border-color")};
     border-radius: #{hook("navbar-toggler-border-radius")};
@@ -1007,7 +1024,7 @@
 
   .modal-content {
     color: #{hook("modal-color")};
-    @include -surface("modal-bg");
+    @include -surface("modal-bg", dialog.v("dialog-container-color"));
     @include -surface-edge("modal-border-width");
     border-color: #{hook("modal-border-color")};
     border-radius: #{hook("modal-border-radius")};
@@ -1176,7 +1193,7 @@
   @include -published("offcanvas-height");
   z-index: #{hook("offcanvas-zindex")};
   color: #{hook("offcanvas-color")};
-  @include -surface("offcanvas-bg");
+  @include -surface("offcanvas-bg", sheet.v("sheet-container-color"));
   box-shadow: #{hook("offcanvas-box-shadow")};
   @include -transition("offcanvas-transition", translate);
 
@@ -1205,30 +1222,28 @@
     @include -padding("pagination");
     @include -height-from("pagination");
     font-size: #{hook("pagination-font-size")};
-    --_container: #{hook("pagination-bg")};
-    --_content: #{hook("pagination-color")};
+    color: #{hook("pagination-color")};
+    @include -fill("pagination-bg", "pagination-color");
     @include -edge("pagination-border-width");
     border-color: #{hook("pagination-border-color")};
     // Every link is a shape of its own here, not only the first and last.
     border-radius: #{hook("pagination-border-radius")};
 
     @include m.hover {
-      color: #{hook("pagination-hover-color")};
-      background-color: #{hook("pagination-hover-bg")};
+      color: var(--bs-pagination-hover-color, #{hook("pagination-color")});
+      background-color: #{fill("pagination-hover-bg")};
       border-color: var(--bs-pagination-hover-border-color, #{hook("pagination-border-color")});
     }
 
     &:focus {
-      color: #{hook("pagination-focus-color")};
-      background-color: #{hook("pagination-focus-bg")};
+      color: var(--bs-pagination-focus-color, #{hook("pagination-color")});
+      background-color: #{fill("pagination-focus-bg")};
       box-shadow: #{hook("pagination-focus-box-shadow")};
     }
   }
 
   .page-item#{state.$current} > .page-link,
   .page-link#{state.$current} {
-    --_container: #{hook("pagination-active-bg")};
-    --_content: #{hook("pagination-active-color")};
     color: #{hook("pagination-active-color")};
     background-color: #{hook("pagination-active-bg")};
     border-color: var(--bs-pagination-active-border-color, #{hook("pagination-border-color")});
@@ -1236,8 +1251,6 @@
 
   .page-item.disabled > .page-link,
   .page-link.disabled {
-    --_container: #{hook("pagination-disabled-bg")};
-    --_content: #{hook("pagination-disabled-color")};
     color: #{hook("pagination-disabled-color")};
     background-color: #{hook("pagination-disabled-bg")};
     border-color: var(--bs-pagination-disabled-border-color, #{hook("pagination-border-color")});
@@ -1273,7 +1286,7 @@
     z-index: #{hook("popover-zindex")};
     max-inline-size: #{hook("popover-max-width")};
     font-size: #{hook("popover-font-size")};
-    @include -surface("popover-bg");
+    background-color: #{hook("popover-bg")};
     @include -surface-edge("popover-border-width");
     border-color: #{hook("popover-border-color")};
     border-radius: #{hook("popover-border-radius")};
@@ -1340,7 +1353,7 @@
     inline-size: #{hook("toast-max-width")};
     font-size: #{hook("toast-font-size")};
     color: #{hook("toast-color")};
-    @include -surface("toast-bg");
+    @include -surface("toast-bg", snackbar.v("snackbar-container-color"));
     @include -edge("toast-border-width");
     border-color: #{hook("toast-border-color")};
     border-radius: #{hook("toast-border-radius")};
