@@ -299,6 +299,10 @@ async function compare(browser, built, findings, counts) {
             const note = (text) => { const id = `${t.name} ${name}`; if (!bad.has(id)) bad.set(id, new Set()); bad.get(id).add(text); };
             for (const [k, [v, changed]] of Object.entries(w)) {
               const [i, pseudo, prop] = k.split('|');
+              if (prop === 'transition-property' && MOVES[name]) {
+                if (g[k][0] !== MOVES[name]) note(`${labels[i]}${pseudo}${state && `:${state}`} moves by ${MOVES[name]}, but ${g[k][0]} takes the timing`);
+                continue;
+              }
               // Stock holds still (a joined corner, a fullscreen modal's
               // edge, a panel laid out in a navbar): so does the theme.
               // Not a border's colour: a state the theme gives none keeps the
@@ -316,7 +320,7 @@ async function compare(browser, built, findings, counts) {
               counts.values++;
               // A width in a shadow is a width: its colour is the theme's.
               const same = (x) => (fades && prop === 'box-shadow' ? normal(x).replace(/^(.*?\)|transparent) /, '') : normal(x));
-              if (same(g[k][0]) === (prop === 'transition-property' && MOVES[name] || same(v))) continue;
+              if (same(g[k][0]) === same(v)) continue;
               // A colour set for every state keeps the theme's state layer
               // over it; one set for this state is exact.
               if (state && prop === 'background-color' && g[k][1] && rest[k][1] && rest[k][0] === v) continue;
