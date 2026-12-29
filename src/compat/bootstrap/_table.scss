@@ -10,9 +10,18 @@
 // ============================================================================
 
 @use "sass:list";
+@use "../../config" as c;
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
+@use "breakpoints";
 @use "themes";
+
+@mixin -table-responsive {
+  @include m.own-box;
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 @mixin rules {
   $-table-accent: var(
@@ -203,9 +212,16 @@
   }
 
   .table-responsive {
-    @include m.own-box;
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    @include -table-responsive;
+  }
+
+  @each $bp, $width in c.$grid-breakpoints {
+    @if $width != 0 {
+      @include breakpoints.down($width) {
+        .table-responsive-#{$bp} {
+          @include -table-responsive;
+        }
+      }
+    }
   }
 }

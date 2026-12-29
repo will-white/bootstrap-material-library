@@ -191,6 +191,43 @@ $tokens: (
   margin-block-start: #{t.role("space-5")};
 }
 
+// A dialog longer than the screen keeps its title and actions in view and
+// scrolls its content between them (M3: both are pinned while the content
+// scrolls). Were the dialog itself to scroll, showModal(), which focuses the
+// first button, would open it at its end. Only where the parts are the
+// dialog's own children, as documented; otherwise, and on a screen too short
+// to leave the content room beside them, the dialog scrolls whole.
+@mixin pinned($content) {
+  @media (min-height: #{c.$dialog-pinned-min-height}) {
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    > :not(#{$content}) {
+      flex: none;
+    }
+
+    > #{$content} {
+      // The scroller clips at its padding edge: a gutter, taken back by the
+      // margin, keeps a focus ring or a field's floated label whole.
+      padding: #{t.role("space-2")};
+      margin: calc(-1 * #{t.role("space-2")});
+      overflow: auto;
+
+      // Its first and last margins met the title's and the actions' and
+      // collapsed; a scroller's do not.
+      > :first-child {
+        margin-block-start: #{t.role("space-none")};
+      }
+
+      > :last-child {
+        margin-block-end: #{t.role("space-none")};
+      }
+    }
+  }
+}
+
 @mixin fullscreen {
   inline-size: 100%;
   block-size: 100%;
@@ -267,6 +304,12 @@ $tokens: (
 
   .#{$p}-dialog__actions {
     @include actions;
+  }
+
+  // Enhancement, standing alone in its selector list: without :has() a long
+  // dialog scrolls whole.
+  .#{$p}-dialog:not(.#{$p}-dialog--static):has(> .#{$p}-dialog__content) {
+    @include pinned(".#{$p}-dialog__content");
   }
 
   .#{$p}-dialog--fullscreen {

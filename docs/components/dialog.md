@@ -24,3 +24,9 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 
 A hero icon centres the headline with it, through `:has()`; without one the
 headline stays start-aligned.
+
+A dialog longer than the screen keeps its title and actions in view and
+scrolls `__content` between them, when the parts are the dialog's own
+children as above. With the parts wrapped in another element (a `<form>`
+around all of them), on a screen under 22.5em tall, or without `:has()`, the
+whole dialog scrolls instead.

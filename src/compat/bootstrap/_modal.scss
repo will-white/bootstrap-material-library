@@ -2,10 +2,29 @@
 // Modal (Bootstrap JS drives .show; surface from the dialog mixins)
 // ============================================================================
 
+@use "../../config" as c;
 @use "../../selection";
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
 @use "../../components/dialog";
+@use "breakpoints";
+
+@mixin -modal-fullscreen {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  margin: #{t.role("space-none")};
+
+  .modal-content {
+    block-size: 100%;
+    border-radius: #{t.role("radius-none")};
+  }
+
+  // The title and actions stay while a long body scrolls (stock).
+  .modal-body {
+    overflow-y: auto;
+  }
+}
 
 @mixin rules {
   @if selection.on("dialog") {
@@ -37,12 +56,24 @@
     // when .show goes, rises back out on the (faster) exit timing.
     .modal.fade .modal-dialog {
       translate: 0 calc(-1 * #{t.role("space-4")});
-      @include m.motion((translate) "exit" "bs-modal-exit");
+      @include m.motion((translate) "exit" "bs-modal-exit", (scale) "press");
     }
 
     .modal.show .modal-dialog {
       translate: 0 0;
-      @include m.motion((translate) "enter" "bs-modal");
+      @include m.motion((translate) "enter" "bs-modal", (scale) "press");
+    }
+
+    // A modal that will not close answers the click on its backdrop, or
+    // Escape: the dialog swells and settles. Bootstrap's JS drops the class
+    // when the swell ends or its timer runs out; the timer reads the first
+    // duration listed above, so translate stays first.
+    // Movement, so not under reduced motion; and not without .fade, which is
+    // how a page asks for a modal that does not animate.
+    @media (prefers-reduced-motion: no-preference) {
+      .modal.fade.modal-static .modal-dialog {
+        scale: 1.02;
+      }
     }
 
     .modal-dialog-centered {
@@ -136,14 +167,16 @@
     }
 
     .modal-fullscreen {
-      inline-size: 100%;
-      max-inline-size: none;
-      block-size: 100%;
-      margin: #{t.role("space-none")};
+      @include -modal-fullscreen;
+    }
 
-      .modal-content {
-        block-size: 100%;
-        border-radius: #{t.role("radius-none")};
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include breakpoints.down($width) {
+          .modal-fullscreen-#{$bp}-down {
+            @include -modal-fullscreen;
+          }
+        }
       }
     }
   }

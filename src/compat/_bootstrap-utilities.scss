@@ -650,12 +650,6 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
     @include m.hover-selector(".link-opacity-#{$k}-hover:hover") {
       --bs-link-opacity: #{$v};
     }
-    .link-underline-opacity-#{$k} {
-      --bs-link-underline-opacity: #{$v};
-    }
-    @include m.hover-selector(".link-underline-opacity-#{$k}-hover:hover") {
-      --bs-link-underline-opacity: #{$v};
-    }
   }
   .link-underline {
     --bs-link-underline-opacity: 1;
@@ -665,14 +659,26 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
       transparent
     );
   }
-  .link-offset-1 {
-    text-underline-offset: #{t.role("stroke-thick")};
+  // After .link-underline and .link-underline-<colour>, which start from 1.
+  @each $k, $v in map.merge((0: 0), $-color-opacities) {
+    .link-underline-opacity-#{$k} {
+      --bs-link-underline-opacity: #{$v};
+    }
+    @include m.hover-selector(".link-underline-opacity-#{$k}-hover:hover") {
+      --bs-link-underline-opacity: #{$v};
+    }
   }
-  .link-offset-2 {
-    text-underline-offset: #{t.role("space-1")};
-  }
-  .link-offset-3 {
-    text-underline-offset: calc(#{t.role("space-1")} + #{t.role("stroke-thick")});
+  @each $k, $v in (
+    1: t.role("stroke-thick"),
+    2: t.role("space-1"),
+    3: "calc(#{t.role("space-1")} + #{t.role("stroke-thick")})"
+  ) {
+    .link-offset-#{$k} {
+      text-underline-offset: #{$v};
+    }
+    @include m.hover-selector(".link-offset-#{$k}-hover:hover") {
+      text-underline-offset: #{$v};
+    }
   }
 
   // backgrounds (opacity contract via color-mix)

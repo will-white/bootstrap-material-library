@@ -6,6 +6,7 @@
 @use "../../selection";
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
+@use "../../components/button";
 @use "../../components/checkbox";
 @use "../../components/radio";
 @use "../../components/switch";
@@ -21,6 +22,24 @@
     margin-block-end: #{t.role("space-1")};
     color: #{t.role("color-text-muted")};
     @include m.typescale("label-large");
+  }
+
+  @if selection.on("text-field", "select") {
+    // Beside its field: the first line level with the field's value, the same
+    // way a select centres its own.
+    .col-form-label {
+      @include m.typescale("body-large");
+      margin-block-end: #{t.role("space-none")};
+      @include field.centred-value("0px"); // static-ok: no border drawn
+    }
+
+    .col-form-label-sm {
+      --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+    }
+
+    .col-form-label-lg {
+      --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+    }
   }
 
   .form-text {
@@ -202,6 +221,12 @@
         min-inline-size: #{t.role("space-none")};
       }
 
+      // The field sets the row's height and a button stretches to it, also
+      // where the theme's buttons are the taller.
+      > .btn {
+        min-block-size: #{t.role("space-none")};
+      }
+
       > :not(:first-child):not(.valid-feedback):not(.invalid-feedback):not(.valid-tooltip):not(.invalid-tooltip),
       > .form-floating:not(:first-child) > .form-control,
       > .form-floating:not(:first-child) > .form-select {
@@ -231,6 +256,44 @@
       color: #{t.role("color-text-muted")};
       @include m.typescale("body-large");
       white-space: nowrap;
+    }
+
+    // The group's size is its members': the fields' height, as
+    // .form-control-sm and -lg set it, and the button sizes'.
+    .input-group-sm {
+      > .form-control,
+      > .form-select {
+        --_h: calc(#{field.v("field-height")} - #{t.role("space-2")});
+      }
+
+      > .input-group-text {
+        padding-inline: #{t.role("space-3")};
+      }
+
+      @if selection.on("button") {
+        > .btn {
+          @include button.bootstrap-small;
+          min-block-size: #{t.role("space-none")};
+        }
+      }
+    }
+
+    .input-group-lg {
+      > .form-control,
+      > .form-select {
+        --_h: calc(#{field.v("field-height")} + #{t.role("space-2")});
+      }
+
+      > .input-group-text {
+        padding-inline: #{t.role("space-5")};
+      }
+
+      @if selection.on("button") {
+        > .btn {
+          @include button.bootstrap-large;
+          min-block-size: #{t.role("space-none")};
+        }
+      }
     }
   }
 

@@ -26,15 +26,17 @@
 // Bootstrap layer -- the navbar classes it deprecated in their favour:
 // .navbar-dark, which 5.3 still ships as `.navbar-dark,
 // .navbar[data-bs-theme="dark"]`, and .navbar-light ("for light background
-// colors", a no-op since 5.2 because the light scheme was the only one).
+// colors", a no-op since 5.2 because the light scheme was the only one) --
+// and .dropdown-menu-dark, deprecated the same way. .carousel-dark is the
+// LIGHT scheme: it is for light slides, and draws dark controls on them.
 // $scheme is light, dark, or null for both. Every rule that has to follow a
 // forced scheme on a subtree, not only on the root, is emitted for these.
 @function scheme-scopes($scheme: null) {
   $light: '[data-theme="light"], [data-bs-theme="light"]';
   $dark: '[data-theme="dark"], [data-bs-theme="dark"]';
   @if config.$enable-bootstrap-compat {
-    $light: "#{$light}, .navbar-light";
-    $dark: "#{$dark}, .navbar-dark";
+    $light: "#{$light}, .navbar-light, .carousel-dark";
+    $dark: "#{$dark}, .navbar-dark, .dropdown-menu-dark";
   }
   @if $scheme == light {
     @return $light;

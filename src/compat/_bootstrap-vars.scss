@@ -132,6 +132,8 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-offcanvas-height: #{fn.rem(map.get(c.$bootstrap-dimensions, "offcanvas-height"))};
   --bs-toast-width: #{fn.rem(map.get(c.$bootstrap-dimensions, "toast-width"))};
   --bs-pagination-size: #{fn.rem(map.get(c.$bootstrap-dimensions, "pagination-size"))};
+  --bs-pagination-size-sm: #{fn.rem(map.get(c.$bootstrap-dimensions, "pagination-size-sm"))};
+  --bs-pagination-size-lg: #{fn.rem(map.get(c.$bootstrap-dimensions, "pagination-size-lg"))};
   --bs-breadcrumb-divider: "/";
 
   // Progress keeps Bootstrap's own height contract. M3's linear progress is a

@@ -8,19 +8,9 @@
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
 @use "../../components/list" as list-component;
+@use "breakpoints";
 @use "themes";
 @use "state";
-
-// From a breakpoint's minimum width up (the smallest, 0, applies always).
-@mixin -media-up($width) {
-  @if $width == 0 {
-    @content;
-  } @else {
-    @media (min-width: #{$width}) {
-      @content;
-    }
-  }
-}
 
 @mixin rules {
   @if selection.on("list") {
@@ -96,7 +86,7 @@
     @each $bp, $width in c.$grid-breakpoints {
       $infix: if($width == 0, "", "-#{$bp}");
 
-      @include -media-up($width) {
+      @include breakpoints.up($width) {
         .list-group-horizontal#{$infix} {
           flex-direction: row;
 

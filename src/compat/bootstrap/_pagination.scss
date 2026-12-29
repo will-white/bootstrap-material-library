@@ -38,6 +38,22 @@
     @include m.motion((background-color, color) "color");
   }
 
+  .pagination-sm {
+    --bs-pagination-size: var(--bs-pagination-size-sm);
+
+    .page-link {
+      @include m.typescale("label-medium");
+    }
+  }
+
+  .pagination-lg {
+    --bs-pagination-size: var(--bs-pagination-size-lg);
+
+    .page-link {
+      @include m.typescale("title-medium");
+    }
+  }
+
   .page-item {
     @include m.own-box;
     display: block;

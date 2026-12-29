@@ -199,6 +199,7 @@ $tokens: (
   > svg,
   > img,
   > .#{c.$prefix}-icon {
+    flex: none; // a label that wraps takes the room, not the icon
     inline-size: #{v("btn-icon-size")};
     font-size: #{v("btn-icon-size")};
     block-size: #{v("btn-icon-size")};
@@ -226,11 +227,24 @@ $tokens: (
     // nothing left to morph it says nothing, so the emphasis layer carries
     // it instead -- unset, and a no-op, under M3's own family.
     @include m.selected-emphasis;
+    @include selected-choice;
   }
 
   &:disabled,
   &.disabled {
     @include m.disabled;
+  }
+}
+
+// A theme whose buttons neither morph nor tint when selected names the
+// container and label a selected one takes, whatever its variant (Fluent 2,
+// Carbon). A choice, not a token: themes without it ship nothing.
+@mixin selected-choice {
+  $container: m.choice("btn-selected-container-color");
+  @if $container {
+    --_container: #{$container};
+    --_content: #{m.choice("btn-selected-label-color")};
+    @include m.accent-fill(false);
   }
 }
 
