@@ -180,6 +180,34 @@
     @include m.typescale("body-large");
   }
 
+  // A heading's look on any element: the scale base gives <h1> to <h6>.
+  .h1 {
+    @include m.typescale("headline-large");
+  }
+  .h2 {
+    @include m.typescale("headline-medium");
+  }
+  .h3 {
+    @include m.typescale("headline-small");
+  }
+  .h4 {
+    @include m.typescale("title-large");
+  }
+  .h5 {
+    @include m.typescale("title-medium");
+  }
+  .h6 {
+    @include m.typescale("title-small");
+  }
+  .h1,
+  .h2,
+  .h3,
+  .h4,
+  .h5,
+  .h6 {
+    text-wrap: balance;
+  }
+
   .display-1 {
     @include m.typescale("display-large");
   }

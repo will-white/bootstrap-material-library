@@ -8,6 +8,7 @@
 @use "../../base/theme" as t;
 @use "../../components/dialog";
 @use "../../components/sheet";
+@use "breakpoints";
 
 // The offcanvas panel: fixed at its edge, hidden and slid out until shown.
 // .offcanvas always; .offcanvas-<bp> below its breakpoint (Bootstrap
@@ -22,13 +23,19 @@
   visibility: hidden;
   @include m.inline-sign;
   // Closed and closing (.hiding): back out to the edge on the exit timing.
-  @include m.motion((translate, visibility) "exit" "bs-offcanvas-exit");
+  // visibility is not transitioned: through an open or a close Bootstrap
+  // holds .showing, .show or .hiding until the slide ends, so a transition
+  // would only start then, and keep the closed panel rendered (its links in
+  // the tab order) after hidden.bs.offcanvas. A panel closed before it has
+  // finished opening, or whose .show is removed without Bootstrap's
+  // JavaScript, hides at once, as in stock.
+  @include m.motion((translate) "exit" "bs-offcanvas-exit");
 
   &.showing,
   &.show:not(.hiding) {
     translate: 0 0;
     visibility: visible;
-    @include m.motion((translate, visibility) "enter" "bs-offcanvas");
+    @include m.motion((translate) "enter" "bs-offcanvas");
   }
 
   &.showing,
@@ -46,7 +53,7 @@
     &,
     &.showing,
     &.show:not(.hiding) {
-      transition-property: opacity, visibility;
+      transition-property: opacity;
       transition-duration: #{m.duration("color")};
       transition-timing-function: #{m.easing("color")};
     }
@@ -66,7 +73,7 @@
 
     @each $bp, $width in c.$grid-breakpoints {
       @if $width != 0 {
-        @media (max-width: #{$width - 0.02px}) { // static-ok: media-range epsilon (Bootstrap's breakpoint-max), not a design value
+        @include breakpoints.down($width) {
           .offcanvas-#{$bp} {
             @include -offcanvas-panel;
           }

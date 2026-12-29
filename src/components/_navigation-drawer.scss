@@ -136,6 +136,12 @@ $tokens: (
   @include m.focus-ring;
   @include m.motion((background-color, color) "color");
 
+  // An icon keeps its size beside a label that wraps.
+  > svg,
+  > img {
+    flex: none;
+  }
+
   &.active,
   &[aria-current="page"] {
     --#{c.$prefix}-icon-fill: 1;

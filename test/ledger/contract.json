@@ -11,6 +11,14 @@
   },
   {
    "status": "accepted",
+   "reason": "docs/bootstrap-interop.md: fixed black and white text, which no theme or scheme can re-point, is left out (test/interop.js)",
+   "entries": {
+    ".text-black-50": "11b8d50c",
+    ".text-white-50": "11b8d50c"
+   }
+  },
+  {
+   "status": "accepted",
    "reason": "docs/bootstrap-interop.md, interop table: popover and tooltip arrows are dropped, and these classes and properties only place and draw the arrow",
    "entries": {
     "--bs-popover-arrow-border": "59a9bf23",
@@ -319,7 +327,6 @@
     "--bs-popover-zindex": "59a9bf23",
     "--bs-progress-bar-transition": "59a9bf23",
     "--bs-progress-box-shadow": "59a9bf23",
-    "--bs-scroll-height": "59a9bf23",
     "--bs-spinner-animation-name": "59a9bf23",
     "--bs-spinner-animation-speed": "59a9bf23",
     "--bs-spinner-border-width": "59a9bf23",
@@ -396,58 +403,6 @@
     "--bs-teal": "59a9bf23",
     "--bs-tertiary-color-rgb": "59a9bf23",
     "--bs-yellow": "59a9bf23"
-   }
-  },
-  {
-   "status": "gap",
-   "reason": "stock classes no theme draws",
-   "entries": {
-    ".card-header-pills": "11b8d50c",
-    ".card-header-tabs": "11b8d50c",
-    ".carousel-dark": "11b8d50c",
-    ".col-form-label": "11b8d50c",
-    ".col-form-label-lg": "11b8d50c",
-    ".col-form-label-sm": "11b8d50c",
-    ".dropdown-menu-dark": "11b8d50c",
-    ".dropdown-menu-lg-end": "11b8d50c",
-    ".dropdown-menu-lg-start": "11b8d50c",
-    ".dropdown-menu-md-end": "11b8d50c",
-    ".dropdown-menu-md-start": "11b8d50c",
-    ".dropdown-menu-sm-end": "11b8d50c",
-    ".dropdown-menu-sm-start": "11b8d50c",
-    ".dropdown-menu-xl-end": "11b8d50c",
-    ".dropdown-menu-xl-start": "11b8d50c",
-    ".dropdown-menu-xxl-end": "11b8d50c",
-    ".dropdown-menu-xxl-start": "11b8d50c",
-    ".h1": "11b8d50c",
-    ".h2": "11b8d50c",
-    ".h3": "11b8d50c",
-    ".h4": "11b8d50c",
-    ".h5": "11b8d50c",
-    ".h6": "11b8d50c",
-    ".input-group-lg": "11b8d50c",
-    ".input-group-sm": "11b8d50c",
-    ".link-offset-1-hover": "11b8d50c",
-    ".link-offset-2-hover": "11b8d50c",
-    ".link-offset-3-hover": "11b8d50c",
-    ".link-underline-opacity-0": "11b8d50c",
-    ".link-underline-opacity-0-hover": "11b8d50c",
-    ".modal-fullscreen-lg-down": "11b8d50c",
-    ".modal-fullscreen-md-down": "11b8d50c",
-    ".modal-fullscreen-sm-down": "11b8d50c",
-    ".modal-fullscreen-xl-down": "11b8d50c",
-    ".modal-fullscreen-xxl-down": "11b8d50c",
-    ".modal-static": "11b8d50c",
-    ".navbar-nav-scroll": "11b8d50c",
-    ".pagination-lg": "11b8d50c",
-    ".pagination-sm": "11b8d50c",
-    ".table-responsive-lg": "11b8d50c",
-    ".table-responsive-md": "11b8d50c",
-    ".table-responsive-sm": "11b8d50c",
-    ".table-responsive-xl": "11b8d50c",
-    ".table-responsive-xxl": "11b8d50c",
-    ".text-black-50": "11b8d50c",
-    ".text-white-50": "11b8d50c"
    }
   },
   {

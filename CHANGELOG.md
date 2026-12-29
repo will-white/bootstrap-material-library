@@ -4,6 +4,63 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 1.9.0
+
+### Changed
+
+- A page that closes a Bootstrap `.offcanvas` by removing `.show` itself,
+  without Bootstrap's JavaScript, hides the panel at once instead of sliding
+  it out, as stock Bootstrap does.
+- An open dialog whose title, content and actions are its own children is a
+  flex column, so its content can scroll between the other two.
+
+### Added
+
+- Three test suites on every theme: `test/interop.js` (every class Bootstrap 5.3
+  defines is styled, or listed as a gap), `test/bootstrap-js.js` (Bootstrap's own
+  JavaScript, used with the mouse and keyboard, with stock `bootstrap.css` as
+  the control) and `test/variants.js` (states told apart, size scales that rise,
+  wrapped labels, surfaces longer than the screen). Each suite lists its
+  intended exceptions.
+- The Bootstrap 5.3 classes that did nothing: `.h1` to `.h6`,
+  `.table-responsive-*`, `.modal-fullscreen-*-down`, `.dropdown-menu-*-start`
+  and `-end` from a breakpoint up, `.col-form-label` and its sizes,
+  `.input-group-sm` / `-lg`, `.pagination-sm` / `-lg`, `.card-header-tabs`,
+  `.card-header-pills`, `.navbar-nav-scroll`, `.dropdown-menu-dark`,
+  `.carousel-dark`, `.modal-static` (a static backdrop's dialog answers a
+  click), `.link-offset-*-hover` and `.link-underline-opacity-0`. All are drawn
+  from the theme's own roles; the dark ones switch the theme's scheme rather
+  than set colours. `.text-black-50` and `.text-white-50` are left out on
+  purpose (docs/bootstrap-interop.md).
+- Themes can name the colours a selected button takes,
+  `btn-selected-container-color` and `btn-selected-label-color`
+  (`docs/theming.md`).
+
+### Fixed
+
+- An `<svg>` or `<img>` icon in a button, menu item or navigation drawer item
+  keeps its size beside a label that wraps, instead of being squeezed.
+- A popover menu longer than the screen stays on it and scrolls. It grew past
+  both ends, so its first and last items could not be reached.
+- A dialog longer than the screen opens at its top and keeps its title and
+  actions in view while its content scrolls. The whole dialog scrolled, and
+  opened at its end, where `showModal()` focuses the first button.
+- Carbon and Fluent 2: a selected button or icon button looks selected,
+  whether by `aria-pressed="true"`, a checked `.m3-btn-check` or Bootstrap's
+  `.active`. Neither theme morphs or tints a selection, so several looked
+  the same on and off.
+- Bootstrap's `.offcanvas` and `.offcanvas-<breakpoint>` are hidden as soon as
+  they have slid out. The panel stayed rendered off the screen, its links still
+  reachable with Tab, for one more exit duration after `hidden.bs.offcanvas`.
+- A button in an `.input-group` is as tall as the field it joins. In Carbon it
+  stood 8px taller.
+- `.link-underline-opacity-*` works beside `.link-underline` and
+  `.link-underline-<colour>`, which reset it.
+- `.modal-fullscreen` scrolls its body and keeps its title and actions in
+  view, as stock Bootstrap does.
+- A standard icon button toggled by a checked `.m3-btn-check` takes the
+  selected icon colour, as `aria-pressed="true"` already gave it.
+
 ## 1.8.0
 
 ### Changed

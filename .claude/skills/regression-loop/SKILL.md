@@ -28,7 +28,7 @@ and open nothing.
   expectation.
 - **Blind spot.** Ask what *kind* of fault got through, not how to catch this
   one line. Prefer, in order: widening an outside-source suite (`contract`,
-  `m3-tokens`, `bootstrap-js`), widening an existing suite's reach, adding a
+  `m3-tokens`, `bootstrap-parity`), widening an existing suite's reach, adding a
   specimen. Never assert the mutant's own declaration back.
 - **Gap.** Fix it in `src/` by the rules in `CLAUDE.md` (roles, not values,
   in the base; the animation ruleset for anything that moves), with stock

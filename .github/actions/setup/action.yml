@@ -36,7 +36,7 @@ runs:
         echo "CHROME_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
         "$RUNNER_TEMP/chrome-linux64/chrome" --version
     # Firefox and WebKit for the cross-browser suites (test/browsers.js,
-    # test/bootstrap-js.js).
+    # test/bootstrap-parity.js).
     - name: Firefox and WebKit
       shell: bash
       run: npx playwright-core install --with-deps firefox webkit

@@ -45,11 +45,11 @@ const ledger = require('../test/lib/ledger');
 // Suites that read dist/. The rest build from src/ or read text, so they
 // either cannot see a fault planted in dist/ or fail on any (core,
 // components and optimize compare dist/ with a build of their own).
-const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'api'];
-const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-js', 'print', 'overflow', 'audit', 'states', 'a11y', 'motion', 'aria'];
-// Samples transitions in real time, so it runs with nothing beside it, as in
-// test/run.js: under load it would "catch" faults it never saw.
-const ALONE = new Set(['motion']);
+const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'interop', 'api'];
+const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria'];
+// These run in real time, so with nothing beside them, as in test/run.js:
+// under load they would "catch" faults they never saw.
+const ALONE = new Set(['motion', 'bootstrap-js']);
 // Suites of one theme: pointless on the others.
 const ONLY = { material: ['equivalence', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'icon', 'audit', 'morph', 'cascade'], others: ['likeness'] };
 

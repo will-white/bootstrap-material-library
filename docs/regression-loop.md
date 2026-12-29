@@ -19,7 +19,7 @@ judge them.
 
 ## Measuring
 
-**Outside sources.** `contract`, `m3-tokens` and `bootstrap-js` read what is
+**Outside sources.** `contract`, `m3-tokens` and `bootstrap-parity` read what is
 right from the published packages of Bootstrap and Material, not from
 baselines of this library ([Tests](testing.md)).
 

@@ -61,6 +61,19 @@
       @include m.typescale("title-medium");
     }
 
+    // Tabs or pills in the header: pulled half its padding toward the edges,
+    // and the tabs down onto its rule, which is then the bar's own.
+    // (.nav: over the margins and the rule .nav and .nav-tabs give them.)
+    .nav.card-header-tabs,
+    .nav.card-header-pills {
+      margin-inline: calc(-0.5 * #{card.v("card-padding")});
+    }
+
+    .nav.card-header-tabs {
+      margin-block-end: calc(-1 * #{t.role("space-3")});
+      border-block-end: none;
+    }
+
     .card-footer {
       @include m.own-box;
       display: block;

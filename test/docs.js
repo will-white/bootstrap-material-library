@@ -81,6 +81,7 @@ const ALLOW = {
     'sheet', // docs: the reader's own wrapper re-pointing the tint base
     'm3-bg-brand', 'm3-bg-brand-container', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
     'placeholder-lg', // docs: named as Bootstrap's size that is deliberately not shipped
+    'text-black-50', 'text-white-50', // docs, CHANGELOG: the same
   ]),
   properties: new Set([
     '--share-anchor', // docs: the anchor name a cascading menu example invents

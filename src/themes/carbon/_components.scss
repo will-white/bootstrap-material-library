@@ -37,6 +37,10 @@ $tokens: (
   "btn-tonal-container-color": -r("color-secondary"),
   "btn-tonal-label-color": -r("color-on-secondary"),
   "btn-outlined-outline-color": -r("color-accent"),
+  // Selected: the content switcher's $layer-selected-inverse and
+  // $text-inverse, Carbon's one filled selected button.
+  "btn-selected-container-color": -r("color-text"),
+  "btn-selected-label-color": -r("color-on-inverse-surface"),
   "icon-btn-size": fn.rem(40), // icon-only button, md
   "icon-btn-shape": $-square,
   "button-group-shape": $-square,

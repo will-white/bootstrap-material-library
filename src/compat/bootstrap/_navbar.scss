@@ -25,6 +25,10 @@
     flex-basis: auto;
   }
 
+  .navbar-nav-scroll {
+    overflow: visible;
+  }
+
   .navbar-toggler {
     display: none;
   }
@@ -104,6 +108,13 @@
         color: #{t.role("color-text")};
         font-weight: #{t.role("type-label-large-weight")};
       }
+    }
+
+    // A long collapsed menu scrolls (Bootstrap's --bs-scroll-height caps it);
+    // an expanded bar does not (-navbar-expand).
+    .navbar-nav-scroll {
+      max-block-size: var(--bs-scroll-height, 75vh);
+      overflow-y: auto;
     }
 
     .navbar-text {

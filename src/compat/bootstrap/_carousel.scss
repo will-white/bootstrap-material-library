@@ -171,5 +171,22 @@
       border-radius: #{t.role("radius-md")};
       text-align: center;
     }
+
+    // On light slides: the carousel is in the light scheme (fn.scheme-scopes),
+    // its controls take that scheme's text, and its caption the inverse pair
+    // the other way round.
+    .carousel-dark {
+      .carousel-control-prev,
+      .carousel-control-next {
+        color: #{t.role("color-text")};
+      }
+
+      .carousel-caption {
+        background-color: #{t.role("color-on-inverse-surface")};
+        color: #{t.role("color-inverse-surface")};
+        #{t.prop("color-text")}: #{t.role("color-inverse-surface")};
+        #{t.prop("color-text-muted")}: #{t.role("color-inverse-surface")};
+      }
+    }
   }
 }

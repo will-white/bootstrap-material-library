@@ -2,11 +2,27 @@
 // Dropdowns (Bootstrap JS positions the menu; visuals from menu mixins)
 // ============================================================================
 
+@use "../../config" as c;
 @use "../../selection";
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
 @use "../../components/menu";
+@use "breakpoints";
 @use "state";
+
+// Which edge of its wrapper a menu hangs from. Bootstrap's JavaScript reads
+// --bs-position; the insets place a menu opened without Popper.
+@mixin -menu-start {
+  --bs-position: start;
+  inset-inline-start: #{t.role("space-none")};
+  inset-inline-end: auto;
+}
+
+@mixin -menu-end {
+  --bs-position: end;
+  inset-inline-start: auto;
+  inset-inline-end: #{t.role("space-none")};
+}
 
 @mixin rules {
   @if selection.on("menu") {
@@ -38,15 +54,25 @@
     }
 
     .dropdown-menu-start {
-      --bs-position: start;
-      inset-inline-start: #{t.role("space-none")};
-      inset-inline-end: auto;
+      @include -menu-start;
     }
 
     .dropdown-menu-end {
-      --bs-position: end;
-      inset-inline-start: auto;
-      inset-inline-end: #{t.role("space-none")};
+      @include -menu-end;
+    }
+
+    @each $bp, $width in c.$grid-breakpoints {
+      @if $width != 0 {
+        @include breakpoints.up($width) {
+          .dropdown-menu-#{$bp}-start {
+            @include -menu-start;
+          }
+
+          .dropdown-menu-#{$bp}-end {
+            @include -menu-end;
+          }
+        }
+      }
     }
 
     .dropup .dropdown-menu {
