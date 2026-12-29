@@ -3,8 +3,8 @@
   "extends": ["config:recommended", "schedule:monthly"],
   "packageRules": [
     {
-      "description": "The packages the themes' values are checked against (test/sources.js, test/likeness.js): a change here can be a change of the design system, so it is reviewed on its own.",
-      "matchPackageNames": ["bootstrap", "@carbon/**", "@fluentui/**"],
+      "description": "The packages the themes' values are checked against (test/sources.js, test/likeness.js, test/contract.js, test/m3-tokens.js): a change here can be a change of the design system, so it is reviewed on its own.",
+      "matchPackageNames": ["bootstrap", "@carbon/**", "@fluentui/**", "@material/web"],
       "groupName": "design system sources"
     },
     {

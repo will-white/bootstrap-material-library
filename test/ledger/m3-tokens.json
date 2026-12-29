@@ -1,0 +1,50 @@
+{
+ "groups": [
+  {
+   "status": "gap",
+   "reason": "the runtime palette (from --md-seed) keeps the seed's chroma at every tone, so light tones clip in sRGB: white roles paint pink",
+   "entries": {
+    "colour light on-primary": "c7a8649e",
+    "colour light on-tertiary": "20c44e31"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "palette roles further from M3's HCT palette than the OKLCH approximation should leave them",
+   "entries": {
+    "colour dark error": "d81b5bf3",
+    "colour dark error-container": "4af68085",
+    "colour dark on-primary-container": "6c50b53a",
+    "colour dark on-tertiary-container": "ea845ffe",
+    "colour dark primary-fixed": "6c50b53a",
+    "colour dark tertiary-fixed": "ea845ffe",
+    "colour light error": "e08ae53c",
+    "colour light on-error-container": "4af68085",
+    "colour light primary-container": "6c50b53a",
+    "colour light primary-fixed": "6c50b53a",
+    "colour light tertiary-container": "ea845ffe",
+    "colour light tertiary-fixed": "ea845ffe"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "emphasized typescale tracking that M3 has revised",
+   "entries": {
+    "type body-large-emphasized tracking": "84ed6720",
+    "type display-large-emphasized tracking": "04ca2a52"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "component values that differ from M3's published tokens with no recorded reason",
+   "entries": {
+    "comp-button-large icon-label-space": "bb1b91ba",
+    "comp-button-large outlined-outline-width": "8b97dcfb",
+    "comp-button-xlarge icon-label-space": "34fd9777",
+    "comp-button-xlarge outlined-outline-width": "0d810b52",
+    "comp-fab-medium container-shape": "6f81246a",
+    "comp-nav-bar container-height": "6e8a7643"
+   }
+  }
+ ]
+}
