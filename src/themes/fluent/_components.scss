@@ -231,4 +231,7 @@ $tokens: (
   "chart-line-width": fn.rem(4),
   "chart-tooltip-container-color": (light: #ffffff, dark: #292929),
   "chart-tooltip-content-color": "color-text",
+
+  // --bs-tertiary-color: the shared mapping's border colour is 1.5:1 as text.
+  "bs-tertiary-color": "color-text-tertiary",
 );

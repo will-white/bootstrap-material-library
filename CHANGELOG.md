@@ -43,6 +43,11 @@ All notable changes to m3x. The format follows
 
 ### Fixed
 
+- Fluent 2: `.text-body-tertiary` (`--bs-tertiary-color`) is readable. It was
+  the border colour, 1.5:1 on white and 2.9:1 on the dark page, and is now
+  Fluent's own `colorNeutralForeground4`, 5.0:1 and 5.8:1.
+- `.text-body-tertiary` in a token island is the island's muted text colour, in
+  every theme. It was the page's border colour, invisible on some islands.
 - Material: text and icons on primary and tertiary (`--md-sys-color-on-primary`,
   `-on-tertiary`) were a pale pink in every browser that supports relative
   colour, and are now white, as M3 has them. The runtime palette kept the

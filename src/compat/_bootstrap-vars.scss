@@ -204,7 +204,8 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-body-color: #{t.role("color-text")};
   --bs-emphasis-color: #{t.role(role-for("emphasis-color", "color-text", $own))};
   --bs-secondary-color: #{t.role("color-text-muted")};
-  --bs-tertiary-color: #{t.role(role-for("tertiary-color", "color-border", $own))};
+  // An island re-points its text roles to suit its background, not the border.
+  --bs-tertiary-color: #{t.role(if($own, role-for("tertiary-color", "color-border"), "color-text-muted"))};
   // The fainter step off the page is the tertiary one.
   --bs-secondary-bg: #{t.role("color-surface-high")};
   --bs-tertiary-bg: #{t.role("color-surface-container")};

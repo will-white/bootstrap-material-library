@@ -112,6 +112,9 @@ $colors: (
   "color-on-background": -s(#242424, #ffffff),
   "color-text": -s(#242424, #ffffff), // $colorNeutralForeground1
   "color-text-muted": -hc(#616161, #adadad, #424242, #d6d6d6), // $colorNeutralForeground3
+  // Bootstrap's faintest text ("bs-tertiary-color", _components.scss); high:
+  // $colorNeutralForeground3, the next step.
+  "color-text-tertiary": -hc(#707070, #999999, #616161, #adadad), // $colorNeutralForeground4
   "color-border": -hc(#d1d1d1, #666666, #616161, #adadad), // $colorNeutralStroke1; high: $colorNeutralStrokeAccessible
   "color-border-subtle": -hc(#e0e0e0, #525252, #616161, #adadad), // $colorNeutralStroke2
   // The layered stroke Fluent draws under inputs and around unchecked
