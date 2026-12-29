@@ -4,7 +4,15 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.9.0
+
+### Changed
+
+- A page that closes a Bootstrap `.offcanvas` by removing `.show` itself,
+  without Bootstrap's JavaScript, hides the panel at once instead of sliding
+  it out, as stock Bootstrap does.
+- An open dialog whose title, content and actions are its own children is a
+  flex column, so its content can scroll between the other two.
 
 ### Added
 
@@ -12,8 +20,8 @@ All notable changes to m3x. The format follows
   defines is styled, or listed as a gap), `test/bootstrap-js.js` (Bootstrap's own
   JavaScript, used with the mouse and keyboard, with stock `bootstrap.css` as
   the control) and `test/variants.js` (states told apart, size scales that rise,
-  wrapped labels, surfaces longer than the screen). What they found and does
-  not work yet is listed in each suite.
+  wrapped labels, surfaces longer than the screen). Each suite lists its
+  intended exceptions.
 - The Bootstrap 5.3 classes that did nothing: `.h1` to `.h6`,
   `.table-responsive-*`, `.modal-fullscreen-*-down`, `.dropdown-menu-*-start`
   and `-end` from a breakpoint up, `.col-form-label` and its sizes,
@@ -44,8 +52,6 @@ All notable changes to m3x. The format follows
 - Bootstrap's `.offcanvas` and `.offcanvas-<breakpoint>` are hidden as soon as
   they have slid out. The panel stayed rendered off the screen, its links still
   reachable with Tab, for one more exit duration after `hidden.bs.offcanvas`.
-  A page that removes `.show` itself, without Bootstrap's JavaScript, now hides
-  the panel at once, as stock Bootstrap does.
 - A button in an `.input-group` is as tall as the field it joins. In Carbon it
   stood 8px taller.
 - `.link-underline-opacity-*` works beside `.link-underline` and
