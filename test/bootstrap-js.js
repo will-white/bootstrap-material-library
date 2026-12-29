@@ -406,13 +406,7 @@ function user(page, findings) {
 // Known differences, each with its reason (a fragment of the scenario, a
 // pattern of the finding), in every theme. One that no theme shows any more
 // fails, so the list cannot outlive its reasons.
-const KNOWN = [
-  // The panel transitions visibility along with its slide, but .hiding holds
-  // it visible, so that transition only starts when Bootstrap drops .hiding,
-  // at the end: the closed panel stays rendered, off the screen, for one more
-  // exit duration. Stock transitions the slide alone.
-  { scenario: 'offcanvas: slides in', finding: /^hidden\.bs\.offcanvas fired with visibility \d+ms still to run on #oc$/ },
-];
+const KNOWN = [];
 
 const PAGE = (html) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/theme.css"></head><body>${html}
 <script src="/bootstrap.js"></script><script>

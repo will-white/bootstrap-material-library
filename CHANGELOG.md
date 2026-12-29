@@ -31,6 +31,11 @@ All notable changes to m3x. The format follows
   whether by `aria-pressed="true"`, a checked `.m3-btn-check` or Bootstrap's
   `.active`. Neither theme morphs or tints a selection, so several looked
   the same on and off.
+- Bootstrap's `.offcanvas` and `.offcanvas-<breakpoint>` are hidden as soon as
+  they have slid out. The panel stayed rendered off the screen, its links still
+  reachable with Tab, for one more exit duration after `hidden.bs.offcanvas`.
+  A page that removes `.show` itself, without Bootstrap's JavaScript, now hides
+  the panel at once, as stock Bootstrap does.
 - A standard icon button toggled by a checked `.m3-btn-check` takes the
   selected icon colour, as `aria-pressed="true"` already gave it.
 
