@@ -11,6 +11,7 @@
 //   alone     with stock Bootstrap in the reserved `@layer bootstrap`, the
 //             values stock gives these properties change nothing: only a
 //             page's do
+//   passed on what stock leaves to inheritance reaches the theme's parts
 //
 // The first two in Chromium for every theme; the first also in Firefox and
 // WebKit for the Material theme, where those are installed.
@@ -53,7 +54,7 @@ const FIXTURES = {
   card: `${card}<div class="card"><div class="card-header">${nav('nav-tabs card-header-tabs')}</div><div class="card-body">Body</div><div class="card-footer">Footer</div></div><div class="card"><div class="card-header">${nav('nav-pills card-header-pills')}</div></div><div class="card"><img class="card-img" alt=""><div class="card-img-overlay">Over</div></div><div class="card">${list('list-group-flush')}</div><div class="card-group">${card}${card}</div>`,
   accordion: accordion('') + accordion('accordion-flush'),
   coloured: ['', 'btn-close-white'].map((c) => `<button type="button" class="btn-close ${c}" aria-label="Close"></button>`).join('') + ['primary', 'dark'].map((n) => `<div class="list-group"><a href="#" class="list-group-item list-group-item-action list-group-item-${n}">A</a><a href="#" class="list-group-item list-group-item-action list-group-item-${n} active">B</a></div>`).join(''),
-  list: list('') + list('list-group-flush') + list('list-group-horizontal') + list('list-group-horizontal-lg'),
+  list: list('') + list('list-group-flush') + list('list-group-horizontal') + ['-sm', '-md', '-lg', '-xl', '-xxl'].map((b) => list(`list-group-horizontal${b}`)).join(''),
   dropdown: ['dropdown', 'dropup', 'dropend', 'dropstart'].map((d) => `<div class="${d}">${menu}</div>`).join(''),
   nav: nav('') + nav('nav-tabs') + nav('nav-pills') + nav('nav-underline'),
   navbar: ['navbar-expand', 'navbar-expand-lg'].map((e) => `<nav class="navbar ${e}"><div class="container-fluid"><a class="navbar-brand" href="#">Brand</a><button class="navbar-toggler" type="button"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse show"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link active" href="#">A</a></li><li class="nav-item"><a class="nav-link" href="#">B</a></li><li class="nav-item"><a class="nav-link disabled">C</a></li></ul><span class="navbar-text">Text <a href="#">link</a></span></div></div></nav>`).join(''),
@@ -200,13 +201,48 @@ const describe = () => {
   return [root, ...root.querySelectorAll('*')].map((el) => (typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : el.localName));
 };
 
+// What stock leaves to inheritance or to two properties together, and the
+// theme has to pass on itself: { markup, what is set, where, what it gives }.
+const VIEW = { width: 700, height: 900 };
+const OWN = [
+  { html: FIXTURES.modal, set: { '--bs-modal-color': 'rgb(1, 2, 3)' }, on: '.modal', at: '.modal-body', prop: 'color', is: 'rgb(1, 2, 3)' },
+  { html: FIXTURES.card, set: { '--bs-card-color': 'rgb(1, 2, 3)' }, on: '.card', at: '.card-text', prop: 'color', is: 'rgb(1, 2, 3)' },
+  { html: FIXTURES.toast, set: { '--bs-toast-color': 'rgb(1, 2, 3)' }, on: '.toast', at: '.toast-body', prop: 'color', is: 'rgb(1, 2, 3)' },
+  { html: FIXTURES.accordion, set: { '--bs-accordion-color': 'rgb(1, 2, 3)' }, on: '.accordion', at: '.accordion-body', prop: 'color', is: 'rgb(1, 2, 3)' },
+  { html: '<div class="modal-backdrop show"></div>', set: { '--bs-backdrop-bg': 'rgb(1, 2, 3)', '--bs-backdrop-opacity': '0.5' }, on: '.modal-backdrop', at: '.modal-backdrop', prop: 'background-color', is: 'rgb(1, 2, 3)' },
+  { html: '<div class="modal show"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"></div></div></div>', set: { '--bs-modal-margin': '20px' }, on: '.modal', at: '.modal-dialog', prop: 'height', is: `${VIEW.height - 40}px` },
+  // The colour nested controls are told they sit on.
+  ...[['modal', 'modal', '.modal-content'], ['dropdown', 'dropdown', '.dropdown-menu'], ['offcanvas', 'offcanvas', '.offcanvas'], ['offcanvas', 'offcanvas', '.offcanvas-lg'], ['alert', 'alert', '.alert'], ['toast', 'toast', '.toast'], ['tooltip', 'popover', '.popover'], ['accordion', 'accordion', '.accordion-item']]
+    .map(([fixture, name, at]) => ({ html: FIXTURES[fixture], set: { [`--bs-${name}-bg`]: 'rgb(1, 2, 3)' }, on: name === 'dropdown' ? '.dropdown-menu' : name === 'offcanvas' ? at : `.${name}`, at, prop: 'container', is: 'rgb(1, 2, 3)' })),
+];
+
+async function passedOn(browser, theme, note) {
+  const css = themes.css(theme);
+  const container = /--[\w-]*sys-container-color(?=:)/.exec(css)?.[0];
+  if (!container) throw new Error(`bs-vars: ${theme.name} has no container colour`);
+  const page = await browser.newPage({ viewport: VIEW });
+  await page.setContent(`<!doctype html><html><head><style>${css}</style><style>* { transition: none !important }</style></head><body><div id="root"></div></body></html>`);
+  for (const c of OWN) {
+    const prop = c.prop === 'container' ? container : c.prop;
+    const got = await page.evaluate(([x, p]) => {
+      document.getElementById('root').innerHTML = x.html;
+      for (const el of document.querySelectorAll(x.on)) for (const [k, v] of Object.entries(x.set)) el.style.setProperty(k, v);
+      return getComputedStyle(document.querySelector(x.at)).getPropertyValue(p).trim();
+    }, [c, prop]);
+    if (normal(got) !== normal(c.is)) note(`${Object.keys(c.set).join(' and ')} on ${c.on}: ${c.at} ${c.prop} ${normal(got)}, not ${normal(c.is)}`);
+  }
+  await page.close();
+}
+
 // Every value stock's own values reach, with stock in its layer less them.
-async function alone(browser, theme, note) {
+// Its lengths are tripled, so that one equal to the library's shows too.
+async function alone(browser, theme, width, note) {
   const order = '@layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;';
   const component = new RegExp(`--bs-(${[...new Set(Object.keys(FIXTURES).concat('btn', 'backdrop', 'popover', 'spinner', 'list-group'))].join('|')})[\\w-]*:[^;}]*(;|(?=}))`, 'g');
   const bare = STOCK.replace(/url\("[^"]*"\)/g, 'url("data:,stock")').replace(component, '');
-  const pages = await Promise.all([STOCK.replace(/url\("[^"]*"\)/g, 'url("data:,stock")'), bare].map(async (stock) => {
-    const page = await browser.newPage({ viewport: { width: WIDTHS[0], height: 900 } });
+  const loud = STOCK.replace(/url\("[^"]*"\)/g, 'url("data:,stock")').replace(component, (d) => d.replace(/([\d.]+)(px|rem|vh)/g, (_, n, unit) => `${n * 3}${unit}`));
+  const pages = await Promise.all([loud, bare].map(async (stock) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.setContent(`<!doctype html><html><head><style>${order} @layer bootstrap { ${stock.replace(/@charset[^;]*;/, '')} }</style><style>${themes.css(theme)}</style><style>* { transition: none !important; animation: none !important }</style></head><body><div id="root"></div></body></html>`);
     return page;
   }));
@@ -242,7 +278,10 @@ async function find() {
     await compare(browser, built, findings, counts);
     await Promise.all(built.map(async (t) => {
       const leaks = new Set();
-      counts.alone += await alone(browser, t, (text) => leaks.add(text));
+      for (const width of WIDTHS) counts.alone += await alone(browser, t, width, (text) => leaks.add(text));
+      const lost = [];
+      await passedOn(browser, t, (text) => lost.push(text));
+      if (lost.length) findings.set(`${t.name} passed on`, lost.join('; '));
       if (leaks.size) findings.set(`${t.name} alone`, `with stock Bootstrap in its layer: ${[...leaks].sort().join('; ')}`);
     }));
   } finally {
