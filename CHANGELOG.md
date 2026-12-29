@@ -8,6 +8,8 @@ All notable changes to m3x. The format follows
 
 ### Added
 
+- `--bs-secondary-color-rgb` and `--bs-tertiary-color-rgb`, which stock
+  Bootstrap defines and no theme did.
 - Bootstrap's per-component custom properties (`--bs-btn-bg`,
   `--bs-card-spacer-x`, `--bs-modal-border-radius`, ...) work on every theme.
   289 of them did nothing before. What a page sets on a component wins, and

@@ -157,14 +157,14 @@ const CONTEXTS = [
 // What light-dark() cannot carry, read in print: an elevated card's shadow
 // (a schemed role in Neutral, Fluent 2 and Carbon) and Bootstrap's
 // --bs-*-rgb triplets, which must print as on the light page.
-const SCHEMED = async (pg) => pg.evaluate(() => {
+const TRIPLETS = [...new Set([...require('fs').readFileSync(require.resolve('bootstrap/dist/css/bootstrap.css'), 'utf8').matchAll(/(--bs-[\w-]+-rgb)\s*:/g)].map((m) => m[1]))];
+const SCHEMED = async (pg) => pg.evaluate((triplets) => {
   const root = getComputedStyle(document.documentElement);
   return {
     'an elevated card\'s shadow': getComputedStyle(document.querySelector('.probe-card')).boxShadow,
-    '--bs-body-bg-rgb': root.getPropertyValue('--bs-body-bg-rgb').trim(),
-    '--bs-body-color-rgb': root.getPropertyValue('--bs-body-color-rgb').trim(),
+    ...Object.fromEntries(triplets.map((n) => [n, root.getPropertyValue(n).trim()])),
   };
-});
+}, TRIPLETS);
 
 async function paper(browser, srv, theme, failures) {
   let light;

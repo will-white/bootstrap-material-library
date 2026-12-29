@@ -11,7 +11,8 @@
 //             where things land: every box within a pixel of stock's.
 //   parts     components inside an alignment class, and validation feedback
 //             beside its field: every part is on or off, and its text at the
-//             side, that stock gives it.
+//             side, that stock gives it, and in a filled card (.text-bg-*)
+//             in the card's colour, as in stock.
 //   stacks    vertical button groups: the corners stock squares are the
 //             theme's joined ones, the others a lone button's.
 //
@@ -129,7 +130,10 @@ const FAMILIES = [
   part('div', 'modal-content', `<div class="modal-header">${part('h5', 'modal-title')}</div>${part('div', 'modal-body')}`),
   part('nav', 'nav flex-column', part('a', 'nav-link')) + part('nav', 'nav nav-pills flex-column', part('a', 'nav-link active')),
 ].join('');
+// A filled card's text is all in the colour that reads on the fill.
+const FILLS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
 const PARTS = [
+  ...FILLS.map((f) => `<div class="card text-bg-${f}" data-ink>${[['div', 'card-header'], ['div', 'card-body'], ['h5', 'card-title'], ['h6', 'card-subtitle'], ['p', 'card-text'], ['div', 'card-footer']].map(([t, c]) => part(t, c).replaceAll('PLACE', `card text-bg-${f},`)).join('')}</div>`),
   ...['', 'text-start', 'text-center', 'text-end', 'text-md-center', 'text-center text-lg-end'].map((c) => `<div class="${c}">${FAMILIES.replaceAll('PLACE', c || 'no class')}</div>`),
   ...['nav-fill', 'nav-justified'].map((c) => `<ul class="nav nav-pills ${c}">${`<li class="nav-item">${part('a', 'nav-link')}</li>`.replaceAll('PLACE', c)}</ul>`),
   ...['nav-fill', 'nav-justified'].map((c) => `<nav class="nav nav-pills ${c}">${part('a', 'nav-link').replaceAll('PLACE', `bare ${c}`)}</nav>`),
@@ -161,7 +165,8 @@ function sides(dir) {
   return [...document.querySelectorAll('[data-c]')].map((e) => {
     const s = getComputedStyle(e);
     const v = s.textAlign;
-    return [e.dataset.c, s.display === 'none' ? 'hidden' : 'shown', /^(left|right|center)$/.test(v) ? v : (/start$/.test(v)) === (dir === 'ltr') ? 'left' : 'right'];
+    const fill = e.closest('[data-ink]');
+    return [e.dataset.c, s.display === 'none' ? 'hidden' : 'shown', /^(left|right|center)$/.test(v) ? v : (/start$/.test(v)) === (dir === 'ltr') ? 'left' : 'right', !fill || s.color === getComputedStyle(fill).color];
   });
 }
 
@@ -238,9 +243,10 @@ async function run(opts = {}) {
             if (e >= 0) used.add(e);
             else add(`.${name} ${PROPERTIES[p]}`, width, `is ${mine}, stock ${v}`);
           }));
-          control.parts[width].forEach(([name, on, side], i) => {
-            const [, onHere, sideHere] = own.parts[width][i];
+          control.parts[width].forEach(([name, on, side, ink], i) => {
+            const [, onHere, sideHere, inkHere] = own.parts[width][i];
             if (on !== onHere) add(`part "${name}"`, width, `is ${onHere}, stock ${on}`);
+            else if (ink !== inkHere) add(`part "${name}"`, width, `text is ${inkHere ? '' : 'not '}in its card's colour, unlike stock's`);
             else if (side !== sideHere) add(`part "${name}"`, width, `text is at the ${sideHere}, stock ${side}`);
           });
           const at = Object.fromEntries(own.stacks[width].map(([name, c]) => [name, Object.fromEntries(c)]));
