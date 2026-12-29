@@ -78,9 +78,10 @@
 //     2.2-3.6:1 on white. Their Increased contrast values (#1E6EF4, #E9152D,
 //     #C55300, #008932, #008198), all 4.5-4.6:1 on white, are 4.1:1 on the
 //     grouped background #F2F2F7 and less on the tinted containers, so light
-//     mode takes them mixed with 12% black: accent #1A61D7, danger #CD1228,
-//     warning #AD4900, success #00792C, info (teal) #007286 -- 5.0:1 on
-//     #F2F2F7, 4.7-4.9:1 on their containers, white labels on fills 5.6:1.
+//     mode takes them mixed with 13% black: accent #1A60D4, danger #CB1227,
+//     warning #AB4800, success #00772C, info (teal) #007084 -- 5.1:1 on
+//     #F2F2F7, 4.6:1 on systemGray5 (filled fields and cards), 4.7-4.9:1
+//     on their containers, white labels on fills 5.6:1.
 //     Text on the tinted containers, and high contrast, mixes 24% (7.0-7.1:1
 //     on white): #1754B9, #B11022, #963F00, #006826, #006274. A container's
 //     text must differ from the role colour: a field in a tinted island
@@ -93,9 +94,9 @@
 //     gray #2C2C2E and indigo #6D7CFF 3.5:1 on its tinted container, so dark
 //     mode uses their Increased contrast values #5CB8FF and #A7AAFF, with
 //     black labels on fills (9.8:1). Tinted containers are mixed over black,
-//     not #1C1C1E, so the accent stays above 4.5:1 on them. Dark red, orange,
-//     green and teal are used as published (red, the lowest, is 5.0:1 on
-//     #1C1C1E); dark high contrast takes the Increased contrast column.
+//     not #1C1C1E, so the accent stays above 4.5:1 on them. Dark orange,
+//     green and teal are used as published; red, 4.1:1 on #2C2C2E, takes
+//     its Increased contrast #FF6165 (4.7:1), as all do in high contrast.
 //   - Secondary text: secondaryLabel, rgba(60,60,67,.6) [WebKit], is #8A8A8E
 //     over white, 3.4:1. Muted text is darker so it holds 4.5:1 on the gray
 //     fills too: #636366 (dark-mode systemGray2 [HIG-color]) in light mode,
@@ -145,9 +146,9 @@
 }
 
 // [HIG-color] System colors, Increased contrast (light) mixed with black
-// (AA, see above): 12%; 24% for text on tinted containers and at high
+// (AA, see above): 13%; 24% for text on tinted containers and at high
 // contrast. Literal so test/sources.js can recompute them from the fixture.
-$-blue-l: #1a61d7; // Blue #1E6EF4 + 12% black, AA
+$-blue-l: #1a60d4; // Blue #1E6EF4 + 13% black, AA
 $-blue-d: #5cb8ff; // Blue, Increased contrast (dark), AA
 
 $colors: (
@@ -175,21 +176,22 @@ $colors: (
   "color-on-tertiary": -s(#ffffff, #000000),
   "color-tertiary-container": -s(-tint(#6155f5, #ffffff, 14%), -tint(#6d7cff, #000000, 28%)),
   "color-on-tertiary-container": -s(#4138a9, #ffffff),
-  // Status [HIG-color]: light = Increased contrast + 12% / 24% black (AA);
-  // dark = Default; dark high contrast = Increased contrast.
-  "color-danger": -hc(#cd1228, #ff4245, #b11022, #ff6165), // Red #E9152D
+  // Status [HIG-color]: light = Increased contrast + 13% / 24% black (AA);
+  // dark = Default; dark high contrast, and red (4.1:1 on systemGray5 as
+  // Default, 4.7:1 so), = Increased contrast.
+  "color-danger": -hc(#cb1227, #ff6165, #b11022, #ff6165), // Red #E9152D
   "color-on-danger": -s(#ffffff, #000000),
   "color-danger-container": -s(-tint(#ff383c, #ffffff, 14%), -tint(#ff4245, #1c1c1e, 26%)),
   "color-on-danger-container": -s(#b11022, #ffffff),
-  "color-success": -hc(#00792c, #30d158, #006826, #4ad968), // Green #008932
+  "color-success": -hc(#00772c, #30d158, #006826, #4ad968), // Green #008932
   "color-on-success": -s(#ffffff, #000000),
   "color-success-container": -s(-tint(#34c759, #ffffff, 16%), -tint(#30d158, #1c1c1e, 24%)),
   "color-on-success-container": -s(#006826, #ffffff),
-  "color-warning": -hc(#ad4900, #ff9230, #963f00, #ffa056), // Orange #C55300
+  "color-warning": -hc(#ab4800, #ff9230, #963f00, #ffa056), // Orange #C55300
   "color-on-warning": -s(#ffffff, #000000),
   "color-warning-container": -s(-tint(#ff8d28, #ffffff, 16%), -tint(#ff9230, #1c1c1e, 24%)),
   "color-on-warning-container": -s(#963f00, #ffffff),
-  "color-info": -hc(#007286, #00d2e0, #006274, #3bddec), // Teal #008198
+  "color-info": -hc(#007084, #00d2e0, #006274, #3bddec), // Teal #008198
   "color-on-info": -s(#ffffff, #000000),
   "color-info-container": -s(-tint(#00c3d0, #ffffff, 16%), -tint(#00d2e0, #1c1c1e, 24%)),
   "color-on-info-container": -s(#006274, #ffffff),
@@ -206,7 +208,8 @@ $colors: (
   "color-surface-low": -s(#f2f2f7, #1c1c1e), // secondarySystemBackground
   "color-surface-container": -s(#f2f2f7, #1c1c1e), // secondarySystemBackground
   "color-surface-high": -s(#e5e5ea, #2c2c2e), // [HIG-color] systemGray5
-  "color-surface-highest": -s(#d1d1d6, #3a3a3c), // [HIG-color] systemGray4
+  // ~ systemGray5 too: on systemGray4 muted text is 3.9:1 and red text 3.3:1.
+  "color-surface-highest": -s(#e5e5ea, #2c2c2e),
   "color-background": -s(#ffffff, #000000), // systemBackground
   "color-on-background": -s(#000000, #ffffff), // label
   "color-text": -s(#000000, #ffffff), // label
@@ -230,8 +233,8 @@ $colors: (
   // Focus ring: Blue, Default; high contrast: Increased contrast [HIG-color].
   // ~ Light: Blue mixed with 15% black, as the theme's other system colours
   // are mixed for AA (above): Blue itself is 3.5:1 on white but 2.8:1 on
-  // systemGray5 and 2.3:1 on systemGray4, where filled controls and grouped
-  // cells sit; the mix is 3.1:1 on systemGray4 and 4.7:1 on white. Dark mode
+  // systemGray5, where filled controls and grouped cells sit; the mix is
+  // 3.7:1 on systemGray5 and 4.7:1 on white. Dark mode
   // keeps Blue (5.3:1 and more). Literal, like the AA shades.
   "focus-ring-color": -hc(#0074d9, #0091ff, #1e6ef4, #5cb8ff),
 );

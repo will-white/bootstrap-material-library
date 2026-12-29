@@ -11,6 +11,7 @@
   @if selection.on("tooltip") {
     .tooltip {
       @include m.own-box;
+      text-align: start; // not its trigger's surroundings'
       z-index: #{t.role("z-tooltip")};
       opacity: #{t.role("opacity-hidden")};
       @include m.typescale("body-small");
@@ -33,6 +34,7 @@
     .popover {
       @include m.own-box;
       @include tooltip.rich;
+      text-align: start;
       z-index: #{t.role("z-tooltip")};
 
       .popover-arrow {

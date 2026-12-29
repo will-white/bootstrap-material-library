@@ -12,6 +12,9 @@
 //   --m3-field-label-color         on-surface-variant
 //   --m3-field-focus-color         primary
 //   --m3-field-error-color         error
+//   --m3-field-label-error-color   field-error-color; a theme whose error
+//                                  colour does not read as text on a filled
+//                                  field's container names one that does
 //   --m3-field-valid-color         extended success (Bootstrap parity)
 //   --m3-field-supporting-color    on-surface-variant
 //   --m3-field-indicator-color     on-surface-variant (filled underline)
@@ -121,6 +124,7 @@ $tokens: (
   "field-label-color": #{t.ref("color-text-muted")},
   "field-focus-color": #{t.ref("color-accent")},
   "field-error-color": #{t.ref("color-danger")},
+  "field-label-error-color": var(--#{c.$prefix}-field-error-color, #{t.ref("color-danger")}),
   "field-valid-color": #{t.ref("color-success")},
   "field-supporting-color": #{t.ref("color-text-muted")},
   "field-indicator-color": #{t.ref("color-text-muted")},
@@ -802,7 +806,7 @@ $-defaults: (
 }
 
 @mixin label-invalid {
-  color: #{v("field-error-color")};
+  color: #{v("field-label-error-color")};
 }
 
 // A disabled field's label, and the text and icons around it.

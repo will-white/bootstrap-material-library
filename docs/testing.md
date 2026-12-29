@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs thirty-six suites against the built CSS, rebuilding `dist/`
+`npm test` runs thirty-nine suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -154,7 +154,7 @@ Across the themes:
   system's own minimum where it asks for more.
 - **aria** (`test/aria.js`): the markup the library documents is its
   accessibility contract, so it is held to the WAI-ARIA Authoring Practices
-  and HTML-AAM in Material and Neutral, light and dark: axe-core's full rule
+  and HTML-AAM in every theme, light and dark: axe-core's full rule
   set on `test/fixtures/sink.html`, `demo/index.html`, `demo/catalog.html`
   and the theme demo, and on every `html` example in README.md
   and `docs/` and every
@@ -326,6 +326,22 @@ Across the themes:
   the breakpoint only; labels, heading classes, card header tabs and the
   dark menu match what they stand beside or in for. A theme's
   intended exceptions are listed in the suite with their reasons.
+- **layout** (`test/layout.js`): every Bootstrap class with a breakpoint in
+  its name, its plain counterpart, and eighteen grid layouts compute to what
+  stock `bootstrap.css` gives them, at a width on each side of each
+  breakpoint, ltr and rtl.
+- **keyboard** (`test/keyboard.js`): Tab walks through every documented
+  example: each control on screen is reached, once, in the order it reads,
+  and nothing hidden is. Then the keys the browser gives the library's own
+  components, without JavaScript: arrows in a choice, Escape in a menu and a
+  dialog, Space on a disclosure, a slider, a select.
+- **examples** (`test/examples.js`): the pages in `demo/examples/`, whole:
+  nothing overflows from 320px up, axe-core's full rule set passes light and
+  dark, Tab walks through them, each menu, drawer, modal, tab and panel opens
+  uncovered and on screen, and the sticky bar stays on top. What the markup
+  asks for (hidden feedback, centred text, a check level with its label) is
+  as in stock `bootstrap.css`, which is also the control. What a design
+  system means to do otherwise is listed in the suite.
 
 CI (`.github/workflows/test.yml`) installs the fonts the geometry suites
 were recorded with (`test/fixtures/fonts/`) and Firefox and WebKit, builds

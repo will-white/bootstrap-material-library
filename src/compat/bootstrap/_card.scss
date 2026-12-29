@@ -117,7 +117,9 @@
     // .text-bg-* on a card fills the card itself (stock's utility is
     // !important, so it beats the card's own background): the card's
     // container and content take the pair, its muted text follows the
-    // content colour, and its header and footer tint it as stock's cap does.
+    // content colour. Its header and footer take no fill of their own, only
+    // their rule: any tint toward the text costs it contrast (stock's cap is
+    // a 3% one, all but invisible).
     @each $name, $def in themes.$themes {
       .card.text-bg-#{$name} {
         --_container: var(#{list.nth($def, 1)});
@@ -131,11 +133,7 @@
     .card[class*="text-bg-"] {
       > .card-header,
       > .card-footer {
-        background-color: color-mix(
-          in srgb,
-          var(--_content) #{t.role("state-hover-opacity")},
-          transparent
-        );
+        background-color: transparent;
       }
     }
 

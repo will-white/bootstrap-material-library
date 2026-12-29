@@ -686,7 +686,10 @@ $-own-pseudo-selectors: ();
 // Emits the collected ownership rules for the current layer and clears the
 // collectors. The entry point includes this inside each layer's `own`
 // sub-layer, after the layer's `rules` sub-layer has been emitted.
-@mixin emit-ownership {
+//
+// $text-align: what the boxes own of their text's alignment. Bootstrap's
+// parts follow the page's (`.card.text-center`); the library's start.
+@mixin emit-ownership($text-align: null) {
   $boxes: map.keys($-own-box-selectors);
   $regions: map.keys($-own-region-selectors);
   $pseudos: $-own-pseudo-selectors;
@@ -694,6 +697,9 @@ $-own-pseudo-selectors: ();
   @if list.length($boxes) > 0 {
     #{$boxes} {
       @include own-box-declarations;
+      @if $text-align {
+        text-align: $text-align;
+      }
     }
   }
   @if list.length($regions) > 0 {

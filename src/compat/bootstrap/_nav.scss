@@ -30,6 +30,7 @@
       cursor: pointer;
       border: none;
       background-color: transparent;
+      text-align: inherit;
       @include m.typescale("label-large");
       @include m.focus-ring;
       @include m.motion((color, background-color) "color");
@@ -73,6 +74,11 @@
 
       .nav-link {
         @include tabs.pill;
+        text-align: inherit; // a pill as wide as its column starts where links do
+      }
+
+      button.nav-link {
+        text-align: center;
       }
 
       .nav-link#{state.$current},

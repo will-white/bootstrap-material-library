@@ -41,8 +41,8 @@ $-extra-triplets: (
   "body-color": "color-text",
   "body-bg": "color-surface",
   "emphasis-color": "color-text",
-  "secondary-bg": "color-surface-container",
-  "tertiary-bg": "color-surface-high",
+  "secondary-bg": "color-surface-high",
+  "tertiary-bg": "color-surface-container",
   // Links do follow the scheme (Bootstrap's dark mode lightens them).
   "link-color": "color-accent",
   "link-hover-color": "color-accent",
@@ -181,8 +181,9 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-emphasis-color: #{t.role("color-text")};
   --bs-secondary-color: #{t.role("color-text-muted")};
   --bs-tertiary-color: #{t.role("color-border")};
-  --bs-secondary-bg: #{t.role("color-surface-container")};
-  --bs-tertiary-bg: #{t.role("color-surface-high")};
+  // The fainter step off the page is the tertiary one.
+  --bs-secondary-bg: #{t.role("color-surface-high")};
+  --bs-tertiary-bg: #{t.role("color-surface-container")};
 
   // Border and focus-ring colors (their widths are static, below).
   --bs-border-color: #{t.role("color-border-subtle")};

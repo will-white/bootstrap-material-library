@@ -103,6 +103,8 @@ $tokens: (
   "progress-circle-thickness": fn.rem(4),
   "loading-indicator-cycle": 0.75s,
   "tooltip-show-delay": 0ms, // Bootstrap tooltips show at once
+  // $danger is 3.5:1 on a filled field; its -text-emphasis colour holds AA.
+  "field-label-error-color": -r("color-on-danger-container"),
   "field-label-float-scale": 0.85, // $form-floating-label-transform scale(.85)
 
   // Chart. Bootstrap has no charts: the series are its own hues ($blue,
