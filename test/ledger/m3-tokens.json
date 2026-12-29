@@ -2,14 +2,6 @@
  "groups": [
   {
    "status": "gap",
-   "reason": "the runtime palette (from --md-seed) keeps the seed's chroma at every tone, so light tones clip in sRGB: white roles paint pink",
-   "entries": {
-    "colour light on-primary": "c7a8649e",
-    "colour light on-tertiary": "20c44e31"
-   }
-  },
-  {
-   "status": "gap",
    "reason": "palette roles further from M3's HCT palette than the OKLCH approximation should leave them",
    "entries": {
     "colour dark error": "d81b5bf3",

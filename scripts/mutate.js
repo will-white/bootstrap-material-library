@@ -46,7 +46,7 @@ const ledger = require('../test/lib/ledger');
 // either cannot see a fault planted in dist/ or fail on any (core,
 // components and optimize compare dist/ with a build of their own).
 const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'interop', 'api'];
-const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria', 'layout', 'keyboard', 'examples'];
+const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'bs-vars', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria', 'layout', 'keyboard', 'examples'];
 // These run in real time, so with nothing beside them, as in test/run.js:
 // under load they would "catch" faults they never saw.
 const ALONE = new Set(['motion', 'bootstrap-js']);
@@ -186,7 +186,7 @@ function cleanUp() {
 // Runs one suite in a scratch copy; resolves to its first failure or null.
 function suite(dir, theme, name) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, ['test/run.js', '--jobs', '1', name], { cwd: dir, env: { ...process.env, M3X_THEMES: theme.name } });
+    const child = spawn(process.execPath, ['test/run.js', '--jobs', '1', name], { cwd: dir, env: { ...process.env, M3X_THEMES: theme.name, M3X_FIRST_FAILURE: '1' } });
     children.add(child);
     let out = '';
     child.stdout.on('data', (d) => (out += d));
@@ -208,6 +208,20 @@ const write = (dir, theme, mutants) => {
 async function pool(items, workers, fn) {
   const queue = [...items];
   await Promise.all(workers.map(async (w) => { while (queue.length) await fn(queue.shift(), w); }));
+}
+
+// The same, where an item may turn into more items: fn returns them, and any
+// worker with nothing to do takes one.
+async function poolGrowing(items, workers, fn) {
+  const queue = [...items];
+  let busy = 0;
+  await Promise.all(workers.map(async (w) => {
+    while (queue.length || busy) {
+      if (!queue.length) { await new Promise((r) => setTimeout(r, 50)); continue; }
+      busy++;
+      try { queue.unshift(...(await fn(queue.shift(), w))); } finally { busy--; }
+    }
+  }));
 }
 
 async function poolSuites(suites, workers, fn) {
@@ -247,18 +261,19 @@ async function hunt(theme, mutants, workers, { fast }) {
   // Stage 2: each slow suite on everything still alive, then on halves.
   const alive = mutants.filter((m) => !m.killed);
   if (!fast && alive.length) {
-    const search = async (s, group, dir) => {
+    const search = async ([s, group], dir) => {
       const live = group.filter((m) => !m.killed);
-      if (!live.length) return;
+      if (!live.length) return [];
       write(dir, theme, live);
       const why = await suite(dir, theme, s);
-      if (!why) return;
-      if (live.length === 1) { live[0].killed = s; live[0].why = why; console.log(`  caught by ${s}: ${key(live[0]).slice(0, 170)}`); return; }
+      if (!why) return [];
+      if (live.length === 1) { live[0].killed = s; live[0].why = why; console.log(`  caught by ${s}: ${key(live[0]).slice(0, 170)}`); return []; }
       const half = Math.ceil(live.length / 2);
-      await search(s, live.slice(0, half), dir);
-      await search(s, live.slice(half), dir);
+      return [[s, live.slice(0, half)], [s, live.slice(half)]];
     };
-    await poolSuites(stage(SLOW), workers, (s, dir) => search(s, alive, dir));
+    const whole = (alone) => stage(SLOW).filter((s) => ALONE.has(s) === alone).map((s) => [s, alive]);
+    await poolGrowing(whole(false), workers, search);
+    await poolGrowing(whole(true), workers.slice(0, 1), search);
   }
   return t;
 }

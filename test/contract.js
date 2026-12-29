@@ -370,5 +370,5 @@ async function run() {
   return failures;
 }
 
-module.exports = { run, find };
+module.exports = { run, find, normal };
 if (require.main === module) ledger.main('contract', module.exports);

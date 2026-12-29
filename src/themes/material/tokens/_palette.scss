@@ -307,8 +307,11 @@ $palettes: ();
     @if $chroma-expr != null {
       $tones: list.nth($def, 3);
       @each $t in $tones {
+        // Tones 0 and 100 are black and white whatever the seed. Any chroma
+        // there is outside sRGB, and the browser clips it to a tint.
+        $chroma: if($t == 0 or $t == 100, 0, $chroma-expr);
         --#{config.$sys-prefix}-ref-palette-#{$name}#{$t}: #{fn.raw(
-            "oklch(from var(--#{config.$sys-prefix}-seed) var(--#{config.$sys-prefix}-tone-#{$t}-l) #{$chroma-expr} #{$hue-expr})"
+            "oklch(from var(--#{config.$sys-prefix}-seed) var(--#{config.$sys-prefix}-tone-#{$t}-l) #{$chroma} #{$hue-expr})"
           )};
       }
     }

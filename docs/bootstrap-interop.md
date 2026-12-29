@@ -62,6 +62,39 @@ Bootstrap's *JavaScript*. Sizes are in the [Themes](../README.md#themes) table: 
 grid, utilities, or helpers flags to trim a build, or use a theme's core
 build (`dist/<name>.core.css`), which leaves the whole Bootstrap layer out.
 
+## Component variables
+
+Bootstrap's per-component custom properties work on every theme, set the way
+Bootstrap documents them -- on the component, in a class of your own or inline:
+
+```css
+.btn-brand {
+  --bs-btn-bg: rebeccapurple;
+  --bs-btn-color: white;
+  --bs-btn-hover-bg: indigo;
+}
+```
+
+What you set wins; what you do not stays the theme's. None has a value of its
+own on `:root` (they are `var(--bs-btn-bg, revert-layer)` in the
+`bootstrap-compat.hooks` sub-layer), and one set on a component does not reach
+the same component inside it, as in stock. A colour set for every state keeps
+the theme's hover and press tint over it; `--bs-btn-hover-bg` and the like are
+exact. `test/bs-vars.js` compares each with stock, with these differences:
+
+| Variable | Here |
+|---|---|
+| `--bs-*-border-color` | shows where the theme draws a border; set the `-border-width` too where it draws none (a filled button, a modal) |
+| `--bs-backdrop-bg` | alone, takes the theme's scrim opacity; with `--bs-backdrop-opacity`, exactly as stock |
+| `--bs-carousel-indicator-active-bg` | the indicators that are not current are faded as the theme fades them |
+| `--bs-modal-footer-gap`, `--bs-toast-spacing` | the space between items, not margins around each, so `--bs-modal-padding` is the footer's whole padding |
+| `--bs-toast-border-radius` | the header's corners allow for a border only when there is one |
+| `--bs-accordion-btn-icon`, `-btn-active-icon` | nothing: the icon is the theme's drawn chevron |
+| `--bs-accordion-btn-icon-transform` | takes the place of the theme's half turn; a list of transforms, not `none` (use `rotate(0)`) |
+| `--bs-offcanvas-transition`, `--bs-accordion-btn-icon-transition` | the duration and easing are yours, the property is the one the theme moves |
+| `--bs-spinner-animation-name` | keyframes of your own: stock's `spinner-border` and `spinner-grow` are not in the build |
+| the arrow variables of popovers and tooltips | nothing: the arrows are not drawn |
+
 ## Running alongside real Bootstrap (optional)
 
 You do not need `bootstrap.css` at all. If you keep it during a migration
