@@ -1,4 +1,6 @@
+@use "sass:map";
 @use "../../base/theme" as t;
+@use "../bootstrap-vars" as vars;
 
 // Theme-color loops: name -> (color, on-color, container, on-container).
 $themes: (
@@ -54,3 +56,14 @@ $themes: (
     #{t.prop("color-on-inverse-surface")},
   ),
 );
+
+// The border an alert or a list item of a status takes from the theme's own
+// role for --bs-<status>-border-subtle; null where the theme names none. Not
+// light or dark, whose fills above are not that role's.
+@function own-border($name) {
+  @if map.has-key(vars.$accent-roles, $name) {
+    $role: vars.role-for("#{$name}-border-subtle", null);
+    @return if($role, t.role($role), null);
+  }
+  @return null;
+}

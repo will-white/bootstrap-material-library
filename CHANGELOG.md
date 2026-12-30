@@ -4,6 +4,24 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- The Bootstrap theme's `.alert-*` and `.list-group-item-*` (not `light` and
+  `dark`) take their border from `--bs-*-border-subtle`'s colours, as in
+  Bootstrap. The list items had the plain list border.
+- The Bootstrap theme's `--bs-*-border-subtle`, and the `.border-*-subtle`
+  utilities that use them, are strong enough to see at high contrast: the
+  status's `-text-emphasis` colour, or the plain border's for `light` and
+  `dark`.
+
+### Fixed
+
+- A disabled `.list-group-item-*` looks disabled, in every theme. Its text kept
+  the full colour of its status. An active one takes the active item's text
+  colour, to go with its background.
+
 ## 1.11.0
 
 ### Added

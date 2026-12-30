@@ -26,11 +26,16 @@
       // A tinted surface: its links and close button ring in its own
       // content colour.
       @include m.surface-focus-ring(var(#{list.nth($def, 4)}), var(#{list.nth($def, 3)}));
-      border-color: color-mix(
-        in srgb,
-        var(#{list.nth($def, 4)}) 25%,
-        var(#{list.nth($def, 3)})
-      );
+      $border: themes.own-border($name);
+      @if $border {
+        border-color: #{$border};
+      } @else {
+        border-color: color-mix(
+          in srgb,
+          var(#{list.nth($def, 4)}) 25%,
+          var(#{list.nth($def, 3)})
+        );
+      }
     }
   }
 

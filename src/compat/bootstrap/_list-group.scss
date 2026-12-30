@@ -27,7 +27,8 @@
     .list-group-item {
       @include list-component.item;
       --_container: #{list-component.v("list-container-color")};
-      border: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+      --_outline: #{t.role("color-border-subtle")};
+      border: #{t.role("stroke-hairline")} solid var(--_outline);
 
       + .list-group-item {
         border-block-start: none;
@@ -57,7 +58,7 @@
 
     .list-group-item#{state.$current} {
       @include list-component.item-selected;
-      border-color: #{t.role("color-border-subtle")};
+      --_outline: #{t.role("color-border-subtle")};
     }
 
     .list-group-flush {
@@ -102,7 +103,7 @@
             }
 
             + .list-group-item {
-              border-block-start: #{t.role("stroke-hairline")} solid #{t.role("color-border-subtle")};
+              border-block-start: #{t.role("stroke-hairline")} solid var(--_outline);
               border-inline-start: none;
             }
           }
@@ -110,11 +111,16 @@
       }
     }
 
+    // Through the item's own properties, so that its disabled and active
+    // states, which set the same ones, win.
     @each $name, $def in themes.$themes {
       .list-group-item-#{$name} {
         --_container: var(#{list.nth($def, 3)});
         --_content: var(#{list.nth($def, 4)});
-        color: var(#{list.nth($def, 4)});
+        $border: themes.own-border($name);
+        @if $border {
+          --_outline: #{$border};
+        }
       }
     }
 
