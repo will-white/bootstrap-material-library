@@ -554,11 +554,12 @@ async function statuses(browser, built, findings) {
         if (!shades.length || (!ours && !b.classes[family].base[p] && family === 'btn-*')) continue;
         checked++;
         seen.add(`${family} ${p}`);
-        if (shades.some((shade) => near(b.vars[s + shade], ours))) continue;
         const left = PAINTED_OTHERWISE.findIndex(([f, prop, only, scheme, themed]) => f === family && prop === p && (!only || only.includes(s)) && (!scheme || scheme === mode) && (!themed || themed(theme.name)));
         const instead = left >= 0 && PAINTED_OTHERWISE[left][6]({ b, light: got[i].light, family, status: s });
         if (left >= 0) used.add(left);
-        if (instead && near(instead, ours)) continue;
+        // Where it is stated, that and nothing else: a dark item's text is not
+        // --bs-dark-text-emphasis, which its own fill would swallow.
+        if (instead ? near(instead, ours) : shades.some((shade) => near(b.vars[s + shade], ours))) continue;
         if (instead) add(`.${family.replace('*', s)}`, `${p} is ${ours}, not ${instead} (${PAINTED_OTHERWISE[left][5]}; ${mode})`);
         else add(`.${family.replace('*', s)}`, `${p} is ${ours}, not --bs-${s}${shades.join(` or --bs-${s}`)} (${mode})`);
       }

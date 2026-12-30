@@ -59,6 +59,7 @@
     .list-group-item#{state.$current} {
       @include list-component.item-selected;
       --_outline: #{t.role("color-border-subtle")};
+      border-color: var(--_outline);
     }
 
     .list-group-flush {
