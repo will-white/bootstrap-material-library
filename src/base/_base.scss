@@ -284,6 +284,7 @@
   }
 
   hr:where(:not([class])) {
+    margin-block: #{t.role("space-4")};
     border: none;
     border-block-start: #{t.role("stroke-hairline")} solid
       #{t.role("color-border-subtle")};
@@ -314,7 +315,8 @@
     select:focus-visible,
     textarea:focus-visible {
       outline: #{t.role("focus-ring-width")} solid Highlight;
-      outline-offset: #{t.role("focus-ring-offset")};
+      // Never inside the border, like every control's here.
+      outline-offset: max(0px, #{t.role("focus-ring-offset")});
     }
   }
 }
