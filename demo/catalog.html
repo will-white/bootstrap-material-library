@@ -1650,6 +1650,40 @@
     </div>
 
     <div class="cat-item">
+      <header><h3 class="m3-title-medium">Alerts</h3>
+        <span class="cat-api"><code>.m3-alert</code><code>--info</code><code>--success</code><code>--warning</code><code>--danger</code></span></header>
+      <p class="cat-note m3-body-small">An m3x extension, not an M3 component: a message that stays in the page. The
+        icon or the title names the status; the colour only repeats it.</p>
+      <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
+        <div class="m3-alert">
+          <div class="m3-alert__body">Filters run on new mail only. <a href="#communication">Run them now</a></div>
+        </div>
+        <div class="m3-alert m3-alert--info">
+          <span class="m3-icon m3-alert__icon" aria-hidden="true">info</span>
+          <div class="m3-alert__body">Maintenance on Sunday, 02:00 to 04:00.</div>
+        </div>
+        <div class="m3-alert m3-alert--success">
+          <span class="m3-icon m3-alert__icon" aria-hidden="true">check_circle</span>
+          <div class="m3-alert__body"><p class="m3-alert__title">Filter saved</p>It moved 14 messages. <a href="#communication">See them</a></div>
+          <button class="m3-icon-btn m3-alert__close" type="button" aria-label="Dismiss"></button>
+        </div>
+        <div class="m3-alert m3-alert--warning">
+          <span class="m3-icon m3-alert__icon" aria-hidden="true">warning</span>
+          <div class="m3-alert__body"><p class="m3-alert__title">Storage almost full</p>At 15 GB you stop receiving mail.</div>
+          <div class="m3-alert__actions">
+            <button class="m3-btn m3-btn--filled" type="button">Get storage</button>
+            <button class="m3-btn m3-btn--text" type="button">Clean up</button>
+          </div>
+        </div>
+        <div class="m3-alert m3-alert--danger">
+          <span class="m3-icon m3-alert__icon" aria-hidden="true">error</span>
+          <div class="m3-alert__body"><p class="m3-alert__title">Not sent</p>The address was not found.</div>
+          <button class="m3-icon-btn m3-alert__close" type="button" aria-label="Dismiss"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-item">
       <header><h3 class="m3-title-medium">Tooltips</h3>
         <span class="cat-api"><code>.m3-tooltip</code><code>--rich</code><code>--floating</code><code>.m3-tooltip-anchor</code></span></header>
       <p class="cat-note m3-body-small">Hover or focus the controls. A rich tooltip carries a title, body and
@@ -2064,6 +2098,55 @@
             </ul>
           </div>
         </form>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Breadcrumb</h3>
+        <span class="cat-api"><code>.m3-breadcrumb</code><code>__list</code><code>__item</code><code>__link</code></span></header>
+      <p class="cat-note m3-body-small">An m3x extension. The separators are drawn, not typed, so a screen reader
+        never reads them, and they turn round in right-to-left text.</p>
+      <div class="cat-specimen cat-specimen--stack">
+        <nav class="m3-breadcrumb" aria-label="Breadcrumb">
+          <ol class="m3-breadcrumb__list">
+            <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="#navigation">Mail</a></li>
+            <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="#navigation">Settings</a></li>
+            <li class="m3-breadcrumb__item"><span class="m3-breadcrumb__link" aria-current="page">Filters</span></li>
+          </ol>
+        </nav>
+        <nav class="m3-breadcrumb" dir="rtl" aria-label="Breadcrumb, right to left">
+          <ol class="m3-breadcrumb__list">
+            <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="#navigation">Mail</a></li>
+            <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="#navigation">Settings</a></li>
+            <li class="m3-breadcrumb__item"><span class="m3-breadcrumb__link" aria-current="page">Filters</span></li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Pagination</h3>
+        <span class="cat-api"><code>.m3-pagination</code><code>__page</code><code>__page--previous</code><code>__page--next</code><code>__ellipsis</code></span></header>
+      <p class="cat-note m3-body-small">An m3x extension. Links, or buttons where a script changes the page; the
+        current one is <code>aria-current="page"</code>.</p>
+      <div class="cat-specimen cat-specimen--stack">
+        <nav class="m3-pagination" aria-label="Search results">
+          <ul class="m3-pagination__list">
+            <li class="m3-pagination__item"><a class="m3-pagination__page m3-pagination__page--previous" href="#navigation" aria-label="Previous page"></a></li>
+            <li class="m3-pagination__item"><a class="m3-pagination__page" href="#navigation" aria-label="Page 1">1</a></li>
+            <li class="m3-pagination__item"><span class="m3-pagination__ellipsis" aria-hidden="true">&hellip;</span></li>
+            <li class="m3-pagination__item"><a class="m3-pagination__page" href="#navigation" aria-label="Page 4">4</a></li>
+            <li class="m3-pagination__item"><a class="m3-pagination__page" href="#navigation" aria-label="Page 5" aria-current="page">5</a></li>
+            <li class="m3-pagination__item"><a class="m3-pagination__page" href="#navigation" aria-label="Page 6">6</a></li>
+            <li class="m3-pagination__item"><a class="m3-pagination__page m3-pagination__page--next" href="#navigation" aria-label="Next page"></a></li>
+          </ul>
+        </nav>
+        <nav class="m3-pagination" aria-label="Messages">
+          <ul class="m3-pagination__list">
+            <li class="m3-pagination__item"><button class="m3-pagination__page m3-pagination__page--previous" type="button" disabled>Newer</button></li>
+            <li class="m3-pagination__item"><button class="m3-pagination__page m3-pagination__page--next" type="button">Older</button></li>
+          </ul>
+        </nav>
       </div>
     </div>
 
