@@ -22,6 +22,11 @@
 //             its text's colour, when stock's is
 //   colours   Bootstrap's named colours (--bs-blue, --bs-gray-100, ...) hold
 //             stock's values in every built theme, light and dark
+//   statuses  what stock paints from a status's variables (.alert-danger's
+//             border is --bs-danger-border-subtle, .btn-outline-danger's is
+//             --bs-danger), each theme paints from its own of the same name,
+//             or as PAINTED_OTHERWISE says;
+//             a disabled list item is faded whatever its status
 //
 // Known differences are in test/ledger/contract.json (test/lib/ledger.js).
 const fs = require('fs');
@@ -427,6 +432,181 @@ async function named(browser, built, findings) {
   return want.length;
 }
 
+const STATUSES = ['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'];
+const SHADES = ['', '-bg-subtle', '-border-subtle', '-text-emphasis'];
+const PAINTS = ['color', 'background-color', 'border-top-color'];
+// Where a status class is not painted as stock paints it, and what it must be
+// instead: [family, property, statuses, scheme, themes, why, expected]. Each
+// is read from `b`, the theme in this scheme, or `light`, in the light one.
+const ACCENTS = STATUSES.slice(0, 6);
+const EXTREMES = STATUSES.slice(6);
+const DOCS = 'docs/bootstrap-interop.md';
+const mix = (over, under, part) => over.map((n, i) => Math.round(n * part + under[i] * (1 - part)));
+// The surfaces the light and dark alerts are painted with, by role: Material's
+// names, and every other theme's.
+const SURFACES = {
+  light: ['surface-container-low', 'on-surface', 'surface-low', 'text'],
+  dark: ['inverse-surface', 'inverse-on-surface', 'inverse-surface', 'on-inverse-surface'],
+};
+const surface = (part) => ({ b, status }) => b.surfaces[status][part];
+const PAINTED_OTHERWISE = [
+  ['btn-*', 'background-color', ['secondary'], null, (t) => t !== 'carbon', `a tonal button (${DOCS})`, ({ b }) => b.vars['secondary-bg-subtle']],
+  ['bg-*', 'background-color', ACCENTS, 'dark', null, `holds its light colour (${DOCS})`, ({ light, status }) => light.vars[status]],
+  ['table-*', 'background-color', ['light'], 'dark', null, 'follows the scheme, as the theme\'s alerts do', surface(0)],
+  ['alert-*', 'color', EXTREMES, null, null, 'the theme\'s low and inverse surfaces', surface(1)],
+  ['alert-*', 'background-color', EXTREMES, null, null, 'the theme\'s low and inverse surfaces', surface(0)],
+  ['alert-*', 'border-top-color', EXTREMES, null, null, 'mixed from its own pair', ({ b, status }) => mix(b.classes['alert-*'][status].color, b.classes['alert-*'][status]['background-color'], 0.25)],
+  ['list-group-item-*', 'color', EXTREMES, null, null, 'the theme\'s low and inverse surfaces', surface(1)],
+  ['list-group-item-*', 'background-color', EXTREMES, null, null, 'the theme\'s low and inverse surfaces', surface(0)],
+  ['list-group-item-*', 'border-top-color', EXTREMES, null, null, 'the list\'s own hairline', ({ b }) => b.classes['list-group-item-*'].base['border-top-color']],
+  ['list-group-item-*', 'border-top-color', ACCENTS, null, (t) => t !== 'bootstrap', 'the list\'s own hairline, which follows the contrast setting', ({ b }) => b.classes['list-group-item-*'].base['border-top-color']],
+];
+// The families and properties stock takes from a variable. All of them have to
+// be found, or the comparison has lost some.
+const COMPARED = 18;
+
+const ratio = (a, b) => {
+  const [x, y] = [a, b].map((c) => c.slice(0, 3).map((n) => n / 255).map((n) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0));
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+// Stock's classes that come once per status, from its own class names:
+// [family, the class they are used with]. "alert-*" goes with "alert",
+// "btn-outline-*" with "btn".
+function statusFamilies(classes) {
+  return [...classes].filter((c) => /(^|-)danger(-|$)/.test(c)).map((c) => {
+    const parts = c.split(/-?danger/)[0].split('-');
+    while (parts.length && !classes.has(parts.join('-'))) parts.pop();
+    return [c.replace(/(^|-)danger(?=-|$)/, '$1*'), parts.join('-')];
+  }).filter(([family]) => STATUSES.every((s) => classes.has(family.replace('*', s))));
+}
+
+// In the page: each status's variables, and what each class paints, as sRGB
+// bytes; a border that is not drawn is null.
+function paintStatuses({ families, statuses, shades, paints, surfaces }) {
+  const main = document.querySelector('main');
+  main.className = 'list-group'; // where a list item finds its variables
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const bytes = (c) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data];
+  };
+  const read = (cls, border) => {
+    // Alone, but not the first or last, whose corners and borders differ.
+    const tag = /^btn/.test(cls) || /-action/.test(cls) ? 'button' : 'div';
+    main.innerHTML = /^table/.test(cls) ? `<b></b><table class="${cls}"><tr><td>T</td></tr></table>` : `<b></b><${tag} class="${cls}">T</${tag}><b></b>`;
+    // A table's status is painted on its cells.
+    const cs = getComputedStyle(main.querySelector('td') || main.children[1]);
+    const drawn = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
+    return Object.fromEntries(paints.map((p) => [p, p.startsWith('border') && border && !drawn ? null : bytes(cs.getPropertyValue(p))]));
+  };
+  const out = { vars: {}, classes: {}, surfaces: {} };
+  const probe = document.body.appendChild(document.createElement('i'));
+  for (const s of statuses) for (const shade of shades) {
+    probe.style.color = `var(--bs-${s}${shade})`;
+    out.vars[s + shade] = bytes(getComputedStyle(probe).color);
+  }
+  const material = getComputedStyle(probe).getPropertyValue('--md-sys-color-on-surface');
+  for (const [name, roles] of Object.entries(surfaces)) {
+    out.surfaces[name] = [0, 1].map((n) => {
+      probe.style.color = material ? `var(--md-sys-color-${roles[n]})` : `var(--ui-color-${roles[n + 2]})`;
+      return bytes(getComputedStyle(probe).color);
+    });
+  }
+  probe.style.color = 'var(--bs-body-bg)';
+  out.page = bytes(getComputedStyle(probe).color);
+  probe.remove();
+  for (const [family, base] of families) {
+    out.classes[family] = { base: read(base, !!base) };
+    // A utility colours a border that something else draws.
+    for (const s of statuses) out.classes[family][s] = read(`${base} ${family.replace('*', s)}`, !!base);
+  }
+  // A disabled or an active item, whatever its status.
+  out.states = [];
+  for (const kind of ['', ' list-group-item-action']) for (const state of ['disabled', 'active']) {
+    const plain = read(`list-group-item${kind} ${state}`);
+    for (const s of statuses) for (const p of ['color', 'background-color']) {
+      const got = read(`list-group-item${kind} list-group-item-${s} ${state}`)[p];
+      if (`${got}` !== `${plain[p]}`) out.states.push([`.list-group-item-${s}${kind.replace(' ', '.')}.${state}`, p, state]);
+    }
+  }
+  main.className = '';
+  main.replaceChildren();
+  return out;
+}
+
+async function statuses(browser, built, findings) {
+  const css = stock('bootstrap.css');
+  const families = statusFamilies(classesIn(css));
+  const args = { families, statuses: STATUSES, shades: SHADES, paints: PAINTS, surfaces: SURFACES };
+  const read = async (text) => {
+    const page = await blank(browser, text);
+    const out = {};
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => { document.documentElement.dataset.bsTheme = m; }, mode);
+      out[mode] = await page.evaluate(paintStatuses, args);
+      await page.evaluate(() => { document.documentElement.dataset.contrast = 'high'; });
+      out[`${mode} high`] = await page.evaluate(paintStatuses, args);
+      await page.evaluate(() => { delete document.documentElement.dataset.contrast; });
+    }
+    await page.close();
+    return out;
+  };
+  const [want, ...got] = await Promise.all([css, ...built.map((t) => themes.css(t))].map(read));
+  const near = (a, b) => a && b && a.every((n, i) => Math.abs(n - b[i]) <= 2);
+  let checked = 0;
+  const used = new Set();
+  const seen = new Set();
+  built.forEach((theme, i) => {
+    const bad = new Map();
+    const add = (id, text) => bad.set(id, [...(bad.get(id) || []), text]);
+    for (const mode of ['light', 'dark']) {
+      const [a, b] = [want[mode], got[i][mode]];
+      // Stock's disabled items are alike; its active ones swap their status's
+      // own pair, where every theme here keeps the active item's.
+      if (a.states.some(([, , state]) => state === 'disabled')) throw new Error('stock no longer fades a disabled list item of every status alike');
+      checked += STATUSES.length * 8;
+      // At high contrast a list item's border is seen against the page
+      // (WCAG 1.4.11's 3:1), whatever its status.
+      const strong = got[i][`${mode} high`];
+      for (const s of STATUSES) {
+        checked++;
+        const border = strong.classes['list-group-item-*'][s]['border-top-color'];
+        const r = border ? ratio(border, strong.page) : 0;
+        if (r < 3) add(`.list-group-item-${s}`, `border is ${r.toFixed(2)}:1 on the page (${mode}, high contrast)`);
+      }
+      for (const [id, p, state] of b.states) add(id, `${p} is not ${state === 'active' ? 'an active' : 'a disabled'} item's (${mode})`);
+      for (const [family, goesWith] of families) for (const s of STATUSES) for (const p of PAINTS) {
+        const value = a.classes[family][s][p];
+        // What the class itself sets, and stock takes from a variable of
+        // that status. Two that share a value there: either will do.
+        if (!value || near(value, a.classes[family].base[p])) continue;
+        // A utility's border that only repeats its text colour.
+        if (!goesWith && p.startsWith('border') && near(value, a.classes[family][s].color)) continue;
+        const shades = SHADES.filter((shade) => near(a.vars[s + shade], value));
+        const ours = b.classes[family][s][p];
+        // A filled button has no border to colour outside stock.
+        if (!shades.length || (!ours && !b.classes[family].base[p] && family === 'btn-*')) continue;
+        checked++;
+        seen.add(`${family} ${p}`);
+        const left = PAINTED_OTHERWISE.findIndex(([f, prop, only, scheme, themed]) => f === family && prop === p && (!only || only.includes(s)) && (!scheme || scheme === mode) && (!themed || themed(theme.name)));
+        const instead = left >= 0 && PAINTED_OTHERWISE[left][6]({ b, light: got[i].light, family, status: s });
+        if (left >= 0) used.add(left);
+        // Where it is stated, that and nothing else: a dark item's text is not
+        // --bs-dark-text-emphasis, which its own fill would swallow.
+        if (instead ? near(instead, ours) : shades.some((shade) => near(b.vars[s + shade], ours))) continue;
+        if (instead) add(`.${family.replace('*', s)}`, `${p} is ${ours}, not ${instead} (${PAINTED_OTHERWISE[left][5]}; ${mode})`);
+        else add(`.${family.replace('*', s)}`, `${p} is ${ours}, not --bs-${s}${shades.join(` or --bs-${s}`)} (${mode})`);
+      }
+    }
+    for (const [id, list] of bad) findings.set(`${theme.name} ${id} colours`, list.join('; '));
+  });
+  const stale = PAINTED_OTHERWISE.filter((_, n) => !used.has(n)).filter(([, , , , themed]) => built.some((t) => !themed || themed(t.name)));
+  return { checked, seen: seen.size, stale: stale.map(([family, p]) => `PAINTED_OTHERWISE in test/contract.js lists .${family}${p ? ` { ${p} }` : ''}, which no longer differs: remove it`) };
+}
+
 async function find() {
   const findings = new Map();
   const css = stock('bootstrap.css');
@@ -445,6 +625,7 @@ async function find() {
     counts.colours = await named(browser, built, findings);
     counts.layout = n.reduce((a, b) => a + b, 0);
     counts.elements = await elements(browser, built, findings);
+    counts.statuses = await statuses(browser, built, findings);
   } finally {
     await browser.close();
   }
@@ -459,11 +640,11 @@ async function find() {
 async function run() {
   const { findings, counts } = await find();
   // A collector that finds nothing would pass everything.
-  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || counts.colours < 42 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
+  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || counts.colours < 42 || counts.statuses.seen !== COMPARED || counts.statuses.checked < themes.built().length * 200 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
     ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
-  failures.push(...counts.elements.stale);
+  failures.push(...counts.elements.stale, ...counts.statuses.stale);
   failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built().some((t) => key.startsWith(`${t.name} `))));
-  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values, ${counts.elements.checked} of elements, links and triplets; ${ledger.summary('contract')}`);
+  console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values, ${counts.elements.checked} of elements, links and triplets, ${counts.statuses.checked} status colours; ${ledger.summary('contract')}`);
   return failures;
 }
 

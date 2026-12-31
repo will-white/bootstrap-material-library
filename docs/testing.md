@@ -361,9 +361,12 @@ changes, and an entry that is no longer true all fail
   everything but colour, type, corners and shadows. In every theme, an
   element with a class keeps stock's reboot (its box, a heading's size, a
   `kbd`'s and a `caption`'s colours), one without a class keeps its box but
-  for the values the suite lists, each `--bs-*-rgb`
-  is the colour it names, by the system's scheme and by `data-bs-theme`, and
-  links take the page's link variables.
+  for the values the suite lists, each `--bs-*-rgb` is the colour it names, by
+  the system's scheme and by `data-bs-theme`, and links take the page's link
+  variables.
+  What stock paints from a status's variables (`.alert-danger`'s border is
+  `--bs-danger-border-subtle`), each theme paints from its own; where one does
+  not, the test says what it must be instead.
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of
   stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a
   time, on stock and on every theme, at rest, hovered, focused and pressed;

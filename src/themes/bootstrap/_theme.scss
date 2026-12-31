@@ -104,15 +104,16 @@ $colors: (
   // entries in _components.scss point the compat layer at these.
   "color-emphasis": -s(#000000, #ffffff), // $body-emphasis-color(-dark)
   "color-text-tertiary": -hc(rgb(33 37 41 / 0.5), rgb(222 226 230 / 0.5), #6c757d, #adb5bd), // $body-tertiary-color(-dark); high: as color-border
-  // $primary-border-subtle(-dark) and so on.
-  "color-primary-border-subtle": -s(#9ec5fe, #084298),
-  "color-secondary-border-subtle": -s(#c4c8cb, #41464b),
-  "color-success-border-subtle": -s(#a3cfbb, #0f5132),
-  "color-info-border-subtle": -s(#9eeaf9, #087990),
-  "color-warning-border-subtle": -s(#ffe69c, #997404),
-  "color-danger-border-subtle": -s(#f1aeb5, #842029),
-  "color-light-border-subtle": -s(#e9ecef, #495057),
-  "color-dark-border-subtle": -s(#adb5bd, #343a40),
+  // $primary-border-subtle(-dark) and so on; high: the status's
+  // -text-emphasis colour, light and dark as color-border-subtle.
+  "color-primary-border-subtle": -hc(#9ec5fe, #084298, #052c65, #6ea8fe),
+  "color-secondary-border-subtle": -hc(#c4c8cb, #41464b, #2b2f32, #a7acb1),
+  "color-success-border-subtle": -hc(#a3cfbb, #0f5132, #0a3622, #75b798),
+  "color-info-border-subtle": -hc(#9eeaf9, #087990, #055160, #6edff6),
+  "color-warning-border-subtle": -hc(#ffe69c, #997404, #664d03, #ffda6a),
+  "color-danger-border-subtle": -hc(#f1aeb5, #842029, #58151c, #ea868f),
+  "color-light-border-subtle": -hc(#e9ecef, #495057, #6c757d, #adb5bd),
+  "color-dark-border-subtle": -hc(#adb5bd, #343a40, #6c757d, #adb5bd),
   "color-light-bg-subtle": -s(#fcfcfd, #343a40),
   "color-light-text-emphasis": -s(#495057, #f8f9fa),
   "color-dark-bg-subtle": -s(#ced4da, #1a1d20),

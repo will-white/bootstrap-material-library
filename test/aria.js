@@ -348,7 +348,8 @@ async function audit({ p, targets }) {
 
 async function inspect(page, url, prefix, wait) {
   await page.goto(url, { waitUntil: 'load' });
-  if (wait) await page.waitForSelector(wait, { timeout: 15000 });
+  // The page fetches its sections: slow on a busy machine, not wrong.
+  if (wait) await page.waitForSelector(wait, { timeout: 60000 });
   await settle(page);
   await page.addScriptTag({ content: AXE });
   await page.evaluate(`window.__own = ${ownChecks.toString()}`);

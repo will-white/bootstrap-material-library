@@ -10,12 +10,22 @@ All notable changes to m3x. The format follows
 
 - An `<hr>` without a class has 16px above and below it, as in Bootstrap and as
   one with a class. It had none and touched the text on both sides.
+- The Bootstrap theme's `.alert-*` and `.list-group-item-*` (not `light` and
+  `dark`) take their border from `--bs-*-border-subtle`'s colours, as in
+  Bootstrap. The list items had the plain list border.
+- The Bootstrap theme's `--bs-*-border-subtle`, and the `.border-*-subtle`
+  utilities that use them, are strong enough to see at high contrast: the
+  status's `-text-emphasis` colour, or the plain border's for `light` and
+  `dark`.
 
 ### Fixed
 
 - Carbon, in forced colours: a focused `.form-control` or a field without a
   class draws its ring round the field, as the library's own fields do, not
   inside its border.
+- A disabled `.list-group-item-*` looks disabled, in every theme. Its text kept
+  the full colour of its status. An active one takes the active item's text
+  colour, to go with its background.
 
 ## 1.12.0
 

@@ -188,7 +188,7 @@ Sizes, minified and gzipped:
 | Neutral | 778 KB | 88 KB | 403 KB | 45 KB |
 | Apple | 796 KB | 90 KB | 420 KB | 46 KB |
 | Fluent 2 | 782 KB | 88 KB | 406 KB | 45 KB |
-| Bootstrap | 780 KB | 88 KB | 409 KB | 45 KB |
+| Bootstrap | 785 KB | 88 KB | 413 KB | 45 KB |
 | Carbon | 787 KB | 88 KB | 409 KB | 45 KB |
 
 `$components` builds only the components you name and what they depend on
@@ -202,7 +202,7 @@ optimizer):
 | Neutral | 251 KB | 31 KB | 63 KB | 9 KB |
 | Apple | 252 KB | 32 KB | 65 KB | 9 KB |
 | Fluent 2 | 252 KB | 31 KB | 65 KB | 9 KB |
-| Bootstrap | 255 KB | 32 KB | 69 KB | 9 KB |
+| Bootstrap | 260 KB | 32 KB | 74 KB | 10 KB |
 | Carbon | 254 KB | 31 KB | 65 KB | 9 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
