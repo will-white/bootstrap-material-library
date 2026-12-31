@@ -7,7 +7,7 @@
 // 2. What a browser actually paints on the one-of-everything fixture: every
 //    element carrying its own text, against the nearest opaque background
 //    behind it. Pass 1 asserts that the pairs M3 names are sound; it cannot
-//    see a component that reaches for the WRONG pair. .m3-island--inverse
+//    see a component that reaches for the WRONG pair. .m3-surface-inverse
 //    re-pointed --md-sys-color-primary to inverse-primary and left
 //    --md-sys-color-on-primary alone, so a filled button inside one painted
 //    a near-white label on a light purple container -- 1.6:1, and every role
@@ -177,7 +177,7 @@ async function renderedPass() {
 }
 
 // 3. Bootstrap's faintest text, .text-body-tertiary, on the page and in each
-//    token island, in every theme. Stock's is 3.1:1, so 3:1 is the floor, and 4.5:1 at high contrast,
+//    coloured surface, in every theme. Stock's is 3.1:1, so 3:1 is the floor, and 4.5:1 at high contrast,
 //    where a theme has one. A theme whose border colour stood in for it had
 //    text at 1.5:1, and no fixture used the class.
 async function faintest() {
@@ -188,7 +188,7 @@ async function faintest() {
   try {
     for (const t of built) {
       const page = await browser.newPage();
-      await page.setContent(`<!doctype html><html><head><style>${themes.css(t)}</style></head><body>${['page', 'island--inverse', 'island--primary', 'island--tertiary'].map((i) => `<div class="m3-${i} ui-${i}" data-on="${i}"><p class="text-body-tertiary">Text</p></div>`).join('')}</body></html>`);
+      await page.setContent(`<!doctype html><html><head><style>${themes.css(t)}</style></head><body>${['page', 'surface-inverse', 'surface-accent', 'surface-tertiary'].map((i) => `<div class="m3-${i} ui-${i}" data-on="${i}"><p class="text-body-tertiary">Text</p></div>`).join('')}</body></html>`);
       const got = await page.evaluate(() => {
         const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
         const out = [];
@@ -221,7 +221,7 @@ async function faintest() {
     await browser.close();
   }
   if (checked < built.length * 24) failures.push(`.text-body-tertiary: only ${checked} checked`);
-  if (!failures.length) console.log(`[contrast] .text-body-tertiary on the page and in islands, ${built.length} themes, no scheme set, light and dark, standard and high contrast: ok`);
+  if (!failures.length) console.log(`[contrast] .text-body-tertiary on the page and on surfaces, ${built.length} themes, no scheme set, light and dark, standard and high contrast: ok`);
   return failures;
 }
 
@@ -236,7 +236,7 @@ async function run() {
   for (const f of failures) console.log('  ' + f);
 
   const r = await renderedPass();
-  console.log(`[contrast rendered] ${r.checked} elements in ${r.done.join(', ')}, light and dark, standard and high contrast (islands and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
+  console.log(`[contrast rendered] ${r.checked} elements in ${r.done.join(', ')}, light and dark, standard and high contrast (surfaces and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
   for (const f of r.failures) console.log('  ' + f);
   const faint = await faintest();
   for (const f of faint) console.log('  ' + f);

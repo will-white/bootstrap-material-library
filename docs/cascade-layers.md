@@ -30,11 +30,13 @@ The **first statement** of the compiled CSS is exactly:
    links, `::selection`, scrollbar color, `accent-color`. Element rules
    target *unclassed* elements (`h2:where(:not([class]))`, ...) at zero added
    specificity, so class-carrying markup in the earlier `bootstrap-compat`
-   layer keeps control of its own typography and link styling.
+   layer keeps control of its own typography and link styling. The tone
+   classes are here too, so a component's own hover and press win over the
+   tone it carries.
 6. `components` -- the full M3 catalog (`own` + `rules` sub-layers).
 7. `utilities` -- typescale classes (baseline and emphasized),
-   color/surface/shape/elevation utilities, M3's transition patterns,
-   token-island context classes, the Bootstrap utility API and helpers
+   surface, text colour, corner, elevation and layout classes, M3's
+   transition patterns, the Bootstrap utility API and helpers
    (`own` + `rules` sub-layers).
 8. `overrides` -- **declared, always empty, owned by downstream consumers.**
    The library never writes into it.

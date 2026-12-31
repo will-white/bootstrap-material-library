@@ -15,7 +15,10 @@ one-line summary of each component. Everything else is here.
   shape scale, the shape library, corner families, the emphasis channel
 - [Icons](icons.md): Material Symbols
 - [State system](states.md): state layers, disabled, focus
-- [Utility classes](utilities.md): every utility class in every build
+- [Utility classes](utilities.md): surfaces, tones, layout, text and the rest,
+  in every build
+- [Migrating from Bootstrap's utilities](migrating-from-bootstrap.md): which
+  class takes over from which
 - [Bootstrap interop](bootstrap-interop.md): what is re-skinned, running
   alongside Bootstrap, migration zones, the class-by-class table
 - [Cascade layers](cascade-layers.md): the layer order, escape hatches, box

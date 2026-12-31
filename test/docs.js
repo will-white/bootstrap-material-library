@@ -80,7 +80,7 @@ const ALLOW = {
     'cat-support', // demo/catalog.html: an empty badge its stylesheet fills through [data-feature]
     'acme-btn', 'ax-btn', // docs: a build with $prefix renamed
     'sheet', // docs: the reader's own wrapper re-pointing the tint base
-    'm3-bg-brand', 'm3-bg-brand-container', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
+    'm3-surface-brand-strong', 'm3-surface-brand', 'm3-tone-brand', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
     'placeholder-lg', // docs: named as Bootstrap's size that is deliberately not shipped
     'text-black-50', 'text-white-50', // docs, CHANGELOG: the same
   ]),
@@ -715,7 +715,7 @@ async function checkPublicApi(compile, failures) {
   // The custom colour docs/color.md configures emits the roles and utilities it
   // names.
   const custom = await compile('@use "src/index" with ($components: ("button",), $custom-colors: ("brand": #ff6f00));', {});
-  for (const name of ['--md-extended-color-brand', '--md-extended-color-on-brand', '--md-extended-color-brand-container', '--md-extended-color-on-brand-container', '.m3-bg-brand', '.m3-bg-brand-container', '.m3-text-brand']) {
+  for (const name of ['--md-extended-color-brand', '--md-extended-color-on-brand', '--md-extended-color-brand-container', '--md-extended-color-on-brand-container', '.m3-surface-brand-strong', '.m3-surface-brand', '.m3-tone-brand', '.m3-text-brand']) {
     if (!new RegExp(`${name.replace('.', '\\.')}(?![\\w-])`).test(custom)) failures.push(`docs/color.md: $custom-colors: ("brand": ...) emits no ${name}`);
   }
 

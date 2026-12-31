@@ -285,6 +285,10 @@ $slots: (
   "container-color": null,
   "surface-tint-base": null,
   "elevation-level": null,
+  // Set by a page: the narrowest column of .ui-auto-grid, the widest
+  // .ui-content-width.
+  "auto-grid-min": null,
+  "content-max-width": null,
   "select-tint-color": var(--_state-color),
 );
 

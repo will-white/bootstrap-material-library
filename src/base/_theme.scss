@@ -126,7 +126,7 @@ $-missing: "__missing-role__";
 }
 
 // The custom property NAME behind a role, for code that re-points a role on
-// a subtree (islands, containers setting --<prefix>-container-color).
+// a subtree (surfaces, containers setting --<prefix>-container-color).
 @function prop($name) {
   $slots: map.get(-theme(), "slots");
   @if map.get(-theme(), "resolve") == null and $slots != null and map.has-key($slots, $name) {
@@ -271,12 +271,4 @@ $-missing: "__missing-role__";
 @function list($name) {
   $lists: map.get(-theme(), "lists") or ();
   @return map.get($lists, $name) or ();
-}
-
-// The class name a theme gives a neutral utility (bg-accent, radius-md...).
-// Material keeps M3's names (bg-primary, shape-medium); other themes use the
-// neutral ones.
-@function class-name($neutral) {
-  $names: map.get(-theme(), "class-names") or ();
-  @return map.get($names, $neutral) or $neutral;
 }

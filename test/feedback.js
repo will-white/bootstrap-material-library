@@ -125,10 +125,10 @@ function install([sel, skip, glyph]) {
   };
 
   const name = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
-  // Where a control sits, when that changes its colours: an island, a
+  // Where a control sits, when that changes its colours: a surface, a
   // contrast or scheme scope, or the component that holds it.
   const where = (el) => {
-    const scope = el.parentElement && el.parentElement.closest('[class*="island"], [data-contrast], [data-theme], [class*="snackbar"], [class*="dialog"], [class*="card"], [class*="toolbar"], [class*="picker"], [class*="menu"], [class*="group"]');
+    const scope = el.parentElement && el.parentElement.closest('[class*="-surface-"], [data-contrast], [data-theme], [class*="snackbar"], [class*="dialog"], [class*="card"], [class*="toolbar"], [class*="picker"], [class*="menu"], [class*="group"]');
     return scope ? ` in ${name(scope)}${scope.dataset.contrast ? `[data-contrast=${scope.dataset.contrast}]` : ''}` : '';
   };
 
@@ -213,7 +213,7 @@ async function pass(page, theme, server, colorScheme, url) {
 }
 
 // The fixture, one page per <section>: a control is styled and measured in
-// its own section (an island, a contrast scope, a dialog), and a small page
+// its own section (a surface, a contrast scope, a dialog), and a small page
 // restyles in a fraction of the time the whole fixture takes on every
 // hover and press.
 function sections(fixture) {

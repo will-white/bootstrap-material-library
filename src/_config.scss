@@ -51,7 +51,8 @@ $contrast: "standard" !default;
 // Custom color roles: name -> source color. Each name gets a tonal palette
 // (its own chroma, hue harmonized toward the seed by up to 15 degrees) and
 // the roles --md-extended-color-<name>, on-<name>, <name>-container and
-// on-<name>-container, plus .m3-bg-<name> / .m3-text-<name> utilities.
+// on-<name>-container, plus the .m3-surface-<name>, .m3-surface-<name>-strong,
+// .m3-tone-<name> and .m3-text-<name> classes.
 //   @use "m3x/src" with ($custom-colors: ("brand": #ff6f00));
 $custom-colors: () !default;
 // expressive | standard: the spring physics set behind --md-sys-motion-spring-*

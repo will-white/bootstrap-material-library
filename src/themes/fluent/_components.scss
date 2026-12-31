@@ -42,8 +42,8 @@ $tokens: (
   // $colorNeutralForeground1 (button.styles.js; react-button
   // useButtonStyles): only primary is brand. Subtle buttons label in
   // $colorNeutralForeground2 #424242; here they take Foreground1 too (~),
-  // the role token islands re-point (color-secondary keeps its page value
-  // on an inverse island, 1.5:1).
+  // the role surfaces re-point (color-secondary keeps its page value
+  // on an inverse surface, 1.5:1).
   "btn-outlined-label-color": -r("color-text"),
   "btn-text-label-color": -r("color-text"),
   "btn-shape": $-rounded,

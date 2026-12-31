@@ -1,0 +1,356 @@
+// ============================================================================
+// m3x surfaces and tones: the two ways a class re-points colour roles.
+//
+//   surface   what content sits ON. Paints a background and re-points every
+//             role the content reads -- text, muted text, borders, accent and
+//             its label, the surface ladder, the focus ring -- so text,
+//             buttons and nested components stay readable on it. For a
+//             container of content, not for a component.
+//   tone      what a component MEANS. Paints nothing; re-points the accent
+//             roles, so whatever the component draws from the accent takes
+//             the tone, hover and press included. For a component, or for an
+//             ancestor of several.
+//
+// Both are mixins too (docs/sass-api.md).
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:string";
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+
+// --- the families -----------------------------------------------------------
+
+// The theme's status colours: success, warning, info and any configured
+// custom colour. Material's list names each family's container too.
+@function -status() {
+  $out: ();
+  @each $name in t.list("status-colors") {
+    @if string.slice($name, -10) != "-container" {
+      $out: list.append($out, $name, comma);
+    }
+  }
+  @return $out;
+}
+
+// Every family with a fill, a container and their on- partners.
+@function -families() {
+  @return list.join(("accent", "secondary", "tertiary", "danger"), -status(), comma);
+}
+
+@function -tones() {
+  @return list.join(("danger", "secondary", "tertiary"), -status(), comma);
+}
+
+// The page's own surfaces: name -> role. A raised one also has an edge.
+$-neutral: (
+  "base": "surface",
+  "lowest": "surface-lowest",
+  "low": "surface-low",
+  "mid": "surface-container",
+  "high": "surface-high",
+  "highest": "surface-highest",
+  "bright": "surface-bright",
+  "raised": "surface-low",
+  "sunken": "surface-dim",
+);
+
+// The coloured surfaces: name -> (fill, content, strong). A strong one is
+// painted with a role made to stand out from the page, so what it holds may
+// have no contrast to spare.
+@function -coloured() {
+  $out: ("inverse": ("inverse-surface", "on-inverse-surface", true));
+  @each $name in -families() {
+    $out: map.set($out, $name, ("#{$name}-container", "on-#{$name}-container", false));
+    $out: map.set($out, "#{$name}-strong", ($name, "on-#{$name}", true));
+  }
+  @return $out;
+}
+
+// The page's own text colour, which no surface re-points: the darkest colour
+// of a light page and the lightest of a dark one.
+@function -page-text() {
+  @if t.has-role("color-on-background") {
+    @return t.role("color-on-background");
+  }
+  @return t.role("color-text");
+}
+
+// --- shared declarations ----------------------------------------------------
+
+// The surface roles inside a coloured region: its fill, and steps of the
+// fill toward $step for whatever is raised or sunken on it.
+@mixin -ladder($fill, $content, $step) {
+  #{t.prop("color-surface")}: #{$fill};
+  #{t.prop("color-surface-lowest")}: #{$fill};
+  #{t.prop("color-surface-bright")}: #{$fill};
+  @each $role, $amount in (
+    "surface-low": 4%,
+    "surface-container": 6%,
+    "surface-high": 8%,
+    "surface-dim": 8%,
+    "surface-highest": 11%
+  ) {
+    #{t.prop("color-#{$role}")}: color-mix(in srgb, #{$step} #{$amount}, #{$fill});
+  }
+  #{t.prop("color-border-subtle")}: color-mix(in srgb, #{$content} 30%, #{$fill});
+}
+
+// A coloured surface hands its colours to the rules below through
+// private variables: --_surface (the fill), --_on-surface (the content),
+// --_surface-step (what the ladder mixes in) and --_accent-step (where the
+// accent's hover and press head). They are set on every surface,
+// so a nested one never reads its parent's.
+@mixin -colours($fill, $content) {
+  --_surface: #{t.role("color-#{$fill}")};
+  --_on-surface: #{t.role("color-#{$content}")};
+}
+
+@mixin -paint {
+  --_surface-step: var(--_on-surface);
+  --_accent-step: #{-page-text()};
+  @include -ladder(var(--_surface), var(--_on-surface), var(--_surface-step));
+  #{t.prop("color-text")}: var(--_on-surface);
+  #{t.prop("color-text-muted")}: var(--_on-surface);
+  #{t.prop("color-border")}: var(--_on-surface);
+  #{t.prop("container-color")}: var(--_surface);
+  --_code-color: var(--_on-surface);
+  // A tone further out may have set it (-toned).
+  @if m.accent-states() and t.overrides("btn-text-label-color") {
+    --#{c.$prefix}-btn-text-label-color: initial;
+  }
+  @include m.surface-focus-ring(var(--_on-surface), var(--_surface));
+  background-color: var(--_surface);
+  color: var(--_on-surface);
+}
+
+// A strong fill may sit only just 4.5:1 from its content (an inverse one,
+// from its accent), so its ladder steps away from the content, toward the
+// page's text, and not toward it.
+@mixin -strong-step {
+  --_surface-step: #{-page-text()};
+  // The page's text may be nearer the fill than the content is.
+  --_accent-step: var(--_on-surface);
+}
+
+// On a coloured surface the accent is the surface's content colour: the one
+// colour known to read there. Hover and press move it toward the page's text,
+// further from the fill, then a little back toward the fill: where the
+// content is the page's text already, that is the step one sees.
+@mixin -accent-as-content {
+  #{t.prop("color-accent")}: var(--_on-surface);
+  #{t.prop("color-on-accent")}: var(--_surface);
+  @if m.accent-states() {
+    #{t.prop("accent-hover-color")}: color-mix(in srgb, var(--_surface) 5%, color-mix(in srgb, var(--_accent-step) 25%, var(--_on-surface)));
+    #{t.prop("accent-pressed-color")}: color-mix(in srgb, var(--_surface) 9%, color-mix(in srgb, var(--_accent-step) 50%, var(--_on-surface)));
+  }
+}
+
+@mixin -accent-inverse {
+  #{t.prop("color-accent")}: #{t.role("color-inverse-accent")};
+  @include m.accent-state-roles(t.role("color-inverse-accent"), t.role("color-on-inverse-surface"));
+}
+
+// A theme whose accent text does not hold 4.5:1 on its two furthest surface
+// steps says so with the choice surface-accent-step: there the accent, its
+// hover and its press each move one state along, away from the surface.
+@mixin -neutral-surface($name) {
+  $fill: t.role("color-#{map.get($-neutral, $name)}");
+  @if list.index(("high", "highest"), $name) and m.choice("surface-accent-step") {
+    #{t.prop("color-accent")}: #{t.role("accent-hover-color")};
+    #{t.prop("accent-hover-color")}: #{t.role("accent-pressed-color")};
+  }
+  background-color: #{$fill};
+  color: #{t.role("color-text")};
+  #{t.prop("container-color")}: #{$fill};
+  @if $name == "raised" {
+    @include m.elevation(1, "card");
+    @include m.surface-outline($floating: false);
+  }
+}
+
+// A tone hands its family over the same way.
+@mixin -family($name) {
+  --_tone: #{t.role("color-#{$name}")};
+  --_on-tone: #{t.role("color-on-#{$name}")};
+  --_tone-container: #{t.role("color-#{$name}-container")};
+  --_on-tone-container: #{t.role("color-on-#{$name}-container")};
+}
+
+@mixin -toned {
+  #{t.prop("color-accent")}: var(--_tone);
+  #{t.prop("color-on-accent")}: var(--_on-tone);
+  @include m.accent-state-roles(var(--_tone), -page-text());
+  #{t.prop("color-accent-container")}: var(--_tone-container);
+  #{t.prop("color-on-accent-container")}: var(--_on-tone-container);
+  // The controls that rest on the secondary container. Their own tokens, not
+  // the secondary roles: re-pointing those would leave ui-tone-secondary
+  // nothing to read inside another tone.
+  @each $token in ("btn-tonal", "icon-btn-tonal", "chip-selected") {
+    --#{c.$prefix}-#{$token}-container-color: var(--_tone-container);
+    --#{c.$prefix}-#{$token}-#{if($token == "icon-btn-tonal", "color", "label-color")}: var(--_on-tone-container);
+  }
+  // A theme may draw text buttons in its text colour, not its accent, and
+  // press them onto a gray: the tone's pressed step still reads there.
+  @if m.accent-states() and t.overrides("btn-text-label-color") {
+    --#{c.$prefix}-btn-text-label-color: #{t.role("accent-pressed-color")};
+  }
+}
+
+// At high contrast the secondary family is the page's text colour, or next
+// to it, with nothing further away to step to. It has contrast to spare
+// there, so its hover and press step toward their label instead.
+@mixin -secondary-high-contrast {
+  .#{c.$prefix}-tone-secondary {
+    #{t.prop("accent-hover-color")}: color-mix(in srgb, var(--_on-tone) 8%, var(--_tone));
+    #{t.prop("accent-pressed-color")}: color-mix(in srgb, var(--_on-tone) 14%, var(--_tone));
+  }
+}
+
+// --- public mixins ------------------------------------------------------------
+
+// The surface as a mixin: @include m3.surface("danger") in a component of
+// your own. An accent-strong surface cannot re-point the accent on itself
+// (it is what it paints with), so its children do, in the library's `base`
+// layer where a component's own hover still wins; include it outside any
+// @layer of your own.
+@mixin surface($name) {
+  $coloured: -coloured();
+  @if map.has-key($-neutral, $name) {
+    @include -neutral-surface($name);
+  } @else if map.has-key($coloured, $name) {
+    $def: map.get($coloured, $name);
+    @include -colours(list.nth($def, 1), list.nth($def, 2));
+    @include -paint;
+    @if list.nth($def, 3) {
+      @include -strong-step;
+    }
+    @if $name == "accent-strong" {
+      @layer base {
+        @include -accent-children(&);
+      }
+    } @else {
+      @include -accent-as-content;
+      @if $name == "inverse" {
+        @include -accent-inverse;
+      }
+    }
+  } @else {
+    @error "m3x: no surface \"#{$name}\" (known: #{map.keys(map.merge($-neutral, $coloured))}).";
+  }
+}
+
+// The tone as a mixin: @include m3.tone("danger"). It writes into the
+// library's `base` layer, so the hover and press of the component it is put
+// on still win; include it outside any @layer of your own.
+@mixin tone($name) {
+  @if not list.index(-tones(), $name) {
+    @error "m3x: no tone \"#{$name}\" (known: #{-tones()}).";
+  }
+  @layer base {
+    @include -family($name);
+    @include -toned;
+  }
+}
+
+// The children of a surface painted with the accent. The surface's own
+// class is left out: it paints with the accent it inherits.
+@mixin -accent-children($surfaces) {
+  @at-root :where(#{$surfaces}) > :where(:not(#{$surfaces})) {
+    @include -accent-as-content;
+  }
+}
+
+// --- classes ----------------------------------------------------------------
+
+@function -class($name) {
+  @return ".#{c.$prefix}-#{$name}";
+}
+
+// Every selector that re-points colour roles, for code that keeps aliases of
+// them (the Bootstrap variables), and the ones that paint a coloured surface.
+@function painted() {
+  $out: ();
+  @each $name in map.keys(-coloured()) {
+    $out: list.append($out, -class("surface-#{$name}"), comma);
+  }
+  @return $out;
+}
+
+@function repointing() {
+  $out: list.append(painted(), ":where(#{-class("surface-accent-strong")}) > *", comma);
+  @each $name in -tones() {
+    $out: list.append($out, -class("tone-#{$name}"), comma);
+  }
+  @return $out;
+}
+
+// In the utilities layer.
+@mixin surfaces {
+  $all: ();
+  $strong: ();
+  $accented: ();
+
+  @each $name, $def in -coloured() {
+    $class: -class("surface-#{$name}");
+    #{$class} {
+      @include -colours(list.nth($def, 1), list.nth($def, 2));
+    }
+    $all: list.append($all, $class, comma);
+    @if list.nth($def, 3) {
+      $strong: list.append($strong, $class, comma);
+    }
+    @if $name != "accent-strong" {
+      $accented: list.append($accented, $class, comma);
+    }
+  }
+
+  #{$all} {
+    @include -paint;
+  }
+  #{$strong} {
+    @include -strong-step;
+  }
+  #{$accented} {
+    @include -accent-as-content;
+  }
+  #{-class("surface-inverse")} {
+    @include -accent-inverse;
+  }
+
+  @each $name in map.keys($-neutral) {
+    #{-class("surface-#{$name}")} {
+      @include -neutral-surface($name);
+    }
+  }
+}
+
+// In the base layer, under the components: a component that re-points its own
+// accent while hovered or pressed has to win over the tone it carries.
+@mixin tones {
+  @include -accent-children(-class("surface-accent-strong"));
+
+  $all: ();
+  @each $name in -tones() {
+    $all: list.append($all, -class("tone-#{$name}"), comma);
+    #{-class("tone-#{$name}")} {
+      @include -family($name);
+    }
+  }
+  #{$all} {
+    @include -toned;
+  }
+
+  @if m.accent-states() {
+    @scope ([data-contrast="high"]) to ([data-contrast]:not([data-contrast="high"])) {
+      @include -secondary-high-contrast;
+    }
+    @media (prefers-contrast: more) {
+      @scope (:root) to ([data-contrast]:not([data-contrast="high"])) {
+        @include -secondary-high-contrast;
+      }
+    }
+  }
+}

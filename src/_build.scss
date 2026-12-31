@@ -23,6 +23,8 @@
 @use "base/reset";
 @use "base/base";
 @use "utilities/utilities";
+@use "utilities/surfaces";
+@use "utilities/layout" as arrange;
 @use "utilities/motion-patterns";
 @use "compat/bootstrap-vars";
 @use "compat/bootstrap-components";
@@ -153,6 +155,7 @@
   // --- 5. base -----------------------------------------------------------------
   @layer base {
     @include base.styles;
+    @include surfaces.tones;
   }
 
   // --- 6. components -----------------------------------------------------------
@@ -178,6 +181,7 @@
     @layer rules {
       @include base.scheme-switch;
       @include utilities.styles;
+      @include arrange.arrangements;
       // M3's transition patterns, on the theme's motion slots; a theme opts in
       // with the "motion-patterns" feature once it supplies their values.
       @if t.feature("motion-patterns") {

@@ -52,7 +52,10 @@ Functions and mixins are forwarded for building your own components:
 `state-layer()`, `typescale()`, `focus-ring()`, `elevation()`,
 `surface-tint()`, `material-shape()`, `transition()`
 (with `$spring-properties`), `spring-transition()`, `hover()`, `touch-target()`,
-the ownership mixins `own-box()` / `own-region()` / `own-pseudo()`, the
+the class families of [Utility classes](utilities.md) (`surface("danger")`,
+`tone("danger")`, `stack()`, `cluster()`, `split()`, `auto-grid()`,
+`content-width()`, `gap()`, `pad()`, `align()`, `justify()`, `grow()`,
+`visually-hidden()`, `visually-hidden-focusable()`), the ownership mixins `own-box()` / `own-region()` / `own-pseudo()`, the
 layout helpers `layout-at("medium")` / `layout-only("compact")`, and every
 component's rules mixins under prefixed names (`btn-filled`, `card-container`,
 `field-input-filled`, ...):
@@ -61,6 +64,28 @@ component's rules mixins under prefixed names (`btn-filled`, `card-container`,
 @use "m3x/src" as m3;
 .my-cta { @include m3.btn-base; @include m3.btn-filled; }
 ```
+
+A class list you keep repeating becomes a component of your own:
+
+```scss
+@use "m3x/src" as m3;
+// class="m3-surface-raised m3-stack m3-gap-3 m3-pad-5 m3-radius-lg"
+.callout {
+  @include m3.surface("raised");
+  @include m3.stack(3);        // the gap, a step; 4 when left out
+  @include m3.pad(5);          // pad(5, "inline") and pad(5, "block") for one axis
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.section { @include m3.auto-grid(12rem); }
+.my-cta { @include m3.btn-base; @include m3.btn-filled; @include m3.tone("danger"); }
+```
+
+`tone()` and `surface("accent-strong")` write part of their rules into the
+library's `base` layer, so the hover and press of the components involved
+still win. Include them outside any `@layer` of your own: inside one, `base`
+would be a layer of yours. The surface, tone and layout mixins are forwarded
+by every theme's entry point (`@use "pkg:m3x/themes/carbon" as ui`, then
+`ui.surface("danger")`); the rest by Material's.
 
 Standalone includes emit their box-ownership declarations inline
 (`$ownership: "inline"`, the default outside the entry point), so a component

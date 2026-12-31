@@ -206,7 +206,7 @@ window.likenessReady = true;`;
       ['switch', 'inset-end', 'as above'],
       ['switch off', 'inset-start', 'as for the checked switch'],
       ['switch off', 'inset-end', 'as above'],
-      ['subtle button', 'color', '~ $colorNeutralForeground1 #242424 (color-text), not Foreground2 #424242: the role token islands re-point, so a subtle button stays legible on an inverse island'],
+      ['subtle button', 'color', '~ $colorNeutralForeground1 #242424 (color-text), not Foreground2 #424242: the role surfaces re-point, so a subtle button stays legible on an inverse surface'],
       // One field-height and field-padding-inline for every single-line
       // control (docs/theming.md, Field heights): the theme takes them from
       // the text input, 32px with its value 13px in (1px border, 10px

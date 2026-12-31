@@ -10,6 +10,9 @@
   $enable-bootstrap-compat: true !default
 );
 @forward "select";
+// Surfaces, tones and layout as mixins (docs/sass-api.md).
+@forward "../../utilities/surfaces" hide painted, repointing, surfaces, tones;
+@forward "../../utilities/layout" hide arrangements;
 
 @use "sass:meta";
 @use "../../base/values";

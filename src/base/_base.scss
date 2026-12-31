@@ -293,7 +293,8 @@
   code,
   pre {
     font-family: ui-monospace, monospace;
-    color: #{t.role("color-tertiary")};
+    // A coloured surface sets it to its own content colour (utilities/surfaces).
+    color: var(--_code-color, #{t.role("color-tertiary")});
   }
 
   // Forced colors (Windows High Contrast): let system colors through on

@@ -64,9 +64,9 @@ palette tier, and `npm test` asserts the resulting ratios in both modes.
 `$custom-colors: ("brand": #ff6f00)` adds a harmonized palette (hue rotated
 toward the seed by up to 15deg, M3's blend) with the full role set --
 `--md-extended-color-brand`, `-on-brand`, `-brand-container`,
-`-on-brand-container` -- contrast-curved like an accent, plus `.m3-bg-brand`,
-`.m3-bg-brand-container` and `.m3-text-brand` utilities (the same utilities
-exist for `success` / `warning` / `info`).
+`-on-brand-container` -- contrast-curved like an accent, plus the classes
+`.m3-surface-brand`, `.m3-surface-brand-strong`, `.m3-tone-brand` and
+`.m3-text-brand` ([Utility classes](utilities.md); the same ones exist for `success` / `warning` / `info`).
 
 **Runtime retheming** (behind the relative-color gate): every palette step is
 re-derived from `--md-seed`, so one line rethemes the entire app -- both

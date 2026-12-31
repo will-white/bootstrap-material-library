@@ -26,7 +26,7 @@
 // CSS substitutes a var() where the declaration it sits in applies. A :root
 // declaration therefore freezes the substitution at :root: re-pointing
 // --md-sys-color-primary on a subtree would move the role but not the button
-// token that reads it, so a token island tinted text and nothing else. With
+// token that reads it, so a coloured surface tinted text and nothing else. With
 // the default at the point of use the substitution happens on the component
 // itself, so every upstream tier -- system roles, library globals -- cascades
 // into it, while an override of the token on any ancestor still wins by
@@ -202,7 +202,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // without the roles emits none of this.
 //
 // A scope that re-points color-accent re-points the two state roles with it
-// (the islands derive them, accent-state-roles below); otherwise its
+// (surfaces and tones derive them, accent-state-roles below); otherwise its
 // controls would step to the page's accent while hovered.
 @function accent-states() {
   @return t.has-role("accent-hover-color") and t.has-role("accent-pressed-color");
@@ -469,7 +469,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 }
 
 // The focus ring's colour. A coloured surface the theme's ring may not stand
-// out on (a snackbar, a token island, a vibrant toolbar) re-points it with
+// out on (a snackbar, a coloured surface, a vibrant toolbar) re-points it with
 // `surface-focus-ring`: a ring in the page's colour sits near 2:1 on an
 // inverse surface, and an accent ring on an accent container.
 @function focus-ring-color() {

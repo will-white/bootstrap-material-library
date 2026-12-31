@@ -188,12 +188,12 @@ Sizes, minified and gzipped:
 
 | Theme | `.min.css` | gzip | `.core.min.css` | gzip |
 |---|---|---|---|---|
-| Material | 946 KB | 109 KB | 553 KB | 64 KB |
-| Neutral | 778 KB | 88 KB | 403 KB | 45 KB |
-| Apple | 796 KB | 90 KB | 420 KB | 46 KB |
-| Fluent 2 | 782 KB | 88 KB | 406 KB | 45 KB |
-| Bootstrap | 785 KB | 88 KB | 413 KB | 45 KB |
-| Carbon | 787 KB | 88 KB | 409 KB | 45 KB |
+| Material | 951 KB | 110 KB | 557 KB | 65 KB |
+| Neutral | 784 KB | 89 KB | 408 KB | 46 KB |
+| Apple | 802 KB | 91 KB | 424 KB | 47 KB |
+| Fluent 2 | 788 KB | 90 KB | 411 KB | 46 KB |
+| Bootstrap | 790 KB | 90 KB | 417 KB | 46 KB |
+| Carbon | 793 KB | 90 KB | 414 KB | 46 KB |
 
 `$components` builds only the components you name and what they depend on
 ([how](docs/sass-api.md#building-only-the-components-you-use)). A button-only
@@ -202,12 +202,12 @@ optimizer):
 
 | Theme | `$components: ("button")` | gzip | core | gzip |
 |---|---|---|---|---|
-| Material | 388 KB | 51 KB | 189 KB | 28 KB |
-| Neutral | 251 KB | 31 KB | 63 KB | 9 KB |
-| Apple | 252 KB | 32 KB | 65 KB | 9 KB |
-| Fluent 2 | 252 KB | 31 KB | 65 KB | 9 KB |
-| Bootstrap | 260 KB | 32 KB | 74 KB | 10 KB |
-| Carbon | 254 KB | 31 KB | 65 KB | 9 KB |
+| Material | 393 KB | 52 KB | 192 KB | 28 KB |
+| Neutral | 256 KB | 32 KB | 67 KB | 10 KB |
+| Apple | 258 KB | 33 KB | 69 KB | 10 KB |
+| Fluent 2 | 259 KB | 32 KB | 69 KB | 10 KB |
+| Bootstrap | 265 KB | 33 KB | 77 KB | 10 KB |
+| Carbon | 259 KB | 32 KB | 68 KB | 10 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
 the type, shape and motion scales -- plus the shape library;
@@ -309,7 +309,7 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 
 ### Utility classes
 
-Typescale, colour, elevation, shape, token islands and motion patterns, in
+Surfaces, tones, layout, typescale, elevation, shape and motion patterns, in
 every build: [docs/utilities.md](docs/utilities.md).
 
 ---
