@@ -18,6 +18,7 @@ const path = require('path');
 const sass = require('sass');
 const themes = require('./lib/themes');
 const build = require('../scripts/build');
+const { file } = require('../scripts/builds');
 const { scaffold } = require('../scripts/new-theme');
 
 const ROOT = themes.ROOT;
@@ -64,9 +65,8 @@ async function run() {
   const motion = read('docs/motion.md');
   for (const t of themes.THEMES) {
     const src = `src/themes/${t.name}`;
-    const base = t.file.replace(/\.css$/, '');
     for (const f of ['index.scss', 'core.scss', '_theme.scss', '_select.scss']) if (!exists(`${src}/${f}`)) failures.push(`${t.name}: no ${src}/${f}`);
-    for (const f of [`${base}.css`, `${base}.min.css`, `${base}.core.css`, `${base}.core.min.css`, `${base}.tokens.json`]) {
+    for (const f of [...themes.BUILDS.flatMap((b) => [file(t.out, b), file(t.out, b, true)]), `${t.out}.tokens.json`]) {
       if (!exists(`dist/${f}`)) failures.push(`${t.name}: no dist/${f} (npm run build -- ${t.name})`);
     }
     if (!t.title) failures.push(`${t.name}: no title in test/lib/themes.js`);
@@ -80,8 +80,8 @@ async function run() {
     if (!option) failures.push(`${t.name}: no <option value="${t.name}"> in demo/themes.html`);
     else if (t.unofficial && !/\(unofficial\)/.test(option[1])) failures.push(`${t.name}: the demo option "${option[1]}" does not say (unofficial)`);
     else if (!t.unofficial && /unofficial/i.test(option[1])) failures.push(`${t.name}: the demo option calls an official theme unofficial`);
-    if (!new RegExp(`^\\s*${t.name}: \\{ css: "\\.\\./dist/${t.file.replace('.', '\\.')}"`, 'm').test(demo)) failures.push(`${t.name}: no ${t.name} entry for dist/${t.file} in the demo's THEMES`);
-    if (!readme.includes(`dist/${t.file}`)) failures.push(`${t.name}: README.md does not name dist/${t.file}`);
+    if (!new RegExp(`^\\s*${t.name}: \\{ css: "\\.\\./dist/${file(t.out, 'bootstrap').replace(/\./g, '\\.')}"`, 'm').test(demo)) failures.push(`${t.name}: no ${t.name} entry for dist/${file(t.out, 'bootstrap')} in the demo's THEMES`);
+    if (!readme.includes(`dist/${file(t.out, 'core')}`)) failures.push(`${t.name}: README.md does not name dist/${file(t.out, 'core')}`);
     if (t.title && t.unofficial && !new RegExp(`The [^.]*\\b${t.title}\\b[^.]*\\*\\*unofficial\\*\\*`).test(readme)) failures.push(`${t.name}: README.md does not list ${t.title} among the unofficial themes`);
     if (t.title && !motion.includes(t.title)) failures.push(`${t.name}: docs/motion.md does not mention ${t.title}`);
     for (const scheme of ['light', 'dark']) if (!exists(`docs/screenshots/${t.name}-${scheme}.png`)) failures.push(`${t.name}: no docs/screenshots/${t.name}-${scheme}.png (node scripts/screenshots.js)`);
