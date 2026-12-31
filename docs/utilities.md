@@ -44,6 +44,9 @@ On the page itself, where there is no surface to say it, the button says it:
 When a class list like the first one comes back a third time, make it a
 component: every kind is a Sass mixin too ([Sass API](sass-api.md)).
 
+Four whole pages are built this way in `demo/examples/`: a dashboard, a
+checkout, a landing page and a sign-in.
+
 ## Surfaces
 
 A surface paints a background and re-points every colour role its content

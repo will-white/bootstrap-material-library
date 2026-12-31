@@ -18,7 +18,7 @@
     .cat-bar { gap: var(--m3-sys-space-3); }
     .cat-bar__title { display: flex; align-items: baseline; gap: var(--m3-sys-space-2); }
     .cat-bar__controls { margin-inline-start: auto; display: flex; align-items: center; gap: var(--m3-sys-space-3); flex-wrap: wrap; }
-    .cat-bar__label { display: inline-flex; align-items: center; gap: var(--m3-sys-space-2); }
+    .cat-bar__label { display: inline-flex; white-space: nowrap; align-items: center; gap: var(--m3-sys-space-2); }
     .cat-bar__select { --m3-field-height: 2.5rem; min-inline-size: 6.5rem; }
     .cat-bar__seed { inline-size: 2rem; block-size: 2rem; border: none; padding: 0; background: none; cursor: pointer; }
 
@@ -39,7 +39,7 @@
     .cat-item > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m3-sys-space-2) var(--m3-sys-space-3); }
     .cat-item h3 { margin: 0; }
     .cat-api { display: flex; flex-wrap: wrap; gap: var(--m3-sys-space-2); align-items: baseline; color: var(--md-sys-color-on-surface-variant); }
-    code { font-family: var(--bs-font-monospace); font-size: 0.8125rem; }
+    code { font-family: ui-monospace, monospace; font-size: 0.8125rem; }
     .cat-api code, .cat-note code { padding: 0.125rem 0.375rem; border-radius: var(--md-sys-shape-corner-extra-small); background-color: var(--md-sys-color-surface-container-highest); }
     .cat-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--m3-sys-space-4); inline-size: 100%; }
     .cat-shapes figure { margin: 0; display: grid; justify-items: center; gap: var(--m3-sys-space-2); }
@@ -63,7 +63,7 @@
     .cat-swatch { display: grid; gap: 0.125rem; padding: var(--m3-sys-space-3); border-radius: var(--md-sys-shape-corner-medium); min-block-size: 4.5rem; align-content: end; }
     .cat-swatch code { font-size: 0.6875rem; color: inherit; }
     .cat-ramp { display: flex; border-radius: var(--md-sys-shape-corner-small); overflow: hidden; }
-    .cat-ramp > span { flex: 1 1 0; min-block-size: 2.75rem; display: grid; place-content: center; font-size: 0.625rem; font-family: var(--bs-font-monospace); }
+    .cat-ramp > span { flex: 1 1 0; min-block-size: 2.75rem; display: grid; place-content: center; font-size: 0.625rem; font-family: ui-monospace, monospace; }
 
     .cat-table { inline-size: 100%; border-collapse: collapse; }
     .cat-table th, .cat-table td { text-align: start; padding: var(--m3-sys-space-2) var(--m3-sys-space-3); border-block-end: 1px solid var(--md-sys-color-outline-variant); vertical-align: baseline; }
@@ -249,7 +249,7 @@
     <span class="m3-body-medium m3-text-muted">component catalog</span>
   </span>
   <span class="cat-bar__controls">
-    <a class="m3-btn m3-btn--text" href="index.html">Demo app</a>
+    <a class="m3-btn m3-btn--text" href="index.html">With Bootstrap</a>
     <label class="m3-body-medium cat-bar__label" for="seed">Seed <input type="color" id="seed" class="cat-bar__seed" value="#6750a4"></label>
     <label class="m3-body-medium cat-bar__label" for="theme">Theme
       <select id="theme" class="m3-select cat-bar__select">
@@ -290,8 +290,12 @@
   <a class="m3-body-medium" href="#inputs">Text inputs</a>
   <a class="m3-body-medium" href="#charts">Charts</a>
   <a class="m3-body-medium" href="#tables">Tables &amp; skeletons</a>
-  <div class="cat-nav__group m3-label-medium">Interop</div>
-  <a class="m3-body-medium" href="#interop">Bootstrap 5.3</a>
+  <div class="cat-nav__group m3-label-medium">Whole pages</div>
+  <a class="m3-body-medium" href="examples/dashboard.html">Dashboard</a>
+  <a class="m3-body-medium" href="examples/checkout.html">Checkout</a>
+  <a class="m3-body-medium" href="examples/landing.html">Landing page</a>
+  <a class="m3-body-medium" href="examples/sign-in.html">Sign-in</a>
+  <a class="m3-body-medium" href="index.html">With Bootstrap 5.3</a>
 </nav>
 
 <main id="main" class="cat-main">
@@ -302,10 +306,12 @@
     <p class="cat-lede m3-body-large">
       This page is the whole of m3x rendered by m3x. The components are grouped the way Material 3
       groups them &mdash; actions, communication, containment, navigation, selection, text inputs &mdash;
-      and each entry names its <code>.m3-*</code> class and the Bootstrap class that renders the same
-      component from the same mixin. The platform section demonstrates the modern CSS the library is
+      and each entry names its <code>.m3-*</code> classes. The platform section demonstrates the modern CSS the library is
       built on, each with a badge that reports what <em>your</em> browser is doing with it right now.
       There is no JavaScript here beyond the four controls in the header.
+      The same classes make whole pages: a <a href="examples/dashboard.html">dashboard</a>, a
+      <a href="examples/checkout.html">checkout</a>, a <a href="examples/landing.html">landing page</a> and a
+      <a href="examples/sign-in.html">sign-in</a>.
     </p>
   </header>
   <div class="cat-specimen cat-specimen--stack">
@@ -1283,7 +1289,7 @@
   <header><h2 class="m3-headline-small">Surfaces <span class="cat-ext">m3x extension</span></h2>
     <p class="cat-lede m3-body-medium">Not an M3 component &mdash; M3 describes theming a region, and these are a
       set of ready-made ones. A region that re-points the system roles on its own scope root. Everything
-      inside adapts &mdash; not just inherited text, but the components, and the Bootstrap vocabulary alongside them.
+      inside adapts &mdash; not just inherited text, but the components.
       Surfaces nest: the nearest one wins.</p></header>
   <div class="cat-cards">
     <div class="cat-item cat-item--wide m3-surface-inverse" style="padding: var(--m3-sys-space-5);">
@@ -1295,9 +1301,8 @@
         <button class="m3-btn m3-btn--filled" type="button">Filled</button>
         <button class="m3-btn m3-btn--tonal" type="button">Tonal</button>
         <button class="m3-btn m3-btn--outlined" type="button">Outlined</button>
-        <button class="btn btn-primary" type="button">Bootstrap</button>
         <span class="m3-chip m3-chip--assist">Chip</span>
-        <span class="badge text-bg-primary">9</span>
+        <span class="m3-badge">9</span>
       </div>
       <div class="m3-card" style="padding: var(--m3-sys-space-4);">
         <span class="m3-title-medium">A card on the surface</span>
@@ -1377,8 +1382,7 @@
         <span class="cat-api"><code>--xs</code><code>--small</code><code>--medium</code><code>--large</code><code>--xl</code><code>--square</code></span></header>
       <p class="cat-note m3-body-small">M3 Expressive&rsquo;s five-rung ramp: 32 / 40 / 56 / 96 / 136px, each with its
         own padding, icon size and label typescale. <code>.m3-icon-btn</code> and <code>.m3-split-button</code> share
-        the same ramp. Bootstrap&rsquo;s <code>.btn-sm</code> / <code>.btn-lg</code> keep Bootstrap&rsquo;s own
-        32/48px through their own mixin.</p>
+        the same ramp.</p>
       <div class="cat-specimen cat-specimen--scroll" style="align-items: flex-end;">
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--xs" type="button">Extra small</button><small class="m3-label-small">32px</small></div>
         <div class="cat-labelled"><button class="m3-btn m3-btn--filled m3-btn--small" type="button">Small</button><small class="m3-label-small">40px</small></div>
@@ -1393,7 +1397,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Icon buttons</h3>
-        <span class="cat-api"><code>.m3-icon-btn</code><code>--filled</code><code>--tonal</code><code>--outlined</code><code>--square</code><code>.btn-icon</code></span></header>
+        <span class="cat-api"><code>.m3-icon-btn</code><code>--filled</code><code>--tonal</code><code>--outlined</code><code>--square</code></span></header>
       <p class="cat-note m3-body-small">Same five-rung ramp, a 48dp hit area whatever the visible size, and
         <code>aria-pressed</code> for toggles &mdash; a selected toggle fills its icon and morphs its shape.</p>
       <div class="cat-specimen">
@@ -1454,7 +1458,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Segmented buttons</h3>
-        <span class="cat-api"><code>.m3-segmented</code><code>.btn-group + .btn-check</code></span></header>
+        <span class="cat-api"><code>.m3-segmented</code></span></header>
       <p class="cat-note m3-body-small">Radios in labels; the checked segment takes the secondary container and a
         Material check mark.</p>
       <div class="cat-specimen cat-specimen--stack cat-specimen--scroll">
@@ -1468,7 +1472,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Button groups</h3>
-        <span class="cat-api"><code>.m3-button-group</code><code>--connected</code><code>.btn-group</code></span></header>
+        <span class="cat-api"><code>.m3-button-group</code><code>--connected</code></span></header>
       <p class="cat-note m3-body-small">A connected group&rsquo;s members sit 2px apart and the selected one morphs
         its seam corners. An icon button&rsquo;s 48dp hit area stops at the seam so neighbours stay reachable.</p>
       <div class="cat-specimen cat-specimen--stack cat-specimen--scroll">
@@ -1487,7 +1491,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Split button</h3>
-        <span class="cat-api"><code>.m3-split-button</code><code>--tonal</code><code>--outlined</code><code>--elevated</code><code>.btn + .dropdown-toggle-split</code></span></header>
+        <span class="cat-api"><code>.m3-split-button</code><code>--tonal</code><code>--outlined</code><code>--elevated</code></span></header>
       <p class="cat-note m3-body-small">Two independently enabled buttons on one pill. The trailing half morphs to a
         circle while its menu is open. The leading action can be chosen from the menu with no script: hidden radios in
         label menu items reveal the matching label through <code>:has()</code>.</p>
@@ -1574,7 +1578,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Badges</h3>
-        <span class="cat-api"><code>.m3-badge</code><code>--dot</code><code>.m3-badge-anchor</code><code>.badge</code></span></header>
+        <span class="cat-api"><code>.m3-badge</code><code>--dot</code><code>.m3-badge-anchor</code></span></header>
       <div class="cat-specimen">
         <span class="m3-badge">12</span>
         <span class="m3-badge">999+</span>
@@ -1592,7 +1596,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Linear progress</h3>
-        <span class="cat-api"><code>.m3-progress</code><code>--indeterminate</code><code>--wavy</code><code>.progress</code></span></header>
+        <span class="cat-api"><code>.m3-progress</code><code>--indeterminate</code><code>--wavy</code></span></header>
       <p class="cat-note m3-body-small">M3&rsquo;s 4px indicator: a 4px stop dot parked at the end of the track, and a
         4px gap between the active indicator and the track that closes on its own at value 0.</p>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
@@ -1632,7 +1636,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Snackbar</h3>
-        <span class="cat-api"><code>.m3-snackbar</code><code>--fixed</code><code>.toast</code></span></header>
+        <span class="cat-api"><code>.m3-snackbar</code><code>--fixed</code></span></header>
       <p class="cat-note m3-body-small">Inverse surface, one optional action, one optional close. <code>--fixed</code>
         parks it at the bottom of the viewport.</p>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
@@ -1713,7 +1717,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Cards</h3>
-        <span class="cat-api"><code>.m3-card</code><code>--elevated</code><code>--filled</code><code>--outlined</code><code>--interactive</code><code>.card</code></span></header>
+        <span class="cat-api"><code>.m3-card</code><code>--elevated</code><code>--filled</code><code>--outlined</code><code>--interactive</code></span></header>
       <div class="cat-specimen" style="align-items: stretch;">
         <div class="m3-card m3-card--elevated" style="flex: 1 1 15rem; padding: var(--m3-sys-space-4);">
           <span class="m3-title-medium">Elevated</span>
@@ -1746,7 +1750,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Lists</h3>
-        <span class="cat-api"><code>.m3-list</code><code>--dividers</code><code>--inset</code><code>.m3-list-item</code><code>--two-line</code><code>--three-line</code><code>--interactive</code><code>.list-group</code></span></header>
+        <span class="cat-api"><code>.m3-list</code><code>--dividers</code><code>--inset</code><code>.m3-list-item</code><code>--two-line</code><code>--three-line</code><code>--interactive</code></span></header>
       <p class="cat-note m3-body-small">One, two and three-line rows at 56 / 72 / 88px; leading avatar, image or the
         16:9 114&times;64 video frame; trailing meta; subheaders in the supporting-text role.</p>
       <ul class="m3-list m3-list--dividers" style="border-radius: var(--md-sys-shape-corner-medium); overflow: hidden;">
@@ -1790,7 +1794,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Dialogs</h3>
-        <span class="cat-api"><code>.m3-dialog</code><code>--static</code><code>--fullscreen</code><code>__icon</code><code>.modal</code></span></header>
+        <span class="cat-api"><code>.m3-dialog</code><code>--static</code><code>--fullscreen</code><code>__icon</code></span></header>
       <p class="cat-note m3-body-small">A hero icon centres the headline with it &mdash; a dialog that leads with an
         icon is symmetric, one that leads with the headline is not.</p>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
@@ -1827,7 +1831,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Sheets</h3>
-        <span class="cat-api"><code>.m3-sheet--bottom</code><code>--side</code><code>--side-standard</code><code>.offcanvas</code></span></header>
+        <span class="cat-api"><code>.m3-sheet--bottom</code><code>--side</code><code>--side-standard</code></span></header>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
         <div>
           <button class="m3-btn m3-btn--tonal" type="button" command="show-modal" commandfor="cat-sheet-b">Bottom sheet</button>
@@ -1860,7 +1864,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Carousel</h3>
-        <span class="cat-api"><code>.m3-carousel</code><code>--multi-browse</code><code>--hero</code><code>--uncontained</code><code>.m3-carousel__item</code><code>.carousel</code></span></header>
+        <span class="cat-api"><code>.m3-carousel</code><code>--multi-browse</code><code>--hero</code><code>--uncontained</code><code>.m3-carousel__item</code></span></header>
       <p class="cat-note m3-body-small">M3 has four carousel layouts; three of them are layout and all three are
         here. <code>grid-auto-columns</code> takes a track <em>list</em> that repeats, which is what gives
         multi-browse its large / medium / small rhythm from one declaration; the small item is clamped between
@@ -1948,7 +1952,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Top app bars</h3>
-        <span class="cat-api"><code>.m3-top-app-bar</code><code>--center</code><code>--medium</code><code>--large</code><code>--sticky</code><code>--scrolled</code><code>.navbar</code></span></header>
+        <span class="cat-api"><code>.m3-top-app-bar</code><code>--center</code><code>--medium</code><code>--large</code><code>--sticky</code><code>--scrolled</code></span></header>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
         <header class="m3-top-app-bar">
           <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
@@ -2040,7 +2044,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Navigation drawer</h3>
-        <span class="cat-api"><code>.m3-drawer</code><code>--modal</code><code>.m3-drawer__badge</code><code>.offcanvas</code></span></header>
+        <span class="cat-api"><code>.m3-drawer</code><code>--modal</code><code>.m3-drawer__badge</code></span></header>
       <div class="cat-specimen" style="padding: 0;">
         <nav class="m3-drawer" style="position: static;" aria-label="Mail">
           <div class="m3-drawer__headline">Mail</div>
@@ -2055,7 +2059,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Tabs</h3>
-        <span class="cat-api"><code>.m3-tabs</code><code>--secondary</code><code>--fixed</code><code>.nav-tabs</code></span></header>
+        <span class="cat-api"><code>.m3-tabs</code><code>--secondary</code><code>--fixed</code></span></header>
       <p class="cat-note m3-body-small">A primary bar carrying icons alongside labels is 64px with the icon stacked
         over the label &mdash; a property of the bar, so every tab shares it and the indicator stays on one line.</p>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
@@ -2159,7 +2163,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Checkbox</h3>
-        <span class="cat-api"><code>.m3-checkbox</code><code>.form-check-input</code></span></header>
+        <span class="cat-api"><code>.m3-checkbox</code></span></header>
       <p class="cat-note m3-body-small">18dp box, 2dp stroke, a Material check mark, and an indeterminate dash from
         the DOM property.</p>
       <div class="cat-specimen cat-specimen--stack">
@@ -2172,7 +2176,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Radio button</h3>
-        <span class="cat-api"><code>.m3-radio</code><code>.form-check-input</code></span></header>
+        <span class="cat-api"><code>.m3-radio</code></span></header>
       <div class="cat-specimen cat-specimen--stack">
         <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-2);"><input class="m3-radio" type="radio" name="cat-radio" checked> Chime</label>
         <label class="m3-body-medium" style="display: flex; align-items: center; gap: var(--m3-sys-space-2);"><input class="m3-radio" type="radio" name="cat-radio"> Pop</label>
@@ -2182,7 +2186,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Switch</h3>
-        <span class="cat-api"><code>.m3-switch</code><code>.form-switch .form-check-input</code></span></header>
+        <span class="cat-api"><code>.m3-switch</code></span></header>
       <p class="cat-note m3-body-small">52&times;32dp track. The state layer rides the handle, which grows to 28dp
         while pressed.</p>
       <div class="cat-specimen cat-specimen--stack">
@@ -2194,7 +2198,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Slider</h3>
-        <span class="cat-api"><code>.m3-slider</code><code>--ticks</code><code>.form-range</code></span></header>
+        <span class="cat-api"><code>.m3-slider</code><code>--ticks</code></span></header>
       <p class="cat-note m3-body-small">16dp track, a 4&times;44dp handle, a stop indicator at the far end and a gap
         either side of the handle that cuts to whatever the slider is sitting on.</p>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
@@ -2263,7 +2267,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Menus</h3>
-        <span class="cat-api"><code>.m3-menu</code><code>--static</code><code>.m3-menu__item</code><code>.m3-menu__header</code><code>__shortcut</code><code>__item--submenu</code><code>.dropdown-menu</code></span></header>
+        <span class="cat-api"><code>.m3-menu</code><code>--static</code><code>.m3-menu__item</code><code>.m3-menu__header</code><code>__shortcut</code><code>__item--submenu</code></span></header>
       <p class="cat-note m3-body-small">An item can carry trailing supporting text and can open a cascading
         submenu &mdash; which is an ordinary <code>.m3-menu[popover]</code> the item is the
         <code>popovertarget</code> of, so the cascade is the Popover API&rsquo;s and not a script&rsquo;s.</p>
@@ -2505,7 +2509,7 @@
 
     <div class="cat-item cat-item--wide">
       <header><h3 class="m3-title-medium">Text fields</h3>
-        <span class="cat-api"><code>.m3-field</code><code>--outlined</code><code>--filled</code><code>.m3-field__input</code><code>__label</code><code>__supporting</code><code>.form-floating</code></span></header>
+        <span class="cat-api"><code>.m3-field</code><code>--outlined</code><code>--filled</code><code>.m3-field__input</code><code>__label</code><code>__supporting</code></span></header>
       <div class="cat-specimen" style="align-items: flex-start;">
         <label class="m3-field m3-field--outlined" style="flex: 1 1 14rem;">
           <input class="m3-field__input" placeholder=" ">
@@ -2578,7 +2582,7 @@
 
     <div class="cat-item">
       <header><h3 class="m3-title-medium">Select</h3>
-        <span class="cat-api"><code>.m3-select</code><code>--filled</code><code>.form-select</code></span></header>
+        <span class="cat-api"><code>.m3-select</code><code>--filled</code></span></header>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
         <label class="m3-field">
           <select class="m3-select" aria-label="Default action"><option>Reply</option><option>Reply all</option><option>Forward</option></select>
@@ -2756,120 +2760,6 @@
         </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="cat-section" id="interop">
-  <header><h2 class="m3-headline-small">Bootstrap 5.3 interop</h2>
-    <p class="cat-lede m3-body-medium">Every component above is authored once as a Sass mixin, and both vocabularies
-      are emitted from it. The pairs below are the same rules: <code>.btn.btn-primary</code> and
-      <code>.m3-btn.m3-btn--filled</code> compute to identical styles, longhand for longhand, in a browser.
-      Bootstrap&rsquo;s JavaScript keeps working &mdash; the <code>.show</code> / <code>.fade</code> /
-      <code>.collapsing</code> state-class contract is honoured &mdash; and nothing here needs
-      <code>bootstrap.css</code>.</p></header>
-  <div class="cat-cards">
-
-    <div class="cat-item cat-item--wide">
-      <header><h3 class="m3-title-medium">Same component, two vocabularies</h3></header>
-      <div class="cat-specimen" style="align-items: flex-start;">
-        <div class="cat-pair" style="flex: 1 1 16rem;"><small class="m3-label-medium">Bootstrap markup</small>
-          <div class="cat-specimen cat-specimen--plain">
-            <button class="btn btn-primary" type="button">Send</button>
-            <button class="btn btn-secondary" type="button">Snooze</button>
-            <button class="btn btn-outline-primary" type="button">Preview</button>
-            <button class="btn btn-link" type="button">Learn more</button>
-          </div></div>
-        <div class="cat-pair" style="flex: 1 1 16rem;"><small class="m3-label-medium">m3x markup</small>
-          <div class="cat-specimen cat-specimen--plain">
-            <button class="m3-btn m3-btn--filled" type="button">Send</button>
-            <button class="m3-btn m3-btn--tonal" type="button">Snooze</button>
-            <button class="m3-btn m3-btn--outlined" type="button">Preview</button>
-            <button class="m3-btn m3-btn--text" type="button">Learn more</button>
-          </div></div>
-      </div>
-      <div class="cat-specimen" style="align-items: flex-start;">
-        <div class="cat-pair" style="flex: 1 1 16rem;"><small class="m3-label-medium">.card</small>
-          <div class="card" style="max-inline-size: 22rem;">
-            <div class="card-body">
-              <h4 class="card-title">Storage almost full</h4>
-              <p class="card-text">Free up space or upgrade to keep receiving mail.</p>
-              <button class="btn btn-primary" type="button">Upgrade</button>
-            </div>
-          </div></div>
-        <div class="cat-pair" style="flex: 1 1 16rem;"><small class="m3-label-medium">.m3-card--outlined</small>
-          <div class="m3-card m3-card--outlined" style="max-inline-size: 22rem; padding: var(--m3-sys-space-4);">
-            <span class="m3-title-medium">Storage almost full</span>
-            <p class="m3-body-medium">Free up space or upgrade to keep receiving mail.</p>
-            <button class="m3-btn m3-btn--filled" type="button" style="justify-self: start;">Upgrade</button>
-          </div></div>
-      </div>
-    </div>
-
-    <div class="cat-item cat-item--wide">
-      <header><h3 class="m3-title-medium">The rest of Bootstrap, rendered by m3x</h3></header>
-      <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
-        <div class="alert alert-warning" role="alert"><strong>Heads up.</strong> Vacation responder is on until Sep 12.</div>
-        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#interop">Mail</a></li><li class="breadcrumb-item"><a href="#interop">Settings</a></li><li class="breadcrumb-item active" aria-current="page">Filters</li></ol></nav>
-        <ul class="nav nav-pills"><li class="nav-item"><button class="nav-link active" type="button" aria-current="true">All</button></li><li class="nav-item"><button class="nav-link" type="button">Unread</button></li></ul>
-        <div class="list-group">
-          <button class="list-group-item list-group-item-action" type="button">Filters</button>
-          <button class="list-group-item list-group-item-action active" type="button" aria-current="true">Blocked senders</button>
-          <button class="list-group-item list-group-item-action" type="button">Forwarding</button>
-        </div>
-        <nav aria-label="Pages"><ul class="pagination"><li class="page-item"><button class="page-link" type="button">&lsaquo;</button></li><li class="page-item active"><button class="page-link" type="button" aria-current="page">1</button></li><li class="page-item"><button class="page-link" type="button">2</button></li><li class="page-item"><button class="page-link" type="button">&rsaquo;</button></li></ul></nav>
-        <div class="progress" role="progressbar" aria-label="Bootstrap progress" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: 70%">70%</div></div>
-        <div class="accordion">
-          <div class="accordion-item">
-            <h3 class="accordion-header"><button class="accordion-button" type="button">Signatures</button></h3>
-            <div class="accordion-collapse collapse show"><div class="accordion-body">One signature per address is supported.</div></div>
-          </div>
-          <div class="accordion-item">
-            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button">Templates</button></h3>
-            <div class="accordion-collapse collapse"><div class="accordion-body">Hidden.</div></div>
-          </div>
-        </div>
-        <table class="table table-striped">
-          <thead><tr><th>Filter</th><th>Action</th></tr></thead>
-          <tbody><tr><td>from:billing@*</td><td>Label &ldquo;Receipts&rdquo;</td></tr><tr><td>list:dev-null</td><td>Skip inbox</td></tr></tbody>
-        </table>
-        <div class="cat-specimen cat-specimen--plain">
-          <span class="badge text-bg-primary">Primary</span>
-          <span class="badge text-bg-success">Synced</span>
-          <span class="badge text-bg-warning">Warning</span>
-          <span class="badge text-bg-danger">Error</span>
-          <span class="badge text-bg-dark">Dark</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="cat-item cat-item--wide">
-      <header><h3 class="m3-title-medium">Interop map</h3></header>
-      <table class="cat-table">
-        <tr><th>Bootstrap</th><th>m3x</th><th>Notes</th></tr>
-        <tr><td><code>.btn .btn-*</code></td><td><code>.m3-btn</code></td><td><code>.btn-sm</code>/<code>.btn-lg</code> keep Bootstrap&rsquo;s 32/48px</td></tr>
-        <tr><td><code>.btn-group</code></td><td><code>.m3-button-group--connected</code></td><td>hit areas stop at the seam</td></tr>
-        <tr><td><code>.btn + .dropdown-toggle-split</code></td><td><code>.m3-split-button</code></td><td><code>aria-expanded</code> drives the open morph</td></tr>
-        <tr><td><code>.card</code></td><td><code>.m3-card</code></td><td></td></tr>
-        <tr><td><code>.form-control</code>, <code>.form-floating</code></td><td><code>.m3-field</code></td><td>label above vs label inside, both supported</td></tr>
-        <tr><td><code>.form-select</code></td><td><code>.m3-select</code></td><td>same customizable picker</td></tr>
-        <tr><td><code>.form-check-input</code></td><td><code>.m3-checkbox</code> / <code>.m3-radio</code></td><td></td></tr>
-        <tr><td><code>.form-switch .form-check-input</code></td><td><code>.m3-switch</code></td><td>the switch re-asserts its own handle</td></tr>
-        <tr><td><code>.form-range</code></td><td><code>.m3-slider</code></td><td></td></tr>
-        <tr><td><code>.dropdown-menu</code></td><td><code>.m3-menu</code></td><td>Bootstrap&rsquo;s box, M3&rsquo;s surface</td></tr>
-        <tr><td><code>.modal</code></td><td><code>.m3-dialog</code></td><td><code>.show</code>/<code>.fade</code> honoured</td></tr>
-        <tr><td><code>.offcanvas</code></td><td><code>.m3-sheet--side</code> / <code>.m3-drawer</code></td><td></td></tr>
-        <tr><td><code>.toast</code></td><td><code>.m3-snackbar</code></td><td>inverse surface</td></tr>
-        <tr><td><code>.progress</code></td><td>&mdash;</td><td>stays Bootstrap&rsquo;s 1rem labelled bar; <code>.m3-progress</code> is M3&rsquo;s 4px indicator</td></tr>
-        <tr><td><code>.badge</code>, <code>.text-bg-*</code></td><td><code>.m3-badge</code></td><td></td></tr>
-        <tr><td><code>.nav-tabs</code>, <code>.nav-pills</code></td><td><code>.m3-tabs</code></td><td></td></tr>
-        <tr><td><code>.list-group</code></td><td><code>.m3-list</code></td><td></td></tr>
-        <tr><td><code>.navbar</code></td><td><code>.m3-top-app-bar</code></td><td></td></tr>
-        <tr><td><code>.accordion</code></td><td><code>.m3-disclosure</code></td><td>collapse classes honoured</td></tr>
-        <tr><td><code>.container</code>, <code>.row</code>, <code>.col-*</code></td><td>&mdash;</td><td>the grid ships from m3x</td></tr>
-        <tr><td>the 5.3 utility API</td><td>&mdash;</td><td>generated from tokens in the <code>utilities</code> layer</td></tr>
-      </table>
-    </div>
-
   </div>
 </section>
 

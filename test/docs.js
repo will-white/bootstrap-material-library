@@ -3,7 +3,7 @@
 //
 // Read: README.md, every page under docs/ (not docs/motion-reviews/, which are
 // dated records), the newest section of CHANGELOG.md (older sections describe
-// their own release) and the demo pages (demo/*.html: class attributes and
+// their own release) and the demo pages (demo/ and its folders: class attributes and
 // <code> text).
 //
 //   classes      every `.m3-*` / `.ui-*` class and every Bootstrap class
@@ -78,6 +78,7 @@ const ALLOW = {
     'brand-cta', 'my-cta', 'sidebar', 'hero', 'section', 'compact-zone', // docs: the reader's own wrappers being themed
     'btn-brand', 'slow-motion', 'brutalist', 'callout', 'url-field', 'avatar', // docs: the reader's own classes in CSS examples
     'cat-support', // demo/catalog.html: an empty badge its stylesheet fills through [data-feature]
+    'slide', // demo/bootstrap/landing.html: read by Bootstrap's carousel.js, drawn by no stylesheet
     'acme-btn', 'ax-btn', // docs: a build with $prefix renamed
     'sheet', // docs: the reader's own wrapper re-pointing the tint base
     'm3-surface-brand-strong', 'm3-surface-brand', 'm3-tone-brand', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
@@ -727,25 +728,35 @@ async function checkPublicApi(compile, failures) {
   for (const { m, file } of matches(/(?:@include |\b)m3\.([a-z][\w-]*)/g)) if (!api.has(m[1]) && !/^(css|min)$/.test(m[1])) failures.push(`${file}: m3.${m[1]} is not public API of @use "m3x/src" as m3`);
 }
 
-// Demo pages: class attributes name built classes or the page's own.
+// Demo pages: class attributes name classes of the stylesheet the page links,
+// or the page's own. Another build having the class is no help to the page: a
+// Bootstrap class on a page with the core build draws nothing.
+const DEMOS = walk('demo').filter((f) => f.endsWith('.html'));
 function checkDemos(failures) {
-  for (const f of fs.readdirSync(path.join(ROOT, 'demo')).filter((x) => x.endsWith('.html'))) {
-    const html = read(`demo/${f}`);
+  const sheets = new Map();
+  for (const f of DEMOS) {
+    const html = read(f);
+    const linked = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]*\/dist\/[^"]*)"/g)].map((m) => path.posix.join(path.posix.dirname(f), m[1]));
+    if (linked.length !== 1) { failures.push(`${f}: links ${linked.length} of the library's stylesheets, not one`); continue; }
+    const [sheet] = linked;
+    if (!fs.existsSync(path.join(ROOT, sheet))) { failures.push(`${f}: links ${sheet}, which the build does not write`); continue; }
+    if (!sheets.has(sheet)) sheets.set(sheet, classesIn(cssOf(path.posix.relative('dist', sheet))));
+    const drawn = sheets.get(sheet);
     const own = new Set();
     for (const st of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) for (const c of classesIn(st[1])) own.add(c);
     const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
     const body = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, (s) => s.replace(/[^\n]/g, ' ')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, (s) => s.replace(/[^\n]/g, ' '));
     for (const m of body.matchAll(/class="([^"]*)"/g)) {
       for (const c of m[1].split(/\s+/).filter(Boolean)) {
-        if (own.has(c) || CLASSES.has(c) || ALLOW.classes.has(c)) continue;
+        if (own.has(c) || drawn.has(c) || ALLOW.classes.has(c)) continue;
         // A hook for the page's script, not a style.
         if (new RegExp(`['".]${c}\\b`).test(scripts)) continue;
-        failures.push(`demo/${f}:${lineAt(html, m.index)}: class ${c} is in no built stylesheet and not the page's own`);
+        failures.push(`${f}:${lineAt(html, m.index)}: class ${c} is not in ${sheet}, which the page links, nor the page's own`);
       }
     }
     for (const m of body.matchAll(/<code>([\s\S]*?)<\/code>/g)) {
       const t = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-      const where = `demo/${f}:${lineAt(html, m.index)}`;
+      const where = `${f}:${lineAt(html, m.index)}`;
       for (const c of classesInText(t)) if (/^(m3|ui)-/.test(c)) checkClass(c, where, failures);
       for (const p of t.matchAll(/(?<![\w-])(--(?:md|m3|ui|bs)-[\w*<>-]*[\w*>])/g)) checkProperty(p[1], where, failures);
     }
@@ -786,7 +797,7 @@ async function run() {
   } finally {
     await sass.close();
   }
-  console.log(`docs: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${DOCS.length} documents and demo/*.html: ${collect.spans.length} code spans, ${collect.blocks.length} code blocks, ${Object.entries(checked).map(([k, n]) => `${n} ${k}`).join(', ')})`);
+  console.log(`docs: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${DOCS.length} documents and ${DEMOS.length} demo pages: ${collect.spans.length} code spans, ${collect.blocks.length} code blocks, ${Object.entries(checked).map(([k, n]) => `${n} ${k}`).join(', ')})`);
   return failures;
 }
 
