@@ -25,20 +25,23 @@ const { built, css, adapt, ROOT } = require('./lib/themes');
 const ICON = '<svg class="m3-alert__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>';
 const CLOSE = '<button class="m3-icon-btn m3-alert__close" type="button" aria-label="Dismiss"></button>';
 const STATUSES = ['', 'info', 'success', 'warning', 'danger'];
+// Themes whose links and buttons keep the accent in a status alert, as their
+// design systems draw them (the `alert-keeps-accent` choice).
+const KEEPS_ACCENT = ['carbon', 'fluent'];
 const status = (s) => (s ? ` m3-alert--${s}` : '');
-const alertHtml = (s, muted, attrs = '') => `<div class="m3-alert${status(s)}" data-alert="${s || 'neutral'}" ${attrs}>${ICON}<div class="m3-alert__body"><p class="m3-alert__title" data-text="title">Title</p><span data-text="text">Text</span> <span data-text="muted text" style="color: var(${muted})">muted</span> <a href="#" data-text="link">link</a></div><div class="m3-alert__actions"><button class="m3-btn m3-btn--text" type="button" data-text="text button">Text</button><button class="m3-btn m3-btn--outlined" type="button" data-text="outlined button">Outlined</button><button class="m3-btn m3-btn--filled" type="button" data-text="filled button">Filled</button></div>${CLOSE}</div>`;
+const alertHtml = (s, [text, muted], attrs = '') => `<div class="m3-alert${status(s)}" data-alert="${s || 'neutral'}" ${attrs}>${ICON}<div class="m3-alert__body"><p class="m3-alert__title" data-text="title">Title</p><span data-text="text">Text</span> <span data-text="text role" style="color: var(${text})">role</span> <span data-text="muted text" style="color: var(${muted})">muted</span> <a href="#" data-text="link">link</a></div><div class="m3-alert__actions"><button class="m3-btn m3-btn--text" type="button" data-text="text button">Text</button><button class="m3-btn m3-btn--outlined" type="button" data-text="outlined button">Outlined</button><button class="m3-btn m3-btn--filled" type="button" data-text="filled button">Filled</button></div>${CLOSE}</div>`;
 const line = (close) => `<div class="m3-alert" data-line="${close ? 'close' : 'bare'}">${ICON}<div class="m3-alert__body">One line</div>${close ? CLOSE : ''}</div>`;
 const crumbs = (id, style = '') => `<nav class="m3-breadcrumb" id="${id}" style="${style}" aria-label="${id}"><ol class="m3-breadcrumb__list">${['Home', 'Mail', 'Settings', 'Filters and rules'].map((t, i, a) => `<li class="m3-breadcrumb__item">${i < a.length - 1 ? `<a class="m3-breadcrumb__link" href="#">${t}</a>` : `<span class="m3-breadcrumb__link" aria-current="page">${t}</span>`}</li>`).join('')}</ol></nav>`;
 const li = (inner) => `<li class="m3-pagination__item">${inner}</li>`;
 const pages = (id, style = '', [prev, next] = ['', '']) => `<nav class="m3-pagination" id="${id}" style="${style}" aria-label="${id}"><ul class="m3-pagination__list">${li(`<a class="m3-pagination__page m3-pagination__page--previous" href="#" aria-label="Previous page">${prev}</a>`)}${[1, 2, 3, 4, 5].map((n) => li(`<a class="m3-pagination__page" href="#" aria-label="Page ${n}"${n === 2 ? ' aria-current="page"' : ''}>${n}</a>`)).join('')}${li(`<a class="m3-pagination__page m3-pagination__page--next" href="#" aria-label="Next page">${next}</a>`)}</ul></nav>`;
 
 const page = (theme, scheme) => {
-  const muted = theme.material ? '--md-sys-color-on-surface-variant' : '--ui-color-text-muted';
+  const roles = theme.material ? ['--md-sys-color-on-surface', '--md-sys-color-on-surface-variant'] : ['--ui-color-text', '--ui-color-text-muted'];
   return adapt(`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css">
 <style>*, ::before, ::after { transition: none !important; } body { margin: 0; padding: 60px; } body > * { margin-block-end: 40px !important; }</style></head><body>
-${STATUSES.map((s) => alertHtml(s, muted)).join('\n')}
-<div id="override" style="${STATUSES.map((s) => `--m3-alert-${s ? `${s}-` : ''}content-color: rgb(1, 2, 3);`).join('')}">${STATUSES.map((s) => alertHtml(s, muted, 'data-override')).join('\n')}</div>
-${['ltr', 'rtl'].map((d) => `<div dir="${d}" data-dir="${d}">${alertHtml('info', muted, 'data-geo')}${line(true)}${line(false)}${crumbs(`crumbs-${d}`)}${pages(`pages-${d}`)}${pages(`named-${d}`, '', ['Previous', 'Next'])}</div>`).join('\n')}
+${STATUSES.map((s) => alertHtml(s, roles)).join('\n')}
+<div id="override" style="${STATUSES.map((s) => `--m3-alert-${s ? `${s}-` : ''}content-color: rgb(1, 2, 3);`).join('')}">${STATUSES.map((s) => alertHtml(s, roles, 'data-override')).join('\n')}</div>
+${['ltr', 'rtl'].map((d) => `<div dir="${d}" data-dir="${d}">${alertHtml('info', roles, 'data-geo')}${line(true)}${line(false)}${crumbs(`crumbs-${d}`)}${pages(`pages-${d}`)}${pages(`named-${d}`, '', ['Previous', 'Next'])}</div>`).join('\n')}
 ${crumbs('crumbs-narrow', 'inline-size: 160px')}
 ${pages('pages-narrow', 'inline-size: 170px')}
 ${crumbs('crumbs-dense', '--m3-sys-density: -3')}
@@ -48,7 +51,7 @@ ${pages('pages-dense', '--m3-sys-density: -3')}
 };
 
 // Runs in the page.
-function measure(p) {
+function measure([p, keepsAccent]) {
   const out = [];
   const bad = (m) => out.push(m);
   const cv = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -88,11 +91,17 @@ function measure(p) {
       el.blur();
     }
   }
+  // A status alert has one text colour: the page's muted text is not mixed for
+  // its container.
+  for (const a of $$('[data-alert]:not([data-alert="neutral"])')) {
+    const [text, muted] = ['text', 'muted text'].map((k) => getComputedStyle($(`[data-text="${k}"]`, a)).color);
+    if (text !== muted) bad(`${a.dataset.alert} alert: its muted text keeps the page's colour (${muted})`);
+  }
   const looks = $$('[data-alert]:not([data-override]):not([data-geo])').map((a) => [getComputedStyle(a).backgroundColor, getComputedStyle($('.m3-alert__icon', a)).color].join());
   const [, , success, warning, danger] = looks;
   if (new Set([looks[0], success, warning, danger]).size < 4) bad('alert: two statuses look the same');
   for (const a of $$('[data-override]')) {
-    for (const el of $$('[data-text="title"], [data-text="text"]', a)) if (getComputedStyle(el).color !== 'rgb(1, 2, 3)') bad(`${a.dataset.alert} alert: its content colour, set above it, does not reach its ${el.dataset.text} (${getComputedStyle(el).color})`);
+    for (const el of $$('[data-text="title"], [data-text="text"], [data-text="text role"]', a)) if (getComputedStyle(el).color !== 'rgb(1, 2, 3)') bad(`${a.dataset.alert} alert: its content colour, set above it, does not reach its ${el.dataset.text} (${getComputedStyle(el).color})`);
   }
   for (const root of $$('[data-dir]')) {
     const rtl = root.dataset.dir === 'rtl';
@@ -111,6 +120,13 @@ function measure(p) {
     if (!near(box(one).height, box(bare).height, 0.5)) bad(`${where}: a close button makes a one-line alert ${(box(one).height - box(bare).height).toFixed(1)}px taller`);
     const c = box($('.m3-alert__close', one));
     if (c.right > box(one).right + 0.5 || c.left < box(one).left - 0.5) bad(`${where}: the close button runs out of the alert`);
+  }
+
+  for (const a of $$('[data-override]:not([data-alert="neutral"])')) {
+    for (const k of ['link', 'text button']) {
+      const kept = getComputedStyle($(`[data-text="${k}"]`, a)).color !== 'rgb(1, 2, 3)';
+      if (kept && !keepsAccent) bad(`${a.dataset.alert} alert: its ${k} keeps the page's accent`);
+    }
   }
 
   // --- breadcrumb
@@ -133,14 +149,18 @@ function measure(p) {
     });
   }
   const narrow = document.getElementById('crumbs-narrow');
-  const rows = new Set($$('.m3-breadcrumb__item', narrow).map((i) => Math.round(box(i).top)));
-  if (rows.size < 2) bad('breadcrumb: its levels do not wrap at 160px');
+  if (!$$('.m3-breadcrumb__item', narrow).some((i, n, all) => n && box(i).top >= box(all[n - 1]).bottom - 0.5)) bad('breadcrumb: its levels do not wrap at 160px');
   if (narrow.scrollWidth > narrow.clientWidth) bad('breadcrumb: it overflows at 160px');
   for (const l of $$('.m3-breadcrumb__link')) if (box(l).height < 24) bad(`breadcrumb: a level is ${box(l).height}px high in #${l.closest('nav').id}`);
   const cur = $('#crumbs-ltr [aria-current]');
   const other = $('#crumbs-ltr a');
   const look = (el) => ['color', 'backgroundColor', 'fontWeight', 'textDecorationLine'].map((k) => getComputedStyle(el)[k]).join();
   if (look(cur) === look(other)) bad('breadcrumb: the current page looks like a link');
+
+  for (const el of $$('.m3-breadcrumb__link, .m3-pagination__page:not(:disabled, [aria-disabled])')) {
+    const r = contrast(el, getComputedStyle(el).color);
+    if (r < 4.5) bad(`${el.closest('nav').className.split('-')[1]}: "${el.textContent || el.getAttribute('aria-label')}"${el.hasAttribute('aria-current') ? ', the current page,' : ''} is ${r.toFixed(2)}:1`);
+  }
 
   // --- pagination
   for (const dir of ['ltr', 'rtl']) {
@@ -175,6 +195,10 @@ function measure(p) {
     });
   }
   if (new Set($$('#pages-narrow .m3-pagination__item').map((i) => Math.round(box(i).top))).size < 2) bad('pagination: it does not wrap at 170px');
+  // Outlined pages share their borders.
+  const row = $$('#pages-ltr .m3-pagination__page');
+  const border = parseFloat(getComputedStyle(row[0]).borderInlineStartWidth);
+  if (border) row.slice(1).forEach((el, i) => { if (!near(box(row[i]).right - box(el).left, border, 0.1)) bad(`pagination: ${el.getAttribute('aria-label')} does not share its neighbour's border`); });
   const [usual, dense] = ['pages-ltr', 'pages-dense'].map((id) => box($(`#${id} .m3-pagination__page`)).height);
   if (!near(usual - dense, 12, 0.5)) bad(`pagination: density -3 takes ${usual - dense}px off a page, expected 12px`);
   const shown = (el) => [look(el), getComputedStyle(el, '::before').content].join();
@@ -206,7 +230,7 @@ async function run() {
             document.documentElement.style.setProperty('--probe', getComputedStyle(el).height);
             el.remove();
           }, theme.material ? '--m3-sys-target-size' : `--${theme.prefix}-target-size`);
-          const r = await tab.evaluate(measure, theme.prefix);
+          const r = await tab.evaluate(measure, [theme.prefix, KEEPS_ACCENT.includes(theme.name)]);
           checks += r.checks;
           failures.push(...new Set(r.out.map((f) => `${theme.name} ${scheme}: ${f}`)));
           await tab.close();
