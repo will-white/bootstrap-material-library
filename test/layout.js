@@ -15,6 +15,13 @@
 //             in the card's colour, as in stock.
 //   stacks    vertical button groups: the corners stock squares are the
 //             theme's joined ones, the others a lone button's.
+//   shares    button groups, toolbars, tabs and placeholders in a box of a fixed
+//             width: whether the parts fill it, stay inside it, share a row and
+//             are one height.
+//   groups    list groups (plain, flush, horizontal from each breakpoint) and
+//             flush accordions, on their own and in a card: how many lines
+//             are drawn between two neighbours and around the group, which
+//             corners are round, and which items share a row.
 //
 // Stock is bootstrap.css, in rtl its own bootstrap.rtl.css: the library
 // serves both directions from one stylesheet with logical properties. The
@@ -160,6 +167,105 @@ function corners() {
   });
 }
 
+const LONG = 'A label with enough words in it to wrap';
+const buttons = (...labels) => labels.map((l) => `<button type="button" class="btn btn-primary" data-f>${l}</button>`).join('');
+const navLinks = (cls) => `<ul class="nav ${cls}">${['One', 'Two', 'A longer third'].map((l) => `<li class="nav-item"><a class="nav-link" href="#" data-f>${l}</a></li>`).join('')}</ul>`;
+const SHARES = Object.entries({
+  'button group': `<div class="btn-group">${buttons('L', 'M', 'R')}</div>`,
+  'full-width button group': `<div class="btn-group w-100">${buttons('L', 'M', 'R')}</div>`,
+  'full-width button group of inputs': `<div class="btn-group w-100">${['f1', 'f2'].map((n) => check(n).replace('data-c', 'data-f')).join('')}</div>`,
+  'button group with a long label': `<div class="btn-group" style="width:240px">${buttons('L', LONG, 'R')}</div>`,
+  'button group of words in a phone': `<div style="width:240px"><div class="btn-group">${buttons('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')}</div></div>`,
+  'button group of long labels in a phone': `<div style="width:300px"><div class="btn-group">${buttons('Save and go on', 'Save as a draft', 'Drop changes')}</div></div>`,
+  'full-width split button': `<div class="btn-group w-100">${buttons('Split')}<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-f></button></div>`,
+  'toolbar with an input group': '<div class="btn-toolbar"><div class="btn-group" data-f><button type="button" class="btn btn-primary">1</button></div><div class="input-group" data-f><span class="input-group-text">@</span><input class="form-control"></div></div>',
+  ...Object.fromEntries(['nav-tabs', 'nav-pills', 'nav-underline'].flatMap((c) => ['', ' nav-fill', ' nav-justified'].map((f) => [`.${c}${f.replace(' ', '.')}`, navLinks(c + f)]))),
+  'list item with a heading and paragraphs': '<div class="list-group"><a class="list-group-item list-group-item-action" href="#"><div class="d-flex w-100 justify-content-between" data-f><h5>H</h5><small>1</small></div><p data-f>x</p><p data-f>y</p></a></div>',
+  'list item with an icon': '<div class="list-group"><a class="list-group-item" href="#"><svg width="16" height="16" class="me-2" data-f></svg> <span data-f>x</span></a></div>',
+  'list item with a picture': '<div class="list-group"><li class="list-group-item"><img alt="" width="32" height="32" class="me-2" data-f> <span data-f>x</span></li></div>',
+  'list item with a checkbox': '<div class="list-group"><li class="list-group-item"><input type="checkbox" class="form-check-input me-1" data-f> <label class="form-check-label" data-f>x</label></li></div>',
+  'quarter-width buttons': `<div class="d-flex" style="width:320px">${buttons('Mon', 'Tue', 'All the time', 'Any day').replaceAll('btn-primary', 'btn-primary w-25')}</div>`,
+  'buttons in a phone-width row': `<div class="d-flex" style="width:300px">${buttons('Save and go on to the next', 'Save as a draft for later', 'Discard every change')}</div>`,
+  'buttons in a grid': `<div style="display:grid;grid-template-columns:repeat(3,1fr);width:320px">${buttons('Save and go on', 'Save as a draft', 'Drop it all')}</div>`,
+  'button in a narrow column': `<div style="width:130px">${buttons('Save and go on to the next').replace('btn-primary', 'btn-primary w-100')}</div>`,
+  'shortened button': `<div style="width:120px">${buttons('Save and go on to the next').replace('btn-primary', 'btn-primary text-truncate w-100')}</div>`,
+  'list item with two lines': '<div class="list-group"><li class="list-group-item"><strong data-f>x</strong><br><small data-f>y</small></li></div>',
+  'list item with an icon after a paragraph': '<div class="list-group"><li class="list-group-item"><p data-f>x</p><svg width="16" height="16" data-f></svg> <small data-f>y</small></li></div>',
+  'one paragraph in a list item': '<div class="list-group"><li class="list-group-item"><p class="mb-0" data-f>x</p></li></div>',
+  ...Object.fromEntries(Object.entries({
+    'field, long button': buttons('Subscribe to our monthly newsletter'), 'field, two long buttons': buttons('Search it all', 'Clear every filter'),
+    'field, full-width button': buttons('Go').replace('btn-primary', 'btn-primary w-100'), 'field, dropdown': `<div class="dropdown">${buttons('Choose a filter')}</div>`,
+  }).flatMap(([n, b]) => [[n, `<div class="d-flex" style="width:320px"><input class="form-control" data-f>${b}</div>`], [`${n}, the other way round`, `<div class="d-flex" style="width:320px">${b}<input class="form-control" data-f></div>`]])),
+  'radio group in a horizontal form': '<fieldset class="row"><legend class="col-form-label col-sm-2" data-f>L</legend><div class="col-sm-10" data-f>x</div></fieldset>',
+  'loading paragraphs': ['glow', 'wave'].map((c) => `<p class="placeholder-${c}" data-f><span class="placeholder col-6"></span></p>`).join(''),
+}).map(([name, html]) => `<div data-shares="${name}" style="display:flow-root;width:600px">${html}</div>`).join('');
+
+function shares() {
+  return [...document.querySelectorAll('[data-shares]')].map((s) => {
+    const box = (s.firstElementChild.style.width ? s.firstElementChild : s).getBoundingClientRect();
+    const r = [...s.querySelectorAll('[data-f]')].map((e) => e.getBoundingClientRect());
+    const nav = s.querySelector('.nav');
+    const covered = r.reduce((n, b) => n + b.width, nav ? (r.length - 1) * (parseFloat(getComputedStyle(nav).columnGap) || 0) : 0);
+    return [s.dataset.shares, {
+      'fill the width': covered > box.width * 0.97,
+      'stay inside': r.every((b) => b.right < box.right + 1 && b.left > box.left - 1),
+      rows: r.filter((b, i) => !i || b.top >= r[i - 1].bottom - 1).length,
+      // Beside buttons, a field is still wide enough to type in.
+      'keep the field': [...s.querySelectorAll('input.form-control[data-f]')].every((e) => e.getBoundingClientRect().width > 60),
+      'in the middle': !/^one /.test(s.dataset.shares) || Math.abs(r[0].top + r[0].bottom - s.querySelector('.list-group-item').getBoundingClientRect().top - s.querySelector('.list-group-item').getBoundingClientRect().bottom) < 3,
+      'one height': /^(toolbar|radio|list|field)/.test(s.dataset.shares) || r.every((b) => Math.abs(b.height - r[0].height) < 1),
+    }];
+  });
+}
+
+const ITEMS = {
+  three: ['', '', ''], one: [''], two: ['', ''], 'active in the middle': ['', 'active', ''], 'disabled first': ['disabled', '', ''],
+  action: Array(3).fill('list-group-item-action'), 'active action': ['', 'active', ''].map((c) => `list-group-item-action ${c}`), status: Array(3).fill('list-group-item-danger'),
+};
+const listGroup = (cls, items, attrs = '') => `<div class="list-group ${cls}" ${attrs}>${items.map((c) => `<a href="#" class="list-group-item ${c}">x</a>`).join('')}</div>`;
+const accordionItem = '<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button">x</button></h2></div>';
+const GROUPS = [
+  ...['', 'list-group-flush', 'list-group-horizontal', ...Object.keys(BREAKPOINTS).map((bp) => `list-group-horizontal-${bp}`)]
+    .flatMap((cls) => Object.entries(ITEMS).map(([name, items]) => listGroup(cls, items, `data-g=".list-group${cls && `.${cls}`}, ${name}"`))),
+  ...[1, 3].map((n) => `<div class="accordion accordion-flush" data-g=".accordion-flush of ${n}">${accordionItem.repeat(n)}</div>`),
+  `<div class="card border-0" data-g="borderless card of body, list, body"><div class="card-body">x</div>${listGroup('list-group-flush', ['', ''])}<div class="card-body">x</div></div>`,
+  // The card's own children are the neighbours here.
+  ...[['body, list, body', 'bLb'], ['list, body', 'Lb'], ['body, list', 'bL'], ['header, list, footer', 'hLf'], ['list alone', 'L']].map(([name, parts]) => `<div class="card" data-g="card of ${name}">${
+    [...parts].map((p) => ({ b: '<div class="card-body">x</div>', h: '<div class="card-header">x</div>', f: '<div class="card-footer">x</div>', L: listGroup('list-group-flush', ['', '']) }[p])).join('')}</div>`),
+].join('');
+
+function edges() {
+  const drawn = (e, side) => { const s = getComputedStyle(e); return parseFloat(s[`border-${side}-width`]) > 0 && s[`border-${side}-style`] !== 'none' && !/(, 0\)|\/ 0\)|^transparent)$/.test(s[`border-${side}-color`]) ? 1 : 0; };
+  // The lines at a side of a box: its own, and those of the list item in it
+  // that lies along that side.
+  const lines = (e, side) => drawn(e, side) + (e.matches('.list-group') ? drawn(side === 'top' ? e.firstElementChild : e.lastElementChild, side) : 0);
+  return [...document.querySelectorAll('[data-g]')].map((g) => {
+    const items = [...g.children];
+    const inCard = g.matches('.card');
+    const out = {};
+    items.forEach((e, i) => {
+      const name = `item ${i + 1}`;
+      const r = e.getBoundingClientRect();
+      const before = i && items[i - 1].getBoundingClientRect();
+      const beside = i > 0 && Math.abs(r.top - before.top) < 2;
+      if (i) {
+        const [end, start] = !beside ? ['bottom', 'top'] : r.left > before.left ? ['right', 'left'] : ['left', 'right'];
+        out[`${name} is`] = beside ? 'beside the one before' : 'below the one before';
+        // An active item laid over its neighbour's line is one line.
+        const over = beside ? before.width + r.width - (Math.max(r.right, before.right) - Math.min(r.left, before.left)) : before.bottom - r.top;
+        const n = lines(items[i - 1], end) + lines(e, start);
+        out[`lines before ${name}`] = n > 1 && over > 0.5 ? 1 : n;
+      }
+      if (inCard) return;
+      const alone = (side) => ({ top: !i || beside, bottom: i === items.length - 1 || Math.abs(items[i + 1].getBoundingClientRect().top - r.top) < 2 }[side]);
+      for (const side of ['top', 'bottom']) if (alone(side)) out[`line at the ${side} of ${name}`] = drawn(e, side);
+      if (!g.matches('.accordion')) for (const c of ['top-left', 'top-right', 'bottom-right', 'bottom-left']) out[`${name} ${c}`] = parseFloat(getComputedStyle(e)[`border-${c}-radius`]) > 0 ? 'round' : 'square';
+    });
+    if (!inCard) for (const [i, side] of [[0, 'left'], [items.length - 1, 'right']]) out[`line at the ${side}`] = drawn(items[document.dir === 'rtl' ? items.length - 1 - i : i], side);
+    return [g.dataset.g, out];
+  });
+}
+
 // On screen or not, rather than which display: that is the theme's.
 function sides(dir) {
   return [...document.querySelectorAll('[data-c]')].map((e) => {
@@ -206,13 +312,15 @@ async function measure(browser, css, dir, names) {
     await p.close();
     return out;
   };
-  const [styles, layouts, parts, stacks] = await Promise.all([
+  const [styles, layouts, parts, stacks, groups, fills] = await Promise.all([
     read(names.map(specimen).join(''), computed, { props: PROPERTIES, dir }),
     read(Object.entries(LAYOUTS).map(([k, v]) => `<section data-layout="${k}" style="display:flow-root;overflow:hidden">${v}</section>`).join(''), boxes),
     read(PARTS, sides, dir),
     read(STACKS, corners),
+    read(GROUPS, edges),
+    read(SHARES, shares),
   ]);
-  return { styles, layouts, parts, stacks };
+  return { styles, layouts, parts, stacks, groups, fills };
 }
 
 // "12px" and "12.0001px" are one width.
@@ -258,6 +366,17 @@ async function run(opts = {}) {
           // Held to itself above: joined is squarer than a lone button, which
           // a theme may have square already.
           for (const [corner, v] of Object.entries(at.middle)) if (parseFloat(at.lone[corner]) && parseFloat(v) >= parseFloat(at.lone[corner])) add(`stacked button "middle" ${corner}`, width, `is ${v}, as round as a lone button's ${at.lone[corner]}`);
+          control.fills[width].forEach(([name, want], i) => {
+            for (const [what, v] of Object.entries(want)) if (v !== own.fills[width][i][1][what]) add(`${name}: ${what}`, width, `is ${own.fills[width][i][1][what]}, stock ${v}`);
+          });
+          // Carbon's corners are all square.
+          const squareTheme = theme.name === 'carbon';
+          control.groups[width].forEach(([name, want], i) => {
+            for (const [what, v] of Object.entries(want)) {
+              const mine = own.groups[width][i][1][what];
+              if (v !== mine && !(squareTheme && v === 'round')) add(`${name}: ${what}`, width, `is ${mine}, stock ${v}`);
+            }
+          });
           control.layouts[width].forEach(([layout, parts], i) => parts.forEach(([part, b], k) => {
             const mine = own.layouts[width][i][1][k][1];
             if (!b && !mine) return;

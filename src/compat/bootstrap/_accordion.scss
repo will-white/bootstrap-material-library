@@ -99,6 +99,15 @@
     .accordion-item {
       border-inline: none;
       border-radius: #{t.role("radius-none")};
+
+      // Only the lines between the items, as a flush list group.
+      &:first-child {
+        border-block-start: none;
+      }
+
+      &:last-child {
+        border-block-end: none;
+      }
     }
   }
 }

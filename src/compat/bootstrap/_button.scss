@@ -75,10 +75,51 @@
     // Horizontal groups render as M3 Expressive connected button groups (2px
     // seam, small inner corners, selected member primary); vertical groups
     // keep the stacked layout.
+    // Beside a field as wide as the row, a button stops shrinking at the
+    // longest word of its label, as in stock.
+    $-fields: ".form-control, .form-select, .form-floating, .input-group";
+    $-wrappers: ".dropdown, .btn-group-vertical";
+
+    :is(#{$-fields}) ~ .btn {
+      @include button.whole-label;
+    }
+
+    :is(#{$-fields}) ~ :is(#{$-wrappers}) > .btn {
+      @include button.whole-label($in-column: true);
+    }
+
+    // On its own: a browser without :has() drops the rule it is in.
+    .btn:has(~ :is(#{$-fields})) {
+      @include button.whole-label;
+    }
+
+    :is(#{$-wrappers}):has(~ :is(#{$-fields})) > .btn {
+      @include button.whole-label($in-column: true);
+    }
+
+    // A column is as wide as the longest word in it, a button's too.
+    .table .btn {
+      @include button.whole-label($in-column: true);
+    }
+
+    // A width the page asks for wins over a theme's minimum.
+    .btn:is(.w-25, .w-50, .w-75, .w-100) {
+      min-inline-size: #{t.role("space-none")};
+    }
+
     .btn-group {
       @include button-group.base(".btn", ".btn-check", ".btn");
       @include button-group.connected(".btn", ".btn-check");
       position: relative;
+      align-items: stretch;
+
+      // As in stock, the buttons share the group's width and height, and a
+      // long label wraps, between words, before the group is wider than its
+      // container.
+      > .btn {
+        flex: 1 1 auto;
+        @include m.whole-words;
+      }
     }
 
     .btn-group-vertical {
@@ -100,7 +141,12 @@
       @include m.own-box;
       display: flex;
       flex-wrap: wrap;
+      align-items: center; // each control keeps its own height
       gap: #{t.role("space-2")};
+
+      .input-group {
+        inline-size: auto;
+      }
     }
   }
 

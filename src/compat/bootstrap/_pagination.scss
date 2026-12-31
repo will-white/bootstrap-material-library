@@ -18,6 +18,7 @@
 
   .page-link {
     @include m.own-box;
+    @include m.whole-words;
     text-align: center;
     --_container: transparent;
     --_content: #{t.role("color-text-muted")};

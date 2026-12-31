@@ -140,6 +140,10 @@ $tokens: (
   &:focus-visible {
     outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
   }
+
+  &:is(:disabled, .disabled) {
+    @include m.disabled-bare;
+  }
 }
 
 // Active treatment: label re-color + underline indicator drawn with ::after.
@@ -198,6 +202,10 @@ $tokens: (
   padding-inline: #{t.role("space-4")};
   @include m.typescale("label-large");
   @include m.state-layer;
+
+  &:is(:disabled, .disabled) {
+    @include m.disabled-bare;
+  }
 }
 
 @mixin pill-active {
@@ -245,6 +253,10 @@ $tokens: (
 
   .#{$p}-tabs__input {
     @include input-hidden;
+  }
+
+  .#{$p}-tabs__input:disabled + .#{$p}-tabs__tab {
+    @include m.disabled-bare;
   }
 
   .#{$p}-tabs__input:checked + .#{$p}-tabs__tab {

@@ -23,6 +23,7 @@
 
     .nav-link {
       @include m.own-box;
+      @include m.whole-words;
       display: block;
       padding: #{t.role("space-2")} #{t.role("space-4")};
       color: #{tabs.v("tabs-label-color")};
@@ -41,6 +42,7 @@
       &.disabled,
       &:disabled {
         @include m.disabled-bare;
+        color: var(--_content);
       }
     }
   }
@@ -124,6 +126,12 @@
       flex: 1 1 0;
       text-align: center;
       --_text-align: center;
+    }
+
+    // The link fills its item, so all of it is the tab.
+    .nav-fill .nav-item .nav-link,
+    .nav-justified .nav-item .nav-link {
+      inline-size: 100%;
     }
 
     .tab-content > .tab-pane {

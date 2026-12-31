@@ -367,6 +367,17 @@ $tokens: (
   }
 }
 
+// Keeps the words of a label whole where the button is squeezed. A theme's
+// minimum width stays the least a button takes, and a word longer than that
+// still breaks in a row; a table's column, or a wrapper, grows for it.
+@mixin whole-label($in-column: false) {
+  @if not -min-inline-size-choice() {
+    @include m.whole-words;
+  } @else if $in-column {
+    overflow-wrap: break-word;
+  }
+}
+
 // Gives the minimum back, for a button that is a part, not a label button:
 // a group's member, a compact toolbar's control. Nothing without the choice.
 @mixin no-min-inline-size {
@@ -624,6 +635,32 @@ $tokens: (
   .#{c.$prefix}-btn {
     @include base;
     @include min-inline-size;
+  }
+
+  // Beside a field as wide as the row, a button stops shrinking at the
+  // longest word of its label.
+  $-fields: 'input:not([type="checkbox"], [type="radio"], [type="hidden"], [hidden]), select, textarea';
+
+  :is(#{$-fields}) ~ .#{c.$prefix}-btn {
+    @include whole-label;
+  }
+
+  :is(#{$-fields}) ~ .#{c.$prefix}-button-group > .#{c.$prefix}-btn {
+    @include m.whole-words;
+  }
+
+  // On its own: a browser without :has() drops the rule it is in.
+  .#{c.$prefix}-btn:has(~ :is(#{$-fields})) {
+    @include whole-label;
+  }
+
+  .#{c.$prefix}-button-group:has(~ :is(#{$-fields})) > .#{c.$prefix}-btn {
+    @include m.whole-words;
+  }
+
+  // A table's column is as wide as the longest word in it, a button's too.
+  :is(td, th) .#{c.$prefix}-btn {
+    @include whole-label($in-column: true);
   }
 
   .#{c.$prefix}-btn--filled {

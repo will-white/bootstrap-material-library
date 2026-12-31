@@ -19,10 +19,11 @@
     cursor: wait;
   }
 
+  // A paragraph stays a paragraph, and a <span> a <span>.
   .placeholder-glow,
   .placeholder-wave {
     @include m.own-box;
-    display: inline;
+    display: revert;
   }
 
   @media (prefers-reduced-motion: no-preference) {

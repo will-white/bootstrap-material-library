@@ -18,6 +18,7 @@
 @mixin rules {
   .form-label {
     @include m.own-box;
+    @include m.whole-words;
     display: block;
     cursor: default;
     margin-block-end: #{t.role("space-1")};
@@ -29,6 +30,7 @@
     // Beside its field: the first line level with the field's value, the same
     // way a select centres its own.
     .col-form-label {
+      @include m.whole-words;
       @include m.typescale("body-large");
       margin-block-end: #{t.role("space-none")};
       @include field.centred-value("0px"); // static-ok: no border drawn
@@ -43,8 +45,15 @@
     }
   }
 
+  // A radio group in a horizontal form: a fieldset lays its legend out on its
+  // own line unless it floats, which as a column of the row it then does not.
+  .row > legend {
+    float: left;
+  }
+
   .form-text {
     @include m.own-box;
+    @include m.whole-words;
     @include field.supporting;
     padding-inline: #{t.role("space-none")};
   }
@@ -142,6 +151,7 @@
   @if selection.on("checkbox", "radio", "switch") {
     .form-check {
       @include m.own-box;
+      @include m.whole-words;
       display: flex;
       align-items: flex-start;
       gap: #{t.role("space-2")};
@@ -151,6 +161,8 @@
 
     .form-check-label {
       @include m.own-box;
+      @include m.whole-words;
+      min-inline-size: #{t.role("space-none")};
       color: #{t.role("color-text")};
       @include m.typescale("body-medium");
       cursor: pointer;

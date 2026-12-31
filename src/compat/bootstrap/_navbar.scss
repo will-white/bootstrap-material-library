@@ -119,6 +119,7 @@
 
     .navbar-text {
       @include m.own-box;
+      @include m.whole-words;
       display: inline-block;
       padding-block: #{t.role("space-2")};
       color: #{t.role("color-text-muted")};

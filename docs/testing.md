@@ -205,7 +205,8 @@ Across the themes:
   out of its box, text runs out of the part that draws it or is cut off by
   one (unless it ends in an ellipsis on one line, where the design system
   truncates: a segment, a destination, a chip, a field's label), or the
-  text of two parts overlaps.
+  text of two parts overlaps. And a short word stays whole in each of 21
+  components, in a flex row or a table column with no room.
 - **states** (`test/states.js`): interaction feedback lands where the
   pointer is. On `test/fixtures/sink.html` with the suite's own specimens
   (`test/fixtures/states.html`), in light and dark, every disabled control is
@@ -332,7 +333,10 @@ Across the themes:
   stock `bootstrap.css` gives them, at a width on each side of each
   breakpoint, ltr and rtl. Parts of components inside an alignment class,
   and validation feedback, are shown and aligned as in stock, and a filled
-  card's text is all in the card's colour.
+  card's text is all in the card's colour. List groups, flush
+  accordions and lists in cards draw the lines and round the corners stock
+  does, from each breakpoint. Button groups, toolbars, tabs and placeholders
+  fill their width, stay in it and share rows as in stock.
 - **keyboard** (`test/keyboard.js`): Tab walks through every documented
   example: each control on screen is reached, once, in the order it reads,
   and nothing hidden is. Then the keys the browser gives the library's own
