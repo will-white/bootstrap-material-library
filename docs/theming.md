@@ -91,7 +91,7 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | Choice | Effect | Used by |
 |---|---|---|
 | `btn-label-align` | the button's label alignment (`start`), instead of centred | Carbon |
-| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`) pads both ends alike | Carbon (64px) |
+| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`) and, in the compact window class, a button next to a field or another button in the markup pad both ends alike | Carbon (64px) |
 | `btn-text-padding-inline` | the text button's inline padding, instead of `space-3` | Carbon |
 | `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
 | `btn-selected-container-color`, `btn-selected-label-color` | the fill and label a selected button or icon button takes, whatever its variant, instead of the theme's shape morph or selection tint alone. A theme with neither must name them, or a toggle looks the same on and off (`test/variants.js`) | Carbon (`$layer-selected-inverse`), Fluent 2 (`$colorBrandBackgroundSelected`) |

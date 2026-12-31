@@ -4,28 +4,10 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## 1.13.0
-
-### Changed
-
-- An `<hr>` without a class has 16px above and below it, as in Bootstrap and as
-  one with a class. It had none and touched the text on both sides.
-- The Bootstrap theme's `.alert-*` and `.list-group-item-*` (not `light` and
-  `dark`) take their border from `--bs-*-border-subtle`'s colours, as in
-  Bootstrap. The list items had the plain list border.
-- The Bootstrap theme's `--bs-*-border-subtle`, and the `.border-*-subtle`
-  utilities that use them, are strong enough to see at high contrast: the
-  status's `-text-emphasis` colour, or the plain border's for `light` and
-  `dark`.
+## Unreleased
 
 ### Fixed
 
-- Carbon, in forced colours: a focused `.form-control` or a field without a
-  class draws its ring round the field, as the library's own fields do, not
-  inside its border.
-- A disabled `.list-group-item-*` looks disabled, in every theme. Its text kept
-  the full colour of its status. An active one takes the active item's text
-  colour, to go with its background.
 - `.list-group-item-action` has the list's border, in every theme. Only the
   line above it was drawn.
 - `.list-group-flush` and `.accordion-flush` draw only the lines between their
@@ -61,8 +43,37 @@ All notable changes to m3x. The format follows
 - An accordion or a list group nested in a flush one has all its lines. As in
   Bootstrap, an item is flush only as a child of the flush group, not inside
   an element of the page's between them.
+- Carbon, on a phone (under 600px): a `.btn` or `.ui-btn` with a field,
+  another button or a dropdown next to it in the markup has 16px at both ends,
+  not 64px at its end, whether they share a line or not. Two buttons beside a
+  field ran out of the page, and three in a row were split into letters. A
+  button with none of them next to it, and every button on a wider page, keeps
+  the 64px.
 - A radio group in a horizontal form (`<fieldset class="row">`) stands beside
   its `<legend>`, not under it.
+
+## 1.13.0
+
+### Changed
+
+- An `<hr>` without a class has 16px above and below it, as in Bootstrap and as
+  one with a class. It had none and touched the text on both sides.
+- The Bootstrap theme's `.alert-*` and `.list-group-item-*` (not `light` and
+  `dark`) take their border from `--bs-*-border-subtle`'s colours, as in
+  Bootstrap. The list items had the plain list border.
+- The Bootstrap theme's `--bs-*-border-subtle`, and the `.border-*-subtle`
+  utilities that use them, are strong enough to see at high contrast: the
+  status's `-text-emphasis` colour, or the plain border's for `light` and
+  `dark`.
+
+### Fixed
+
+- Carbon, in forced colours: a focused `.form-control` or a field without a
+  class draws its ring round the field, as the library's own fields do, not
+  inside its border.
+- A disabled `.list-group-item-*` looks disabled, in every theme. Its text kept
+  the full colour of its status. An active one takes the active item's text
+  colour, to go with its background.
 
 ## 1.12.0
 
