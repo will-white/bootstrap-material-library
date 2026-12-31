@@ -8,6 +8,7 @@
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
 @use "../../components/button";
+@use "../button-sizes";
 @use "../../components/button-group";
 @use "../../components/toolbar";
 @use "../../components/split-button";
@@ -51,12 +52,12 @@
     }
 
     .btn-sm {
-      @include button.bootstrap-small;
+      @include button-sizes.bootstrap-small;
       @include button.min-inline-size("xs");
     }
 
     .btn-lg {
-      @include button.bootstrap-large;
+      @include button-sizes.bootstrap-large;
     }
 
     .btn.active,
@@ -76,13 +77,13 @@
     // seam, small inner corners, selected member primary); vertical groups
     // keep the stacked layout.
     .btn-group {
-      @include button-group.base(".btn", ".btn-check", ".btn");
+      @include button-group.base(".btn", ".btn-check", ".btn", ".btn-link");
       @include button-group.connected(".btn", ".btn-check");
       position: relative;
     }
 
     .btn-group-vertical {
-      @include button.stack(".btn", ".btn-check", ".btn-group", ".dropdown-toggle");
+      @include button.stack(".btn", ".btn-check", ".btn-group", ".dropdown-toggle", ".btn-link");
       position: relative;
       // A dropdown or group in the stack is as round as the buttons beside it.
       @include button-group.shape(button.v("btn-shape"));
@@ -93,7 +94,7 @@
     }
 
     .btn-group-lg > .btn {
-      @include button.bootstrap-large;
+      @include button-sizes.bootstrap-large;
     }
 
     .btn-toolbar {

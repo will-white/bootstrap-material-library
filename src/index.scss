@@ -24,6 +24,9 @@
 // m3.material-shape("cookie-9") and m3.$material-shapes, the shape library.
 @forward "themes/material/shape-library" as material-*;
 @forward "components/button" as btn-*;
+// btn-bootstrap-small and btn-bootstrap-large: Bootstrap's sizes, with the
+// Bootstrap layer.
+@forward "compat/button-sizes" as btn-* hide btn-v, $btn-tokens;
 @forward "components/icon-button" as icon-btn-*;
 @forward "components/fab" as fab-*;
 @forward "components/segmented-button" as segmented-*;

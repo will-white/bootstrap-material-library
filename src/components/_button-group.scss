@@ -77,7 +77,7 @@ $tokens: (
 
 
 // Standard group: a row of members that keep their own shapes.
-@mixin base($members: $members, $check: ".#{c.$prefix}-btn-check", $button: ".#{c.$prefix}-btn") {
+@mixin base($members: $members, $check: ".#{c.$prefix}-btn-check", $button: ".#{c.$prefix}-btn", $text: ".#{c.$prefix}-btn--text") {
   @include m.own-box;
   display: inline-flex;
   align-items: center;
@@ -91,7 +91,7 @@ $tokens: (
   // and no room for a trailing icon at its end.
   > #{$button} {
     @include button.no-min-inline-size;
-    @include button.no-padding-inline-end($button);
+    @include button.no-padding-inline-end($button, $text);
   }
 
   // A member keeps its content's width: a label never runs out of a

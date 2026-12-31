@@ -7,7 +7,7 @@
 @use "../../selection";
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
-@use "../../components/button";
+@use "../button-sizes";
 @use "../../components/checkbox";
 @use "../../components/radio";
 @use "../../components/switch";
@@ -297,7 +297,7 @@
 
       @if selection.on("button") {
         > .btn {
-          @include button.bootstrap-small;
+          @include button-sizes.bootstrap-small;
           min-block-size: #{t.role("space-none")};
         }
       }
@@ -315,7 +315,7 @@
 
       @if selection.on("button") {
         > .btn {
-          @include button.bootstrap-large;
+          @include button-sizes.bootstrap-large;
           min-block-size: #{t.role("space-none")};
         }
       }

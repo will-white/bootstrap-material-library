@@ -1,0 +1,55 @@
+// ============================================================================
+// Bootstrap's own button sizes: .btn-sm, .btn-lg, .btn-group-lg and the
+// buttons in a sized .input-group. They are Bootstrap's ramp, not the
+// library's (.<p>-btn--xs to --xl), and keep Bootstrap's metrics so a
+// re-skinned Bootstrap page keeps its layout.
+//
+// PUBLIC VARIABLE API (Material's values)
+//   --m3-btn-height-bootstrap-small          32px             .btn-sm
+//   --m3-btn-height-bootstrap-large          48px             .btn-lg
+//   --m3-btn-padding-inline-bootstrap-small  space-4 (16px)
+//   --m3-btn-padding-inline-bootstrap-large  space-6 (32px)
+//   --m3-btn-icon-size-bootstrap-small       icon-size-small (18px)
+//
+// src/index.scss forwards the two mixins as btn-bootstrap-small and
+// btn-bootstrap-large.
+// ============================================================================
+
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+@use "../components/button";
+
+$tokens: (
+  "btn-height-bootstrap-small": t.ref("control-height-sm"),
+  "btn-height-bootstrap-large": t.ref("control-height-lg"),
+  "btn-padding-inline-bootstrap-small": t.ref("space-4"),
+  "btn-padding-inline-bootstrap-large": t.ref("space-6"),
+  "btn-icon-size-bootstrap-small": t.ref("icon-size-small"),
+);
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
+
+// Sets its height directly rather than re-pointing --m3-btn-height, which
+// keeps the pill radius on the 40px base and matches what stock Bootstrap
+// renders.
+@mixin bootstrap-small {
+  --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-bootstrap-small")};
+  @include m.control-min-height(v("btn-height-bootstrap-small"));
+  padding-inline: #{v("btn-padding-inline-bootstrap-small")};
+  @include m.typescale("label-medium");
+}
+
+@mixin bootstrap-large {
+  --#{c.$prefix}-btn-shape-square: #{button.v("btn-shape-square-medium")};
+  @if m.provided(button.$tokens, "btn-shape-pressed-medium") {
+    --#{c.$prefix}-btn-shape-pressed: #{button.v("btn-shape-pressed-medium")};
+  }
+  @if m.provided(button.$tokens, "btn-shape-selected-medium") {
+    --#{c.$prefix}-btn-shape-selected: #{button.v("btn-shape-selected-medium")};
+  }
+  @include m.control-min-height(v("btn-height-bootstrap-large"));
+  padding-inline: #{v("btn-padding-inline-bootstrap-large")};
+}
