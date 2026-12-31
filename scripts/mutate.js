@@ -45,7 +45,7 @@ const ledger = require('../test/lib/ledger');
 // Suites that read dist/. The rest build from src/ or read text, so they
 // either cannot see a fault planted in dist/ or fail on any (core,
 // components and optimize compare dist/ with a build of their own).
-const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'interop', 'api'];
+const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'table', 'interop', 'api'];
 const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'bs-vars', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria', 'layout', 'keyboard', 'examples'];
 // These run in real time, so with nothing beside them, as in test/run.js:
 // under load they would "catch" faults they never saw.
