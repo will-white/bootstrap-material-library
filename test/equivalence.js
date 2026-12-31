@@ -1,6 +1,8 @@
 // Rendering equivalence: every element of the one-of-everything fixture and
 // its ::before and ::after, every longhand that matters, compared against a baseline committed in
-// test/fixtures/baseline.json.
+// test/fixtures/baseline.json. And, as the fixture cannot show every class,
+// each class of the stylesheet alone on a <div> with a child, wide and at
+// phone width: what it sets there, against a second part of that baseline.
 //
 // The other suites assert intent -- M3's numbers, the namespace contract, the
 // cascade. This one asserts that nothing ELSE moved: a refactor that is meant
@@ -22,6 +24,7 @@
 const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
+const postcss = require('postcss');
 const { launch, serve } = require('./lib/browser');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -49,6 +52,40 @@ const PROPS = [
 
 // The fixture's popovers and dialogs are opened so their surfaces render.
 const OPEN = `<script>addEventListener('DOMContentLoaded',()=>{for(const p of document.querySelectorAll('[popover]')){try{p.showPopover()}catch{}}for(const d of document.querySelectorAll('dialog[data-modal]')){try{d.showModal()}catch{}}})<\/script>`;
+
+const WIDTHS = { wide: 1280, phone: 400 };
+
+// Every class alone, as what differs from a <div> with none:
+// { wide: { "m3-fab": ["position: fixed", ...], "m3-fab > i": [...] } }
+/* global document, getComputedStyle */
+async function captureClasses(browser, css) {
+  const names = new Set();
+  postcss.parse(css).walkRules((r) => { for (const [, n] of r.selector.matchAll(/\.(-?[_a-zA-Z](?:[\w-]|\\.)*)/g)) names.add(n.replace(/\\/g, '')); });
+  const out = {};
+  for (const [name, width] of Object.entries(WIDTHS)) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await page.route('**://**', (r) => r.abort());
+    // A block each, so that one class cannot move the next.
+    await page.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body>${['', ...[...names].sort()].map((n) => `<section style="contain: layout"><div class="${n}"><i></i></div></section>`).join('')}</body></html>`);
+    await settle(page);
+    out[name] = await page.evaluate((PROPS) => {
+      const read = (e, pseudo) => { const s = getComputedStyle(e, pseudo); return PROPS.map((p) => s.getPropertyValue(p)); };
+      const all = [...document.querySelectorAll('body > section > div')];
+      const plain = [read(all[0]), read(all[0].firstElementChild)];
+      const rows = {};
+      for (const e of all.slice(1)) {
+        const parts = [['', e, null, plain[0]], [' > i', e.firstElementChild, null, plain[1]], ...['::before', '::after'].filter((p) => !/^(none|normal)$/.test(getComputedStyle(e, p).content)).map((p) => [p, e, p, plain[0]])];
+        for (const [suffix, el, pseudo, base] of parts) {
+          const own = read(el, pseudo).flatMap((v, i) => (v === base[i] ? [] : [`${PROPS[i]}: ${v}`]));
+          if (own.length) rows[e.className + suffix] = own;
+        }
+      }
+      return rows;
+    }, PROPS);
+    await page.close();
+  }
+  return out;
+}
 
 // The browser the last capture ran in. Computed values are serialised by the
 // browser, and that changes between Chromium releases (flex-end once came
@@ -87,7 +124,7 @@ async function capture() {
       return rows;
     }, PROPS);
     await page.close();
-    return shot;
+    return { shot, classes: await captureClasses(browser, fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8')) };
   } finally {
     await browser.close();
     server.close();
@@ -119,12 +156,34 @@ function decode(baseline) {
   return baseline.elements.map(([key, ids]) => [key, ids.map((i) => baseline.values[i])]);
 }
 
+// The class part, as indices into the same kind of string table.
+function encodeClasses(views) {
+  const table = new Map();
+  const idx = (v) => table.get(v) ?? (table.set(v, table.size), table.size - 1);
+  const rows = Object.fromEntries(Object.entries(views).map(([view, r]) => [view, Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.map(idx)]))]));
+  return { values: [...table.keys()], ...rows };
+}
+
+function compareClasses(was, now) {
+  const diffs = [];
+  for (const view of Object.keys(WIDTHS)) {
+    for (const name of new Set([...Object.keys(was[view]), ...Object.keys(now[view])])) {
+      const before = (was[view][name] || []).map((i) => was.values[i]);
+      const after = now[view][name] || [];
+      const lost = before.filter((d) => !after.includes(d));
+      const gained = after.filter((d) => !before.includes(d));
+      if (lost.length || gained.length) diffs.push(`.${name} (${view}): ${lost.join('; ') || 'nothing'} -> ${gained.join('; ') || 'nothing'}`);
+    }
+  }
+  return diffs;
+}
+
 async function record() {
-  const rows = await capture();
+  const { shot: rows, classes } = await capture();
   assertStyled(rows);
-  fs.writeFileSync(BASELINE, JSON.stringify({ browser: browserVersion, ...encode(rows) }));
+  fs.writeFileSync(BASELINE, JSON.stringify({ browser: browserVersion, ...encode(rows), classes: encodeClasses(classes) }));
   const kb = Math.round(fs.statSync(BASELINE).size / 1024);
-  console.log(`recorded ${rows.length} elements and pseudo-elements x ${PROPS.length} properties -> test/fixtures/baseline.json (${kb} KB)`);
+  console.log(`recorded ${rows.length} elements and pseudo-elements x ${PROPS.length} properties and ${Object.keys(classes.wide).length} classes and parts -> test/fixtures/baseline.json (${kb} KB)`);
 }
 
 async function run() {
@@ -132,7 +191,7 @@ async function run() {
     return ['no baseline recorded: run `npm run baseline` and commit test/fixtures/baseline.json'];
   }
   const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
-  const rows = await capture();
+  const { shot: rows, classes } = await capture();
   assertStyled(rows);
 
   const failures = [];
@@ -163,8 +222,16 @@ async function run() {
     if (diffs.length > 12) failures.push(`    ... and ${diffs.length - 12} more`);
   }
 
+  const changed = compareClasses(baseline.classes, classes);
+  if (changed.length) {
+    failures.push(`${changed.length} class(es), alone on a <div>, differ from the baseline; review, then re-record with \`npm run baseline\``);
+    for (const d of changed.slice(0, 12)) failures.push(`    ${d.slice(0, 300)}`);
+    if (changed.length > 12) failures.push(`    ... and ${changed.length - 12} more`);
+    if (process.env.EQUIV_ALL) fs.appendFileSync(process.env.EQUIV_ALL, `\n${changed.join('\n')}`);
+  }
+
   if (!failures.length) {
-    console.log(`[equivalence] ${now.size} elements and pseudo-elements x ${PROPS.length} properties match the baseline`);
+    console.log(`[equivalence] ${now.size} elements and pseudo-elements and ${Object.keys(classes.wide).length} classes and parts x ${PROPS.length} properties match the baseline`);
   }
   return failures;
 }

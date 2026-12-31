@@ -58,7 +58,8 @@ the last group runs on every theme:
   motion, which this suite already has.
 - **equivalence** (`test/equivalence.js`): every element of the fixture and
   its `::before` and `::after`, 97 computed longhands each, against a baseline committed in
-  `test/fixtures/baseline.json`. The other suites assert intent; this one
+  `test/fixtures/baseline.json`; and every class alone on a `<div>`, at
+  1280px and 400px, for what the fixture does not show. The other suites assert intent; this one
   asserts that nothing else moved, which is what a behaviour-preserving
   refactor needs. It refuses to compare a page that rendered unstyled, so a
   green result means something. When a change is meant to alter rendering,

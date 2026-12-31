@@ -101,5 +101,8 @@
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".btn:has(~ :is(.form-control, .form-select, .form-floating, .input-group)), :is(.dropdown, .btn-group-vertical):has(~ :is(.form-control, .form-select, .form-floating, .input-group)) > .btn", "prop": "overflow-wrap", "from": "break-word", "to": null, "suite": "text" },
  { "theme": "bootstrap", "at": "@layer bootstrap-compat / @layer rules", "selector": ".page-link", "prop": "text-align", "to": null, "suite": "siblings" },
  { "theme": "neutral", "at": "@layer components / @layer rules", "selector": ".ui-sheet--bottom", "prop": "position", "to": null, "suite": "siblings" },
- { "theme": "bootstrap", "at": "@layer components / @layer rules", "selector": ".ui-toolbar--dense", "prop": "display", "to": null, "suite": "siblings" }
+ { "theme": "bootstrap", "at": "@layer components / @layer rules", "selector": ".ui-toolbar--dense", "prop": "display", "to": null, "suite": "siblings" },
+ { "theme": "material", "at": "@layer components / @layer rules", "selector": ".m3-fab--fixed", "prop": "z-index", "to": null, "suite": "equivalence" },
+ { "theme": "material", "at": "@layer components / @layer rules", "selector": ".m3-bottom-app-bar--fixed", "prop": "inset-inline", "to": null, "suite": "equivalence" },
+ { "theme": "material", "at": "@layer utilities / @layer rules", "selector": ".m3-shape-medium", "prop": "border-radius", "to": null, "suite": "equivalence" }
 ]
