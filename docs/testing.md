@@ -361,7 +361,7 @@ changes, and an entry that is no longer true all fail
   everything but colour, type, corners and shadows. In every theme, an
   element with a class keeps stock's reboot (its box, a heading's size, a
   `kbd`'s and a `caption`'s colours), one without a class keeps its box but
-  for the spacing the suite lists as the base layer's own, each `--bs-*-rgb`
+  for the values the suite lists, each `--bs-*-rgb`
   is the colour it names, by the system's scheme and by `data-bs-theme`, and
   links take the page's link variables.
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of

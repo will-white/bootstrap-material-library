@@ -421,7 +421,6 @@ async function plain(browser, port, add) {
       if (filled > 0.5) add(`<${tag}> would not leave a word over: the check is vacuous`);
       if (even < 0.6) add(even ? `<${tag}> wraps with a last line ${Math.round(even * 100)}% as long as its longest` : `<${tag}> does not wrap`);
     }
-    // The ring, not its distance: the library's fields never draw it inside.
     const ring = async (name) => {
       await forced.focus(`[data-field="${name}"]`);
       await forced.keyboard.press('Shift+Tab');
@@ -429,7 +428,7 @@ async function plain(browser, port, add) {
       return forced.evaluate((n) => {
         const e = document.querySelector(`[data-field="${n}"]`);
         const c = getComputedStyle(e);
-        return e.matches(':focus-visible') ? `${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor}` : 'nothing: it has no focus';
+        return e.matches(':focus-visible') ? `${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor}, ${c.outlineOffset} away` : 'nothing: it has no focus';
       }, name);
     };
     const want = await ring('own');

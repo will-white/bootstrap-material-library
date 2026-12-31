@@ -314,7 +314,8 @@
     select:focus-visible,
     textarea:focus-visible {
       outline: #{t.role("focus-ring-width")} solid Highlight;
-      outline-offset: #{t.role("focus-ring-offset")};
+      // Never inside the border, like every control's here.
+      outline-offset: max(0px, #{t.role("focus-ring-offset")});
     }
   }
 }

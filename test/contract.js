@@ -13,8 +13,7 @@
 //   reboot    an element that carries a class still gets stock's reboot: the
 //             box of each tag, a heading's size, and the look of the tags stock
 //             paints from its variables (docs/bootstrap-interop.md)
-//             without a class, the box, but for what DIFFERS says the base
-//             layer spaces its own way
+//             without a class, the box, but for the values DIFFERS lists
 //   triplets  each --bs-*-rgb is the colour its name says, in the light
 //             scheme, and in the dark one for those stock restates there
 //   links     a link and an underlined nav's link, at rest, hovered with a
@@ -185,15 +184,20 @@ const DIFFERS = [
   ['kbd', /^border-.*-radius$/, (t) => ['neutral', 'fluent', 'carbon'].includes(t), 'the theme\'s smallest corner is tighter'],
   ['th', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see'],
   ['legend', /^float$/, null, 'a block of the full width, where stock floats one that wide'],
-  // Without a class, the base layer's own page: its reset takes the margins
-  // off, and what it puts back is the theme's spacing.
-  [/^<h\d>$/, /^margin-bottom$/, null, 'spaced by the page'],
-  [/^<(p|hr)>$/, /^margin-(top|bottom)$/, null, 'the base layer\'s own spacing'],
-  [/^<(img|svg)>$/, /^(display|vertical-align)$/, null, 'a block, as in modern resets'],
-  [/^<textarea>$/, /^resize$/, null, 'the browser\'s'],
-  [/^<(kbd|mark)>$/, /^padding/, null, 'the theme\'s spacing'],
-  [/^<th>$/, /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see'],
-  [/^<legend>$/, /^float$/, null, 'as with a class'],
+  // Without a class, "<tag>": the base layer's own page, whose reset takes
+  // the margins off. The last item is the value it has instead, exactly.
+  ...[1, 2, 3, 4, 5, 6].map((n) => [`<h${n}>`, /^margin-bottom$/, null, 'the reset\'s: a page spaces its headings', '0px']),
+  ['<hr>', /^margin-(top|bottom)$/, null, 'the reset\'s, and nothing gives it back: not decided', '0px'],
+  ['<p>', /^margin-(top|bottom)$/, null, 'the theme\'s spacing, on both sides', '8px'],
+  ['<img>', /^vertical-align$/, null, 'the reset makes it a block, which has no use for it', 'baseline'],
+  ['<svg>', /^vertical-align$/, null, 'the reset makes it a block, which has no use for it', 'baseline'],
+  ['<textarea>', /^resize$/, null, 'the browser\'s', 'both'],
+  ['<kbd>', /^padding-(top|bottom)$/, null, 'the theme\'s spacing', '0px'],
+  ['<kbd>', /^padding-(left|right)$/, null, 'the theme\'s spacing', '4px'],
+  ['<mark>', /^padding-(top|bottom)$/, null, 'the theme\'s spacing', '0px'],
+  ['<mark>', /^padding-(left|right)$/, null, 'the theme\'s spacing', '4px'],
+  ['<th>', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see', 'none'],
+  ['<legend>', /^float$/, null, 'as with a class', 'none'],
 ];
 // More than one tag's own rule at work: [name, markup, what stock settles].
 const TOGETHER = [
@@ -353,7 +357,7 @@ async function elements(browser, built, findings) {
         checked++;
         const [what, prop] = key.split('|');
         if (normal(value) === normal(b[key])) continue;
-        const left = DIFFERS.findIndex(([tag, re, themed]) => (tag instanceof RegExp ? tag.test(what) : what === `${tag}[class]`) && re.test(prop) && (!themed || themed(theme.name)));
+        const left = DIFFERS.findIndex(([tag, re, themed, , is]) => what === (tag[0] === '<' ? tag : `${tag}[class]`) && re.test(prop) && (!themed || themed(theme.name)) && (is === undefined || is === normal(b[key])));
         if (left >= 0) used.add(left);
         else add(what, `${prop} ${normal(b[key])}, stock ${normal(value)}${at}`);
       }
@@ -394,7 +398,7 @@ async function elements(browser, built, findings) {
     for (const [id, list] of bad) findings.set(`${theme.name} ${id}`, list.join('; '));
   }));
   const stale = DIFFERS.filter((_, i) => !used.has(i)).filter(([, , themed]) => !themed || built.some((t) => themed(t.name)));
-  return { checked, stale: stale.map(([tag]) => `DIFFERS in test/contract.js lists ${tag instanceof RegExp ? tag : `${tag}[class]`}, which no longer differs: remove it`), tags: Object.values(rules).filter((p) => p.length).length, triplets: Math.min(triplets.light.length, triplets.dark.length) };
+  return { checked, stale: stale.map(([tag]) => `DIFFERS in test/contract.js lists ${tag[0] === '<' ? tag : `${tag}[class]`}, which no longer differs: remove it`), tags: Object.values(rules).filter((p) => p.length).length, triplets: Math.min(triplets.light.length, triplets.dark.length) };
 }
 
 // The named colours: the ones stock declares once and never again for a scheme.
