@@ -73,5 +73,13 @@
  { "theme": "material", "at": "@layer base", "selector": "table:where(:not([class]))", "prop": "border-collapse", "to": null, "suite": "contract" },
  { "theme": "material", "at": "@layer base", "selector": "table:where(:not([class]))", "prop": "caption-side", "to": null, "suite": "contract" },
  { "theme": "material", "at": "@layer base", "selector": "caption:where(:not([class]))", "prop": "padding-block", "to": null, "suite": "contract" },
- { "theme": "material", "at": "@layer base", "selector": "caption:where(:not([class]))", "prop": "text-align", "to": null, "suite": "contract" }
+ { "theme": "material", "at": "@layer base", "selector": "caption:where(:not([class]))", "prop": "text-align", "to": null, "suite": "contract" },
+ { "theme": "material", "selector": ".m3-alert > *", "prop": "--md-sys-color-on-surface", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-alert > *", "prop": "--md-sys-color-on-surface-variant", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-alert__close", "prop": "margin-block", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-breadcrumb__list", "prop": "flex-wrap", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-breadcrumb__link", "prop": "min-height", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-breadcrumb__item:not(:last-child)::after", "prop": "rotate", "to": "-45deg", "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-pagination__list", "prop": "row-gap", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-pagination__page[aria-current=page]", "prop": "--_container", "to": null, "suite": "alert-nav" }
 ]

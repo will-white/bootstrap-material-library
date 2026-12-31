@@ -97,6 +97,7 @@ $tokens: (
 @mixin item {
   @include m.own-box;
   display: block;
+  min-inline-size: #{t.role("space-none")};
 }
 
 // The box a page and the ellipsis share.
@@ -107,9 +108,11 @@ $tokens: (
   justify-content: center;
   text-align: center;
   min-inline-size: calc(#{-size()});
-  @include m.control-height(v("pagination-size"));
+  max-inline-size: 100%;
+  // A minimum: a long "Previous" in its own words wraps on a narrow screen.
+  @include m.control-min-height(v("pagination-size"));
   padding-inline: #{v("pagination-padding-inline")};
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   @include m.typescale("label-large");
   @if -joined() {
     border: #{v("pagination-outline-width")} solid #{v("pagination-outline-color")};

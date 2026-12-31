@@ -68,8 +68,6 @@ $tokens: (
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  // The first level's text lines up with the page's.
-  margin-inline-start: calc(-1 * #{v("breadcrumb-padding-inline")});
 }
 
 // A level and the separator that follows it, so a wrapped line never starts
@@ -86,13 +84,14 @@ $tokens: (
     content: "";
     flex: none;
     margin-inline: #{v("breadcrumb-gap")};
+    color: #{v("breadcrumb-separator-color")};
     @include separator;
   }
 }
 
 @mixin separator {
   $size: v("breadcrumb-separator-size");
-  $stroke: "calc(#{t.role("stroke-hairline")} * 1.5) solid #{v("breadcrumb-separator-color")}";
+  $stroke: "calc(#{t.role("stroke-hairline")} * 1.5) solid currentColor";
 
   @if t.anatomy("breadcrumb-separator", "chevron", ("chevron", "slash")) == "slash" {
     block-size: $size;
