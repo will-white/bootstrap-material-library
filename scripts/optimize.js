@@ -483,7 +483,7 @@ function merge(container, stats) {
 // Declarations several rules share, moved into one rule over all their
 // selectors, placed in front of one of them.
 // A rule that only sets custom properties, public ones among them, is a
-// token table (a scheme, a contrast tier, an island): it stays whole, so the
+// token table (a scheme, a contrast tier, a surface): it stays whole, so the
 // expanded file still reads as one block per tier.
 const isTable = (r) => r.nodes.every((d) => d.prop.startsWith('--')) && r.nodes.some((d) => !d.prop.startsWith('--_'));
 const extractable = (n) => isRule(n) && validity(n) !== null && !isTable(n);

@@ -5,7 +5,7 @@
 // A component token's default is emitted as the fallback of the var() that
 // reads it, never as a :root declaration. CSS substitutes a var() where the
 // declaration it sits in applies, so a :root declaration froze the whole
-// chain at :root: an island re-pointed --md-sys-color-primary and the button
+// chain at :root: a surface re-pointed --md-sys-color-primary and the button
 // token that read it did not move. These are the cases that regressed.
 //
 // It runs against every built theme. Each theme names the same roles in its
@@ -51,11 +51,11 @@ const page = (theme) => {
 <div id="token"><button class="m3-btn m3-btn--filled" id="tokenBtn">A</button></div>
 <div id="both"><button class="m3-btn m3-btn--filled" id="bothBtn">A</button></div>
 
-<!-- the shipped island utilities, which is where this was first noticed -->
-<div class="m3-island--inverse" id="island">
-  <button class="m3-btn m3-btn--filled" id="islandBtn">A</button>
-  <div class="m3-card" id="islandCard">c</div>
-  <span class="m3-chip m3-chip--assist" id="islandChip">c</span>
+<!-- the shipped surface classes, which is where this was first noticed -->
+<div class="m3-surface-inverse" id="surface">
+  <button class="m3-btn m3-btn--filled" id="surfaceBtn">A</button>
+  <div class="m3-card" id="surfaceCard">c</div>
+  <span class="m3-chip m3-chip--assist" id="surfaceChip">c</span>
 </div>
 <button class="m3-btn m3-btn--filled" id="outsideBtn">A</button>
 
@@ -214,11 +214,11 @@ async function runTheme(theme) {
         space: px(cs('spaceBtn').paddingLeft),
         token: cs('tokenBtn').backgroundColor,
         both: cs('bothBtn').backgroundColor,
-        islandBtn: cs('islandBtn').backgroundColor,
-        islandCard: cs('islandCard').backgroundColor,
-        islandChip: cs('islandChip').color,
+        surfaceBtn: cs('surfaceBtn').backgroundColor,
+        surfaceCard: cs('surfaceCard').backgroundColor,
+        surfaceChip: cs('surfaceChip').color,
         outside: cs('outsideBtn').backgroundColor,
-        islandRole: cs('islandBtn').getPropertyValue(accent).trim(),
+        surfaceRole: cs('surfaceBtn').getPropertyValue(accent).trim(),
         hc: cs('hcBtn').backgroundColor,
         schemeIn: `${cs('schemeIn').backgroundColor} ${cs('schemeIn').color}`,
         schemeOwn: `${cs('schemeOwn').backgroundColor} ${cs('schemeOwn').color}`,
@@ -252,10 +252,10 @@ async function runTheme(theme) {
   expect(rgb(r.token) === 'rgb(22, 32, 42)', `component token override: button is ${rgb(r.token)}, expected rgb(22, 32, 42)`);
   expect(rgb(r.both) === 'rgb(23, 33, 43)', `component token must beat a re-pointed role: button is ${rgb(r.both)}, expected rgb(23, 33, 43)`);
 
-  // The island utilities re-tint components, not just inherited text.
-  expect(r.islandRole !== '', `island should re-point ${n.accent}`);
-  expect(r.islandBtn !== r.outside, `island button ${r.islandBtn} should differ from the same button outside (${r.outside})`);
-  if (has('card')) expect(r.islandCard !== r.base, `island card ${r.islandCard} should take the island surface`);
+  // The surface classes re-tint components, not just inherited text.
+  expect(r.surfaceRole !== '', `surface should re-point ${n.accent}`);
+  expect(r.surfaceBtn !== r.outside, `surface button ${r.surfaceBtn} should differ from the same button outside (${r.outside})`);
+  if (has('card')) expect(r.surfaceCard !== r.base, `surface card ${r.surfaceCard} should take the surface`);
 
   // A forced high-contrast subtree moves the same roles.
   expect(r.hc !== r.base, `high-contrast subtree button ${r.hc} should differ from the standard one (${r.base})`);
@@ -265,7 +265,7 @@ async function runTheme(theme) {
   if (has('card')) expect(r.schemeOwn === r.schemeIn, `[data-theme="dark"] on a card's own root paints ${r.schemeOwn}, inside a dark parent ${r.schemeIn}`);
 
   if (!failures.length) {
-    console.log(`[cascade ${theme.name}] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; islands and forced contrast re-tint: ok`);
+    console.log(`[cascade ${theme.name}] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; surfaces and forced contrast re-tint: ok`);
   }
   return failures;
 }

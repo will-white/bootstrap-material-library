@@ -20,7 +20,7 @@
 //
 // A component's specimens are its roots: each element it draws that no
 // ancestor of which it draws, with its subtree, wrapped in its ancestors up
-// to the nearest one any component draws (so contrast tiers, token islands
+// to the nearest one any component draws (so contrast tiers, surfaces
 // and fixed-width boxes keep their context). Specimens that differ only in
 // text, ids and labels count once.
 //

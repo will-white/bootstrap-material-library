@@ -27,7 +27,7 @@ const THEMES = [
   // M3 draws hover and press as a state layer of the content colour (8% and
   // 10%, m3.material.io/foundations/interaction/states/state-layers) over
   // role pairs it holds to 4.5:1 at rest only: an accent label on its
-  // island or a filled button lands near 4.3:1 while pressed. The build keeps
+  // surface or a filled button lands near 4.3:1 while pressed. The build keeps
   // M3's state layer; it must still hold 3:1.
   { name: 'material', title: 'Material', file: 'm3x.css', prefix: 'm3', material: true, stateFloor: 3 },
   { name: 'neutral', title: 'Neutral', file: 'neutral.css', prefix: 'ui' },
