@@ -1,0 +1,288 @@
+// ============================================================================
+// m3x pagination: the pages of a long list (m3x extension)
+// M3 publishes no pagination; this one is built from M3 roles.
+//
+// PUBLIC VARIABLE API (tier-3 tokens)
+//   --m3-pagination-size                     40px   a page's height and
+//                                                   minimum width; density
+//   --m3-pagination-shape                    corner-full
+//   --m3-pagination-gap                      space-1
+//   --m3-pagination-padding-inline           space-2
+//   --m3-pagination-color                    on-surface-variant
+//   --m3-pagination-current-container-color  primary
+//   --m3-pagination-current-color            on-primary
+//   --m3-pagination-outline-width            1px (hairline)  joined anatomy
+//   --m3-pagination-outline-color            outline-variant joined anatomy
+//   --m3-pagination-chevron-size             0.8 x chevron-size
+//   --m3-pagination-indicator-width          --     a bar under the current
+//   --m3-pagination-indicator-height         --     page, where a theme draws
+//   --m3-pagination-indicator-color          primary  one (off)
+//
+// Markup (links, or buttons where a script changes the page):
+//   <nav class="m3-pagination" aria-label="Pages">
+//     <ul class="m3-pagination__list">
+//       <li class="m3-pagination__item"><a class="m3-pagination__page m3-pagination__page--previous" href="?p=1" aria-label="Previous page"></a></li>
+//       <li class="m3-pagination__item"><a class="m3-pagination__page" href="?p=1" aria-label="Page 1">1</a></li>
+//       <li class="m3-pagination__item"><a class="m3-pagination__page" href="?p=2" aria-label="Page 2" aria-current="page">2</a></li>
+//       <li class="m3-pagination__item"><span class="m3-pagination__ellipsis" aria-hidden="true">&hellip;</span></li>
+//       <li class="m3-pagination__item"><a class="m3-pagination__page m3-pagination__page--next" href="?p=3" aria-label="Next page"></a></li>
+//     </ul>
+//   </nav>
+//
+// --previous and --next draw a chevron, before or after any text they hold,
+// which points the other way in right-to-left text. A page that cannot be
+// used is a disabled <button>, or an <a> without href and with
+// aria-disabled="true".
+//
+// ANATOMY (t.anatomy)
+//   pagination  spaced (default)  separate pages with a gap
+//               joined            outlined pages sharing their borders, only
+//                                 the ends of the row rounded
+// ============================================================================
+
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+
+// Token defaults, emitted as the fallback where each token is read (see
+// mixins.scss "component token defaults").
+$tokens: (
+  "pagination-size": null,
+  "pagination-shape": #{t.ref("radius-full")},
+  "pagination-gap": #{t.ref("space-1")},
+  "pagination-padding-inline": #{t.ref("space-2")},
+  "pagination-color": #{t.ref("color-text-muted")},
+  "pagination-current-container-color": #{t.ref("color-accent")},
+  "pagination-current-color": #{t.ref("color-on-accent")},
+  "pagination-outline-width": #{t.ref("stroke-hairline")},
+  "pagination-outline-color": #{t.ref("color-border-subtle")},
+  "pagination-chevron-size": calc(#{t.ref("chevron-size")} * 0.8),
+  "pagination-indicator-width": null,
+  "pagination-indicator-height": null,
+  "pagination-indicator-color": #{t.ref("color-accent")},
+);
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
+
+@function -joined() {
+  @return t.anatomy("pagination", "spaced", ("spaced", "joined")) == "joined";
+}
+
+@function -size() {
+  @return "(#{v("pagination-size")} + #{t.role("density")} * #{t.role("density-step")})";
+}
+
+@mixin container {
+  @include m.own-box;
+  display: block;
+}
+
+@mixin list {
+  @include m.own-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  // Wrapped rows keep their touch targets clear of each other.
+  $row: calc(#{t.role("target-size")} - #{-size()});
+  @if -joined() {
+    row-gap: max(#{t.role("space-none")}, #{$row});
+  } @else {
+    row-gap: max(#{v("pagination-gap")}, #{$row});
+    column-gap: #{v("pagination-gap")};
+  }
+}
+
+@mixin item {
+  @include m.own-box;
+  display: block;
+}
+
+// The box a page and the ellipsis share.
+@mixin -cell {
+  @include m.own-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-inline-size: calc(#{-size()});
+  @include m.control-height(v("pagination-size"));
+  padding-inline: #{v("pagination-padding-inline")};
+  white-space: nowrap;
+  @include m.typescale("label-large");
+  @if -joined() {
+    border: #{v("pagination-outline-width")} solid #{v("pagination-outline-color")};
+  }
+}
+
+@mixin page {
+  @include -cell;
+  --_container: transparent;
+  --_content: #{v("pagination-color")};
+
+  gap: #{t.role("space-2")};
+  border-radius: #{v("pagination-shape")};
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  @include m.state-layer;
+  @include m.focus-ring;
+  @include m.touch-target;
+  @include m.motion((background-color, color) "color");
+  @include m.forced-colors-border;
+
+  // Neighbours meet halfway across the gap instead of overlapping.
+  &::after {
+    @if -joined() {
+      width: 100%;
+    } @else {
+      width: calc(100% + #{v("pagination-gap")});
+    }
+  }
+
+  &[aria-current="page"] {
+    @include current;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    @include m.disabled-bare;
+  }
+}
+
+@mixin current {
+  --_container: #{v("pagination-current-container-color")};
+  --_content: #{v("pagination-current-color")};
+  // A theme whose current page is not an accent fill keeps the usual tint.
+  @include m.accent-fill(not t.overrides("pagination-current-container-color"));
+  // The fill is the state.
+  @include m.print-exact;
+  $weight: m.choice("pagination-current-weight");
+  @if $weight {
+    font-weight: $weight;
+  }
+  @if -joined() {
+    border-color: #{v("pagination-current-container-color")};
+    z-index: 1;
+  }
+
+  @if m.provided($tokens, "pagination-indicator-width") {
+    &::before {
+      @include m.own-pseudo;
+      content: "";
+      position: absolute;
+      inset-block-end: #{t.role("space-none")};
+      inset-inline: #{t.role("space-none")};
+      margin-inline: auto;
+      inline-size: #{v("pagination-indicator-width")};
+      block-size: #{v("pagination-indicator-height")};
+      background-color: #{v("pagination-indicator-color")};
+      pointer-events: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border: #{t.role("stroke-thick")} solid Highlight;
+  }
+
+  // Outside that border, which an inset ring would cover exactly.
+  &:focus-visible {
+    @include m.forced-colors-focus-ring;
+  }
+}
+
+// The chevron: a corner pointing right at -45deg and left at 135deg, moved
+// so that its visible half sits in the middle of the box. $direction is 1
+// for next, -1 for previous.
+@mixin -chevron($direction) {
+  @include m.inline-sign;
+
+  &::before {
+    @include m.own-pseudo;
+    content: "";
+    flex: none;
+    @include m.chevron-icon(v("pagination-chevron-size"));
+    rotate: calc(45deg - 90deg * #{$direction} * #{m.$inline-sign});
+    translate: calc(#{v("pagination-chevron-size")} * -0.35 * #{$direction} * #{m.$inline-sign}) 0;
+    @if $direction == 1 {
+      order: 1;
+    }
+  }
+}
+
+@mixin previous {
+  @include -chevron(-1);
+}
+
+@mixin next {
+  @include -chevron(1);
+}
+
+@mixin ellipsis {
+  @include -cell;
+  color: #{v("pagination-color")};
+  user-select: none;
+}
+
+// Shared borders; the first and last page round the row's ends.
+@mixin -joined-row($p) {
+  .#{$p}-pagination__item + .#{$p}-pagination__item {
+    margin-inline-start: calc(-1 * #{v("pagination-outline-width")});
+  }
+
+  .#{$p}-pagination__page {
+    border-radius: #{t.role("radius-none")};
+
+    // Above the neighbour that would cover the ring.
+    &:focus-visible {
+      z-index: 2;
+    }
+  }
+
+  .#{$p}-pagination__item:first-child > .#{$p}-pagination__page {
+    border-start-start-radius: #{v("pagination-shape")};
+    border-end-start-radius: #{v("pagination-shape")};
+  }
+
+  .#{$p}-pagination__item:last-child > .#{$p}-pagination__page {
+    border-start-end-radius: #{v("pagination-shape")};
+    border-end-end-radius: #{v("pagination-shape")};
+  }
+}
+
+@mixin classes {
+  $p: c.$prefix;
+
+  .#{$p}-pagination {
+    @include container;
+  }
+
+  .#{$p}-pagination__list {
+    @include list;
+  }
+
+  .#{$p}-pagination__item {
+    @include item;
+  }
+
+  .#{$p}-pagination__page {
+    @include page;
+  }
+
+  .#{$p}-pagination__page--previous {
+    @include previous;
+  }
+
+  .#{$p}-pagination__page--next {
+    @include next;
+  }
+
+  .#{$p}-pagination__ellipsis {
+    @include ellipsis;
+  }
+
+  @if -joined() {
+    @include -joined-row($p);
+  }
+}

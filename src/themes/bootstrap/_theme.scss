@@ -299,5 +299,9 @@ $theme: neutral.extend((
   ),
   "values": $values,
   "motion": $motion-slots,
+  "anatomy": (
+    "breadcrumb-separator": "slash", // $breadcrumb-divider
+    "pagination": "joined", // $pagination-margin-start -1px
+  ),
   "components": components.$tokens,
 ));

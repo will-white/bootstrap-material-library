@@ -1,0 +1,171 @@
+// ============================================================================
+// m3x breadcrumb: the path to the current page (m3x extension)
+// M3 publishes no breadcrumb; this one is built from M3 roles.
+//
+// PUBLIC VARIABLE API (tier-3 tokens)
+//   --m3-breadcrumb-link-color        on-surface-variant
+//   --m3-breadcrumb-current-color     on-surface
+//   --m3-breadcrumb-separator-color   on-surface-variant
+//   --m3-breadcrumb-separator-size    0.6 x chevron-size   chevron's side; a
+//                                                          slash's height
+//   --m3-breadcrumb-gap               space-1       either side of a separator
+//   --m3-breadcrumb-height            32px          a level's minimum
+//                                                   height; density, down to
+//                                                   space-5
+//   --m3-breadcrumb-padding-inline    space-2       inside a level
+//   --m3-breadcrumb-shape             corner-small  hover tint and focus ring
+//   --m3-breadcrumb-link-decoration         none    text-decoration of a link
+//   --m3-breadcrumb-link-hover-decoration   none    ... while hovered
+//
+// Markup (the current page is the last level, a link or plain text):
+//   <nav class="m3-breadcrumb" aria-label="Breadcrumb">
+//     <ol class="m3-breadcrumb__list">
+//       <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="/">Home</a></li>
+//       <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="/mail">Mail</a></li>
+//       <li class="m3-breadcrumb__item"><span class="m3-breadcrumb__link" aria-current="page">Filters</span></li>
+//     </ol>
+//   </nav>
+//
+// The separators are borders on generated boxes with no text in them, so a
+// screen reader has nothing to read; they point the other way in
+// right-to-left text.
+//
+// ANATOMY (t.anatomy)
+//   breadcrumb-separator  chevron (default) | slash
+// ============================================================================
+
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+
+// Token defaults, emitted as the fallback where each token is read (see
+// mixins.scss "component token defaults").
+$tokens: (
+  "breadcrumb-link-color": #{t.ref("color-text-muted")},
+  "breadcrumb-current-color": #{t.ref("color-text")},
+  "breadcrumb-separator-color": #{t.ref("color-text-muted")},
+  "breadcrumb-separator-size": calc(#{t.ref("chevron-size")} * 0.6),
+  "breadcrumb-gap": #{t.ref("space-1")},
+  "breadcrumb-height": null,
+  "breadcrumb-padding-inline": #{t.ref("space-2")},
+  "breadcrumb-shape": #{t.ref("radius-sm")},
+  "breadcrumb-link-decoration": none,
+  "breadcrumb-link-hover-decoration": none,
+);
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
+
+@mixin container {
+  @include m.own-box;
+  display: block;
+  @include m.typescale(m.choice("breadcrumb-typescale") or "label-large");
+}
+
+@mixin list {
+  @include m.own-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  // The first level's text lines up with the page's.
+  margin-inline-start: calc(-1 * #{v("breadcrumb-padding-inline")});
+}
+
+// A level and the separator that follows it, so a wrapped line never starts
+// with one.
+@mixin item {
+  @include m.own-box;
+  @include m.inherit-text;
+  @include m.inline-sign;
+  display: flex;
+  align-items: center;
+
+  &:not(:last-child)::after {
+    @include m.own-pseudo;
+    content: "";
+    flex: none;
+    margin-inline: #{v("breadcrumb-gap")};
+    @include separator;
+  }
+}
+
+@mixin separator {
+  $size: v("breadcrumb-separator-size");
+  $stroke: "calc(#{t.role("stroke-hairline")} * 1.5) solid #{v("breadcrumb-separator-color")}";
+
+  @if t.anatomy("breadcrumb-separator", "chevron", ("chevron", "slash")) == "slash" {
+    block-size: $size;
+    border-left: #{$stroke};
+    rotate: calc(18deg * #{m.$inline-sign});
+  } @else {
+    inline-size: $size;
+    block-size: $size;
+    border-right: #{$stroke};
+    border-bottom: #{$stroke};
+    // A corner pointing right at -45deg and left at 135deg, moved back so
+    // the visible half sits in the middle of the box.
+    rotate: calc(45deg - 90deg * #{m.$inline-sign});
+    translate: calc(#{$size} * -0.35 * #{m.$inline-sign}) 0;
+  }
+}
+
+@mixin link {
+  @include m.own-box;
+  @include m.inherit-text;
+  --_container: transparent;
+  --_content: #{v("breadcrumb-link-color")};
+
+  display: inline-flex;
+  align-items: center;
+  gap: #{t.role("space-1")};
+  // Density stops at 24px, the smallest target WCAG 2.5.8 allows.
+  min-height: max(#{t.role("space-5")}, #{v("breadcrumb-height")} + #{t.role("density")} * #{t.role("density-step")});
+  padding-inline: #{v("breadcrumb-padding-inline")};
+  border-radius: #{v("breadcrumb-shape")};
+  text-decoration: #{v("breadcrumb-link-decoration")};
+  text-underline-offset: #{t.role("stroke-thick")};
+  cursor: pointer;
+  @include m.state-layer;
+  @include m.focus-ring;
+  @include m.motion((background-color, color) "color");
+
+  @include m.hover {
+    text-decoration: #{v("breadcrumb-link-hover-decoration")};
+  }
+
+  &[aria-current="page"] {
+    --_content: #{v("breadcrumb-current-color")};
+    text-decoration: none;
+    $weight: m.choice("breadcrumb-current-weight");
+    @if $weight {
+      font-weight: $weight;
+    }
+
+    // Plain text does not answer the pointer.
+    &:not([href]) {
+      --_state-opacity: #{t.role("state-none")};
+      cursor: auto;
+    }
+  }
+}
+
+@mixin classes {
+  $p: c.$prefix;
+
+  .#{$p}-breadcrumb {
+    @include container;
+  }
+
+  .#{$p}-breadcrumb__list {
+    @include list;
+  }
+
+  .#{$p}-breadcrumb__item {
+    @include item;
+  }
+
+  .#{$p}-breadcrumb__link {
+    @include link;
+  }
+}

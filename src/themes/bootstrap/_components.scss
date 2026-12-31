@@ -96,6 +96,38 @@ $tokens: (
   "tooltip-viewport-margin": 0px,
   "snackbar-max-width": fn.rem(350),
 
+  // Alert: $alert-padding-y and -x 1rem, $alert-border-radius, the
+  // $<status>-bg-subtle fill, -text-emphasis text and links and
+  // -border-subtle border; .btn-close is 1em with .25em padding.
+  "alert-title-typescale": "title-medium",
+  "alert-padding-block": -r("space-4"),
+  "alert-close-size": fn.rem(24),
+  "alert-info-outline-color": -r("color-info-border-subtle"),
+  "alert-success-outline-color": -r("color-success-border-subtle"),
+  "alert-warning-outline-color": -r("color-warning-border-subtle"),
+  "alert-danger-outline-color": -r("color-danger-border-subtle"),
+
+  // Breadcrumb: $breadcrumb-divider "/" with $breadcrumb-item-padding-x
+  // .5rem either side (half of it the level's own padding), links as any
+  // link ($link-color, underlined), the divider and the current page
+  // $body-secondary-color; one 24px line.
+  "breadcrumb-link-color": -r("color-accent"),
+  "breadcrumb-current-color": -r("color-text-muted"),
+  "breadcrumb-separator-size": -r("type-label-large-size"),
+  "breadcrumb-height": fn.rem(24),
+  "breadcrumb-padding-inline": -r("space-1"),
+  "breadcrumb-link-decoration": underline,
+  "breadcrumb-link-hover-decoration": underline,
+
+  // Pagination: $pagination-padding-y .375rem and -x .75rem around a 1.5
+  // line (38px with the border), $link-color, $pagination-border-color,
+  // borders shared (the "joined" anatomy), $pagination-border-radius on the
+  // ends, the current page $component-active-bg (here the AA accent).
+  "pagination-size": fn.rem(38),
+  "pagination-shape": -r("radius-md"),
+  "pagination-padding-inline": -r("space-3"),
+  "pagination-color": -r("color-accent"),
+
   // Indicators: $progress-height 1rem; .spinner-border 2rem, .25em border at
   // $spinner-animation-speed .75s.
   "progress-thickness": fn.rem(16),
