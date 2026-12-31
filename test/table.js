@@ -146,9 +146,7 @@ async function check(browser, theme, say) {
   const down = await face();
   await p.mouse.up();
   await p.mouse.move(0, 0);
-  await p.evaluate(() => document.activeElement.blur());
-  await p.keyboard.press('Tab');
-  await p.keyboard.press('Tab');
+  await p.focus('#s-descending');
   await p.keyboard.press('Tab');
   const focused = await face();
   if (idle.cursor !== 'pointer') say(`the sort button's cursor is ${idle.cursor}`);
