@@ -101,6 +101,9 @@
 
     > :not(caption) > * > * {
       @include m.own-box;
+      // The columns keep their words whole; a table wider than the page
+      // scrolls in .table-responsive.
+      @include m.whole-words;
       display: table-cell;
       // M3 data-table rows center their cells (the UA inherits this from
       // <tr>; owning the box means saying so).
@@ -114,6 +117,15 @@
       background-image: linear-gradient(#{$-table-accent}, #{$-table-accent});
       border-block-end: #{t.role("stroke-hairline")} solid
         var(--bs-table-border-color);
+    }
+
+    // .text-break on the row, the table or anything around it reaches the
+    // cells, whose own text settings would stop it.
+    &.text-break > :not(caption) > * > *,
+    .text-break & > :not(caption) > * > *,
+    > .text-break > * > *,
+    > * > .text-break > * {
+      overflow-wrap: anywhere;
     }
 
     // Header labels are muted on the page's table; a variant gives them its

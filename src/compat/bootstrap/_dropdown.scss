@@ -33,6 +33,7 @@
     .dropend,
     .dropstart {
       @include m.own-box;
+      @include m.whole-words; // as wide as its button at least
       position: relative;
     }
 

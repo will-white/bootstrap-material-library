@@ -118,9 +118,18 @@ $tokens: (
     outline: none;
   }
 
+  &:disabled {
+    @include m.disabled-bare;
+    color: var(--_content);
+  }
+
   &::placeholder {
     color: #{v("search-placeholder-color")};
     opacity: #{t.role("opacity-full")};
+  }
+
+  &:disabled::placeholder {
+    color: inherit;
   }
 
   &::-webkit-search-cancel-button {

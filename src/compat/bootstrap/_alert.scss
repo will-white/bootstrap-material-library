@@ -47,6 +47,7 @@
 
   .alert-link {
     @include m.own-box;
+    @include m.whole-words;
     display: inline;
     @include m.inherit-text;
     font-weight: #{t.role("type-label-large-weight")};

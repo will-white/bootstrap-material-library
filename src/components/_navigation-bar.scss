@@ -123,6 +123,15 @@ $tokens: (
     @include m.pressed-opacity;
   }
 
+  &:is(:disabled, .disabled) {
+    @include m.disabled-bare;
+    color: var(--_content);
+
+    #{$icon} {
+      color: inherit;
+    }
+  }
+
   // Active destination: aria-current="page" (preferred) or .active interop.
   &.active,
   &[aria-current="page"] {

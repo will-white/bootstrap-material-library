@@ -127,6 +127,9 @@ function ownership(clean, hostile) {
     }
     for (const p of PROPS) {
       if (p === 'content' || same(c[p], h[p])) continue;
+      // The library's `auto`: 0px in a block, `auto` in the hostile page's
+      // grid. The host's own minimum is 3px, so a leak reads as that.
+      if (/^min-/.test(p) && c[p] === '0px' && h[p] === 'auto') continue;
       if (isContent && TEXT.has(p)) { (content[key] ||= []).push(p); continue; }
       const side = /^border-(top|right|bottom|left)-color$/.exec(p);
       if (side && c[`border-${side[1]}-style`] === 'none' && h[`border-${side[1]}-style`] === 'none') continue;

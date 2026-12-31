@@ -10,6 +10,7 @@
   .pagination {
     @include m.own-box;
     display: flex;
+    flex-wrap: wrap; // its links do not shrink: a long one takes a second row on a phone
     list-style: none;
     gap: #{t.role("space-1")};
     padding-inline: #{t.role("space-none")};
@@ -18,6 +19,7 @@
 
   .page-link {
     @include m.own-box;
+    @include m.whole-words;
     text-align: center;
     --_container: transparent;
     --_content: #{t.role("color-text-muted")};
@@ -56,6 +58,7 @@
 
   .page-item {
     @include m.own-box;
+    @include m.whole-words; // as wide as its link at least
     display: block;
   }
 

@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-four suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-five suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -58,11 +58,20 @@ the last group runs on every theme:
   motion, which this suite already has.
 - **equivalence** (`test/equivalence.js`): every element of the fixture and
   its `::before` and `::after`, 97 computed longhands each, against a baseline committed in
-  `test/fixtures/baseline.json`. The other suites assert intent; this one
+  `test/fixtures/baseline.json`; and every class alone on a `<div>`, at
+  1280px and 400px, for what the fixture does not show. The other suites assert intent; this one
   asserts that nothing else moved, which is what a behaviour-preserving
   refactor needs. It refuses to compare a page that rendered unstyled, so a
   green result means something. When a change is meant to alter rendering,
   review the reported differences and re-record with `npm run baseline`.
+- **siblings** (`test/siblings.js`): the themes are one base dressed
+  differently, so what is not a theme's to choose (how a part is laid out,
+  its cursor, whether its text wraps) is the same in all
+  of them. Every other theme is held to the Material build on 51 such
+  properties: the fixtures, every documented example and every class alone,
+  at 1280px and 400px, each in light and in dark. A difference a theme makes on
+  purpose is in the suite's `CHOICES` with its reason, and an entry that
+  matches nothing fails.
 - **cascade** (`test/cascade.js`): re-pointing a system role, a surface role,
   a shape token or a library global on a plain ancestor reaches the components
   below it; a component token set on an ancestor still beats all of them; and
@@ -205,7 +214,9 @@ Across the themes:
   out of its box, text runs out of the part that draws it or is cut off by
   one (unless it ends in an ellipsis on one line, where the design system
   truncates: a segment, a destination, a chip, a field's label), or the
-  text of two parts overlaps.
+  text of two parts overlaps. And a short word stays whole in each of 21
+  components, in a flex row or a table column with no room, and no link of a
+  tight nav or pagination lies over the next or, in a pagination, leaves it.
 - **states** (`test/states.js`): interaction feedback lands where the
   pointer is. On `test/fixtures/sink.html` with the suite's own specimens
   (`test/fixtures/states.html`), in light and dark, every disabled control is
@@ -334,7 +345,10 @@ Across the themes:
   stock `bootstrap.css` gives them, at a width on each side of each
   breakpoint, ltr and rtl. Parts of components inside an alignment class,
   and validation feedback, are shown and aligned as in stock, and a filled
-  card's text is all in the card's colour.
+  card's text is all in the card's colour. List groups, flush
+  accordions and lists in cards draw the lines and round the corners stock
+  does, from each breakpoint. Button groups, toolbars, tabs and placeholders
+  fill their width, stay in it and share rows as in stock.
 - **keyboard** (`test/keyboard.js`): Tab walks through every documented
   example: each control on screen is reached, once, in the order it reads,
   and nothing hidden is. Then the keys the browser gives the library's own

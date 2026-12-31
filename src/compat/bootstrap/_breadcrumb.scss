@@ -21,6 +21,7 @@
 
   .breadcrumb-item {
     @include m.own-box;
+    @include m.whole-words;
     @include m.inherit-text;
     display: flex;
     gap: #{t.role("space-2")};

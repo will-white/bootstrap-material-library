@@ -667,6 +667,16 @@ $-own-pseudo-selectors: ();
   }
 }
 
+// A label or a table cell beside something greedy (an input as wide as its
+// row, a long paragraph) stops shrinking at its longest word, as text does by
+// default, instead of splitting it: the library's own text may break anywhere
+// (own-box) and has no minimum width, so it has nothing to stop at. A width,
+// a maximum or `overflow: hidden` on the element still wins.
+@mixin whole-words {
+  min-inline-size: auto;
+  overflow-wrap: break-word;
+}
+
 @mixin own-region {
   @if $ownership == "collect" and & {
     $-own-region-selectors: -collect($-own-region-selectors, &) !global;

@@ -27,6 +27,7 @@
 
     .card-title {
       @include m.own-box;
+      @include m.whole-words;
       display: block;
       @include m.typescale("title-large");
       margin-block-end: #{t.role("space-1")};
@@ -81,6 +82,25 @@
       background-color: #{t.role("color-surface-low")};
       border-block-start: #{card.v("card-outline-width")} solid
         #{card.v("card-outline-color")};
+    }
+
+    // A list between two parts of the card is ruled off from both; a header
+    // and a footer already are.
+    .card > .list-group {
+      border-block: inherit; // the card's own line, whatever the page made of it
+
+      &:first-child {
+        border-block-start: none;
+      }
+
+      &:last-child {
+        border-block-end: none;
+      }
+    }
+
+    .card > .card-header + .list-group,
+    .card > .list-group + .card-footer {
+      border-block-start: none;
     }
 
     .card-img-top,

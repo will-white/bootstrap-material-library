@@ -642,7 +642,7 @@
   }
 
   .accordion-flush > .accordion-item {
-    @include -no-outer-edge("accordion", revert-layer);
+    @include -no-outer-edge("accordion");
     border-inline-width: revert-layer;
     border-radius: revert-layer;
 
@@ -690,7 +690,6 @@
   }
 
   .list-group-item-action {
-    @include -edge("list-group-border-width");
     color: #{hook("list-group-action-color")};
 
     &:not(#{state.$current}) {
@@ -745,26 +744,21 @@
 
   .list-group-flush > .list-group-item {
     border-inline-width: 0;
-    @include -no-outer-edge("list-group", revert-layer);
-
-    // An action item has no border of the theme's to fall back to.
-    &.list-group-item-action {
-      @include -no-outer-edge("list-group", 0);
-    }
+    @include -no-outer-edge("list-group");
   }
 }
 
-// A flush group's items keep only the lines between them once a page sets the
-// width; until then the theme's outer lines stay.
-@mixin -no-outer-edge($name, $theme) {
+// A flush group draws only the lines between its items, also once a page sets
+// their width; until then that is the theme's to say.
+@mixin -no-outer-edge($name) {
   --_bs-none: calc(0 * var(--bs-#{$name}-border-width));
 
   &:first-child {
-    border-block-start-width: var(--_bs-none, $theme);
+    border-block-start-width: var(--_bs-none, revert-layer);
   }
 
   &:last-child {
-    border-block-end-width: var(--_bs-none, $theme);
+    border-block-end-width: var(--_bs-none, revert-layer);
   }
 }
 

@@ -26,6 +26,43 @@ All notable changes to m3x. The format follows
 - A disabled `.list-group-item-*` looks disabled, in every theme. Its text kept
   the full colour of its status. An active one takes the active item's text
   colour, to go with its background.
+- `.list-group-item-action` has the list's border, in every theme. Only the
+  line above it was drawn.
+- `.list-group-flush` and `.accordion-flush` draw only the lines between their
+  items, as in Bootstrap, not one above the first and below the last. In a
+  card, a list is ruled off from the parts beside it once.
+- A disabled `.nav-link` (in tabs, pills, an underlined nav and a navbar) looks
+  disabled, and so do a disabled `.m3-tabs__tab`, `.m3-nav-bar__item` and
+  `.m3-search__input`. They looked like enabled ones.
+- The buttons of a `.btn-group` share its width (`.w-100`) and one height, and
+  a long label wraps where the group would be wider than its container.
+- `.nav-fill` and `.nav-justified` tabs are clickable over their whole share of
+  the bar, not only at the label.
+- An `.input-group` in a `.btn-toolbar` stays on the row.
+- `.placeholder-glow` and `.placeholder-wave` keep the box of their element: two
+  paragraphs of placeholders ran into each other.
+- Short words stay whole when space is tight. A `.btn` or `.m3-btn` beside a
+  form field ("Sear/ch" in a search form), a link in a nav or a pagination, a
+  form label, a card title and a `.table` column could shrink to a letter a
+  line. They stop at their longest word now, as in Bootstrap. So a row of tabs
+  with `.flex-nowrap` can be wider than a phone, and so can a long address in a
+  `.table` cell: put the table in `.table-responsive`, or use `.text-break` on
+  the cell, its row, the table or anything around it. A `.pagination` that does
+  not fit takes a second row; its links lay over each other.
+- A `.list-group-item` that holds a heading, a paragraph, a list, a line break,
+  a form, a table, a `.d-block`, or a `<div>` with another `<div>` or `<small>`
+  after it stacks its content, as in Bootstrap; it was laid out in a row. For a
+  row, add `.d-flex`. Text with only an icon, a picture, a badge or a checkbox
+  stays the row it was.
+- `.w-25`, `.w-50`, `.w-75` and `.w-100` on a `.btn` win over a theme's minimum
+  width (Fluent's).
+- The controls in a `.btn-toolbar` each keep their own height, in the middle of
+  the row, beside a taller field.
+- An accordion or a list group nested in a flush one has all its lines. As in
+  Bootstrap, an item is flush only as a child of the flush group, not inside
+  an element of the page's between them.
+- A radio group in a horizontal form (`<fieldset class="row">`) stands beside
+  its `<legend>`, not under it.
 
 ## 1.12.0
 

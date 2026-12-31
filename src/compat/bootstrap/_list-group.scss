@@ -31,7 +31,7 @@
       border: #{t.role("stroke-hairline")} solid var(--_outline);
 
       + .list-group-item {
-        border-block-start: none;
+        border-block-start-width: 0;
       }
 
       &:first-child {
@@ -51,8 +51,30 @@
       }
     }
 
+    // Text with an icon, a badge or a checkbox is a row. Blocks (a heading, a
+    // paragraph, a line of its own) stack, as in stock, in the middle
+    // of the item's height.
+    // :where() keeps it as weak as .list-group-item: a collapsed one is hidden.
+    .list-group-item:where(
+        :has(
+            > :is(h1, h2, h3, h4, h5, h6, p, hr, br, ul, ol, dl, pre, blockquote, table, form, details, .w-100, .d-block, .collapse, .progress),
+            > div ~ :is(div, small)
+          )
+      ) {
+      display: block;
+      align-content: center;
+
+      // In the line of text they stand in, as in stock.
+      > :is(svg, img) {
+        display: inline-block;
+        vertical-align: middle;
+      }
+    }
+
     .list-group-item-action {
       @include list-component.item-interactive;
+      // The mixin resets a button's border: this one is a row of the group.
+      border: #{t.role("stroke-hairline")} solid var(--_outline);
       --_container: #{list-component.v("list-container-color")};
     }
 
@@ -65,9 +87,20 @@
     .list-group-flush {
       border-radius: #{t.role("radius-none")};
 
-      .list-group-item {
+      // Its own items: a group nested in one keeps its lines.
+      > .list-group-item {
         border-inline: none;
         border-radius: #{t.role("radius-none")};
+
+        // Only the lines between the items: what is around the group draws
+        // its own (a card, in _card.scss).
+        &:first-child {
+          border-block-start-width: 0;
+        }
+
+        &:last-child {
+          border-block-end-width: 0;
+        }
       }
     }
 
@@ -105,7 +138,7 @@
 
             + .list-group-item {
               border-block-start: #{t.role("stroke-hairline")} solid var(--_outline);
-              border-inline-start: none;
+              border-inline-start-width: 0;
             }
           }
         }
