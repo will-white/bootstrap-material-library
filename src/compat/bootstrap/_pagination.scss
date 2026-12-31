@@ -10,6 +10,7 @@
   .pagination {
     @include m.own-box;
     display: flex;
+    flex-wrap: wrap; // its links do not shrink: a long one takes a second row on a phone
     list-style: none;
     gap: #{t.role("space-1")};
     padding-inline: #{t.role("space-none")};

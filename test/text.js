@@ -314,12 +314,18 @@ const LINES = 'Some rather long text that takes all of the row and more, so that
 // .text-break, wherever it is written, keeps a long word in the table's width.
 const BROKEN = [['', '', 'text-break'], ['', 'text-break', ''], ['text-break', '', ''], ['cell', '', '']].map(([wrap, table, row]) =>
   `<div class="${wrap === 'cell' ? '' : wrap}" style="width: 300px" data-broken=".text-break on the ${wrap === 'cell' ? 'cell' : wrap ? 'wrapper' : table ? 'table' : 'row'}"><table class="table ${table}"><tbody><tr class="${row}"><td class="${wrap === 'cell' ? 'text-break' : ''}">${'https'.repeat(20)}</td></tr></tbody></table></div>`).join('');
-// Links in a row that is too tight: none lies over the next, no word is split.
+// Links in a row that is too tight: none lies over the next, no word is split,
+// and a pagination stays in the room it has.
 const TABS = ['Overview', 'Notifications', 'Permissions', 'Billing'];
 const items = (cls, item, link) => TABS.map((w) => `<li class="${item}"><a class="${link}" href="#">${w}</a></li>`).join('');
-const TIGHT = [...['nav nav-tabs', 'nav nav-pills', 'nav', 'nav nav-underline', 'navbar-nav flex-row'].map((c) => `<ul class="${c} flex-nowrap" style="width: 280px" data-tight="${c}">${items(c, 'nav-item', 'nav-link')}</ul>`),
-  `<ul class="pagination" style="width: 280px" data-tight="pagination">${items('', 'page-item', 'page-link')}</ul>`,
-  `<div class="d-flex" style="width: 280px" data-tight="pagination beside a field"><input class="form-control" aria-label="x"><ul class="pagination">${items('', 'page-item', 'page-link')}</ul></div>`].join('');
+const TIGHT = [
+  ...['nav-tabs', 'nav-pills', '', 'nav-underline', 'nav-tabs nav-fill', 'nav-tabs nav-justified'].map((c) => `<ul class="nav ${c} flex-nowrap" style="width: 280px" data-tight=".nav ${c}">${items('', 'nav-item', 'nav-link')}</ul>`),
+  `<ul class="navbar-nav flex-row" style="width: 280px" data-tight=".navbar-nav">${items('', 'nav-item', 'nav-link')}</ul>`,
+  `<div class="card" style="width: 280px"><div class="card-header"><ul class="nav nav-tabs card-header-tabs flex-nowrap" data-tight=".card-header-tabs">${items('', 'nav-item', 'nav-link')}</ul></div></div>`,
+  `<ul class="pagination" style="width: 280px" data-tight=".pagination of words" data-fits>${items('', 'page-item', 'page-link')}</ul>`,
+  `<ul class="pagination" style="width: 280px" data-tight=".pagination of numbers" data-fits>${[...'«12345678»'].map((n) => `<li class="page-item"><a class="page-link" href="#">${n}</a></li>`).join('')}</ul>`,
+  `<div class="d-flex" style="width: 280px" data-tight=".pagination beside a field" data-fits><input class="form-control" aria-label="x"><ul class="pagination">${items('', 'page-item', 'page-link')}</ul></div>`,
+].flatMap((html) => ['ltr', 'rtl'].map((dir) => `<div dir="${dir}">${html}</div>`)).join('');
 // A theme's minimum width for a button holds in a table too.
 const OK = ['btn btn-primary', 'btn btn-primary btn-sm', 'm3-btn', 'm3-btn m3-btn--xs'].map((c) => `<div data-same="${c}"><button class="${c}">Ok</button><table class="table"><tr><td><button class="${c}">Ok</button></td></tr></table></div>`).join('');
 const SQUEEZED = Object.entries(SHORT).map(([name, html]) => `<div class="d-flex" style="width: 300px" data-word="${name} in a flex row">${html}<input class="form-control" aria-label="x"></div>
@@ -345,10 +351,12 @@ async function whole(browser, theme) {
       return [`${e.dataset.word}: no text to measure`];
     }).concat([...document.querySelectorAll('[data-broken]')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => `${e.dataset.broken}: the table is ${e.scrollWidth}px wide in ${e.clientWidth}px`), [...document.querySelectorAll('[data-tight]')].flatMap((e) => {
       const links = [...e.querySelectorAll('a')], boxes = links.map((l) => l.getBoundingClientRect());
-      const over = Math.max(...boxes.slice(1).map((b, i) => boxes[i].right - b.left));
+      const over = Math.max(...boxes.slice(1).map((b, i) => (b.top >= boxes[i].bottom - 1 ? 0 : Math.min(b.right, boxes[i].right) - Math.max(b.left, boxes[i].left))));
+      const room = e.getBoundingClientRect();
+      const out = e.matches('[data-fits]') ? Math.max(...boxes.map((b) => Math.max(b.right - room.right, room.left - b.left))) : 0;
       const split = links.filter((l) => { const g = document.createRange(); g.selectNodeContents(l); return new Set([...g.getClientRects()].map((b) => Math.round(b.top))).size > 1; });
       // Joined page links share a line.
-      return [...(over > 1.5 ? [`.${e.dataset.tight}: a link lies ${Math.round(over)}px over the next`] : []), ...split.map((l) => `.${e.dataset.tight}: "${l.textContent}" is split`)];
+      return [...(over > 1.5 ? [`${e.dataset.tight}: a link lies ${Math.round(over)}px over the next`] : []), ...(out > 1 ? [`${e.dataset.tight}: runs ${Math.round(out)}px out of its room`] : []), ...split.map((l) => `${e.dataset.tight}: "${l.textContent}" is split`)];
     }), [...document.querySelectorAll('[data-same]')].flatMap((e) => {
       const [alone, inTable] = [...e.querySelectorAll('button')].map((b) => b.getBoundingClientRect().width);
       return Math.abs(alone - inTable) < 1 ? [] : [`.${e.dataset.same} in a table is ${inTable}px wide, alone ${alone}px`];

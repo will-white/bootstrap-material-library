@@ -42,17 +42,20 @@ All notable changes to m3x. The format follows
   line. They stop at their longest word now, as in Bootstrap. So a row of tabs
   with `.flex-nowrap` can be wider than a phone, and so can a long address in a
   `.table` cell: put the table in `.table-responsive`, or use `.text-break` on
-  the cell, its row, the table or anything around it.
+  the cell, its row, the table or anything around it. A `.pagination` that does
+  not fit takes a second row; its links lay over each other.
 - A `.list-group-item` that holds a heading, a paragraph, a list, a line break,
   a form, a table, a `.d-block`, or a `<div>` with another `<div>` or `<small>`
   after it stacks its content, as in Bootstrap; it was laid out in a row. For a
   row, add `.d-flex`. Text with only an icon, a picture, a badge or a checkbox
   stays the row it was.
 - `.w-25`, `.w-50`, `.w-75` and `.w-100` on a `.btn` win over a theme's minimum
-  width (Fluent's); a word longer than that breaks.
+  width (Fluent's).
 - The controls in a `.btn-toolbar` each keep their own height, in the middle of
   the row, beside a taller field.
-- An accordion or a list group nested in a flush one has all its lines.
+- An accordion or a list group nested in a flush one has all its lines. As in
+  Bootstrap, an item is flush only as a child of the flush group, not inside
+  an element of the page's between them.
 - A radio group in a horizontal form (`<fieldset class="row">`) stands beside
   its `<legend>`, not under it.
 
