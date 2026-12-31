@@ -520,7 +520,7 @@ const SUITES = (() => {
 })();
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-const number = (n) => (n <= 20 ? WORDS[n] : `${['', '', 'twenty', 'thirty', 'forty'][Math.floor(n / 10)]}${n % 10 ? `-${WORDS[n % 10]}` : ''}`);
+const number = (n) => (n <= 20 ? WORDS[n] : `${['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty'][Math.floor(n / 10)]}${n % 10 ? `-${WORDS[n % 10]}` : ''}`);
 
 function checkSuites(failures) {
   const section = read('docs/testing.md');

@@ -2,54 +2,8 @@
  "groups": [
   {
    "status": "gap",
-   "reason": "components with no native counterpart",
-   "entries": {
-    "alert": "5b3ea5ec",
-    "breadcrumb": "c3d064b2",
-    "pagination": "1865502e",
-    "skeleton": "7791d1c5",
-    "table": "60fc6295"
-   }
-  },
-  {
-   "status": "gap",
-   "reason": "status colours on a button, badge or list item",
-   "entries": {
-    "button colours": "c9670a61",
-    "badge colours": "ba51d3f1",
-    "list item colours": "4ac98710"
-   }
-  },
-  {
-   "status": "gap",
-   "reason": "a colour role as a background with its text",
-   "entries": {
-    "text on a surface": "8cebfd3c"
-   }
-  },
-  {
-   "status": "gap",
-   "reason": "laying things out: a stack, a row, equal columns, the space between",
-   "entries": {
-    "stack": "4e0edbf8",
-    "row of items": "b9488c4e",
-    "columns": "dd9879d0",
-    "card group": "fb33e3fe",
-    "gaps": "794f9c09"
-   }
-  },
-  {
-   "status": "gap",
-   "reason": "text only a screen reader gets, and skip links",
-   "entries": {
-    "visually hidden": "37e32c46"
-   }
-  },
-  {
-   "status": "gap",
    "reason": "links: colour, underline, an icon beside the text",
    "entries": {
-    "link colour and underline": "a66a514f",
     "icon with a link": "19e482ca"
    }
   },
@@ -106,7 +60,6 @@
    "reason": "one-property utilities; whether native wants them at all is undecided",
    "entries": {
     "display": "8500abcb",
-    "flex and grid alignment": "b4176e91",
     "margins": "47cfd220",
     "padding": "8be9a865",
     "size": "086893f9",
@@ -116,7 +69,6 @@
     "border": "2b18900f",
     "opacity": "ae6c1bd3",
     "visibility": "a5caf2e9",
-    "vertical alignment": "aefaf63c",
     "selection and pointer": "70b52d87",
     "float": "6e91a4c4",
     "clearfix": "c0fd0b46"

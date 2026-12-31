@@ -91,6 +91,35 @@ function undeclared() {
   return out;
 }
 
+// Built CSS: every function in a value is CSS's own. Sass writes a call to a
+// function it does not know out as text, without an error: a theme map that
+// forgot its helper shipped `-r("color-surface")` as a switch's track colour.
+const CSS_FUNCTIONS = new Set(`var calc min max clamp cos sin tan atan2 sqrt pow hypot abs sign round mod rem env attr url format local
+  rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark
+  linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient repeating-conic-gradient image-set cross-fade element
+  blur saturate brightness contrast drop-shadow grayscale hue-rotate invert opacity sepia
+  matrix matrix3d translate translatex translatey translatez translate3d scale scalex scaley scalez scale3d rotate rotatex rotatey rotatez rotate3d skew skewx skewy perspective
+  cubic-bezier steps linear repeat minmax fit-content anchor anchor-size scroll view
+  polygon path inset circle ellipse rect xywh shape counter counters`.split(/\s+/));
+
+function unknownFunctions() {
+  const postcss = require('postcss');
+  const { BUILDS, built, css } = require('./lib/themes');
+  const out = [];
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
+    const seen = new Set();
+    postcss.parse(css(theme)).walkDecls((d) => {
+      const value = d.value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/url\([^)]*\)/g, '');
+      for (const m of value.matchAll(/(?<![\w-])(-*[a-z][\w-]*)\(/gi)) {
+        if (CSS_FUNCTIONS.has(m[1].toLowerCase()) || seen.has(m[1])) continue;
+        seen.add(m[1]);
+        out.push(`${theme.file}: ${d.prop}: ${d.value.slice(0, 60)} calls ${m[1]}(), which is not a CSS function`);
+      }
+    });
+  }
+  return out;
+}
+
 // Selector features newer than the support floor (@layer: Chrome 99,
 // Firefox 97, Safari 15.4). A browser that does not know one drops the WHOLE
 // selector list it appears in, so one such entry in a shared list (the
@@ -237,6 +266,9 @@ async function run() {
   const dead = undeclared();
   if (!dead.length) console.log('[static] every var() without a fallback in every built theme names a declared property: ok');
   failures.push(...dead);
+  const unknown = unknownFunctions();
+  if (!unknown.length) console.log('[static] every function in every built theme is one of CSS\'s own: ok');
+  failures.push(...unknown);
   if (pending.length) console.log(`[static] not yet split from Material (reported only): ${pending.join(', ')}`);
   if (!failures.length) console.log(`[static] ${checked} base/component partials carry no M3 names, raw colours or theme values: ok`);
   if (process.env.STATIC_ALL) return failures;

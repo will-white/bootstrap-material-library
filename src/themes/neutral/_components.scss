@@ -7,6 +7,10 @@
 @use "../../config" as c;
 @use "../../functions" as fn;
 
+@function -r($role) {
+  @return var(--#{c.$prefix}-#{$role});
+}
+
 $tokens: (
   // Button sizes beyond the base ramp.
   "btn-height-large": fn.rem(56),

@@ -160,7 +160,8 @@ Across the themes:
   its commented `ALLOW` list.
 - **static** (`test/static.js`, no browser): the base names no design
   system's tokens or values and branches on no theme name, and every custom
-  property a built stylesheet uses without a fallback is declared somewhere.
+  property a built stylesheet uses without a fallback is declared somewhere,
+  and every function in one is CSS's own (Sass writes an unknown one out as text).
 - **motion** (`test/motion.js`): the animation rules in `CLAUDE.md` on every
   built theme; each finding must be fixed or listed as an exception in
   `docs/motion.md`.
