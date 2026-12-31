@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-four suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-five suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -63,6 +63,14 @@ the last group runs on every theme:
   refactor needs. It refuses to compare a page that rendered unstyled, so a
   green result means something. When a change is meant to alter rendering,
   review the reported differences and re-record with `npm run baseline`.
+- **siblings** (`test/siblings.js`): the themes are one base dressed
+  differently, so what is not a theme's to choose (how a part is laid out,
+  what it does under the pointer, whether its text wraps) is the same in all
+  of them. Every other theme is held to the Material build on 51 such
+  properties: the fixtures, every documented example and every class alone,
+  wide and at phone width, light and dark. A difference a theme makes on
+  purpose is in the suite's `CHOICES` with its reason, and an entry that
+  matches nothing fails.
 - **cascade** (`test/cascade.js`): re-pointing a system role, a surface role,
   a shape token or a library global on a plain ancestor reaches the components
   below it; a component token set on an ancestor still beats all of them; and
