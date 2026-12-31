@@ -48,6 +48,9 @@ const CHOICES = [
   ['apple', /\.ui-segmented__label::before/, { display: 'none' }, 'the thumb marks the selected one, no check does'],
   ['apple', /\.ui-dialog__(title|content)(?![\w-])/, { 'text-align': 'center' }, 'an alert is centred'],
   ['apple', /\.ui-dialog__actions(?![\w-])/, { display: 'grid', 'grid-auto-flow': 'column' }, 'an alert\'s actions share the row'],
+  ['bootstrap', /\.ui-breadcrumb__link(?![\w-])/, { 'text-decoration-line': 'underline' }, 'Bootstrap underlines the links of a trail'],
+  ['bootstrap', /\.ui-pagination__page(?![\w-])/, { 'z-index': '1' }, 'joined pages share an edge, and the current one\'s lies on top'],
+  ['carbon', /\.ui-pagination__page::before/, { content: 'drawn' }, 'the bar under the current page'],
   ['fluent', /\.(ui-)?btn(?![\w-])/, { 'overflow-wrap': 'anywhere' }, 'a button has a minimum width, and a longer word breaks at it'],
 ];
 

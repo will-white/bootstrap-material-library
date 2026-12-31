@@ -69,7 +69,7 @@ icon button (the color bar under the icon reads `--m3-toolbar-swatch-color`
 set on the element), `__spacer`, and `__more`. A `.m3-split-button` inside
 the bar compacts through its own tokens into the list-button shape of an
 editor bar: an icon-button leading half that applies the action (a toggle
-when it carries `aria-pressed`) and a 14px trailing sliver that opens the
+when it carries `aria-pressed`) and a 24px trailing sliver that opens the
 style menu, both uncontained like the bar's icon buttons, with the menu
 hanging under the whole control. A `.m3-menu[popover]` invoked from inside the bar hangs below its
 invoker, start-aligned, where anchor positioning exists. Select chevrons

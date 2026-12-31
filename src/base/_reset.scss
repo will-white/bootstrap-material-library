@@ -6,6 +6,7 @@
 
 @use "../config" as c;
 @use "theme" as t;
+@use "../mixins" as m;
 
 @mixin styles {
   *,
@@ -33,6 +34,23 @@
   select {
     font: inherit;
     letter-spacing: inherit;
+  }
+
+  // A link with a class that says nothing about its colour (a type class, a
+  // class of the page's own) takes the page's link colour too, not the
+  // browser's blue, and its red while it is pressed. In the first layer
+  // and with no specificity: any class that does say wins.
+  :where(a[href][class]) {
+    color: #{t.role("color-accent")};
+  }
+
+  @include m.hover-selector(":where(a[href][class]:hover)") {
+    color: color-mix(
+      in srgb,
+      #{t.role("color-text")}
+        #{t.role("state-hover-opacity")},
+      #{t.role("color-accent")}
+    );
   }
 
   // The UA's fieldset frame. Here, in the first layer, so a layout rule

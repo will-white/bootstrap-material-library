@@ -59,7 +59,7 @@ function bootstrapCss() {
 }
 
 function parityCss() {
-  return sass.compileString('@use "src" with ($enable-bootstrap-important-parity: true);', { loadPaths: [ROOT], quietDeps: true, logger: sass.Logger.silent }).css;
+  return sass.compileString('@use "src/themes/material/compat" with ($enable-bootstrap-important-parity: true);', { loadPaths: [ROOT], quietDeps: true, logger: sass.Logger.silent }).css;
 }
 
 async function snapshot(browser, url) {

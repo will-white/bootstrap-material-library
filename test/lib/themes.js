@@ -32,7 +32,10 @@ const THEMES = [
   // M3's state layer; it must still hold 3:1.
   { name: 'material', title: 'Material', out: 'm3x', prefix: 'm3', material: true, stateFloor: 3 },
   { name: 'neutral', title: 'Neutral', out: 'neutral', prefix: 'ui' },
-  { name: 'apple', title: 'Apple', out: 'apple', prefix: 'ui', target: 44, unofficial: true }, // HIG: 44x44pt
+  // The HIG (Accessibility > Mobility) gives a default control size, 44x44pt,
+  // and a minimum, 28x28pt. A control is held to the default; the parts of one
+  // compact control (test/a11y.js, COMPACT) to the minimum.
+  { name: 'apple', title: 'Apple', out: 'apple', prefix: 'ui', target: 44, compact: 28, unofficial: true },
   // Bootstrap 5.3's ring is $focus-ring-color, $primary at
   // $focus-ring-opacity .25 (scss/_variables.scss), the same in dark mode:
   // about 1.4:1 on white, 1.3:1 on #212529 and 1.2:1 on dark's raised

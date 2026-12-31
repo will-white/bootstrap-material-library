@@ -363,7 +363,7 @@ async function paintPass(page, ratio = PX_RATIO, standard = ratio, controls = FO
 
 // Runs in the page: SC 2.5.8 target size, by hit-testing a 24px circle (or
 // a theme's own minimum, `size`).
-function targetPass(size = 24, near = false) {
+function targetPass(size = 24, near = false, only = '', not = '') {
   const bad = [];
   let checked = 0;
   let reached = 0;
@@ -372,6 +372,7 @@ function targetPass(size = 24, near = false) {
   const owner = (n) => n && n.closest('a[href], button, input, select, summary, label, [role="button"], [role="tab"], [role="menuitem"]');
   for (const el of targets) {
     if (near && !el.hasAttribute('data-near')) continue;
+    if ((only && !el.closest(only)) || (not && el.closest(not))) continue;
     const cs = getComputedStyle(el);
     if (el.disabled || cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[popover]:not(:popover-open), dialog:not([open]), [hidden]')) continue;
     // Inline exception: a link in a sentence.
@@ -388,11 +389,14 @@ function targetPass(size = 24, near = false) {
     if (mid && (mid === el || mid === hit || mid.contains(hit) || hit.contains(mid) || mid.control === el)) reached++;
     if (r.width >= size && r.height >= size) continue;
     // Spacing exception: a 24px circle centred on the target overlaps no
-    // other target.
+    // other target. Touching is not overlapping, and a hit test
+    // rounds the point and the box to whole pixels, half a pixel each at most,
+    // so the circle is drawn that much smaller.
+    const radius = size / 2 - 1;
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let clash = null;
     for (let a = 0; a < 16 && !clash; a++) {
-      const x = cx + (size / 2) * Math.cos((a * Math.PI) / 8), y = cy + (size / 2) * Math.sin((a * Math.PI) / 8);
+      const x = cx + radius * Math.cos((a * Math.PI) / 8), y = cy + radius * Math.sin((a * Math.PI) / 8);
       const o = owner(document.elementFromPoint(x, y));
       // An open overlay (a popover, a modal, a menu dropped out of an open
       // <details>) lies over the page; what it covers is not a neighbour.
@@ -403,12 +407,17 @@ function targetPass(size = 24, near = false) {
         }
         return null;
       };
-      if (o && o !== el && o !== hit && !hit.contains(o) && !o.contains(hit) && (size === 24 || above(o) === above(el))) clash = o;
+      if (o && o !== el && o !== hit && o.control !== el && !hit.contains(o) && !o.contains(hit) && (size === 24 || above(o) === above(el))) clash = o;
     }
     if (clash) bad.push(`${label(el)}: ${Math.round(r.width)}x${Math.round(r.height)}px, and a ${size}px circle reaches ${label(clash)}`);
   }
   return { bad, checked, reached };
 }
+
+// Parts of one compact control, where neighbours touch by design: a dense
+// toolbar is for a pointer, a carousel's dots are one page control, a chip's
+// cross is inside the chip, joined buttons share an edge.
+const COMPACT = ['toolbar--dense', 'carousel__indicators', 'chip', 'button-group--connected'].map((c) => `[class~="ui-${c}"]`).concat('.btn-group', '.btn-group-vertical', '.carousel-indicators').join(', ');
 
 const MODES = [
   { label: '', colorScheme: 'light', contrast: 'no-preference', forcedColors: 'none' },
@@ -449,6 +458,10 @@ async function check(browser, theme, port, mode) {
       // The fixture's open Bootstrap modal and offcanvas cover the page, and
       // its open drawer a strip of it.
       await page.addStyleTag({ content: '.modal, .modal-backdrop, .offcanvas, .offcanvas-backdrop { display: none !important; } dialog[class*="-drawer--modal"] { position: static !important; }' });
+      // The fixture sets unrelated examples edge to edge. How far apart they
+      // stand is a page's to say, so what is measured is each example: the
+      // controls inside one, not the next example's.
+      await page.addStyleTag({ content: '#sink > section > *, #sink :is([class*="-surface-"], [data-contrast]) > * { margin: 24px !important; }' });
       await settle(page);
       const near = theme.build !== 'core';
       const t = await page.evaluate(([f, n]) => (0, eval)(`(${f})`)(24, n), [String(targetPass), near]);
@@ -459,9 +472,12 @@ async function check(browser, theme, port, mode) {
       // the SC (Apple: 44pt). Overlays are left out: what an open menu
       // covers is not a neighbour.
       if (theme.target) {
-        const t2 = await page.evaluate(([f, s, n]) => (0, eval)(`(${f})`)(s, n), [String(targetPass), theme.target, near]);
-        for (const b of t2.bad) failures.push(`${theme.label} target (${theme.target}px): ${b}`);
-        notes.push(`${t2.checked} at ${theme.target}px`);
+        for (const [size, only, not] of [[theme.target, '', COMPACT], [theme.compact, COMPACT, '']]) {
+          const t2 = await page.evaluate(([f, ...a]) => (0, eval)(`(${f})`)(...a), [String(targetPass), size, near, only, not]);
+          if (!t2.checked) failures.push(`${theme.label} target: nothing to check at ${size}px`);
+          for (const b of t2.bad) failures.push(`${theme.label} target (${size}px): ${b}`);
+          notes.push(`${t2.checked} at ${size}px`);
+        }
       }
     }
   } finally {

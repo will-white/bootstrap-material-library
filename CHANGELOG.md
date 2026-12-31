@@ -46,8 +46,9 @@ size. A page with Bootstrap markup loads `dist/<theme>.compat.css`, or
 
 - The `.core.css` files and `themes/<name>/core`: use the plain names.
 - `bg-*`, the token islands (`island--*`) and `text-*-container`: use
-  `surface-*`. They put text of one role on another's background, down to
-  1.0:1, and a `bg-*` on a control took away its hover.
+  `surface-*`. Muted text on a strong `bg-*` fell as low as 1.0:1, a `bg-*` on
+  a control took away its hover, and `text-*-container` was the background's
+  colour used as text.
 - Material's `m3-text-{primary,error,on-surface,on-surface-variant,outline,inverse-primary}`
   and `m3-shape-{small,medium,...}`: use the names the other themes have,
   `text-accent`, `text-danger`, `text-muted`, `radius-*`. The shape library

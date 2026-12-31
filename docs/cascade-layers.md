@@ -23,7 +23,7 @@ The **first statement** of the compiled CSS is exactly:
    property (M3 system tokens, palettes, component tokens, motion, shape,
    spacing, elevation, state opacities).
 4. `bootstrap-compat` -- remaps `--bs-*` variables onto M3 tokens and emits the
-   full Bootstrap component re-skin. Compiled only in the `.compat` builds. Sits **after**
+   full Bootstrap component re-skin. Compiled only in the `dist/<name>.compat.css` builds. Sits **after**
    `bootstrap` so its definitions win. Split into `own`, `rules` and `hooks` sub-layers
    (see *Box ownership* below).
 5. `base` -- element defaults: body typography, headings on the M3 typescale,

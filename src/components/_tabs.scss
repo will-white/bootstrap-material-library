@@ -125,6 +125,9 @@ $tokens: (
   flex-shrink: 0;
   @include m.control-height(v("tabs-height"));
   padding-inline: #{t.role("space-4")};
+  @if m.choice("tabs-tab-min-width") {
+    min-inline-size: #{m.choice("tabs-tab-min-width")};
+  }
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -15,7 +15,7 @@ them.
   spacing, durations, easings, z-indices, and opacities all resolve through a
   four-tier token chain -- retheme anything at `:root`, per region, or per
   instance without touching a selector.
-- A way out of Bootstrap. The opt-in `.compat.css` build draws Bootstrap 5.3's
+- A way out of Bootstrap. The opt-in `dist/<theme>.compat.css` build draws Bootstrap 5.3's
   components, grid, utilities and helpers in the theme, from the same mixins,
   so a Bootstrap codebase needs nothing from `bootstrap.css` while it moves
   ([Bootstrap interop](#bootstrap-interop)).
@@ -84,8 +84,8 @@ instead (`m3x/m3x.compat.css`, `m3x/carbon.compat.css`;
 `pkg:m3x/themes/carbon/compat` in Sass): the same theme, and Bootstrap 5.3
 markup works in it as it is. It is a way over, not a second set of components:
 it is about twice the size and gets no features of its own. Move a page to
-the library's classes ([how](docs/migrating-from-bootstrap.md)), then drop the
-`.compat`.
+the library's classes ([how](docs/migrating-from-bootstrap.md)), then load
+the plain file.
 
 **3. Write markup.** Components are classes on semantic HTML, and nothing
 needs JavaScript:
@@ -187,14 +187,14 @@ files in `dist/` have been through an optimizer that regroups Sass's output
 without changing what it does ([The optimizer](docs/artifacts.md#the-optimizer)).
 Sizes, minified and gzipped:
 
-| Theme | `.min.css` | gzip | `.compat.min.css` | gzip |
+| Theme | Default, minified | gzip | With Bootstrap, minified | gzip |
 |---|---|---|---|---|
-| Material | 951 KB | 110 KB | 557 KB | 65 KB |
-| Neutral | 784 KB | 89 KB | 408 KB | 46 KB |
-| Apple | 802 KB | 91 KB | 424 KB | 47 KB |
-| Fluent 2 | 788 KB | 90 KB | 411 KB | 46 KB |
-| Bootstrap | 790 KB | 90 KB | 417 KB | 46 KB |
-| Carbon | 793 KB | 90 KB | 414 KB | 46 KB |
+| Material | 582 KB | 68 KB | 981 KB | 114 KB |
+| Neutral | 433 KB | 49 KB | 813 KB | 93 KB |
+| Apple | 449 KB | 50 KB | 831 KB | 95 KB |
+| Fluent 2 | 437 KB | 49 KB | 817 KB | 93 KB |
+| Bootstrap | 443 KB | 49 KB | 819 KB | 93 KB |
+| Carbon | 439 KB | 49 KB | 822 KB | 93 KB |
 
 `$components` builds only the components you name and what they depend on
 ([how](docs/sass-api.md#building-only-the-components-you-use)). A button-only
@@ -203,12 +203,12 @@ optimizer):
 
 | Theme | `$components: ("button")` | gzip | with the Bootstrap layer | gzip |
 |---|---|---|---|---|
-| Material | 393 KB | 52 KB | 192 KB | 28 KB |
-| Neutral | 256 KB | 32 KB | 67 KB | 10 KB |
-| Apple | 258 KB | 33 KB | 69 KB | 10 KB |
-| Fluent 2 | 259 KB | 32 KB | 69 KB | 10 KB |
-| Bootstrap | 265 KB | 33 KB | 77 KB | 10 KB |
-| Carbon | 259 KB | 32 KB | 68 KB | 10 KB |
+| Material | 192 KB | 29 KB | 394 KB | 52 KB |
+| Neutral | 67 KB | 10 KB | 257 KB | 33 KB |
+| Apple | 69 KB | 10 KB | 259 KB | 33 KB |
+| Fluent 2 | 71 KB | 10 KB | 262 KB | 33 KB |
+| Bootstrap | 77 KB | 10 KB | 266 KB | 33 KB |
+| Carbon | 69 KB | 10 KB | 261 KB | 33 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
 the type, shape and motion scales -- plus the shape library;
@@ -339,7 +339,7 @@ with no configuration. The whole list, with build-time control and
 
 ## Bootstrap interop
 
-In the `.compat.css` builds, and only there. Every Bootstrap 5.3 component, the grid, the utility API and the
+In the `dist/<theme>.compat.css` builds, and only there. Every Bootstrap 5.3 component, the grid, the utility API and the
 helpers render from the same mixins as the `.m3-*` classes, and
 `var(--bs-primary)` and the rest resolve to the theme's tokens, so you need
 nothing from `bootstrap.css`; Bootstrap's own JavaScript still drives

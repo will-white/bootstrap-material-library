@@ -232,7 +232,7 @@ slightly softer transition — visible under magnification, not at UI sizes.
 The alternative was leaving nine shapes out.
 
 The library is the largest single block of CSS m3x emits (~26KB minified,
-about 3% of the bundle). `$enable-shape-library: false` drops the lot.
+about 5% of the bundle). `$enable-shape-library: false` drops the lot.
 
 `.m3-shape-<name>` draws one of these shapes, with a `clip-path`. A slot of
 the shape scale on a plain element is `.m3-radius-{none,xs,sm,md,lg,xl,full}`,

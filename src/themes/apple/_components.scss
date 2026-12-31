@@ -34,6 +34,7 @@
 $tokens: (
   // Buttons: rounded rectangles; the large ("prominent") size is 50pt.
   "btn-shape": -r("radius-md"),
+  "btn-min-width": fn.rem(44), // [HIG-layout] 44pt default control size
   "btn-shape-square": -r("radius-md"),
   "btn-shape-square-medium": -r("radius-lg-increased"),
   "btn-shape-square-large": -r("radius-xl"),
@@ -121,6 +122,9 @@ $tokens: (
 
   // Bars: 44pt navigation bar [HIG-layout], 49pt tab bar (~) tinted with
   // the accent, no indicator pill.
+  "drawer-item-height": fn.rem(44), // [HIG-layout]
+  "rail-expanded-item-height": fn.rem(44), // [HIG-layout]
+  "split-button-toggle-width": fn.rem(44), // [HIG-layout]
   "top-app-bar-height": fn.rem(44),
   "top-app-bar-height-medium": fn.rem(96),
   "top-app-bar-height-large": fn.rem(96), // ~ large-title bar: the 44pt bar plus a 52pt title row (the scroll range below)
@@ -134,6 +138,9 @@ $tokens: (
   "nav-bar-active-icon-color": -r("color-accent"),
   "tabs-height": fn.rem(44),
   "toolbar-height": fn.rem(44),
+  "toolbar-dense-split-toggle-width": fn.rem(28), // 28pt minimum [HIG-layout]
+  "tabs-tab-min-width": fn.rem(44), // [HIG-layout]
+  "toolbar-gap": fn.rem(10), // 34pt buttons, 44pt apart [HIG-layout]
   "bottom-app-bar-height": fn.rem(49), // ~ as the tab bar
 
   // Alerts and sheets.
@@ -145,6 +152,16 @@ $tokens: (
   // systemGray5).
   "date-picker-container-color": -r("color-surface-bright"),
   "time-picker-container-color": -r("color-surface-bright"),
+  // A day is a 36pt circle in a 44pt cell, which is its target; the period's
+  // two halves are 44pt each [HIG-layout].
+  "date-picker-width": fn.rem(344),
+  "date-picker-modal-width": fn.rem(356),
+  "date-picker-cell-size": fn.rem(44),
+  "date-picker-docked-width": fn.rem(344),
+  "date-picker-docked-cell-size": fn.rem(44),
+  "date-picker-modal-cell-size": fn.rem(44),
+  "date-picker-arrow-gap": fn.rem(10),
+  "time-picker-field-height": fn.rem(92),
   "sheet-shape": fn.rem(10),
   "sheet-handle-width": fn.rem(36),
 

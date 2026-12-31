@@ -66,21 +66,26 @@ function install([sel, skip, glyph]) {
   const over = (top, a, under) => under.map((u, k) => (k < 3 ? top[k] * a + u * (1 - a) : 1));
   // What is painted behind el: its own and its ancestors' backgrounds, and
   // the ::before / ::after that cover it, composited up from the first
-  // opaque layer.
+  // opaque layer. One with a negative z-index lies under the element's own
+  // background, unless the element holds it in a stacking context.
   const behind = (el) => {
     const r = el.getBoundingClientRect();
     const layers = [];
     for (let n = el; n; n = n.parentElement) {
+      const own = getComputedStyle(n);
+      const holds = own.isolation === 'isolate' || own.zIndex !== 'auto' || own.transform !== 'none' || own.opacity !== '1';
+      const under = [];
       for (const p of ['::after', '::before']) {
         const b = getComputedStyle(n, p);
         if (b.content === 'none' || b.display === 'none' || b.visibility === 'hidden') continue;
         if (!(parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6)) continue;
         const c = px(b.backgroundColor);
         const a = c[3] * parseFloat(b.opacity);
-        if (a > 0.01) layers.push([c, a]);
+        if (a > 0.01) (parseInt(b.zIndex, 10) < 0 && !holds ? under : layers).push([c, a]);
       }
-      const c = px(getComputedStyle(n).backgroundColor);
+      const c = px(own.backgroundColor);
       if (c[3] > 0.01) layers.push([c, c[3]]);
+      layers.push(...under);
       if (c[3] > 0.99) break;
     }
     let out = [255, 255, 255, 1];
