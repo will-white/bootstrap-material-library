@@ -89,6 +89,12 @@ $colors: (
   "color-on-info": -s(#ffffff, #161616),
   "color-info-container": -s(#bae6ff, #00539a), // $tag-background-cyan
   "color-on-info-container": -s(#00539a, #bae6ff), // $tag-color-cyan
+  // An inline notification's low-contrast fill: $notification-background-info
+  // and so on, white / g100 (the alert, _components.scss).
+  "color-info-notification": -s(#edf5ff, #262626),
+  "color-success-notification": -s(#defbe6, #262626),
+  "color-warning-notification": -s(#fcf4d6, #262626),
+  "color-danger-notification": -s(#fff1f1, #262626),
   // Surfaces: $background, $layer-01, $layer-hover-01, $layer-accent-01
   // (white); $background, $layer-01, $layer-02, $layer-accent-01 (g100).
   "color-surface": -s(#ffffff, #161616),
@@ -292,6 +298,7 @@ $anatomy: (
   "control": "underlined",
   "control-outlined": "underlined",
   "control-filled": "underlined",
+  "breadcrumb-separator": "slash", // breadcrumb-item::after content: "/"
 );
 
 $theme: neutral.extend((

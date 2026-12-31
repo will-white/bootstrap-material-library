@@ -4,6 +4,9 @@
 @use "sass:map";
 @use "components/motion-patterns" as motion-patterns;
 @use "components/bootstrap" as bootstrap;
+@use "components/alert" as alert;
+@use "components/breadcrumb" as breadcrumb;
+@use "components/pagination" as pagination;
 @use "components/badge" as badge;
 @use "components/bottom-app-bar" as bottom_app_bar;
 @use "components/button" as button;
@@ -51,6 +54,12 @@
 
 $tokens: ();
 $motion: ();
+$tokens: map.merge($tokens, alert.$tokens);
+$motion: map.merge($motion, alert.$motion);
+$tokens: map.merge($tokens, breadcrumb.$tokens);
+$motion: map.merge($motion, breadcrumb.$motion);
+$tokens: map.merge($tokens, pagination.$tokens);
+$motion: map.merge($motion, pagination.$motion);
 $tokens: map.merge($tokens, badge.$tokens);
 $motion: map.merge($motion, badge.$motion);
 $tokens: map.merge($tokens, bottom_app_bar.$tokens);

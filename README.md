@@ -259,6 +259,7 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 - <a id="progress"></a>[Progress](docs/components/progress.md): linear and circular, determinate, indeterminate or wavy, and a spinner
 - <a id="loading-indicator"></a>[Loading indicator](docs/components/loading-indicator.md): the morphing shape for short waits
 - <a id="snackbar"></a>[Snackbar](docs/components/snackbar.md): a brief message with an optional action
+- <a id="alert"></a>[Alert](docs/components/alert.md): an inline message that stays in the page (m3x extension)
 - <a id="tooltip"></a>[Tooltip](docs/components/tooltip.md): plain and rich, on hover and focus
 
 ### Containment
@@ -276,6 +277,8 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 - <a id="navigation-rail"></a>[Navigation rail](docs/components/navigation-rail.md): destinations down the side, collapsed, expanded or modal
 - <a id="navigation-drawer"></a>[Navigation drawer](docs/components/navigation-drawer.md): labelled destinations, standard or modal
 - <a id="adaptive-layout"></a>[Adaptive layout](docs/components/layout.md): bar, rail or drawer by window size, and pane layouts
+- <a id="breadcrumb"></a>[Breadcrumb](docs/components/breadcrumb.md): the path to the current page (m3x extension)
+- <a id="pagination"></a>[Pagination](docs/components/pagination.md): the pages of a long list (m3x extension)
 - <a id="tabs"></a>[Tabs](docs/components/tabs.md): primary and secondary, by buttons or by radios
 - <a id="top-app-bar"></a>[Top app bar](docs/components/top-app-bar.md): four sizes; tints and collapses on scroll
 - <a id="bottom-app-bar"></a>[Bottom app bar](docs/components/bottom-app-bar.md): actions and a FAB along the bottom

@@ -205,6 +205,58 @@ $tokens: (
   "tooltip-max-width": fn.rem(240),
   "tooltip-show-delay": 250ms,
 
+  // Alert: MessageBar (@fluentui/react-message-bar 9.7.10
+  // useMessageBarStyles; the web-components message-bar has the same box):
+  // $colorStatus*Background1 with a 1px $colorStatus*Border1 stroke,
+  // $borderRadiusMedium, 36px high on one line, 12px to the edges, 8px after
+  // a 20px icon in $colorStatus*Foreground1 (~ warning's is Foreground3 and
+  // dark danger the AA one); body1 text under a body1Strong title, in
+  // $colorNeutralForeground1. Intent "info" is the default look:
+  // $colorNeutralBackground3, $colorNeutralStroke1 and a
+  // $colorNeutralForeground3 icon. A small transparent button closes it
+  // (24px). Links and buttons keep the brand colour.
+  "alert-keeps-accent": true,
+  "alert-padding-block": fn.rem(7), // (36 - 20 line - 2 stroke) / 2
+  "alert-padding-inline": -r("space-3"),
+  "alert-gap": -r("space-2"),
+  "alert-close-size": fn.rem(24),
+  "alert-container-color": -r("color-surface-dim"),
+  "alert-outline-color": -r("color-border"),
+  "alert-info-container-color": -r("color-surface-dim"),
+  "alert-info-content-color": -r("color-text"),
+  "alert-info-icon-color": -r("color-text-muted"),
+  "alert-info-outline-color": -r("color-border"),
+  "alert-success-content-color": -r("color-text"),
+  "alert-success-icon-color": -r("color-success"),
+  "alert-success-outline-color": -r("color-success-border-subtle"),
+  "alert-warning-content-color": -r("color-text"),
+  "alert-warning-icon-color": -r("color-warning"),
+  "alert-warning-outline-color": -r("color-warning-border-subtle"),
+  "alert-danger-content-color": -r("color-text"),
+  "alert-danger-icon-color": -r("color-danger"),
+  "alert-danger-outline-color": -r("color-danger-border-subtle"),
+
+  // Breadcrumb (medium; @fluentui/react-breadcrumb 9.4.9
+  // useBreadcrumbButtonStyles): 32px subtle buttons with
+  // $spacingHorizontalSNudge padding in body1, the current one body1Strong,
+  // between 16px chevrons with no gap. $colorNeutralForeground2 text;
+  // here Foreground1 (~), the role token islands re-point, as the buttons'.
+  "breadcrumb-typescale": "body-medium",
+  "breadcrumb-current-weight": 600,
+  "breadcrumb-link-color": -r("color-text"),
+  "breadcrumb-separator-color": -r("color-text"),
+  "breadcrumb-height": fn.rem(32),
+  "breadcrumb-padding-inline": fn.rem(6),
+  "breadcrumb-shape": $-rounded,
+
+  // Pagination: ~ Fluent 2 publishes none; pages are its subtle buttons and
+  // the current one its selected button.
+  "pagination-size": fn.rem(32),
+  "pagination-shape": $-rounded,
+  "pagination-color": -r("color-text"),
+  "pagination-current-container-color": -r("accent-selected-color"),
+  "pagination-current-color": -r("on-accent-selected-color"),
+
   // CounterBadge (medium, danger): 20px high and at least 20px wide on
   // $colorPaletteRedBackground3 with $colorNeutralForegroundOnBrand
   // (web-components badge.partials.js badgeBaseStyles, badgeFilledStyles).

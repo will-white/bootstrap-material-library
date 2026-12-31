@@ -77,6 +77,12 @@ $tokens: (
   "tooltip-rich-max-width": fn.rem(320),
   "tooltip-show-delay": 400ms,
 
+  // Alert, breadcrumb and pagination: the close button is the extra-small
+  // icon button's size, a page the default one's.
+  "alert-close-size": fn.rem(28),
+  "breadcrumb-height": fn.rem(32),
+  "pagination-size": fn.rem(36),
+
   // Size ramps (FAB, icon button), on the same 4px grid.
   "fab-size-small": fn.rem(40),
   "fab-size": fn.rem(48),

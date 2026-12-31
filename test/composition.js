@@ -23,12 +23,9 @@
 //             it is set on; the size-class visibility classes still hide an
 //             arrangement; hidden text takes no room and a skip link shows on
 //             focus.
-const fs = require('fs');
-const path = require('path');
 const { launch } = require('./lib/browser');
 const themes = require('./lib/themes');
 
-const DIST = path.resolve(__dirname, '../dist');
 const AA = 4.5;
 const STATE_FLOOR = 3;
 // The surfaces in the page's own colours.

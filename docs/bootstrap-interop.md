@@ -239,7 +239,8 @@ time fields, dividers.
 
 **m3x extensions, in neither Bootstrap nor M3:** surfaces and
 tones (`.m3-surface-*`, `.m3-tone-*`), the colour palette popover (`.m3-color-palette`), the
-disclosure (`details.m3-disclosure`), the dense editor toolbar
+disclosure (`details.m3-disclosure`), the alert, breadcrumb and pagination
+(`.m3-alert`, `.m3-breadcrumb`, `.m3-pagination`), the dense editor toolbar
 (`.m3-toolbar--dense`), the table (`.m3-table`) and skeleton (`.m3-skeleton`), the emphasis channel (`--m3-sys-emphasis-*`), and the
 library globals M3 publishes no token set for -- spacing, density, stroke
 widths, z-index. All are built from M3's tokens and follow its state and

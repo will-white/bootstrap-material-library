@@ -1,0 +1,13 @@
+// Material values for the pagination component, applied over the base defaults in
+// src/components/_pagination.scss. M3 publishes no pagination: a library extension built
+// from M3 roles. A page takes the default icon button's 40dp.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "pagination-size": #{fn.rem(40)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

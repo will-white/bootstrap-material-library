@@ -97,6 +97,11 @@ $colors: (
   "color-on-info": -s(#ffffff, #242424),
   "color-info-container": -s(#ebf3fc, #082338),
   "color-on-info-container": -s(#115ea3, #62abf5),
+  // A message bar's stroke: $colorStatusSuccessBorder1 and so on; high:
+  // Border2 (the alert, _components.scss).
+  "color-success-border-subtle": -hc(#9fd89f, #107c10, #107c10, #9fd89f),
+  "color-warning-border-subtle": -hc(#fdcfb4, #f7630c, #bc4b09, #f98845),
+  "color-danger-border-subtle": -hc(#eeacb2, #c50f1f, #c50f1f, #dc626d),
   // Surfaces: $colorNeutralBackground1-6. Light pages sit on Background1
   // with Background2-5 for layers; dark pages on Background2 (#1F1F1F)
   // with cards and flyouts lifted to Background1 (#292929) and 6.

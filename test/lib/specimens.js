@@ -88,6 +88,9 @@ const OWN = {
   'layout': ['pane-layout', 'pane', 'adaptive-layout', 'adaptive-nav', ...['compact', 'medium', 'expanded', 'large', 'extra-large'].flatMap((s) => [`hide-${s}`, `only-${s}`])],
   'icon': ['icon'],
   'disclosure': ['disclosure'],
+  'alert': ['alert'],
+  'breadcrumb': ['breadcrumb'],
+  'pagination': ['pagination'],
   'chart': ['chart', 'chart-palette'],
   'table': ['table', 'table-scroll'],
   'skeleton': ['skeleton'],
@@ -106,6 +109,8 @@ const HOLDS = {
   // Body and action slots.
   'card': ['button'],
   'dialog': ['date-picker'],
+  // Its actions: buttons of any kind, or none.
+  'alert': ['button'],
   'sheet': ['button'],
   // Trailing actions; (Bootstrap) a navbar's .offcanvas and its search form
   // (.form-control beside a .btn, the navbar docs' colour-scheme markup).

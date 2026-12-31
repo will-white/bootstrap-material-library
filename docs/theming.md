@@ -99,6 +99,10 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `badge-label-typescale` | the numbered badge's type scale, on its own line height, instead of `label-small` on a line of 1 | Fluent 2 (`label-medium`) |
 | `badge-label-weight` | the numbered badge label's weight, instead of its type scale's | Fluent 2 (600) |
 | `menu-shortcut-active-color` | a menu item's shortcut text while the item is hovered or pressed | Fluent 2 (`$colorNeutralForeground3Hover`) |
+| `alert-typescale`, `alert-title-typescale` | an alert's text and title type scales, instead of `body-medium` and `title-small` | Carbon (`body-large`); Bootstrap (title `title-medium`) |
+| `alert-keeps-accent` | links and buttons in a status alert keep the page's accent, instead of taking the status's content colour. For a theme whose accent reads on every `alert-<status>-container-color` | Carbon, Fluent 2 |
+| `breadcrumb-typescale`, `breadcrumb-current-weight` | a breadcrumb's type scale, instead of `label-large`, and its current level's weight | Fluent 2 (`body-medium`, 600) |
+| `pagination-current-weight` | the current page's weight, instead of `label-large`'s | Carbon (600) |
 | `state-layer-color` | the colour a hover or press tints a control with, instead of its content colour | Carbon (gray 50), Fluent 2 (text) |
 | `checkbox-outline-width`, `radio-outline-width`, `switch-outline-width` | the control's outline (the switch's track border), instead of `stroke-thick` | Fluent 2 (`stroke-hairline`) |
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
@@ -275,6 +279,8 @@ variant name fails the build.
 | `dialog` | `standard`, `alert` | basic dialogs | Apple `alert` |
 | `segmented` | `outlined`, `track` | segmented buttons | Apple `track` |
 | `list` | `standard`, `inset-grouped` | lists | Apple `inset-grouped` |
+| `breadcrumb-separator` | `chevron`, `slash` | the mark between two levels | Bootstrap, Carbon `slash` |
+| `pagination` | `spaced`, `joined` | separate pages, or outlined ones sharing their borders | Bootstrap `joined` |
 
 - **`filled`**: a container fill with a bottom indicator; the label floats
   inside the top of a taller field (`field-filled-height`). Carbon draws
@@ -478,12 +484,13 @@ theirs:
 | `bottom-app-bar` | `icon-button`, `fab` |
 | `toolbar` | `button`, `icon-button`, `menu` |
 | `button-group` | `button`, `icon-button` |
+| `alert` | `icon`, `icon-button` |
 | `split-button` | `button`, `menu` |
 | `fab-menu` | `fab` |
 | `date-picker` | `button`, `icon-button`, `dialog`, `text-field` |
 | `time-picker` | `button`, `dialog` |
 | `layout` | `navigation-bar`, `navigation-rail`, `navigation-drawer` |
-| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `chart`, `table`, `skeleton` | nothing |
+| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `breadcrumb`, `pagination`, `chart`, `table`, `skeleton` | nothing |
 
 Content a component can hold is not a dependency: a badge on an icon button,
 the button a tooltip or menu is anchored to, a FAB, split button, color
