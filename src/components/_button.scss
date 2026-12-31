@@ -74,6 +74,7 @@
 @use "../mixins" as m;
 @use "../base/theme" as t;
 @use "../selection";
+@use "layout";
 
 // Token defaults. They are emitted as the fallback where each token is
 // read, never as a :root declaration, so an upstream tier re-pointed on an
@@ -377,6 +378,35 @@ $tokens: (
   }
 }
 
+// On a phone, a button with a $field or another $item next to it in the markup
+// has no such room either: padding does not shrink, so the row ran out of the
+// page, or its labels broke into letters. As weak as $item alone, for a size,
+// a variant or the page to set the padding still. $in is a wrapper either may
+// be in (a dropdown's), $hidden the classes that hide one.
+@mixin compact-row($item, $field, $in: null, $hidden: null) {
+  $end: m.choice("btn-padding-inline-end");
+  @if $end {
+    $next: ":is(#{$item}, #{$field}#{if($in, ', #{$in}', '')}):not([hidden], [type='hidden']#{if($hidden, ', #{$hidden}', '')})";
+    $after: "#{$next} ~ *";
+    $before: ":has(~ #{$next})";
+    @if $in {
+      $after: "#{$after}, #{$next} ~ :is(#{$in}) > *";
+      $before: "#{$before}, :is(#{$in}):has(~ #{$next}) > *";
+    }
+
+    @include layout.only("compact") {
+      #{$item}:where(#{$after}) {
+        padding-inline-end: #{v("btn-padding-inline")};
+      }
+
+      // On its own: only this one needs :has().
+      #{$item}:where(#{$before}) {
+        padding-inline-end: #{v("btn-padding-inline")};
+      }
+    }
+  }
+}
+
 // Gives back the room a theme keeps at a label button's end for a trailing
 // icon (btn-padding-inline-end), for a button that is a member of a group: a
 // segment of a set, padded alike at both ends (Carbon's content switcher,
@@ -530,9 +560,11 @@ $tokens: (
     @include min-inline-size;
   }
 
+  $-fields: 'input:not([type="checkbox"], [type="radio"], [type="hidden"], [hidden]), select, textarea';
+  @include compact-row(".#{c.$prefix}-btn", $-fields);
+
   // Beside a field as wide as the row, a button stops shrinking at the
   // longest word of its label.
-  $-fields: 'input:not([type="checkbox"], [type="radio"], [type="hidden"], [hidden]), select, textarea';
 
   :is(#{$-fields}) ~ .#{c.$prefix}-btn {
     @include whole-label;

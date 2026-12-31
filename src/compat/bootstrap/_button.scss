@@ -15,6 +15,10 @@
 @use "../../components/select";
 @use "themes";
 
+// What a button shares a row with, and what it may be wrapped in there.
+$-fields: ".form-control, .form-select, .form-floating, .input-group";
+$-dropdowns: ".dropdown, .dropup, .dropend, .dropstart, .dropdown-center, .dropup-center";
+
 // The selected member of a .btn-group.
 $-selected: ':is([aria-pressed="true"], .active)';
 
@@ -66,6 +70,8 @@ $-selected: ':is([aria-pressed="true"], .active)';
       @include button.base($input: ".btn-check");
       @include button.min-inline-size;
     }
+
+    @include button.compact-row(".btn", $-fields, $-dropdowns, ".d-none, .visually-hidden");
 
     .btn-primary {
       @include button.filled;
@@ -120,7 +126,6 @@ $-selected: ':is([aria-pressed="true"], .active)';
   @if selection.on("button-group", "split-button") {
     // Beside a field as wide as the row, a button stops shrinking at the
     // longest word of its label, as in stock.
-    $-fields: ".form-control, .form-select, .form-floating, .input-group";
     $-wrappers: ".dropdown, .btn-group-vertical";
 
     :is(#{$-fields}) ~ .btn {

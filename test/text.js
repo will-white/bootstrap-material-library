@@ -332,6 +332,38 @@ const TIGHT = [
   `<ul class="pagination" style="width: 280px" data-tight=".pagination of numbers" data-fits>${[...'«12345678»'].map((n) => `<li class="page-item"><a class="page-link" href="#">${n}</a></li>`).join('')}</ul>`,
   `<div class="d-flex" style="width: 280px" data-tight=".pagination beside a field" data-fits><input class="form-control" aria-label="x"><ul class="pagination">${items('', 'page-item', 'page-link')}</ul></div>`,
 ].flatMap((html) => ['ltr', 'rtl'].map((dir) => `<div dir="${dir}">${html}</div>`)).join('');
+// Buttons that share a row with little to spare on a phone fit in it, no word
+// split and none over its button's edge: what a theme keeps at a label's end
+// for an icon (Carbon) is not kept there. Whoever sets a button's padding.
+const labels = (cls, words, attrs = '') => words.map((w) => `<button class="${cls}" ${attrs}>${w}</button>`).join('');
+const FIELD = '<input class="form-control" aria-label="x">';
+const row = (width, name, html) => `<div style="display: flex; gap: 8px; width: ${width}px" data-row="${name}">${html}</div>`;
+const ROWS = ['btn btn-primary', 'm3-btn m3-btn--filled'].flatMap((c) => [
+  row(288, `two ${c} before a field`, labels(c, ['Subscribe', 'Cancel']) + FIELD),
+  row(160, `one ${c} beside a field`, FIELD + labels(c, ['Subscribe'])),
+  row(160, `one ${c} before a field`, labels(c, ['Subscribe']) + FIELD),
+  row(304, `three ${c}`, labels(c, ['Save', 'Edit', 'Cancel'])),
+  ...['', 'padding: 6px 12px', 'gap: 24px'].map((style) => row(288, `two ${c} (${style || 'plain'}) beside a field`, FIELD + labels(c, ['Subscribe', 'Cancel'], `style="${style}"`))),
+  ...['px-2', 'px-md-4', 'pe-none'].map((u) => row(288, `two ${c} ${u} beside a field`, FIELD + labels(`${c} ${u}`, ['Subscribe', 'Cancel']))),
+]).concat(
+  row(288, 'two .btn (--bs-btn-padding-x: 0) beside a field', FIELD + labels('btn btn-primary', ['Subscribe', 'Cancel'], 'style="--bs-btn-padding-x: 0"')),
+  ...['dropdown', 'dropup'].flatMap((c) => {
+    const drop = `<div class="${c}">${labels('btn btn-primary dropdown-toggle', ['Subscribe'])}</div>`;
+    return [...(c === 'dropdown' ? [row(200, `a .${c} beside a field`, FIELD + drop), row(200, `a .${c} before a field`, drop + FIELD)] : []), row(300, `two .${c}`, drop + drop)];
+  }),
+  ...['<select class="form-select" aria-label="x"></select>', `<div class="form-floating">${FIELD}<label>x</label></div>`, `<div class="input-group">${FIELD}</div>`].map((f) => row(190, `a .btn beside ${f.slice(0, 26)}`, f + labels('btn btn-primary', ['Subscribe']))),
+).flatMap((html) => ['ltr', 'rtl'].map((dir) => `<div dir="${dir}">${html}</div>`)).join('');
+// From 600px up, where there is room, a button is as wide in company as alone.
+// On a phone too (data-phone) when its size sets the padding, or its company
+// is hidden.
+const COMPANY = [
+  ...['btn btn-primary', 'm3-btn m3-btn--filled'].flatMap((c) => [
+    `<div data-company="${c}"><p>${labels(c, ['Save'])}</p><p>${labels(c, ['Save', 'Save'])}</p></div>`,
+    ...['<input type="hidden" class="form-control">', `<button class="${c}" hidden>Save</button>`, ...(c.startsWith('btn') ? [`<button class="${c} d-none">Save</button>`] : [])].flatMap((h) => [h + labels(c, ['Save']), labels(c, ['Save']) + h]).map((html) => `<div data-company="${c}, the other hidden" data-phone><p>${labels(c, ['Save'])}</p><p>${html}</p></div>`),
+  ]),
+  ...['btn-sm', 'btn-lg', 'btn-link'].map((c) => `<div data-company="${c}" data-phone><p>${labels(`btn ${c}`, ['Save'])}</p><p>${labels(`btn ${c}`, ['Save', 'Save'])}</p></div>`),
+].join('');
+
 // A theme's minimum width for a button holds in a table too.
 const OK = ['btn btn-primary', 'btn btn-primary btn-sm', 'm3-btn', 'm3-btn m3-btn--xs'].map((c) => `<div data-same="${c}"><button class="${c}">Ok</button><table class="table"><tr><td><button class="${c}">Ok</button></td></tr></table></div>`).join('');
 const SQUEEZED = Object.entries(SHORT).map(([name, html]) => `<div class="d-flex" style="width: 300px" data-word="${name} in a flex row">${html}<input class="form-control" aria-label="x"></div>
@@ -342,8 +374,8 @@ const SQUEEZED = Object.entries(SHORT).map(([name, html]) => `<div class="d-flex
 async function whole(browser, theme) {
   const page = await browser.newPage({ viewport: { width: 500, height: 900 }, reducedMotion: 'reduce' });
   try {
-    await page.setContent(themes.adapt(`<!doctype html><html lang="en"><head><style>THEME</style><style>${FREEZE}</style></head><body>${SQUEEZED}${BROKEN}${OK}${TIGHT}</body></html>`, theme).replace('THEME', () => themes.css(theme)));
-    return await page.evaluate((word) => [...document.querySelectorAll('[data-word]')].flatMap((e) => {
+    await page.setContent(themes.adapt(`<!doctype html><html lang="en"><head><style>THEME</style><style>${FREEZE}</style></head><body>${SQUEEZED}${BROKEN}${OK}${TIGHT}${ROWS}${COMPANY}</body></html>`, theme).replace('THEME', () => themes.css(theme)));
+    const found = await page.evaluate((word) => [...document.querySelectorAll('[data-word]')].flatMap((e) => {
       const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
       while (texts.nextNode()) {
         if (texts.currentNode.data !== word) continue;
@@ -363,10 +395,28 @@ async function whole(browser, theme) {
       const split = links.filter((l) => { const g = document.createRange(); g.selectNodeContents(l); return new Set([...g.getClientRects()].map((b) => Math.round(b.top))).size > 1; });
       // Joined page links share a line.
       return [...(over > 1.5 ? [`${e.dataset.tight}: a link lies ${Math.round(over)}px over the next`] : []), ...(out > 1 ? [`${e.dataset.tight}: runs ${Math.round(out)}px out of its room`] : []), ...split.map((l) => `${e.dataset.tight}: "${l.textContent}" is split`)];
+    }), [...document.querySelectorAll('[data-row]')].flatMap((e) => {
+      const past = (a, b) => Math.max(a.right - b.right, b.left - a.left);
+      const room = e.getBoundingClientRect();
+      const out = Math.max(...[...e.children].map((c) => past(c.getBoundingClientRect(), room)));
+      return [...(out > 1 ? [`${e.dataset.row}: runs ${Math.round(out)}px out of its room`] : []), ...[...e.querySelectorAll('button')].flatMap((b) => {
+        const g = document.createRange();
+        g.selectNodeContents(b);
+        const over = past(g.getBoundingClientRect(), b.getBoundingClientRect());
+        return [...(over > 1 ? [`${e.dataset.row}: "${b.textContent}" runs ${Math.round(over)}px over its button's edge`] : []), ...(g.getClientRects().length > 1 ? [`${e.dataset.row}: "${b.textContent}" is split`] : [])];
+      })];
     }), [...document.querySelectorAll('[data-same]')].flatMap((e) => {
       const [alone, inTable] = [...e.querySelectorAll('button')].map((b) => b.getBoundingClientRect().width);
       return Math.abs(alone - inTable) < 1 ? [] : [`.${e.dataset.same} in a table is ${inTable}px wide, alone ${alone}px`];
     })), WORD);
+    for (const [width, those] of [[500, '[data-phone]'], [600, ''], [1280, '']]) {
+      await page.setViewportSize({ width, height: 900 });
+      found.push(...await page.evaluate(([at, only]) => [...document.querySelectorAll(`[data-company]${only}`)].flatMap((e) => {
+        const [alone, ...others] = [...e.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect().width);
+        return others.length && others.every((w) => Math.abs(w - alone) < 1) ? [] : [`${e.dataset.company}: ${others.join('px and ')}px wide in company at ${at}px, alone ${alone}px`];
+      }), [width, those]));
+    }
+    return found;
   } finally {
     await page.close();
   }

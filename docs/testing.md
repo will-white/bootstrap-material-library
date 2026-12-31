@@ -232,7 +232,8 @@ Across the themes:
   truncates: a segment, a destination, a chip, a field's label), or the
   text of two parts overlaps. And a short word stays whole in each of 21
   components, in a flex row or a table column with no room, and no link of a
-  tight nav or pagination lies over the next or, in a pagination, leaves it.
+  tight nav or pagination lies over the next or, in a pagination, leaves it. Buttons next to each other or to a field in
+  a tight row on a phone fit in it, whoever sets their padding.
 - **states** (`test/states.js`): interaction feedback lands where the
   pointer is. On `test/fixtures/sink.html` with the suite's own specimens
   (`test/fixtures/states.html`), in light and dark, every disabled control is
