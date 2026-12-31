@@ -11,12 +11,14 @@
 //    re-pointed --md-sys-color-primary to inverse-primary and left
 //    --md-sys-color-on-primary alone, so a filled button inside one painted
 //    a near-white label on a light purple container -- 1.6:1, and every role
-//    pair involved was individually fine.
+//    pair involved was individually fine. The core build's native markup,
+//    and the whole fixture with the Bootstrap layer.
 const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { fixtures } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -138,16 +140,16 @@ function rendered(SKIP) {
 // Every built theme, light and dark, at standard and high contrast
 // ([data-contrast="high"] on the root). WCAG 2.2 AA minimums throughout.
 async function renderedPass() {
-  const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
   const browser = await launch();
   const failures = [];
   let checked = 0;
   const done = [];
   try {
-    for (const theme of themes.built()) {
+    const fixture = await fixtures(browser);
+    for (const theme of themes.BUILDS.flatMap((b) => themes.built(b))) {
       const server = await serve(ROOT, {
         '/theme.css': themes.css(theme),
-        '/page.html': themes.adapt(fixture, theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
+        '/page.html': themes.adapt(fixture[theme.build], theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
       });
       try {
         for (const contrast of ['standard', 'high']) {
@@ -159,11 +161,11 @@ async function renderedPass() {
             await settle(page);
             const bad = await page.evaluate(rendered, themes.adapt(RENDERED_SKIP, theme));
             checked += await page.evaluate(() => document.querySelectorAll('#sink *').length);
-            for (const b of bad) failures.push(`${theme.name} ${contrast} ${colorScheme}: ${b}`);
+            for (const b of bad) failures.push(`${theme.label} ${contrast} ${colorScheme}: ${b}`);
             await page.close();
           }
         }
-        done.push(theme.name);
+        done.push(theme.label);
       } finally {
         server.close();
       }
@@ -180,7 +182,7 @@ async function renderedPass() {
 //    text at 1.5:1, and no fixture used the class.
 async function faintest() {
   const failures = [];
-  const built = themes.built();
+  const built = themes.built('bootstrap');
   const browser = await launch();
   let checked = 0;
   try {
@@ -224,7 +226,7 @@ async function faintest() {
 }
 
 async function run() {
-  const css = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+  const css = themes.css(themes.theme('material'));
   const { hex, base, high } = parse(css);
   const failures = [
     ...check(base, hex, 'standard', { onAccent: 4.5, onContainer: 4.5, accent: 4.5, onSurface: 4.5, onSurfaceVariant: 4.5, outline: 3 }),

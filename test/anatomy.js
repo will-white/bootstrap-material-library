@@ -76,6 +76,7 @@ const path = require('path');
 const { PNG } = require('pngjs');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 // The fixture's Bootstrap documentation markup.
 function bootstrapDocs() {
@@ -686,7 +687,11 @@ async function run() {
   const b = await launch();
   try {
     for (const theme of themes.built()) {
-      const server = await serve(themes.ROOT, { '/t.css': themes.css(theme), '/a.html': page(theme.prefix), '/b.html': dirPage(theme.prefix), '/fields.html': fieldPage(theme.prefix), '/bs-ltr.html': bootstrapPage(theme, 'ltr'), '/bs-rtl.html': bootstrapPage(theme, 'rtl') });
+      // Each page under the build that draws it: the core one unless the page
+      // holds Bootstrap's markup.
+      const pages = { '/a.html': page(theme.prefix), '/b.html': dirPage(theme.prefix), '/fields.html': fieldPage(theme.prefix), '/bs-ltr.html': bootstrapPage(theme, 'ltr'), '/bs-rtl.html': bootstrapPage(theme, 'rtl') };
+      for (const [k, html] of Object.entries(pages)) pages[k] = html.replace('/t.css', `/${buildFor(html)}.css`);
+      const server = await serve(themes.ROOT, { ...pages, '/core.css': themes.css(theme), '/bootstrap.css': themes.css(themes.theme(theme.name, 'bootstrap')) });
       const pg = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
       try {
         await pg.goto(`http://127.0.0.1:${server.port}/a.html`);

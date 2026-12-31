@@ -16,6 +16,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const sass = require('sass');
 const { THEMES } = require('../scripts/build');
+const { BUILDS, file } = require('../scripts/builds');
 const { docFiles } = require('./lib/docs-files');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -55,19 +56,16 @@ async function run() {
 
     check('m3x');
     for (const [name, theme] of Object.entries(THEMES)) {
-      if (!fs.existsSync(path.join(ROOT, 'dist', `${theme.out[0]}.css`))) continue;
+      if (!fs.existsSync(path.join(ROOT, 'dist', file(theme.out[0], 'core')))) continue;
       for (const out of theme.out) {
-        check(`m3x/${out}.css`);
-        check(`m3x/${out}.min.css`);
-        check(`m3x/${out}.core.css`);
-        check(`m3x/${out}.core.min.css`);
+        for (const build of Object.keys(BUILDS)) for (const min of [false, true]) check(`m3x/${file(out, build, min)}`);
       }
       check(`m3x/themes/${name}`, `src/themes/${name}/index.scss`);
       check(`m3x/themes/${name}/core`, `src/themes/${name}/core.scss`);
       // "./themes/*/core" must win over "./themes/*" (which would read it as
       // a theme called "<name>/core").
-      const coreFiles = theme.out.map((o) => path.join(ROOT, 'dist', `${o}.core.css`));
-      if (!coreFiles.includes(fs.realpathSync(resolve(`m3x/themes/${name}/core`)))) failures.push(`m3x/themes/${name}/core does not resolve to dist/${theme.out[0]}.core.css`);
+      const coreFiles = theme.out.map((o) => path.join(ROOT, 'dist', file(o, 'core')));
+      if (!coreFiles.includes(fs.realpathSync(resolve(`m3x/themes/${name}/core`)))) failures.push(`m3x/themes/${name}/core does not resolve to dist/${file(theme.out[0], 'core')}`);
       if (name !== 'material') {
         check(`m3x/${name}.tokens.json`);
         const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', `${name}.tokens.json`), 'utf8'));

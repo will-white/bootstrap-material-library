@@ -13,7 +13,8 @@
 // the neutral roles (--ui-color-accent).
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
-const { built, css, adapt, ROOT } = require('./lib/themes');
+const { BUILDS, built, css, adapt, ROOT } = require('./lib/themes');
+const { fixtures } = require('./lib/native');
 
 const ICON = '<span class="m3-icon">home</span>';
 
@@ -71,9 +72,9 @@ ${ICON}
 
 async function run() {
   const failures = [];
-  for (const theme of built()) {
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
     const f = [...(await runTheme(theme)), ...(await schemeSubtrees(theme))];
-    failures.push(...f.map((x) => `${theme.name}: ${x}`));
+    failures.push(...f.map((x) => `${theme.label}: ${x}`));
   }
   return failures;
 }
@@ -124,7 +125,8 @@ function schemeSnapshot(PROPS) {
 }
 
 async function schemeSubtrees(theme) {
-  const fixture = require('fs').readFileSync(require('path').join(ROOT, 'test/fixtures/sink.html'), 'utf8');
+  const browser = await launch();
+  const fixture = (await fixtures(browser))[theme.build];
   const html = (attr) => adapt(fixture, theme)
     .replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>')
     .replace('<div id="sink">', `<div id="sink"${attr ? ' ' + attr : ''}>`);
@@ -139,7 +141,6 @@ async function schemeSubtrees(theme) {
   const memory = { '/theme.css': css(theme), '/plain.html': html('') };
   cases.forEach((c, i) => { memory[`/case${i}.html`] = html(c.attr); });
   const server = await serve(ROOT, memory);
-  const browser = await launch();
   const shots = {};
   const snap = async (file, colorScheme, contrast = 'no-preference') => {
     const tab = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme, contrast, reducedMotion: 'reduce' });
@@ -184,7 +185,7 @@ async function schemeSubtrees(theme) {
     }
   }
   if (!failures.length) {
-    console.log(`[cascade ${theme.name}] [data-theme] and [data-bs-theme] on a subtree paint ${shots.light.rows.length} fixture elements as the page in that scheme does, both ways: ok`);
+    console.log(`[cascade ${theme.label}] [data-theme] and [data-bs-theme] on a subtree paint ${shots.light.rows.length} fixture elements as the page in that scheme does, both ways: ok`);
   }
   return failures;
 }
@@ -265,7 +266,7 @@ async function runTheme(theme) {
   if (has('card')) expect(r.schemeOwn === r.schemeIn, `[data-theme="dark"] on a card's own root paints ${r.schemeOwn}, inside a dark parent ${r.schemeIn}`);
 
   if (!failures.length) {
-    console.log(`[cascade ${theme.name}] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; islands and forced contrast re-tint: ok`);
+    console.log(`[cascade ${theme.label}] roles, surfaces, shape and globals re-pointed on an ancestor reach components; component tokens still win; islands and forced contrast re-tint: ok`);
   }
   return failures;
 }

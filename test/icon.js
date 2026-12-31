@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE = `<!doctype html><html><head><style>@import url("/m3x.css");</style><style>body{margin:0;padding:40px}</style></head><body>
@@ -16,7 +17,7 @@ const PAGE = `<!doctype html><html><head><style>@import url("/m3x.css");</style>
 </body></html>`;
 
 async function run() {
-  const server = await serve(ROOT, { '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'), '/icon.html': PAGE });
+  const server = await serve(ROOT, { '/m3x.css': themes.css(themes.theme('material')), '/icon.html': PAGE });
   const browser = await launch();
   let r;
   try {

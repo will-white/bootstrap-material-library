@@ -666,7 +666,8 @@ async function behaviourFindings(theme, browser, port, sheet) {
 }
 
 async function run() {
-  const themes = built();
+  // The larger of the two builds: every rule of the core one is in it.
+  const themes = built('bootstrap');
   const allowed = exceptions();
   const known = knownIssues();
   const failures = [];

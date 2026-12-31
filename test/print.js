@@ -336,7 +336,7 @@ async function run() {
   const srv = await serve(ROOT);
   const browser = await launch();
   try {
-    for (const theme of themes.built()) {
+    for (const theme of themes.built('bootstrap')) {
       const before = failures.length;
       await paper(browser, srv, theme, failures);
       await state(browser, srv, theme, failures);

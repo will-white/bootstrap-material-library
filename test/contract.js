@@ -588,7 +588,7 @@ async function statuses(browser, built, findings) {
 async function find() {
   const findings = new Map();
   const css = stock('bootstrap.css');
-  const built = themes.built();
+  const built = themes.built('bootstrap');
   for (const [what, names] of [['class', classesIn], ['property', propsIn]]) {
     const have = built.map((t) => [t.name, names(themes.css(t))]);
     for (const n of names(css)) {
@@ -618,10 +618,10 @@ async function find() {
 async function run() {
   const { findings, counts } = await find();
   // A collector that finds nothing would pass everything.
-  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || counts.colours < 42 || counts.statuses.seen !== COMPARED || counts.statuses.checked < themes.built().length * 200 || (themes.built().some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
+  const failures = counts.elements.tags < TAGS.length || counts.elements.triplets < 5 || counts.classes < 1500 || counts.properties < 300 || counts.colours < 42 || counts.statuses.seen !== COMPARED || counts.statuses.checked < themes.built('bootstrap').length * 200 || (themes.built('bootstrap').some((t) => LAYOUT_THEMES.has(t.name)) && counts.layout < 5000)
     ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
   failures.push(...counts.elements.stale, ...counts.statuses.stale);
-  failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built().some((t) => key.startsWith(`${t.name} `))));
+  failures.push(...ledger.reconcile('contract', findings, (key) => /^[.-]/.test(key) || themes.built('bootstrap').some((t) => key.startsWith(`${t.name} `))));
   console.log(`[contract] stock Bootstrap: ${counts.classes} classes, ${counts.properties} properties, ${counts.layout} layout values, ${counts.elements.checked} of elements, links and triplets, ${counts.statuses.checked} status colours; ${ledger.summary('contract')}`);
   return failures;
 }

@@ -35,6 +35,7 @@ const path = require('path');
 const { PNG } = require('pngjs');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -170,14 +171,16 @@ function expected(theme, scheme) {
 
 async function run() {
   const failures = [];
-  const built = themes.built();
+  // Each surface under the build that draws it.
+  const built = themes.BUILDS.flatMap((b) => themes.built(b));
+  const samples = Object.keys(SAMPLES);
   const srv = await serve(ROOT);
   const browser = await launch();
-  const keys = Object.keys(SAMPLES);
   const notes = [];
   try {
     for (const theme of built) {
       const floor = FLOOR[theme.name] || SYSTEM_FLOOR;
+      const keys = samples.filter((k) => buildFor(SAMPLES[k]) === theme.build);
       for (const scheme of ['light', 'dark']) {
         for (const forced of [false, true]) {
           const pg = await browser.newPage({ viewport: { width: 1600, height: 1500 }, colorScheme: scheme, reducedMotion: 'reduce', forcedColors: forced ? 'active' : 'none' });
@@ -187,22 +190,23 @@ async function run() {
           await pg.evaluate(() => document.fonts.ready);
           await pg.waitForTimeout(250);
           const [w, h] = await pg.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
-          if (w > 1600 || h > 1500) failures.push(`${theme.name}: the elevation page is ${w}x${h}, larger than its viewport`);
+          if (w > 1600 || h > 1500) failures.push(`${theme.label}: the elevation page is ${w}x${h}, larger than its viewport`);
           const got = await edges(pg);
           const want = forced ? FORCED_FLOOR : floor;
           let low = Infinity;
-          for (const k of forced ? FORCED : RAISED) {
+          for (const k of (forced ? FORCED : RAISED).filter((x) => keys.includes(x))) {
             const c = got[k];
-            if (c == null) { failures.push(`${theme.name} ${scheme}${forced ? ' forced colours' : ''}: ${k} did not render`); continue; }
+            if (c == null) { failures.push(`${theme.label} ${scheme}${forced ? ' forced colours' : ''}: ${k} did not render`); continue; }
             low = Math.min(low, c);
-            if (c < want) failures.push(`${theme.name} ${scheme}${forced ? ' forced colours' : ''}: ${k} is ${c.toFixed(2)}:1 against the page at its edge, under ${want}:1 -- ${forced ? 'no edge drawn where shadows and fills are dropped' : 'it does not read as raised'}`);
+            if (c < want) failures.push(`${theme.label} ${scheme}${forced ? ' forced colours' : ''}: ${k} is ${c.toFixed(2)}:1 against the page at its edge, under ${want}:1 -- ${forced ? 'no edge drawn where shadows and fills are dropped' : 'it does not read as raised'}`);
           }
-          if (!forced) notes.push(`${theme.name} ${scheme} ${low.toFixed(2)}`);
+          if (!forced) notes.push(`${theme.label} ${scheme} ${low.toFixed(2)}`);
 
           if (!forced) {
             const exp = expected(theme, scheme);
             for (const [k, props] of Object.entries(exp)) {
               const [sample, state] = k.split(':');
+              if (!keys.includes(sample)) continue;
               const sel = `.cell[data-k="${sample}"] > *`;
               if (state === 'hover') {
                 await pg.hover(sel);
@@ -217,7 +221,7 @@ async function run() {
                   probe.remove();
                   return [getComputedStyle(document.querySelector(sel)).getPropertyValue(prop), w];
                 }, { sel, prop, value });
-                if (actual !== wanted) failures.push(`${theme.name} ${scheme}: ${k} ${prop} is ${actual}, ${source} is ${wanted}`);
+                if (actual !== wanted) failures.push(`${theme.label} ${scheme}: ${k} ${prop} is ${actual}, ${source} is ${wanted}`);
               }
               if (state === 'hover') await pg.mouse.move(0, 0);
             }
@@ -230,7 +234,7 @@ async function run() {
     await browser.close();
     srv.close();
   }
-  console.log(`[elevation] ${RAISED.length} raised surfaces (${FORCED.length} under forced colours) in ${built.length} themes, light and dark: weakest edge ${notes.join(', ')}; forced colours >= ${FORCED_FLOOR}:1; Fluent 2, Carbon and Bootstrap shadows against their sources: ${failures.length ? `${failures.length} failure(s)` : 'ok'}`);
+  console.log(`[elevation] ${RAISED.length} raised surfaces (${FORCED.length} under forced colours) in ${built.length / 2} themes, light and dark: weakest edge ${notes.join(', ')}; forced colours >= ${FORCED_FLOOR}:1; Fluent 2, Carbon and Bootstrap shadows against their sources: ${failures.length ? `${failures.length} failure(s)` : 'ok'}`);
   return failures;
 }
 

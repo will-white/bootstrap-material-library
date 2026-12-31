@@ -35,6 +35,7 @@ const fs = require('fs');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -317,7 +318,7 @@ function measure({ pairs, props, side }) {
 }
 
 async function system(sys, b) {
-  const theme = themes.built().find((t) => t.name === sys.name);
+  const theme = themes.built(sys.build).find((t) => t.name === sys.name);
   if (!theme) return { failures: [], ran: false };
   const colours = ['background-color', 'color', 'border-top-color', ...(sys.colours || [])];
   // Where each border colour is seen: only where both draw that border.
@@ -392,9 +393,18 @@ async function run() {
   const b = await launch();
   try {
     for (const sys of SYSTEMS) {
-      const r = await system(sys, b);
-      failures.push(...r.failures);
-      if (r.ran && !r.failures.length) console.log(`[likeness] ${sys.name} theme matches ${sys.title} on ${sys.pairs.length} paired components in ${Object.keys(sys.schemes).join(' and ')} (${sys.deviations.length} recorded deviations): ok`);
+      // Each pair under the build that draws the theme's side of it.
+      let ran = false;
+      const found = [];
+      for (const build of themes.BUILDS) {
+        const pairs = sys.pairs.filter((p) => buildFor(p[2]) === build);
+        if (!pairs.length) continue;
+        const r = await system({ ...sys, build, pairs }, b);
+        found.push(...r.failures);
+        ran = ran || r.ran;
+      }
+      failures.push(...found);
+      if (ran && !found.length) console.log(`[likeness] ${sys.name} theme matches ${sys.title} on ${sys.pairs.length} paired components in ${Object.keys(sys.schemes).join(' and ')} (${sys.deviations.length} recorded deviations): ok`);
     }
   } finally {
     await b.close();

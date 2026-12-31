@@ -366,10 +366,10 @@ async function alone(browser, theme, width, note) {
 }
 
 // Whether this run looked at a ledger entry's theme (M3X_THEMES).
-const tested = (key) => key.startsWith('--') || themes.built().some((t) => key.startsWith(`${t.name} `));
+const tested = (key) => key.startsWith('--') || themes.built('bootstrap').some((t) => key.startsWith(`${t.name} `));
 
 async function find() {
-  const built = themes.built();
+  const built = themes.built('bootstrap');
   const findings = new Map();
   const counts = { properties: 0, values: 0, alone: 0, engines: ['chromium'] };
   const browser = await launch();
@@ -498,7 +498,7 @@ async function run() {
   const { findings, counts } = await find();
   const failures = counts.properties < 250 || counts.values < 5000 || counts.alone < 300 ? [`only ${JSON.stringify(counts)} read from stock Bootstrap: the comparison would be vacuous`] : [];
   failures.push(...ledger.reconcile('bs-vars', findings, tested));
-  console.log(`[bs-vars] ${counts.properties} component properties of stock Bootstrap set on ${themes.built().length} theme(s), ${counts.values} values compared (${counts.engines.join(', ')}); ${ledger.summary('bs-vars')}`);
+  console.log(`[bs-vars] ${counts.properties} component properties of stock Bootstrap set on ${themes.built('bootstrap').length} theme(s), ${counts.values} values compared (${counts.engines.join(', ')}); ${ledger.summary('bs-vars')}`);
   return failures;
 }
 

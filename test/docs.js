@@ -62,6 +62,7 @@ const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 const { pool } = require('./lib/sass-pool');
 const { THEMES } = require('../scripts/build');
+const { file: distFile } = require('../scripts/builds');
 const { optimize } = require('../scripts/optimize');
 const { docFiles } = require('./lib/docs-files');
 
@@ -116,10 +117,10 @@ const SIZE_SLACK = 0.04;
 // ---------------------------------------------------------------------------
 // What exists.
 
-const builds = Object.entries(THEMES).filter(([, t]) => fs.existsSync(path.join(DIST, `${t.out[0]}.css`)));
+const builds = Object.entries(THEMES).filter(([, t]) => fs.existsSync(path.join(DIST, distFile(t.out[0], 'bootstrap'))));
 const cssOf = (file) => fs.readFileSync(path.join(DIST, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
-const material = cssOf('m3x.css');
-const ui = builds.filter(([n]) => n !== 'material').map(([, t]) => cssOf(`${t.out[0]}.css`)).join('\n');
+const material = cssOf(distFile('m3x', 'bootstrap'));
+const ui = builds.filter(([n]) => n !== 'material').map(([, t]) => cssOf(distFile(t.out[0], 'bootstrap'))).join('\n');
 const classesIn = (css) => new Set([...css.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]));
 const propsIn = (css) => new Set([...css.matchAll(/(--[\w-]+)/g)].map((m) => m[1]));
 const CLASSES = new Set([...classesIn(material), ...classesIn(ui)]);
@@ -554,8 +555,8 @@ async function measure(compile) {
   const rows = {};
   const jobs = [];
   for (const [name, t] of builds) {
-    const full = fs.readFileSync(path.join(DIST, `${t.out[0]}.min.css`));
-    const core = fs.readFileSync(path.join(DIST, `${t.out[0]}.core.min.css`));
+    const full = fs.readFileSync(path.join(DIST, distFile(t.out[0], 'bootstrap', true)));
+    const core = fs.readFileSync(path.join(DIST, distFile(t.out[0], 'core', true)));
     rows[name] = { full: [full.length, zlib.gzipSync(full).length], core: [core.length, zlib.gzipSync(core).length] };
     const entry = name === 'material' ? 'src/index' : `src/themes/${name}/index`;
     for (const [key, e] of [['button', entry], ['buttonCore', `src/themes/${name}/core`]]) {
@@ -582,8 +583,9 @@ function sizeTables(rows) {
 // "~28KB minified, about 3% of the bundle" and "$enable-shape-library: false
 // takes its core button build to 161 KB".
 async function checkShapeFigures(compile, failures) {
-  // The default build is dist/m3x.min.css (test/components.js holds that).
-  const full = fs.readFileSync(path.join(DIST, 'm3x.min.css'), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
+  // Material with the Bootstrap layer (test/components.js holds that dist/
+  // is this entry's output).
+  const full = fs.readFileSync(path.join(DIST, distFile('m3x', 'bootstrap', true)), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
   const [without, coreButton] = await Promise.all([
     compile('@use "src/index" with ($enable-shape-library: false);', { style: 'compressed' }),
     compile('@use "src/themes/material/core" with ($components: ("button",), $enable-shape-library: false);', { style: 'compressed' }),

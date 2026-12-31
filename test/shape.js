@@ -24,6 +24,7 @@ const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 // M3 Expressive's shape LIBRARY -- the decorative outlines -- is the other
@@ -175,7 +176,7 @@ ${SHAPE_LIBRARY.shapes.map((s) => `<div class="m3-shape-${s.name}" id="lib-${s.n
 
 async function run() {
   const server = await serve(ROOT, {
-    '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'),
+    '/m3x.css': themes.css(themes.theme('material')),
     '/shape.html': PAGE,
   });
   const browser = await launch();

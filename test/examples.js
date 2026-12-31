@@ -77,7 +77,7 @@ const ALLOW = [
 const names = () => fs.readdirSync(DIR).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).sort();
 
 function html(name) {
-  return fs.readFileSync(path.join(DIR, `${name}.html`), 'utf8').replace('../../dist/m3x.css', '/theme.css').replace('../../node_modules/', '/node_modules/');
+  return fs.readFileSync(path.join(DIR, `${name}.html`), 'utf8').replace(/\.\.\/\.\.\/dist\/[\w.]+\.css/, '/theme.css').replace('../../node_modules/', '/node_modules/');
 }
 
 /* global document, window, getComputedStyle, axe */
@@ -238,7 +238,7 @@ async function check(browser, theme, css, agreed) {
 
 async function run(opts = {}) {
   const wanted = opts.themes || (require.main === module ? process.argv.slice(2) : []);
-  const built = themes.built().filter((t) => !wanted.length || wanted.includes(t.name));
+  const built = themes.built('bootstrap').filter((t) => !wanted.length || wanted.includes(t.name));
   const failures = names().filter((n) => !OPENS[n]).map((n) => `demo/examples/${n}.html has no entry in OPENS`);
   const browser = await launch();
   try {

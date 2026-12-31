@@ -37,7 +37,7 @@ async function run() {
   const failures = [];
   const stock = classNames(fs.readFileSync(require.resolve('bootstrap/dist/css/bootstrap.css'), 'utf8'));
   if (stock.size < 1500) return [`only ${stock.size} classes read from bootstrap.css: the reader is broken`];
-  const list = themes.built();
+  const list = themes.built('bootstrap');
   const styled = new Map(list.map((t) => [t.name, classNames(themes.css(t))]));
   const listed = new Set([...LEFT_OUT, ...GAPS].flatMap((g) => g.classes));
 

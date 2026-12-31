@@ -26,6 +26,7 @@ const postcss = require('postcss');
 const sass = require('sass');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { BUILDS } = require('../scripts/builds');
 const { optimize, splitList, specificityOf, tighten } = require('../scripts/optimize');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -105,10 +106,11 @@ function decisions(failures) {
 // order; values may differ only in Sass's two formattings.
 function twins(failures) {
   let pairs = 0;
-  for (const theme of themes.built()) {
-    for (const file of [theme.file, theme.file.replace(/\.css$/, '.core.css')]) {
+  for (const theme of themes.built('bootstrap')) {
+    for (const t of themes.BUILDS.map((build) => themes.theme(theme.name, build))) {
+      const { file } = t;
       const a = path.join(DIST, file);
-      const b = path.join(DIST, file.replace(/\.css$/, '.min.css'));
+      const b = themes.minified(t);
       if (!fs.existsSync(a) || !fs.existsSync(b)) continue;
       const shape = (f) => {
         const out = [];
@@ -156,7 +158,8 @@ function capture() {
 }
 
 const STATES = { rest: [], hover: [':hover'], focus: [':focus-visible', ':focus-within', ':focus'], active: [':active'] };
-const always = (css, list) => list.reduce((out, p) => out.replace(new RegExp(`${p}(?![\\w-])`, 'g'), ':not(._)'), css);
+// (Not the value in a minified "(hover:hover)".)
+const always = (css, list) => list.reduce((out, p) => out.replace(new RegExp(`(?<!\\((?:any-)?hover)${p}(?![\\w-])`, 'g'), ':not(._)'), css);
 
 async function paint(failures) {
   const OPEN = '<script>addEventListener("DOMContentLoaded",()=>{for(const p of document.querySelectorAll("[popover]")){try{p.showPopover()}catch{}}for(const d of document.querySelectorAll("dialog[data-modal]")){try{d.showModal()}catch{}}})<\/script>';
@@ -170,9 +173,8 @@ async function paint(failures) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     await context.route('**://**', (r) => (r.request().url().includes('127.0.0.1') ? r.continue() : r.abort()));
     const jobs = [];
-    for (const theme of themes.built()) {
-      const entry = theme.name === 'material' ? 'src/index.scss' : `src/themes/${theme.name}/index.scss`;
-      const raw = sass.compile(path.join(ROOT, entry), { style: 'expanded', silenceDeprecations: ['if-function'] }).css;
+    for (const theme of themes.built('bootstrap')) {
+      const raw = sass.compile(path.join(ROOT, BUILDS.bootstrap.entry(theme.name)), { style: 'expanded', silenceDeprecations: ['if-function'] }).css;
       const built = fs.readFileSync(path.join(DIST, theme.file), 'utf8');
       const body = themes.adapt(fixture, theme).replace('<!--HEAD-->', '');
       for (const [state, list] of Object.entries(STATES)) {
@@ -235,5 +237,5 @@ async function run() {
   return failures;
 }
 
-module.exports = { run };
+module.exports = { run, capture, STATES, always };
 if (require.main === module) run().then((f) => { f.forEach((x) => console.error(x)); process.exit(f.length ? 1 : 0); });
