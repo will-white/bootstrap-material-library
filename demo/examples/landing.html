@@ -1,6 +1,8 @@
 <!doctype html>
-<!-- An example page in Bootstrap's markup, styled by m3x alone. Any theme's
-     stylesheet can take the place of m3x.css: the class names are the same.
+<!-- A product's front page.
+     Written in the library's own classes, with no script: dialogs open with
+     command and menus with popovertarget, both the browser's. The same page
+     in Bootstrap's markup is in demo/bootstrap/.
      test/examples.js uses it in every theme. -->
 <html lang="en">
 <head>
@@ -8,96 +10,151 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Harbour, a home for small shops</title>
   <link rel="stylesheet" href="../../dist/m3x.css">
+  <style>
+    /* A menu opens in the middle of the window unless the page puts it by the
+       button that opened it, which is its anchor already. */
+    @supports (position-area: block-end) {
+      .m3-menu { inset: auto; margin: 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; }
+    }
+    /* A stack on a list keeps the browser's indent for the bullets it hides. */
+    #prices ul { padding: 0; }
+  </style>
 </head>
 <body id="top">
-<header>
-    <nav class="navbar navbar-expand-md fixed-top bg-body-tertiary border-bottom" aria-label="Main">
-      <div class="container">
-        <a class="navbar-brand" href="#top">Harbour</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="menu">
-          <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link active" aria-current="page" href="#top">Home</a></li>
-            <li class="nav-item"><a class="nav-link" href="#prices">Prices</a></li>
-            <li class="nav-item dropdown">
-              <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">More</button>
-              <ul class="dropdown-menu"><li><a class="dropdown-item" href="#about">About</a></li><li><a class="dropdown-item" href="#jobs">Jobs</a></li></ul>
-            </li>
-          </ul>
-          <button class="btn btn-primary" type="button">Sign up</button>
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <main class="pt-5 mt-4">
-    <section class="container text-center py-5">
-      <h1 class="display-4 fw-bold">Open a shop by the evening</h1>
-      <p class="lead col-lg-8 mx-auto">Stock, orders and payments in one place, with nothing to install.</p>
-      <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
-        <button class="btn btn-primary btn-lg" type="button">Start for free</button>
-        <button class="btn btn-outline-secondary btn-lg" type="button">See how it works</button>
-      </div>
-    </section>
-
-    <section class="container pb-5" aria-label="Shops">
-      <div id="shops" class="carousel slide" aria-roledescription="carousel" aria-label="Shops">
-        <div class="carousel-inner">
-          <div class="carousel-item active"><div class="bg-secondary-subtle" style="height: 20rem"></div><div class="carousel-caption"><h2 class="h4">The lamp shop</h2><p class="mb-0">Bergen, since spring.</p></div></div>
-          <div class="carousel-item"><div class="bg-primary-subtle" style="height: 20rem"></div><div class="carousel-caption"><h2 class="h4">Rope and sail</h2><p class="mb-0">Cork, for forty years.</p></div></div>
-        </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#shops" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
-        <div class="carousel-indicators">
-          <button type="button" data-bs-target="#shops" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Shop 1"></button>
-          <button type="button" data-bs-target="#shops" data-bs-slide-to="1" aria-label="Shop 2"></button>
-        </div>
-        <button class="carousel-control-next" type="button" data-bs-target="#shops" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
-      </div>
-    </section>
-
-    <section class="container py-5" id="prices">
-      <h2 class="text-center mb-4">Prices</h2>
-      <div class="row row-cols-1 row-cols-md-3 g-4">
-        <div class="col">
-          <div class="card h-100 text-center">
-            <div class="card-header"><h3 class="h5 my-0">Free</h3></div>
-            <div class="card-body d-flex flex-column">
-              <p class="card-title h2">£0<small class="text-body-secondary fw-light">/month</small></p>
-              <ul class="list-unstyled my-3"><li>10 people</li><li>2 GB of storage</li><li>Help by e-mail</li></ul>
-              <button type="button" class="btn btn-lg w-100 mt-auto btn-outline-primary">Start for free</button>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card h-100 text-center">
-            <div class="card-header"><h3 class="h5 my-0">Team</h3></div>
-            <div class="card-body d-flex flex-column">
-              <p class="card-title h2">£15<small class="text-body-secondary fw-light">/month</small></p>
-              <ul class="list-unstyled my-3"><li>20 people</li><li>10 GB of storage</li><li>Help within a day</li></ul>
-              <button type="button" class="btn btn-lg w-100 mt-auto btn-primary">Choose Team</button>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card h-100 text-center border-primary">
-            <div class="card-header"><h3 class="h5 my-0">Company</h3></div>
-            <div class="card-body d-flex flex-column">
-              <p class="card-title h2">£29<small class="text-body-secondary fw-light">/month</small></p>
-              <ul class="list-unstyled my-3"><li>50 people</li><li>30 GB of storage</li><li>Help by telephone</li></ul>
-              <button type="button" class="btn btn-lg w-100 mt-auto btn-primary">Talk to us</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="bg-body-tertiary border-top py-4">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <span class="text-body-secondary">© 2026 Harbour</span>
-      <ul class="nav"><li class="nav-item"><a class="nav-link px-2" href="#terms">Terms</a></li><li class="nav-item"><a class="nav-link px-2" href="#privacy">Privacy</a></li></ul>
+<a class="m3-btn m3-btn--filled m3-visually-hidden-focusable" href="#content">Skip to the content</a>
+<header class="m3-top-app-bar m3-top-app-bar--sticky">
+  <button class="m3-icon-btn m3-only-compact" type="button" id="open-menu" commandfor="menu" command="show-modal" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+  <span class="m3-top-app-bar__title">Harbour</span>
+  <nav class="m3-cluster m3-hide-compact" aria-label="Main">
+    <a class="m3-btn m3-btn--text" href="#top" aria-current="page">Home</a>
+    <a class="m3-btn m3-btn--text" href="#prices">Prices</a>
+    <button class="m3-btn m3-btn--text" type="button" id="more" popovertarget="more-menu">More</button>
+    <div class="m3-menu" id="more-menu" popover>
+      <a class="m3-menu__item" href="dashboard.html">See a dashboard</a>
+      <a class="m3-menu__item" href="checkout.html">See a checkout</a>
     </div>
-  </footer>
-  <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  </nav>
+  <a class="m3-btn m3-btn--filled" href="sign-in.html">Sign up</a>
+</header>
+
+<dialog class="m3-drawer--modal" id="menu" closedby="any" aria-label="Menu">
+  <div class="m3-split">
+    <span class="m3-drawer__headline">Harbour</span>
+    <button class="m3-icon-btn" type="button" commandfor="menu" command="close" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+  </div>
+  <nav aria-label="Main">
+    <a class="m3-drawer__item" href="landing.html" aria-current="page">Home</a>
+    <a class="m3-drawer__item" href="dashboard.html">See a dashboard</a>
+    <a class="m3-drawer__item" href="checkout.html">See a checkout</a>
+    <a class="m3-drawer__item" href="sign-in.html">Sign in</a>
+  </nav>
+</dialog>
+
+<main class="m3-content-width m3-pad-block-6 m3-stack m3-gap-8" id="content" tabindex="-1">
+  <section class="m3-surface-accent m3-radius-xl m3-pad-6 m3-auto-grid m3-gap-6 m3-align-center" style="--m3-sys-auto-grid-min: 20rem">
+    <div class="m3-stack m3-gap-5">
+      <h1 class="m3-display-medium">Open a shop by the evening</h1>
+      <p class="m3-title-large">Stock, orders and payments in one place, with nothing to install.</p>
+      <div class="m3-cluster">
+        <a class="m3-btn m3-btn--filled m3-btn--medium" href="sign-in.html">Start for free</a>
+        <a class="m3-btn m3-btn--outlined m3-btn--medium" href="dashboard.html">See how it works</a>
+      </div>
+    </div>
+    <div class="m3-card m3-card--elevated">
+      <ul class="m3-list m3-list--dividers" style="--m3-list-container-color: transparent">
+        <li class="m3-list__subheader">Today at the lamp shop</li>
+        <li class="m3-list-item m3-list-item--two-line">
+          <span class="m3-list-item__body"><span class="m3-list-item__headline">Storm lantern</span><span class="m3-list-item__supporting">Paid, to pack</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-body-medium">£64</span></span>
+        </li>
+        <li class="m3-list-item m3-list-item--two-line">
+          <span class="m3-list-item__body"><span class="m3-list-item__headline">Lamp oil</span><span class="m3-list-item__supporting">On its way</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-body-medium">£12</span></span>
+        </li>
+        <li class="m3-list-item m3-list-item--two-line">
+          <span class="m3-list-item__body"><span class="m3-list-item__headline">Spare wicks</span><span class="m3-list-item__supporting">Delivered</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-body-medium">£5</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="m3-stack">
+    <h2 class="m3-headline-medium" id="shops">Shops that sail with us</h2>
+    <div class="m3-carousel" style="--m3-carousel-item-width: min(80%, 22rem)" tabindex="0" role="region" aria-roledescription="carousel" aria-labelledby="shops">
+      <div class="m3-carousel__item m3-surface-tertiary m3-stack m3-gap-1 m3-pad-5 m3-pad-block-8" role="group" aria-roledescription="slide" aria-label="1 of 4">
+        <h3 class="m3-headline-small">The lamp shop</h3>
+        <p class="m3-body-large">Bergen, since spring.</p>
+      </div>
+      <div class="m3-carousel__item m3-surface-secondary m3-stack m3-gap-1 m3-pad-5 m3-pad-block-8" role="group" aria-roledescription="slide" aria-label="2 of 4">
+        <h3 class="m3-headline-small">Rope and sail</h3>
+        <p class="m3-body-large">Cork, for forty years.</p>
+      </div>
+      <div class="m3-carousel__item m3-surface-high m3-stack m3-gap-1 m3-pad-5 m3-pad-block-8" role="group" aria-roledescription="slide" aria-label="3 of 4">
+        <h3 class="m3-headline-small">Kelp and salt</h3>
+        <p class="m3-body-large">Oban, on Saturdays.</p>
+      </div>
+      <div class="m3-carousel__item m3-surface-accent m3-stack m3-gap-1 m3-pad-5 m3-pad-block-8" role="group" aria-roledescription="slide" aria-label="4 of 4">
+        <h3 class="m3-headline-small">The chart room</h3>
+        <p class="m3-body-large">Porto, by appointment.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="m3-stack m3-gap-5" id="prices" aria-labelledby="prices-title">
+    <h2 class="m3-headline-medium" id="prices-title">Prices</h2>
+    <div class="m3-auto-grid">
+      <section class="m3-card m3-card--outlined" aria-labelledby="free">
+        <div class="m3-card__slot m3-stack">
+          <div class="m3-split"><h3 class="m3-title-large" id="free">Free</h3></div>
+          <p><span class="m3-display-small">£0</span> <span class="m3-text-muted">/month</span></p>
+          <ul class="m3-stack m3-gap-2">
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>10 people</li>
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>2 GB of storage</li>
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Help by e-mail</li>
+          </ul>
+        </div>
+        <div class="m3-card__actions">
+          <a class="m3-btn m3-btn--outlined m3-grow" href="sign-in.html">Start for free</a>
+        </div>
+      </section>
+      <section class="m3-card m3-surface-accent" aria-labelledby="team">
+        <div class="m3-card__slot m3-stack">
+          <div class="m3-split"><h3 class="m3-title-large" id="team">Team</h3><span class="m3-label-large">Most chosen</span></div>
+          <p><span class="m3-display-small">£15</span> <span class="m3-text-muted">/month</span></p>
+          <ul class="m3-stack m3-gap-2">
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>20 people</li>
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>10 GB of storage</li>
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Help within a day</li>
+          </ul>
+        </div>
+        <div class="m3-card__actions">
+          <a class="m3-btn m3-btn--filled m3-grow" href="sign-in.html">Choose Team</a>
+        </div>
+      </section>
+      <section class="m3-card m3-card--outlined" aria-labelledby="company">
+        <div class="m3-card__slot m3-stack">
+          <div class="m3-split"><h3 class="m3-title-large" id="company">Company</h3></div>
+          <p><span class="m3-display-small">£29</span> <span class="m3-text-muted">/month</span></p>
+          <ul class="m3-stack m3-gap-2">
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>50 people</li>
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>30 GB of storage</li>
+            <li class="m3-cluster"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Help by telephone</li>
+          </ul>
+        </div>
+        <div class="m3-card__actions">
+          <a class="m3-btn m3-btn--outlined m3-grow" href="#contact">Talk to us</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="m3-surface-low">
+  <div class="m3-content-width m3-split m3-pad-block-5" id="contact">
+    <span class="m3-body-medium m3-text-muted">© 2026 Harbour</span>
+    <nav class="m3-cluster m3-gap-5" aria-label="Legal"><a href="#terms">Terms</a><a href="#privacy">Privacy</a></nav>
+  </div>
+</footer>
 </body>
 </html>

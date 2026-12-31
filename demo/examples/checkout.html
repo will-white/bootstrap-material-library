@@ -1,6 +1,8 @@
 <!doctype html>
-<!-- An example page in Bootstrap's markup, styled by m3x alone. Any theme's
-     stylesheet can take the place of m3x.css: the class names are the same.
+<!-- A checkout: an order form beside the basket.
+     Written in the library's own classes, with no script: dialogs open with
+     command and menus with popovertarget, both the browser's. The same page
+     in Bootstrap's markup is in demo/bootstrap/.
      test/examples.js uses it in every theme. -->
 <html lang="en">
 <head>
@@ -10,66 +12,122 @@
   <link rel="stylesheet" href="../../dist/m3x.css">
 </head>
 <body>
-<main class="container px-md-4 py-4">
-    <nav aria-label="Breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="#shop">Shop</a></li>
-        <li class="breadcrumb-item"><a href="#basket">Basket</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Checkout</li>
-      </ol>
-    </nav>
-    <h1 class="mb-4">Checkout</h1>
+<main class="m3-content-width m3-pad-block-5 m3-stack m3-gap-5" id="content">
+  <nav class="m3-breadcrumb" aria-label="Breadcrumb">
+    <ol class="m3-breadcrumb__list">
+      <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="landing.html">Shop</a></li>
+      <li class="m3-breadcrumb__item"><a class="m3-breadcrumb__link" href="#basket">Basket</a></li>
+      <li class="m3-breadcrumb__item"><span class="m3-breadcrumb__link" aria-current="page">Checkout</span></li>
+    </ol>
+  </nav>
+  <h1 class="m3-headline-large">Checkout</h1>
 
-    <div class="row gx-md-5 gy-5">
-      <div class="col-md-7 col-lg-8">
-        <form class="was-validated" id="order" novalidate>
-          <h2 class="h4 mb-3">Delivery</h2>
-          <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="first">First name</label><input class="form-control" id="first" value="Ada" required><div class="invalid-feedback">Enter a first name.</div></div>
-            <div class="col-sm-6"><label class="form-label" for="last">Last name</label><input class="form-control" id="last" required aria-describedby="last-help"><div class="invalid-feedback" id="last-help">Enter a last name.</div></div>
-            <div class="col-12"><label class="form-label" for="user">Account</label><div class="input-group has-validation"><span class="input-group-text">@</span><input class="form-control" id="user" required aria-describedby="user-help"><div class="invalid-feedback" id="user-help">Enter an account name.</div></div></div>
-            <div class="col-12"><label class="form-label" for="mail">E-mail <span class="text-body-secondary">(optional)</span></label><input type="email" class="form-control" id="mail" placeholder="you@example.com"></div>
-            <div class="col-md-5"><label class="form-label" for="country">Country</label><select class="form-select" id="country" required aria-describedby="country-help"><option value="">Choose</option><option>Ireland</option><option>Norway</option></select><div class="invalid-feedback" id="country-help">Choose a country.</div></div>
-            <div class="col-md-4"><label class="form-label" for="town">Town</label><select class="form-select" id="town"><option>Bergen</option><option>Cork</option></select></div>
-            <div class="col-md-3"><label class="form-label" for="post">Postcode</label><input class="form-control" id="post" value="5003" required></div>
-          </div>
-          <hr class="my-4">
-          <div class="form-check"><input type="checkbox" class="form-check-input" id="same" checked><label class="form-check-label" for="same">Send the bill to the same address</label></div>
-          <div class="form-check form-switch"><input type="checkbox" role="switch" class="form-check-input" id="save"><label class="form-check-label" for="save">Remember this for next time</label></div>
-          <hr class="my-4">
-          <h2 class="h4 mb-3">Payment</h2>
-          <fieldset class="mb-3">
-            <legend class="visually-hidden">Pay by</legend>
-            <div class="form-check form-check-inline"><input type="radio" class="form-check-input" id="card" name="pay" checked><label class="form-check-label" for="card">Card</label></div>
-            <div class="form-check form-check-inline"><input type="radio" class="form-check-input" id="bank" name="pay"><label class="form-check-label" for="bank">Bank transfer</label></div>
-          </fieldset>
-          <div class="accordion mb-4" id="extras">
-            <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gift" aria-expanded="false" aria-controls="gift">Add a message</button></h3><div class="accordion-collapse collapse" id="gift" data-bs-parent="#extras"><div class="accordion-body"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" rows="2"></textarea></div></div></div>
-            <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#returns" aria-expanded="false" aria-controls="returns">Returns</button></h3><div class="accordion-collapse collapse" id="returns" data-bs-parent="#extras"><div class="accordion-body">Send anything back within 30 days.</div></div></div>
-          </div>
-          <button class="btn btn-primary btn-lg w-100" type="submit">Place the order</button>
-        </form>
-      </div>
-
-      <div class="col-md-5 col-lg-4">
-        <div class="sticky-md-top pt-md-3">
-          <h2 class="h4 d-flex justify-content-between align-items-center mb-3">Your basket <span class="badge rounded-pill text-bg-primary">3</span></h2>
-          <ul class="list-group mb-3">
-            <li class="list-group-item d-flex justify-content-between"><div><h3 class="h6 my-0">Storm lantern</h3><small class="text-body-secondary">Brass, 28 cm</small></div><span class="text-body-secondary">£64</span></li>
-            <li class="list-group-item d-flex justify-content-between"><div><h3 class="h6 my-0">Lamp oil</h3><small class="text-body-secondary">Two litres</small></div><span class="text-body-secondary">£12</span></li>
-            <li class="list-group-item d-flex justify-content-between"><div><h3 class="h6 my-0">Spare wicks</h3><small class="text-body-secondary">Pack of five</small></div><span class="text-body-secondary">£5</span></li>
-            <li class="list-group-item d-flex justify-content-between"><span>Total</span><strong>£81</strong></li>
-          </ul>
-          <form>
-            <div class="input-group">
-              <input type="text" class="form-control" placeholder="Voucher" aria-label="Voucher">
-              <button type="submit" class="btn btn-secondary">Redeem</button>
-            </div>
-          </form>
+  <!-- One column, and two from the expanded window size on. -->
+  <div class="m3-pane-layout m3-pane-layout--supporting-pane m3-align-start" style="--m3-layout-padding: 0px">
+    <form class="m3-card m3-card--outlined m3-stack m3-gap-6 m3-pad-5" id="order">
+      <section class="m3-stack" aria-labelledby="delivery">
+        <h2 class="m3-title-large" id="delivery">Delivery</h2>
+        <div class="m3-auto-grid">
+          <label class="m3-field m3-field--outlined">
+            <input class="m3-field__input" id="first" type="text" placeholder=" " value="Ada" autocomplete="given-name" required>
+            <span class="m3-field__label">First name</span>
+          </label>
+          <label class="m3-field m3-field--outlined">
+            <input class="m3-field__input" id="last" type="text" placeholder=" " autocomplete="family-name" required aria-invalid="true" aria-labelledby="last-label" aria-describedby="last-help">
+            <span class="m3-field__label" id="last-label">Last name</span>
+            <span class="m3-field__supporting" id="last-help">Enter a last name</span>
+          </label>
         </div>
+        <label class="m3-field m3-field--outlined">
+          <input class="m3-field__input" id="mail" type="email" placeholder="you@example.com" autocomplete="email">
+          <span class="m3-field__label">E-mail (optional)</span>
+        </label>
+        <div class="m3-auto-grid">
+          <label class="m3-field m3-field--outlined">
+            <input class="m3-field__input" id="street" type="text" placeholder=" " value="Bryggen 12" autocomplete="address-line1" required>
+            <span class="m3-field__label">Street</span>
+          </label>
+          <label class="m3-field m3-field--outlined">
+            <input class="m3-field__input" id="post" type="text" placeholder=" " value="5003" autocomplete="postal-code" required>
+            <span class="m3-field__label">Postcode</span>
+          </label>
+        </div>
+        <div class="m3-auto-grid">
+          <div class="m3-stack m3-gap-1">
+            <label class="m3-label-large" for="town">Town</label>
+            <select class="m3-select" id="town"><option>Bergen</option><option>Cork</option></select>
+          </div>
+          <div class="m3-stack m3-gap-1">
+            <label class="m3-label-large" for="country">Country</label>
+            <select class="m3-select" id="country" autocomplete="country-name"><option>Norway</option><option>Ireland</option></select>
+          </div>
+        </div>
+        <div class="m3-stack m3-gap-2">
+          <label class="m3-cluster"><input type="checkbox" class="m3-checkbox" checked> Send the bill to the same address</label>
+          <label class="m3-cluster"><input type="checkbox" role="switch" class="m3-switch"> Remember this for next time</label>
+        </div>
+      </section>
+
+      <hr class="m3-divider">
+
+      <section class="m3-stack" aria-labelledby="payment">
+        <h2 class="m3-title-large" id="payment">Payment</h2>
+        <div class="m3-cluster m3-gap-5" role="radiogroup" aria-label="Pay by">
+          <label class="m3-cluster"><input type="radio" class="m3-radio" name="pay" checked> Card</label>
+          <label class="m3-cluster"><input type="radio" class="m3-radio" name="pay"> Bank transfer</label>
+        </div>
+        <div>
+          <details class="m3-disclosure" name="extras" id="gift">
+            <summary>Add a message</summary>
+            <div class="m3-pad-block-3">
+              <label class="m3-field m3-field--outlined">
+                <textarea class="m3-field__input" rows="2" placeholder=" "></textarea>
+                <span class="m3-field__label">Message</span>
+              </label>
+            </div>
+          </details>
+          <details class="m3-disclosure" name="extras" id="returns">
+            <summary>Returns</summary>
+            <p>Send anything back within 30 days.</p>
+          </details>
+        </div>
+      </section>
+
+      <button class="m3-btn m3-btn--filled m3-btn--medium" type="submit">Place the order</button>
+    </form>
+
+    <section class="m3-card m3-card--outlined m3-stack m3-pad-5" id="basket" aria-labelledby="basket-title">
+      <div class="m3-split">
+        <h2 class="m3-title-large" id="basket-title">Your basket</h2>
+        <span class="m3-body-medium m3-text-muted">3 items</span>
       </div>
-    </div>
-  </main>
-  <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+      <ul class="m3-list m3-list--dividers">
+        <li class="m3-list-item m3-list-item--two-line">
+          <span class="m3-list-item__body"><span class="m3-list-item__headline">Storm lantern</span><span class="m3-list-item__supporting">Brass, 28 cm</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-body-medium">£64</span></span>
+        </li>
+        <li class="m3-list-item m3-list-item--two-line">
+          <span class="m3-list-item__body"><span class="m3-list-item__headline">Lamp oil</span><span class="m3-list-item__supporting">Two litres</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-body-medium">£12</span></span>
+        </li>
+        <li class="m3-list-item m3-list-item--two-line">
+          <span class="m3-list-item__body"><span class="m3-list-item__headline">Spare wicks</span><span class="m3-list-item__supporting">Pack of five</span></span>
+          <span class="m3-list-item__trailing"><span class="m3-body-medium">£5</span></span>
+        </li>
+        <li class="m3-list-item">
+          <span class="m3-list-item__body"><strong class="m3-title-medium">Total</strong></span>
+          <span class="m3-list-item__trailing"><strong class="m3-title-medium">£81</strong></span>
+        </li>
+      </ul>
+      <form class="m3-stack m3-gap-2">
+        <label class="m3-field m3-field--outlined">
+          <input class="m3-field__input" placeholder=" ">
+          <span class="m3-field__label">Voucher</span>
+        </label>
+        <button class="m3-btn m3-btn--tonal" type="submit">Redeem</button>
+      </form>
+    </section>
+  </div>
+</main>
 </body>
 </html>
