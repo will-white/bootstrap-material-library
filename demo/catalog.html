@@ -289,6 +289,7 @@
   <a class="m3-body-medium" href="#selection">Selection</a>
   <a class="m3-body-medium" href="#inputs">Text inputs</a>
   <a class="m3-body-medium" href="#charts">Charts</a>
+  <a class="m3-body-medium" href="#tables">Tables &amp; skeletons</a>
   <div class="cat-nav__group m3-label-medium">Interop</div>
   <a class="m3-body-medium" href="#interop">Bootstrap 5.3</a>
 </nav>
@@ -2603,6 +2604,73 @@
       <p class="cat-note m3-body-small">Two arms away from a neutral middle.</p>
       <div class="cat-specimen">
         <div class="m3-chart-palette m3-chart-palette--diverging m3-chart-palette--ramp" role="img" aria-label="Seven diverging steps, low to high through neutral"><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span><span class="m3-chart-palette__swatch"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cat-section" id="tables">
+  <header><h2 class="m3-headline-small">Tables and skeletons</h2>
+    <p class="cat-lede m3-body-medium">Rows of data on a native <code>&lt;table&gt;</code>, and the shape of
+      content that has not arrived. M3 publishes neither; both are drawn from its roles.</p></header>
+  <div class="cat-cards">
+
+    <div class="cat-item cat-item--wide">
+      <header><h3 class="m3-title-medium">Table <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>.m3-table</code><code>--row-hover</code><code>.m3-table__sort</code><code>.m3-table__numeric</code></span></header>
+      <p class="cat-note m3-body-small"><code>aria-sort</code> on the header cell draws the order and
+        <code>aria-selected</code> on the row draws the selection. Sorting and selecting are your script&rsquo;s.</p>
+      <div class="cat-specimen cat-specimen--stack">
+        <div class="m3-table-scroll" role="region" aria-labelledby="cat-invoices" tabindex="0">
+          <table class="m3-table m3-table--row-hover">
+            <caption id="cat-invoices">Invoices due in March</caption>
+            <thead><tr><td class="m3-table__control"></td><th scope="col" aria-sort="ascending"><button class="m3-table__sort" type="button">Customer</button></th><th scope="col" aria-sort="none"><button class="m3-table__sort" type="button">Due</button></th><th class="m3-table__numeric" scope="col" aria-sort="none"><button class="m3-table__sort" type="button">Total</button></th></tr></thead>
+            <tbody>
+            <tr aria-selected="false"><td class="m3-table__control"><input class="m3-checkbox" type="checkbox" aria-label="Select Aurora Studio"></td><th scope="row">Aurora Studio</th><td>1 March</td><td class="m3-table__numeric">1,204.00</td></tr>
+            <tr aria-selected="true"><td class="m3-table__control"><input class="m3-checkbox" type="checkbox" aria-label="Select Borealis" checked></td><th scope="row">Borealis</th><td>4 March</td><td class="m3-table__numeric">86.50</td></tr>
+            <tr aria-selected="false"><td class="m3-table__control"><input class="m3-checkbox" type="checkbox" aria-label="Select Cirrus Labs"></td><th scope="row">Cirrus Labs</th><td>9 March</td><td class="m3-table__numeric">310.00</td></tr>
+            </tbody>
+            <tfoot><tr><td></td><th scope="row">Total</th><td></td><td class="m3-table__numeric">1,600.50</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-item cat-item--wide">
+      <header><h3 class="m3-title-medium">Striped, sticky header <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>--striped</code><code>--sticky-header</code><code>.m3-table-scroll</code></span></header>
+      <p class="cat-note m3-body-small">The header stays put once the scroller has a height,
+        <code>--m3-table-scroll-max-height</code>. On paper the whole table prints.</p>
+      <div class="cat-specimen cat-specimen--stack">
+        <div class="m3-table-scroll" role="region" aria-labelledby="cat-usage" tabindex="0" style="--m3-table-scroll-max-height: 14rem; --m3-sys-density: -2">
+          <table class="m3-table m3-table--striped m3-table--sticky-header">
+            <caption id="cat-usage">Storage by team</caption>
+            <thead><tr><th scope="col">Team</th><th scope="col">Region</th><th class="m3-table__numeric" scope="col">GB</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Design</th><td>Oslo</td><td class="m3-table__numeric">412</td></tr>
+            <tr><th scope="row">Finance</th><td>Leeds</td><td class="m3-table__numeric">38</td></tr>
+            <tr><th scope="row">Legal</th><td>Leeds</td><td class="m3-table__numeric">64</td></tr>
+            <tr><th scope="row">Mobile</th><td>Austin</td><td class="m3-table__numeric">903</td></tr>
+            <tr><th scope="row">Research</th><td>Oslo</td><td class="m3-table__numeric">1,280</td></tr>
+            <tr><th scope="row">Support</th><td>Austin</td><td class="m3-table__numeric">156</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-item">
+      <header><h3 class="m3-title-medium">Skeleton <span class="cat-ext">m3x extension</span></h3>
+        <span class="cat-api"><code>.m3-skeleton</code><code>--circle</code><code>--text</code><code>--block</code></span></header>
+      <p class="cat-note m3-body-small">Hidden from assistive technology; the region around it carries
+        <code>aria-busy</code>. It does not move.</p>
+      <div class="cat-specimen cat-specimen--stack">
+        <div role="region" aria-busy="true" aria-label="Latest message">
+          <div aria-hidden="true" style="display: grid; gap: var(--m3-sys-space-3); inline-size: 16rem; max-inline-size: 100%">
+            <div style="display: flex; gap: var(--m3-sys-space-3); align-items: center"><span class="m3-skeleton m3-skeleton--circle"></span><div class="m3-body-medium" style="flex: 1"><span class="m3-skeleton m3-skeleton--text"></span><span class="m3-skeleton m3-skeleton--text" style="--m3-skeleton-width: 60%"></span></div></div>
+            <span class="m3-skeleton m3-skeleton--block"></span>
+          </div>
+        </div>
       </div>
     </div>
   </div>

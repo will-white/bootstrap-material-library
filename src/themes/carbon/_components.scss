@@ -109,6 +109,26 @@ $tokens: (
   "menu-item-padding-inline": -r("space-4"),
   "menu-min-width": fn.rem(160), // ~
   "tabs-height": fn.rem(40),
+  // Data table (data-table/_data-table.scss), size lg: 48px rows and header
+  // ($spacing-09), 16px cells ($spacing-05), $layer rows under a
+  // $layer-accent header in $text-primary heading-compact-01, cells in
+  // body-compact-01, even rows of the zebra form $layer-accent, selected
+  // rows $layer-selected. Hover is the state layer's gray-50 at 12%, which
+  // lands on $layer-hover.
+  "table-header-height": fn.rem(48),
+  "table-row-height": fn.rem(48),
+  "table-cell-padding-inline": -r("space-4"),
+  "table-typescale": "label-large",
+  "table-container-color": -r("color-surface-low"),
+  "table-header-container-color": -r("color-surface-highest"),
+  "table-header-content-color": -r("color-text"),
+  "table-stripe-color": -r("color-surface-highest"),
+  // Skeleton (utilities/_skeleton.scss): $skeleton-element, what Carbon
+  // draws under reduced motion; the placeholder is 100px tall
+  // (skeleton-styles/_skeleton-styles.scss). Circle ~ the 40px control.
+  "skeleton-color": -r("color-skeleton"),
+  "skeleton-circle-size": fn.rem(40),
+  "skeleton-block-height": fn.rem(100),
   "segmented-height": fn.rem(40),
   "segmented-shape": $-square,
   "toolbar-shape": $-square,

@@ -72,6 +72,26 @@ $tokens: (
   "menu-min-width": fn.rem(160),
   "menu-shape": -r("radius-md"),
   "tabs-height": fn.rem(40),
+  // Tables: $table-cell-padding-y / -x .5rem round a 24px line and a 1px
+  // rule; the header is the cell's type in the browser's bold
+  // ($table-th-font-weight null) and the body's colour; odd rows striped
+  // ($table-striped-order) at $table-striped-bg-factor .05, hover
+  // $table-hover-bg-factor .075, selected (.table-active)
+  // $table-active-bg-factor .1.
+  "table-header-height": fn.rem(41),
+  "table-row-height": fn.rem(41),
+  "table-cell-padding-inline": -r("space-2"),
+  "table-header-typescale": "body-medium",
+  "table-header-weight": 700,
+  "table-header-content-color": -r("color-text"),
+  "table-stripe-order": odd,
+  "table-stripe-color": color-mix(in srgb, #{-r("color-emphasis")} 5%, transparent),
+  "table-row-hover-opacity": 7.5%,
+  "table-row-selected-container-color": color-mix(in srgb, #{-r("color-emphasis")} 10%, transparent),
+  "table-row-selected-content-color": -r("color-text"),
+  // Placeholders: currentcolor at $placeholder-opacity-max .5, square.
+  "skeleton-color": color-mix(in srgb, currentcolor 50%, transparent),
+  "skeleton-shape": -r("radius-none"),
   "card-shape": -r("radius-md"),
   "card-padding": fn.rem(16), // $card-spacer
 

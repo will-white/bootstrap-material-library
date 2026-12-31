@@ -1,0 +1,17 @@
+// Material values for the table component, applied over the base defaults in
+// src/components/_table.scss. A library extension: M3 publishes no table
+// (m3.material.io/components), so the colours and type are M3 roles and the
+// sizes Material 2's data table's (m2.material.io/components/data-tables): a
+// 56dp header row over 52dp rows, 16dp cell padding.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "table-header-height": #{fn.rem(56)},
+  "table-row-height": #{fn.rem(52)},
+  "table-sort-indicator-size": #{fn.rem(8)}, // the 10px chevron, twice over, is taller than the label
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

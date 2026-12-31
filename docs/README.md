@@ -60,4 +60,5 @@ What the parts of a component page mean is under
 - **Selection**: [Checkbox, radio, switch](components/checkbox-radio-switch.md) · [Chip](components/chip.md) · [Menu](components/menu.md) · [Slider](components/slider.md) · [Date picker](components/date-picker.md) · [Time picker](components/time-picker.md) · [Color palette](components/color-palette.md)
 - **Text inputs**: [Text field](components/text-field.md) · [Select](components/select.md) · [Date/time inputs](components/datetime.md) · [Search](components/search.md)
 - **Icon and disclosure**: [Icon](components/icon.md) · [Disclosure](components/disclosure.md)
+- **Data**: [Table](components/table.md) · [Skeleton](components/skeleton.md)
 - **Charts**: [Chart](components/chart.md)

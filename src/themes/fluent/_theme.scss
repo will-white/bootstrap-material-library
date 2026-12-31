@@ -125,6 +125,7 @@ $colors: (
   // webDarkTheme (@fluentui/tokens; web-components text-input.styles.js).
   "color-stroke-disabled": -s(#e0e0e0, #424242),
   "color-text-disabled": -s(#bdbdbd, #5c5c5c),
+  "color-skeleton": -s(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)), // $colorNeutralStencil1Alpha
   "color-inverse-surface": -s(#292929, #ffffff), // $colorNeutralBackgroundInverted
   "color-on-inverse-surface": -s(#ffffff, #242424), // $colorNeutralForegroundInverted
   "color-inverse-accent": -s(#479ef5, #0f6cbd), // the other scheme's brand foreground

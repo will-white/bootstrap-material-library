@@ -206,13 +206,13 @@ have an M3 counterpart that needs no JS at all.
 | `.nav-tabs` / `.nav-pills` | `.m3-tabs` / pills | Yes (pane switching) | M3 tabs also work on real radio inputs, no JS |
 | `.offcanvas` | `.m3-sheet--bottom/--side` on `<dialog>` | Yes | native dialog variant needs no JS |
 | `.pagination` (+ `-sm` / `-lg`) | -- (state-layered page links) | No | sizes in `--bs-pagination-size`, `-size-sm` and `-size-lg` |
-| `.placeholder` (+ glow/wave) | -- (styled natively) | No | sizes (`.placeholder-lg` etc.) intentionally not shipped |
+| `.placeholder` (+ glow/wave) | `.m3-skeleton` (does not move) | No | sizes (`.placeholder-lg` etc.) intentionally not shipped |
 | `.popover` | `.m3-tooltip--rich` | Yes (trigger/position) | arrows are dropped (M3 has none) |
 | `.tooltip` | `.m3-tooltip` | Yes (trigger/position) | CSS-only anchor pattern available |
 | `.progress`/`.progress-bar` | `.m3-progress` | No | not the same box: `.progress` keeps Bootstrap's 1rem bar and its centred label (`--m3-progress-bootstrap-*`), `.m3-progress` is M3's 4px indicator with the stop dot and gap. Colour and shape are M3's in both. Inline `width` and `--m3-progress-value` both work |
 | `.spinner-border`/`.spinner-grow` | `.m3-spinner` | No | |
 | `.toast` | `.m3-snackbar` | Yes (show/hide timing) | |
-| `.table` + variants | -- (styled natively) | No | striped/hover ride the state-layer opacities |
+| `.table` + variants | `.m3-table` | No | striped/hover ride the state-layer opacities |
 | `.form-control` | `.m3-field` (filled) | No | |
 | `.form-select` | `.m3-select` | No | |
 | `.form-check` / `.form-switch` | `.m3-checkbox`/`.m3-radio`/`.m3-switch` | No | |
@@ -240,7 +240,7 @@ time fields, dividers.
 **m3x extensions, in neither Bootstrap nor M3:** surfaces and
 tones (`.m3-surface-*`, `.m3-tone-*`), the colour palette popover (`.m3-color-palette`), the
 disclosure (`details.m3-disclosure`), the dense editor toolbar
-(`.m3-toolbar--dense`), the emphasis channel (`--m3-sys-emphasis-*`), and the
+(`.m3-toolbar--dense`), the table (`.m3-table`) and skeleton (`.m3-skeleton`), the emphasis channel (`--m3-sys-emphasis-*`), and the
 library globals M3 publishes no token set for -- spacing, density, stroke
 widths, z-index. All are built from M3's tokens and follow its state and
 shape system; none is an M3 component.

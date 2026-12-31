@@ -313,7 +313,7 @@ async function run() {
   const browser = await launch();
   try {
     for (const theme of list) {
-      const css = fs.readFileSync(path.join(DIST, theme.file.replace(/\.css$/, '.core.css')), 'utf8');
+      const css = themes.css(theme);
       await colours(browser, theme, css, failures, counts);
       await layout(browser, theme, css, failures, counts);
     }

@@ -89,6 +89,8 @@ const OWN = {
   'icon': ['icon'],
   'disclosure': ['disclosure'],
   'chart': ['chart', 'chart-palette'],
+  'table': ['table', 'table-scroll'],
+  'skeleton': ['skeleton'],
 };
 
 // Content a component can hold that is not one of its parts (see the
@@ -115,6 +117,9 @@ const HOLDS = {
   'navigation-drawer': ['divider'],
   // Leading and trailing slots take an icon, an avatar, a control.
   'list': ['icon', 'switch'],
+  // A cell holds what the data is: a checkbox that selects its row, a
+  // skeleton while the row loads.
+  'table': ['checkbox', 'skeleton'],
   // The trailing slot takes a bare icon (a dependency) or an icon button; a
   // field can frame a select; (Bootstrap) an .input-group or .form-floating
   // holds a .form-control or a .form-select, and can hold a .btn.

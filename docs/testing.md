@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-eight suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-nine suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -336,6 +336,15 @@ Across the themes:
   overrides, and the build-time initial values match; the palettes hold
   colour-vision, lightness, chroma and contrast gates, with each miss of a
   design system's published palette listed with its source.
+- **table** (`test/table.js`): a table's rows, header and sort buttons at
+  their token heights and with density; figures and their header's label
+  ending together; each sort order told apart; a row answering the pointer
+  only in a `.m3-table--row-hover`; stripes and selection, and neither reaching
+  a nested table; the scroller scrolling, by keyboard too, before a word
+  breaks or the page widens; a sticky header opaque, on top and clear of
+  what has focus; print and forced colours. And a skeleton's line taking the
+  room of a line of text, every form showing on the page and on a card, and
+  nothing moving.
 - **interop** (`test/interop.js`, no browser): every class Bootstrap 5.3's
   own stylesheet defines is styled in every theme, apart from two lists in
   the suite: what is left out on purpose (arrow placement, placeholder
