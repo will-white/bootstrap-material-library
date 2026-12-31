@@ -57,6 +57,7 @@
 
   .page-item {
     @include m.own-box;
+    @include m.whole-words; // as wide as its link at least
     display: block;
   }
 

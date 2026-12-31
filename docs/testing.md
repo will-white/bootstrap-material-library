@@ -66,10 +66,10 @@ the last group runs on every theme:
   review the reported differences and re-record with `npm run baseline`.
 - **siblings** (`test/siblings.js`): the themes are one base dressed
   differently, so what is not a theme's to choose (how a part is laid out,
-  what it does under the pointer, whether its text wraps) is the same in all
+  its cursor, whether its text wraps) is the same in all
   of them. Every other theme is held to the Material build on 51 such
   properties: the fixtures, every documented example and every class alone,
-  wide and at phone width, light and dark. A difference a theme makes on
+  at 1280px and 400px, each in light and in dark. A difference a theme makes on
   purpose is in the suite's `CHOICES` with its reason, and an entry that
   matches nothing fails.
 - **cascade** (`test/cascade.js`): re-pointing a system role, a surface role,
@@ -215,7 +215,8 @@ Across the themes:
   one (unless it ends in an ellipsis on one line, where the design system
   truncates: a segment, a destination, a chip, a field's label), or the
   text of two parts overlaps. And a short word stays whole in each of 21
-  components, in a flex row or a table column with no room.
+  components, in a flex row or a table column with no room, and no link of a
+  tight nav or pagination lies over the next.
 - **states** (`test/states.js`): interaction feedback lands where the
   pointer is. On `test/fixtures/sink.html` with the suite's own specimens
   (`test/fixtures/states.html`), in light and dark, every disabled control is

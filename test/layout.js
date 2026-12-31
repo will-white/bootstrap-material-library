@@ -191,6 +191,7 @@ const SHARES = Object.entries({
   'shortened button': `<div style="width:120px">${buttons('Save and go on to the next').replace('btn-primary', 'btn-primary text-truncate w-100')}</div>`,
   'list item with two lines': '<div class="list-group"><li class="list-group-item"><strong data-f>x</strong><br><small data-f>y</small></li></div>',
   'list item with an icon after a paragraph': '<div class="list-group"><li class="list-group-item"><p data-f>x</p><svg width="16" height="16" data-f></svg> <small data-f>y</small></li></div>',
+  'collapsed list items': '<div class="list-group"><li class="list-group-item" data-f>x</li><li class="list-group-item collapse" data-f><p>x</p></li><div class="list-group-item collapse" data-f><div>x</div><div>y</div></div></div>',
   'one paragraph in a list item': '<div class="list-group"><li class="list-group-item"><p class="mb-0" data-f>x</p></li></div>',
   ...Object.fromEntries(Object.entries({
     'field, long button': buttons('Subscribe to our monthly newsletter'), 'field, two long buttons': buttons('Search it all', 'Clear every filter'),
@@ -209,11 +210,12 @@ function shares() {
     return [s.dataset.shares, {
       'fill the width': covered > box.width * 0.97,
       'stay inside': r.every((b) => b.right < box.right + 1 && b.left > box.left - 1),
+      shown: r.filter((b) => b.height > 0).length,
       rows: r.filter((b, i) => !i || b.top >= r[i - 1].bottom - 1).length,
       // Beside buttons, a field is still wide enough to type in.
       'keep the field': [...s.querySelectorAll('input.form-control[data-f]')].every((e) => e.getBoundingClientRect().width > 60),
       'in the middle': !/^one /.test(s.dataset.shares) || Math.abs(r[0].top + r[0].bottom - s.querySelector('.list-group-item').getBoundingClientRect().top - s.querySelector('.list-group-item').getBoundingClientRect().bottom) < 3,
-      'one height': /^(toolbar|radio|list|field)/.test(s.dataset.shares) || r.every((b) => Math.abs(b.height - r[0].height) < 1),
+      'one height': /^(toolbar|radio|list|field|collapsed)/.test(s.dataset.shares) || r.every((b) => Math.abs(b.height - r[0].height) < 1),
     }];
   });
 }
@@ -228,6 +230,7 @@ const GROUPS = [
   ...['', 'list-group-flush', 'list-group-horizontal', ...Object.keys(BREAKPOINTS).map((bp) => `list-group-horizontal-${bp}`)]
     .flatMap((cls) => Object.entries(ITEMS).map(([name, items]) => listGroup(cls, items, `data-g=".list-group${cls && `.${cls}`}, ${name}"`))),
   ...[1, 3].map((n) => `<div class="accordion accordion-flush" data-g=".accordion-flush of ${n}">${accordionItem.repeat(n)}</div>`),
+  ...['accordion', 'list-group'].map((kind) => { const inner = kind === 'accordion' ? `<div class="accordion" data-g="an accordion in a flush one">${accordionItem.repeat(2)}</div>` : listGroup('', ['', ''], 'data-g="a list group in a flush one"'); return kind === 'accordion' ? `<div class="accordion accordion-flush"><div class="accordion-item"><div class="accordion-body">${inner}</div></div></div>` : `<div class="list-group list-group-flush"><div class="list-group-item">${inner}</div></div>`; }),
   `<div class="card border-0" data-g="borderless card of body, list, body"><div class="card-body">x</div>${listGroup('list-group-flush', ['', ''])}<div class="card-body">x</div></div>`,
   // The card's own children are the neighbours here.
   ...[['body, list, body', 'bLb'], ['list, body', 'Lb'], ['body, list', 'bL'], ['header, list, footer', 'hLf'], ['list alone', 'L']].map(([name, parts]) => `<div class="card" data-g="card of ${name}">${

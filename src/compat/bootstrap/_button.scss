@@ -72,9 +72,6 @@
   }
 
   @if selection.on("button-group", "split-button") {
-    // Horizontal groups render as M3 Expressive connected button groups (2px
-    // seam, small inner corners, selected member primary); vertical groups
-    // keep the stacked layout.
     // Beside a field as wide as the row, a button stops shrinking at the
     // longest word of its label, as in stock.
     $-fields: ".form-control, .form-select, .form-floating, .input-group";
@@ -107,6 +104,9 @@
       min-inline-size: #{t.role("space-none")};
     }
 
+    // Horizontal groups render as M3 Expressive connected button groups (2px
+    // seam, small inner corners, selected member primary); vertical groups
+    // keep the stacked layout.
     .btn-group {
       @include button-group.base(".btn", ".btn-check", ".btn");
       @include button-group.connected(".btn", ".btn-check");

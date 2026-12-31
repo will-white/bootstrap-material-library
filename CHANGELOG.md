@@ -36,19 +36,23 @@ All notable changes to m3x. The format follows
 - An `.input-group` in a `.btn-toolbar` stays on the row.
 - `.placeholder-glow` and `.placeholder-wave` keep the box of their element: two
   paragraphs of placeholders ran into each other.
-- Short words stay whole when space is tight. A
-  `.btn` or `.m3-btn` beside a form field ("Sear/ch" in a search form), a nav
-  link, a form label, a card title and a `.table` column could shrink to a
-  letter a line. They stop at their longest word now, as in Bootstrap. A long address in a `.table` cell therefore
-  makes the table wider than a phone again: put the table in
-  `.table-responsive`, or use `.text-break` on the cell, its row, the table or
-  anything around it.
+- Short words stay whole when space is tight. A `.btn` or `.m3-btn` beside a
+  form field ("Sear/ch" in a search form), a link in a nav or a pagination, a
+  form label, a card title and a `.table` column could shrink to a letter a
+  line. They stop at their longest word now, as in Bootstrap. So a row of tabs
+  with `.flex-nowrap` can be wider than a phone, and so can a long address in a
+  `.table` cell: put the table in `.table-responsive`, or use `.text-break` on
+  the cell, its row, the table or anything around it.
 - A `.list-group-item` that holds a heading, a paragraph, a list, a line break,
-  a form, a table, a `.d-block` or several `<div>`s stacks its content, as in
-  Bootstrap; it was laid out in a row. Text with an icon, a
-  picture, a badge or a checkbox stays the row it was.
+  a form, a table, a `.d-block`, or a `<div>` with another `<div>` or `<small>`
+  after it stacks its content, as in Bootstrap; it was laid out in a row. For a
+  row, add `.d-flex`. Text with only an icon, a picture, a badge or a checkbox
+  stays the row it was.
 - `.w-25`, `.w-50`, `.w-75` and `.w-100` on a `.btn` win over a theme's minimum
-  width.
+  width (Fluent's); a word longer than that breaks.
+- The controls in a `.btn-toolbar` each keep their own height, in the middle of
+  the row, beside a taller field.
+- An accordion or a list group nested in a flush one has all its lines.
 - A radio group in a horizontal form (`<fieldset class="row">`) stands beside
   its `<legend>`, not under it.
 

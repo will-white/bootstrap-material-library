@@ -54,9 +54,12 @@
     // Text with an icon, a badge or a checkbox is a row. Blocks (a heading, a
     // paragraph, a line of its own) stack, as in stock, in the middle
     // of the item's height.
-    .list-group-item:has(
-        > :is(h1, h2, h3, h4, h5, h6, p, hr, br, ul, ol, dl, pre, blockquote, table, form, details, .w-100, .d-block, .collapse, .progress),
-        > div ~ :is(div, small)
+    // :where() keeps it as weak as .list-group-item: a collapsed one is hidden.
+    .list-group-item:where(
+        :has(
+            > :is(h1, h2, h3, h4, h5, h6, p, hr, br, ul, ol, dl, pre, blockquote, table, form, details, .w-100, .d-block, .collapse, .progress),
+            > div ~ :is(div, small)
+          )
       ) {
       display: block;
       align-content: center;
@@ -84,7 +87,8 @@
     .list-group-flush {
       border-radius: #{t.role("radius-none")};
 
-      .list-group-item {
+      // Its own items: a group nested in one keeps its lines.
+      > .list-group-item {
         border-inline: none;
         border-radius: #{t.role("radius-none")};
 

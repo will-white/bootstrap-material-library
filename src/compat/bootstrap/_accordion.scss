@@ -96,7 +96,8 @@
   .accordion-flush {
     border-radius: #{t.role("radius-none")};
 
-    .accordion-item {
+    // Its own items: an accordion nested in one keeps its lines.
+    > .accordion-item {
       border-inline: none;
       border-radius: #{t.role("radius-none")};
 
