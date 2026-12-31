@@ -101,6 +101,14 @@ $tokens: (
   "field-shape": -r("radius-md"),
   "list-item-height": fn.rem(44), // [HIG-layout] 44pt default control size
   "list-item-height-two-line": fn.rem(60),
+  // ~ HIG Lists and tables gives no heights for iOS: rows and the header's
+  // sort buttons take the 44pt default control size [HIG-layout], and the
+  // 16pt inset of this theme's list rows. Apple publishes no
+  // skeleton values: the base's tint of the text colour.
+  "table-header-height": fn.rem(44),
+  "table-row-height": fn.rem(44),
+  "table-cell-padding-inline": -r("space-4"),
+  "skeleton-circle-size": fn.rem(40), // as list-item-avatar-size
   "list-item-avatar-size": fn.rem(40),
   "list-container-color": -r("color-surface-bright"),
   "list-subheader-height": fn.rem(38),

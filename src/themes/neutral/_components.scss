@@ -126,6 +126,12 @@ $tokens: (
   "list-item-video-width": fn.rem(100),
   "list-item-video-height": fn.rem(56),
   "list-subheader-height": fn.rem(36),
+  "table-header-height": fn.rem(40),
+  "table-row-height": fn.rem(44), // as list-item-height
+  "table-cell-padding-inline": var(--#{c.$prefix}-space-3),
+  "table-sort-indicator-size": fn.rem(6), // as select-chevron-size
+  "skeleton-circle-size": fn.rem(36), // as list-item-avatar-size
+  "skeleton-block-height": fn.rem(128),
   "loading-indicator-size-small": fn.rem(24),
   "loading-indicator-size": fn.rem(32),
   "loading-indicator-size-large": fn.rem(48),

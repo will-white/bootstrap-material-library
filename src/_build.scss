@@ -73,6 +73,8 @@
 @use "components/icon";
 @use "components/disclosure";
 @use "components/chart";
+@use "components/table";
+@use "components/skeleton";
 
 // The module namespace each catalog name is loaded under above.
 @function -namespace($name) {

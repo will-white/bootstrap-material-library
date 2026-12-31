@@ -1,0 +1,16 @@
+// Material values for the skeleton component, applied over the base defaults in
+// src/components/_skeleton.scss. A library extension: M3 publishes no skeleton
+// (m3.material.io/components), so its colour and corners are M3 roles. The
+// circle is the list item's 40dp avatar; the block's height is the
+// library's own.
+@use "../../../config" as c;
+@use "../../../functions" as fn;
+
+// Component tokens and build-time constants (see docs/theming.md).
+$tokens: (
+  "skeleton-circle-size": #{fn.rem(40)},
+  "skeleton-block-height": #{fn.rem(128)},
+);
+
+// Motion slots: slot -> (duration role, easing role).
+$motion: ();

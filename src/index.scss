@@ -65,6 +65,8 @@
 @forward "components/icon" as icon-*;
 @forward "components/disclosure" as disclosure-*;
 @forward "components/chart" as chart-*;
+@forward "components/table" as table-*;
+@forward "components/skeleton" as skeleton-*;
 
 @use "sass:meta";
 @use "themes/material/tokens" as material-tokens;
