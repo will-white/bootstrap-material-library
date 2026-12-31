@@ -187,7 +187,6 @@ const DIFFERS = [
   // Without a class, "<tag>": the base layer's own page, whose reset takes
   // the margins off. The last item is the value it has instead, exactly.
   ...[1, 2, 3, 4, 5, 6].map((n) => [`<h${n}>`, /^margin-bottom$/, null, 'the reset\'s: a page spaces its headings', '0px']),
-  ['<hr>', /^margin-(top|bottom)$/, null, 'the reset\'s, and nothing gives it back: not decided', '0px'],
   ['<p>', /^margin-(top|bottom)$/, null, 'the theme\'s spacing, on both sides', '8px'],
   ['<img>', /^vertical-align$/, null, 'the reset makes it a block, which has no use for it', 'baseline'],
   ['<svg>', /^vertical-align$/, null, 'the reset makes it a block, which has no use for it', 'baseline'],

@@ -284,6 +284,7 @@
   }
 
   hr:where(:not([class])) {
+    margin-block: #{t.role("space-4")};
     border: none;
     border-block-start: #{t.role("stroke-hairline")} solid
       #{t.role("color-border-subtle")};

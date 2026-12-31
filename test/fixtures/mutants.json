@@ -72,5 +72,6 @@
  { "theme": "material", "at": "@layer base / @media (hover: hover)", "selector": "a:where(:not([class])):hover", "prop": "color", "to": null, "suite": "variants" },
  { "theme": "material", "at": "@layer base / @media (forced-colors: active)", "selector": "input:focus-visible, select:focus-visible, textarea:focus-visible", "prop": "outline", "to": null, "suite": "variants" },
  { "theme": "carbon", "at": "@layer base / @media (forced-colors: active)", "selector": "input:focus-visible, select:focus-visible, textarea:focus-visible", "prop": "outline-offset", "to": "-2px", "suite": "variants" },
- { "theme": "material", "at": "@layer base", "selector": "p:where(:not([class]))", "prop": "margin-block", "to": "100px", "suite": "contract" }
+ { "theme": "material", "at": "@layer base", "selector": "p:where(:not([class]))", "prop": "margin-block", "to": "100px", "suite": "contract" },
+ { "theme": "material", "at": "@layer base", "selector": "hr:where(:not([class]))", "prop": "margin-block", "to": null, "suite": "contract" }
 ]

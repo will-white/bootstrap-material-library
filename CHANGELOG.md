@@ -6,6 +6,11 @@ All notable changes to m3x. The format follows
 
 ## Unreleased
 
+### Changed
+
+- An `<hr>` without a class has 16px above and below it, as in Bootstrap and as
+  one with a class. It had none and touched the text on both sides.
+
 ### Fixed
 
 - Carbon, in forced colours: a focused `.form-control` or a field without a
