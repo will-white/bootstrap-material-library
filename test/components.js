@@ -3,7 +3,7 @@
 //
 //   default      the build with no $components, through the build's
 //                optimizer (scripts/build.js finish()), is byte-identical
-//                to dist/<file> (and its core build to dist/<file>.core.css);
+//                to its file in dist/, with the Bootstrap layer and without;
 //   button only  ($components: ("button")) is much smaller than the full
 //                build, carries the button's classes (and Bootstrap's .btn)
 //                but no unrelated component's, opens with the same @layer
@@ -20,7 +20,7 @@
 //                test/lib/specimens.js) computes the same styles, ::before
 //                and ::after included, in light and dark, under the build of
 //                that component alone as under the full build: the core
-//                build against dist/<file>.core.css in every theme, and the
+//                build in every theme, and the
 //                build with the Bootstrap layer against dist/<file> in
 //                COMPAT_THEMES, where the specimens also hold the Bootstrap
 //                markup the component's selection re-skins. This is the
@@ -297,7 +297,7 @@ async function run() {
 
       // 1. Default selection: byte-identical to dist.
       checks.push((async () => {
-        if (await job.full !== full) out.push(`${theme.name}: the default build differs from dist/${theme.file} (run npm run build if src changed)`);
+        if (await job.full !== full) out.push(`${theme.name}: the build with the Bootstrap layer differs from dist/${theme.file} (run npm run build if src changed)`);
         if (job.core && await job.core !== fullCore) out.push(`${theme.name}: the default core build differs from dist/${coreFile}`);
       })());
 

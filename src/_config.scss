@@ -115,11 +115,13 @@ $window-size-classes: (
 // that uses none of them can drop the lot with one flag.
 $enable-shape-library: true !default;
 
-// Bootstrap interop switches (see docs/bootstrap-interop.md).
-// With all of these on (the default) a Bootstrap 5.3 codebase needs nothing
+// Bootstrap interop switches (see docs/bootstrap-interop.md). The first puts
+// the Bootstrap layer in, and is off: themes/<name>/compat.scss turns it on.
+// The others choose its parts, and do nothing without it. With all of these
+// on a Bootstrap 5.3 codebase needs nothing
 // from bootstrap.css: components, grid, utilities, helpers, and reboot-level
 // element defaults all ship from m3x.
-$enable-bootstrap-compat: true !default; // --bs-* variable remap (9a)
+$enable-bootstrap-compat: false !default; // the layer, and its --bs-* variable remap (9a)
 $enable-bootstrap-reskin: true !default; // full component re-skin (9b)
 $enable-bootstrap-grid: true !default; // containers, row/col grid, gutters
 $enable-bootstrap-utilities: true !default; // the full utility API (9c)

@@ -62,7 +62,7 @@ const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 const { pool } = require('./lib/sass-pool');
 const { THEMES } = require('../scripts/build');
-const { file: distFile } = require('../scripts/builds');
+const { BUILDS, file: distFile } = require('../scripts/builds');
 const { optimize } = require('../scripts/optimize');
 const { docFiles } = require('./lib/docs-files');
 
@@ -211,7 +211,7 @@ function code(text) {
 // ---------------------------------------------------------------------------
 // Matching names that carry placeholders: `--m3-sys-space-1..8`,
 // `--md-sys-motion-spring-{fast,default,slow}-{spatial,effects}`,
-// `dist/<name>.core.css`, `.m3-only-*`, `--md-sys-state-focus-indicator-*`.
+// `dist/<name>.compat.css`, `.m3-only-*`, `--md-sys-state-focus-indicator-*`.
 
 const placeholder = /[*<{]|\.\.(?=\d)|\d\.\./;
 function pattern(name) {
@@ -546,7 +546,7 @@ function checkConfig(failures) {
   for (const v of listed) if (!config.has(v)) failures.push(`docs/sass-api.md: $${v} is not a !default in src/_config.scss`);
 }
 
-// Sizes: README tables "| Theme | `.min.css` | gzip | `.core.min.css` | gzip |"
+// Sizes: README tables "| Theme | `.min.css` | gzip | `.compat.min.css` | gzip |"
 // and the button-only one.
 const KB = (n) => Math.round(n / 1024);
 // In the README's order.
@@ -558,9 +558,8 @@ async function measure(compile) {
     const full = fs.readFileSync(path.join(DIST, distFile(t.out[0], 'bootstrap', true)));
     const core = fs.readFileSync(path.join(DIST, distFile(t.out[0], 'core', true)));
     rows[name] = { full: [full.length, zlib.gzipSync(full).length], core: [core.length, zlib.gzipSync(core).length] };
-    const entry = name === 'material' ? 'src/index' : `src/themes/${name}/index`;
-    for (const [key, e] of [['button', entry], ['buttonCore', `src/themes/${name}/core`]]) {
-      jobs.push(compile(`@use "${e}" with ($components: ("button",));`, { style: 'compressed' }).then((css) => {
+    for (const [key, build] of [['button', 'bootstrap'], ['buttonCore', 'core']]) {
+      jobs.push(compile(`@use "${BUILDS[build].entry(name).replace('.scss', '')}" with ($components: ("button",));`, { style: 'compressed' }).then((css) => {
         rows[name][key] = [Buffer.byteLength(css), zlib.gzipSync(css).length];
       }));
     }
@@ -570,25 +569,25 @@ async function measure(compile) {
 }
 
 function sizeTables(rows) {
-  const t1 = ['| Theme | `.min.css` | gzip | `.core.min.css` | gzip |', '|---|---|---|---|---|'];
-  const t2 = ['| Theme | `$components: ("button")` | gzip | core | gzip |', '|---|---|---|---|---|'];
+  const t1 = ['| Theme | `.min.css` | gzip | `.compat.min.css` | gzip |', '|---|---|---|---|---|'];
+  const t2 = ['| Theme | `$components: ("button")` | gzip | with the Bootstrap layer | gzip |', '|---|---|---|---|---|'];
   for (const name of Object.keys(TITLE).filter((n) => rows[n])) {
     const r = rows[name];
-    t1.push(`| ${TITLE[name] || name} | ${KB(r.full[0])} KB | ${KB(r.full[1])} KB | ${KB(r.core[0])} KB | ${KB(r.core[1])} KB |`);
-    t2.push(`| ${TITLE[name] || name} | ${KB(r.button[0])} KB | ${KB(r.button[1])} KB | ${KB(r.buttonCore[0])} KB | ${KB(r.buttonCore[1])} KB |`);
+    t1.push(`| ${TITLE[name] || name} | ${KB(r.core[0])} KB | ${KB(r.core[1])} KB | ${KB(r.full[0])} KB | ${KB(r.full[1])} KB |`);
+    t2.push(`| ${TITLE[name] || name} | ${KB(r.buttonCore[0])} KB | ${KB(r.buttonCore[1])} KB | ${KB(r.button[0])} KB | ${KB(r.button[1])} KB |`);
   }
   return [t1.join('\n'), t2.join('\n')];
 }
 
 // "~28KB minified, about 3% of the bundle" and "$enable-shape-library: false
-// takes its core button build to 161 KB".
+// takes its button-only build to 161 KB".
 async function checkShapeFigures(compile, failures) {
-  // Material with the Bootstrap layer (test/components.js holds that dist/
-  // is this entry's output).
-  const full = fs.readFileSync(path.join(DIST, distFile('m3x', 'bootstrap', true)), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
+  // The default build (test/components.js holds that dist/ is this entry's
+  // output).
+  const full = fs.readFileSync(path.join(DIST, distFile('m3x', 'core', true)), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
   const [without, coreButton] = await Promise.all([
     compile('@use "src/index" with ($enable-shape-library: false);', { style: 'compressed' }),
-    compile('@use "src/themes/material/core" with ($components: ("button",), $enable-shape-library: false);', { style: 'compressed' }),
+    compile('@use "src/index" with ($components: ("button",), $enable-shape-library: false);', { style: 'compressed' }),
   ]);
   // The difference between two dist builds: the one without the library
   // through the same optimizer.
@@ -600,9 +599,9 @@ async function checkShapeFigures(compile, failures) {
     if (Math.abs(+m[2] - (100 * lib) / full.length) > 1) failures.push(`${file}: the shape library is ${((100 * lib) / full.length).toFixed(1)}% of the bundle, not about ${m[2]}%`);
   }
   for (const { m, file } of matches(/\(~(\d+)KB\)/g)) if (Math.abs(+m[1] - KB(lib)) > 1) failures.push(`${file}: the shape library is ${KB(lib)}KB minified, not ~${m[1]}KB`);
-  const builds = matches(/core button build to (\d+) KB/g);
-  if (!builds.length) failures.push(`docs: no page says what $enable-shape-library: false takes the core button build to (${KB(coreButton.length)} KB)`);
-  for (const { m, file } of builds) if (Math.abs(+m[1] - KB(coreButton.length)) > Math.max(1, KB(coreButton.length) * SIZE_SLACK)) failures.push(`${file}: $enable-shape-library: false takes the core button build to ${KB(coreButton.length)} KB, not ${m[1]} KB`);
+  const builds = matches(/button-only build to (\d+) KB/g);
+  if (!builds.length) failures.push(`docs: no page says what $enable-shape-library: false takes the button-only build to (${KB(coreButton.length)} KB)`);
+  for (const { m, file } of builds) if (Math.abs(+m[1] - KB(coreButton.length)) > Math.max(1, KB(coreButton.length) * SIZE_SLACK)) failures.push(`${file}: $enable-shape-library: false takes the button-only build to ${KB(coreButton.length)} KB, not ${m[1]} KB`);
 }
 
 function checkSizes(rows, failures) {
@@ -616,9 +615,9 @@ function checkSizes(rows, failures) {
       continue;
     }
     const [a, b] = full.map((row) => row.slice(title.length + 3).match(/\d+/g).map(Number));
-    const want = [[a, [...r.full, ...r.core], 'full/core'], [b, [...r.button, ...r.buttonCore], 'button-only']];
+    const want = [[a, [...r.core, ...r.full], 'whole'], [b, [...r.buttonCore, ...r.button], 'button-only']];
     for (const [doc, real, label] of want) {
-      const cols = ['min', 'gzip', 'core min', 'core gzip'];
+      const cols = ['min', 'gzip', 'with Bootstrap min', 'with Bootstrap gzip'];
       doc.forEach((d, i) => {
         if (!close(d, real[i])) failures.push(`README.md: ${title} ${label} ${cols[i]} says ${d} KB, the build is ${KB(real[i])} KB (node test/docs.js --sizes)`);
       });
@@ -683,7 +682,7 @@ async function checkExamples(blocks, compile, failures) {
     // exports' sass condition (checked by checkSpecifiers), m3x/src through
     // node_modules.
     source = source
-      .replace(/(["'])pkg:m3x\/themes\/([\w-]+)\/core\1/g, '"src/themes/$2/core"')
+      .replace(/(["'])pkg:m3x\/themes\/([\w-]+)\/compat\1/g, '"src/themes/$2/compat"')
       .replace(/(["'])pkg:m3x\/themes\/([\w-]+)\1/g, '"src/themes/$2/index"')
       .replace(/(["'])(?:pkg:m3x|m3x\/src)\1/g, '"src/index"')
       .replace(/(["'])m3x\/src\/themes\/([\w<>-]+)\1/g, '"src/themes/$2/index"');

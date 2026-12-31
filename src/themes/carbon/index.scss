@@ -6,8 +6,7 @@
 // ============================================================================
 
 @forward "../../config" with (
-  $prefix: "ui" !default,
-  $enable-bootstrap-compat: true !default
+  $prefix: "ui" !default
 );
 @forward "select";
 // Surfaces, tones and layout as mixins (docs/sass-api.md).

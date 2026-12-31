@@ -125,7 +125,7 @@ async function capture() {
       return rows;
     }, PROPS);
     await page.close();
-    return { shot, classes: await captureClasses(browser, fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8')) };
+    return { shot, classes: await captureClasses(browser, themes.css(themes.theme('material', 'bootstrap'))) };
   } finally {
     await browser.close();
     server.close();

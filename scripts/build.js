@@ -4,9 +4,9 @@
 //   material  src/index.scss                -> dist/m3x.css (+ dist/material.css)
 //   <name>    src/themes/<name>/index.scss  -> dist/<name>.css
 //
-// and, from src/themes/<name>/core.scss, a core build without the Bootstrap
-// layer: dist/<name>.core.css (Material's as dist/m3x.core.css and
-// dist/material.core.css).
+// and, from src/themes/<name>/compat.scss, the same with the Bootstrap layer:
+// dist/<name>.compat.css (Material's as dist/m3x.compat.css and
+// dist/material.compat.css).
 //
 // Each theme gets an expanded and a minified file, both with source maps
 // and both passed through scripts/optimize.js (which regroups Sass's output

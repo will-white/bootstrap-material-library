@@ -1,7 +1,7 @@
 {
   "name": "m3x",
   "version": "1.13.0",
-  "description": "A design-neutral CSS component library themed at build time: Material 3 (the default), Neutral, Apple, Fluent 2, Bootstrap and Carbon, with a complete Bootstrap 5.3 interop surface. Zero runtime JavaScript.",
+  "description": "A design-neutral CSS component library themed at build time: Material 3 (the default), Neutral, Apple, Fluent 2, Bootstrap and Carbon, with composable layout, surface and tone classes. A complete Bootstrap 5.3 interop layer is a separate build. Zero runtime JavaScript.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -24,10 +24,10 @@
       "style": "./dist/*.css",
       "default": "./dist/*.css"
     },
-    "./themes/*/core": {
-      "sass": "./src/themes/*/core.scss",
-      "style": "./dist/*.core.css",
-      "default": "./dist/*.core.css"
+    "./themes/*/compat": {
+      "sass": "./src/themes/*/compat.scss",
+      "style": "./dist/*.compat.css",
+      "default": "./dist/*.compat.css"
     },
     "./*.css": "./dist/*.css",
     "./*.tokens.json": "./dist/*.tokens.json",

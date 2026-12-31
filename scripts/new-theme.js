@@ -73,8 +73,7 @@ $tokens: (
 // ============================================================================
 
 @forward "../../config" with (
-  $prefix: "ui" !default,
-  $enable-bootstrap-compat: true !default
+  $prefix: "ui" !default
 );
 @forward "select";
 
@@ -84,13 +83,14 @@ $tokens: (
 
 @include build.all(meta.get-mixin("emit", "values"));
 `,
-    'core.scss': `// ============================================================================
-// m3x ${title} theme, core -- dist/${name}.core.css
-//   @use "pkg:m3x/themes/${name}/core" with ($prefix: "acme");
-// The theme without its Bootstrap layer.
+    'compat.scss': `// ============================================================================
+// m3x ${title} theme with the Bootstrap layer -- dist/${name}.compat.css
+//   @use "pkg:m3x/themes/${name}/compat" with ($prefix: "acme");
+// index.scss plus everything a Bootstrap 5.3 page uses
+// (docs/bootstrap-interop.md).
 // ============================================================================
 
-@forward "index" with ($enable-bootstrap-compat: false);
+@forward "index" with ($enable-bootstrap-compat: true);
 `,
   };
 }
@@ -123,7 +123,7 @@ function register(name, title) {
   const end = lib.indexOf('\n', last) + 1;
   fs.writeFileSync(
     path.join(ROOT, 'test/lib/themes.js'),
-    lib.slice(0, end) + `  { name: '${name}', title: '${title}', file: '${name}.css', prefix: 'ui' }, // add unofficial: true for someone else's system\n` + lib.slice(end),
+    lib.slice(0, end) + `  { name: '${name}', title: '${title}', out: '${name}', prefix: 'ui' }, // add unofficial: true for someone else's system\n` + lib.slice(end),
   );
 }
 
