@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-four suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-five suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -315,6 +315,13 @@ Across the themes:
   what should be gone is, nothing is left behind, and Bootstrap does not
   call a transition over while it is still running. Stock `bootstrap.css`
   runs the same scenarios as the control.
+- **alert-nav** (`test/alert-nav.js`): in light and dark, the text, muted
+  text, links, button labels, icon, close button and focus rings in an alert
+  of every status keep their contrast, and its icon and close button centre
+  on the first line, ltr and rtl. Breadcrumb separators and pagination
+  chevrons turn round in rtl and hold no text; both lists wrap on a narrow
+  screen; the pages' touch targets are the theme's own size and never overlap,
+  at any density; the current and disabled pages look it.
 - **variants** (`test/variants.js`): the cases a component is used in, asked
   as questions rather than photographed: on, off, mixed, disabled and
   invalid are drawn apart in light and dark, and a change of state does not
