@@ -339,8 +339,10 @@ $tokens: (
           color: #{$shortcut-active};
         }
       }
-      &:active > .#{$p}-menu__shortcut {
-        color: #{$shortcut-active};
+      @include m.pressed {
+        > .#{$p}-menu__shortcut {
+          color: #{$shortcut-active};
+        }
       }
     }
   }
