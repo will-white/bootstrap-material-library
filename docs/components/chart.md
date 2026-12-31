@@ -7,7 +7,7 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 theme's colours and sizes in a form a script can read: a canvas cannot read
 `var()`, `light-dark()` or `color-mix()`, so `.m3-chart` resolves every chart
 token into a registered custom property, and `getComputedStyle()` answers with
-absolute values, whatever the scheme, contrast level or island around the
+absolute values, whatever the scheme, contrast level or surface around the
 chart.
 
 | | |
@@ -104,7 +104,7 @@ new MutationObserver(draw).observe(document.documentElement, {
 });
 ```
 
-- **Read from the host**, never from `:root`: that is what makes an island, a
+- **Read from the host**, never from `:root`: that is what makes a coloured surface, a
   forced `data-theme` or a `data-contrast` level around the chart count.
 - **A canvas takes the colours as they are.** A computed colour may be
   written `oklch(...)` or `color(srgb ...)`, which some chart libraries' own
@@ -130,9 +130,9 @@ family; the strip has the same three (`.m3-chart-palette--ordinal`,
 `.m3-chart-palette--sequential`, `.m3-chart-palette--diverging`), and
 `.m3-chart-palette--ramp` joins its cells into one bar.
 
-The categorical colours stay put inside an island: a series keeps its colour.
+The categorical colours stay put on a coloured surface: a series keeps its colour.
 The ordinal and sequential ramps run on `--m3-chart-accent-color`, so they
-follow an island or a seed. Carbon publishes every step of its sequential and
+follow a surface or a seed. Carbon publishes every step of its sequential and
 diverging ramps, so there those stay put: set the steps.
 
 ```css

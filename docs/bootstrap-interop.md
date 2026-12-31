@@ -121,7 +121,7 @@ with literal values (`.text-bg-*` forces `#fff`/`#000` text, `.link-*:hover`
 a shaded hex), and the colour utilities stock drives through
 `RGBA(var(--bs-*-rgb))` -- a raw channel list cannot be a `var()` reference,
 so those triplets are build-time literals that stay on the page palette inside
-a token island or a `[data-contrast]` subtree, where `--bs-primary` itself
+a coloured surface or a `[data-contrast]` subtree, where `--bs-primary` itself
 re-resolves and m3x's own utilities follow:
 
 ```scss
@@ -139,7 +139,7 @@ With the flag on, the parity audit -- every component, re-skinned class,
 utility and helper in the audit page, light and dark scheme -- computes
 identically with and without `bootstrap.css` in the reserved layer: 0
 differing declarations. Off, the differences are the `.text-bg-*` text colors
-and, inside an island or a forced-contrast subtree, stock's triplet-driven
+and, on a coloured surface or a forced-contrast subtree, stock's triplet-driven
 colour utilities. (Bootstrap's `--bs-*-rgb` triplets are build-time sRGB
 renderings of the OKLCH tokens; where a stock important utility reads one on
 an unre-pointed page, the color can differ from the token by up to 5/255 per
@@ -237,8 +237,8 @@ segmented buttons, chips, navigation bar / rail / drawer, bottom app bar,
 search bar, sliders beyond `form-range` styling, snackbar (as a class), date/
 time fields, dividers.
 
-**m3x extensions, in neither Bootstrap nor M3:** token islands
-(`.m3-island--*`), the colour palette popover (`.m3-color-palette`), the
+**m3x extensions, in neither Bootstrap nor M3:** surfaces and
+tones (`.m3-surface-*`, `.m3-tone-*`), the colour palette popover (`.m3-color-palette`), the
 disclosure (`details.m3-disclosure`), the dense editor toolbar
 (`.m3-toolbar--dense`), the emphasis channel (`--m3-sys-emphasis-*`), and the
 library globals M3 publishes no token set for -- spacing, density, stroke

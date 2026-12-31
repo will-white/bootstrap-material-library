@@ -2,7 +2,7 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-four suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-five suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
@@ -16,10 +16,10 @@ the last group runs on every theme:
   and inverse pair in light and dark, at the configured level and at high
   contrast. The second renders the fixture in headless Chromium and measures
   what a browser actually paints: every element carrying its own text against
-  the nearest opaque background behind it, in both schemes, islands and
+  the nearest opaque background behind it, in both schemes, surfaces and
   forced-contrast subtrees included. Pass one proves the pairs M3 names are
   sound; only pass two catches a component reaching for the *wrong* pair --
-  which is how a filled button inside `.m3-island--inverse` was found painting
+  which is how a filled button inside `.m3-surface-inverse` was found painting
   a 1.6:1 label while every role pair involved was individually fine.
 - **feedback** (`test/feedback.js`): what contrast's second pass measures at
   rest, measured while hovered and while pressed. Every control in the
@@ -66,7 +66,7 @@ the last group runs on every theme:
 - **cascade** (`test/cascade.js`): re-pointing a system role, a surface role,
   a shape token or a library global on a plain ancestor reaches the components
   below it; a component token set on an ancestor still beats all of them; and
-  the island utilities and a forced `[data-contrast]` subtree re-tint real
+  the surface classes and a forced `[data-contrast]` subtree re-tint real
   components, not just inherited text.
 - **shape** (`test/shape.js`): M3's shape model, both axes, plus the shape
   library. Every slot of the
@@ -296,7 +296,7 @@ Across the themes:
   `node test/visual.js --record <theme>` (`npm run visual:record` for all).
 - **chart** (`test/chart.js`): the chart tokens in every theme. Every
   `--_chart-*` readout computes to an absolute colour, a length in `px` or a
-  number, light, dark, in an island, under forced contrast and under
+  number, light, dark, on a coloured surface, under forced contrast and under
   overrides, and the build-time initial values match; the palettes hold
   colour-vision, lightness, chroma and contrast gates, with each miss of a
   design system's published palette listed with its source.
@@ -383,6 +383,17 @@ changes, and an entry that is no longer true all fail
   theme, and at every step the same events fire, the same things are
   visible, on the same side or edge, with the same focus and ARIA state. In
   Chromium, and for Material and Bootstrap also Firefox and WebKit.
+- **composition** (`test/composition.js`): the composable classes
+  ([Utility classes](utilities.md)) in the core build of every theme, light
+  and dark, at standard and high contrast. On every surface the stylesheet
+  draws, and on cards and other surfaces inside it, text, muted text, code
+  and button labels hold 4.5:1 and the focus ring 3:1, and while
+  hovered or pressed labels keep 4.5:1 on a pale coloured surface, 3:1 on
+  the others. Every tone paints a control the same from the
+  control itself and from an ancestor, the nearest of two wins, and hover and
+  press still change what they change untoned. The layout classes compute
+  what they claim on plain elements and on component roots, and a gap stays
+  on the box it is set on.
 - **api** (`test/api.js`, no browser): every class, custom property and Sass
   option, function and mixin of the last release still exists, unless the
   major version moved. A release commit runs `npm run api:record`.

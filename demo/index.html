@@ -352,26 +352,26 @@
       </div>
 
       <div class="m3-carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Theme previews" style="margin-block-start: var(--m3-sys-space-4);">
-        <div class="m3-carousel__item m3-bg-primary-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-accent" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Primary container</span>
         </div>
-        <div class="m3-carousel__item m3-bg-secondary-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-secondary" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Secondary container</span>
         </div>
-        <div class="m3-carousel__item m3-bg-tertiary-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-tertiary" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Tertiary container</span>
         </div>
-        <div class="m3-carousel__item m3-bg-error-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-danger" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Error container</span>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <section id="islands" aria-labelledby="islands-h">
-      <h2 id="islands-h" class="m3-headline-small">Nested token islands</h2>
-      <div class="m3-island--inverse" style="padding: var(--m3-sys-space-5); border-radius: var(--md-sys-shape-corner-extra-large); display: grid; gap: var(--m3-sys-space-4);">
-        <p class="m3-body-large" style="margin: 0;">An inverse hero region. Tokens are re-pointed on the nearest scope root, so everything inside adapts.</p>
+    <section id="surfaces" aria-labelledby="surfaces-h">
+      <h2 id="surfaces-h" class="m3-headline-small">Nested surfaces</h2>
+      <div class="m3-surface-inverse" style="padding: var(--m3-sys-space-5); border-radius: var(--md-sys-shape-corner-extra-large); display: grid; gap: var(--m3-sys-space-4);">
+        <p class="m3-body-large" style="margin: 0;">An inverse hero region. Tokens are re-pointed on the surface's own element, so everything inside adapts.</p>
         <div class="demo-row">
           <button class="m3-btn m3-btn--filled">Inverse-aware button</button>
           <button class="btn btn-outline-primary">Bootstrap button inside</button>
@@ -379,9 +379,9 @@
         <div class="m3-card m3-card--filled" style="max-inline-size: 32rem;">
           <div class="m3-card__slot">
             <h3>A normal card</h3>
-            <p>It reads the island's surface-container tokens by inheritance.</p>
-            <div class="m3-island--tertiary" style="padding: var(--m3-sys-space-4); border-radius: var(--md-sys-shape-corner-large);">
-              <p class="m3-body-medium" style="margin: 0;">And a tertiary island nested inside the card inside the inverse hero. Proximity wins.</p>
+            <p>It reads the surface's surface-container tokens by inheritance.</p>
+            <div class="m3-surface-tertiary" style="padding: var(--m3-sys-space-4); border-radius: var(--md-sys-shape-corner-large);">
+              <p class="m3-body-medium" style="margin: 0;">And a tertiary surface nested inside the card inside the inverse hero. Proximity wins.</p>
             </div>
           </div>
         </div>
@@ -435,7 +435,7 @@
               <dialog class="m3-dialog m3-dialog--static" open aria-label="Dialog" style="min-inline-size: 0; max-inline-size: 9rem;">
                 <div class="m3-dialog__content"><p style="margin: 0;">Dialog</p></div>
               </dialog>
-              <div class="m3-carousel__item m3-bg-secondary-container" style="inline-size: 6rem; min-block-size: 4rem; display: grid; place-content: center;"><span class="m3-label-medium">Carousel</span></div>
+              <div class="m3-carousel__item m3-surface-secondary" style="inline-size: 6rem; min-block-size: 4rem; display: grid; place-content: center;"><span class="m3-label-medium">Carousel</span></div>
             </div>
             <div class="demo-slot__row">
               <span class="m3-label-medium demo-slot__tag">full</span>
