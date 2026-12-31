@@ -4,6 +4,14 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Carbon, in forced colours: a focused `.form-control` or a field without a
+  class draws its ring round the field, as the library's own fields do, not
+  inside its border.
+
 ## 1.12.0
 
 ### Changed
