@@ -745,7 +745,7 @@ $-z-indices: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3);
   // following the scheme as text (.text-primary stays readable on a dark
   // page), so only their backgrounds hold the light-scheme colour here.
   //
-  // An accent background is a coloured surface (like a token island): the
+  // An accent background is a coloured surface (like .surface-*): the
   // text on it is whatever its scheme makes it, muted text included, and
   // the focus ring takes that colour, since the theme's ring is often the
   // accent itself.

@@ -50,7 +50,7 @@
 
     // Stock's colour utilities read RGBA(var(--bs-*-rgb)). A raw channel list
     // cannot be a var() reference, so the triplets are build-time literals
-    // that stay on the page palette inside a token island or a forced
+    // that stay on the page palette on a surface or a forced
     // [data-contrast] subtree -- where --bs-#{$name} itself re-resolves and
     // m3x's own utilities follow. Re-emit the same declarations m3x's
     // utilities layer makes, with !important, so both agree everywhere.
@@ -99,7 +99,7 @@
       ) !important;
 
       // Stock hardcodes a shaded hex here, so this one is literal-valued in
-      // every context, island or not. Focus always; hover where the pointer
+      // every context, surface or not. Focus always; hover where the pointer
       // can hover.
       &:focus {
         @include -link-shade-important($name);

@@ -62,7 +62,6 @@ ancestor reaches every component inside it, in every theme
 | `color-value` | optional function `(role, scheme) -> colour` for build-time colours (Bootstrap's `--bs-*-rgb` triplets); without it the value comes from `values` |
 | `emit` | optional mixins the build includes: `utilities` (Material: the shape library) |
 | `lists` | `type-scales`, `status-colors`: what the utilities generate |
-| `class-names` | Material only: M3's names for the neutral utilities (`bg-primary` for `bg-accent`) |
 | `features` | build-time capabilities that are not one value (`motion-patterns`) |
 
 ### Component defaults
@@ -105,6 +104,7 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
+| `surface-accent-step` | `true` where accent text misses 4.5:1 on the two furthest surface steps: `.<p>-surface-high` and `-highest` then start from the accent's hover colour | Carbon |
 | `<slot>-elevation` | the level (0-5) a surface takes on the theme's ramp, instead of the base's: `card`, `card-hover`, `menu` (menus, the select's picker, `.dropdown-menu`), `tooltip-rich` (`.popover`), `snackbar`, `dialog` (`.modal-content`), `sheet`, `drawer-modal`, `rail-modal`, `search-panel`, `color-palette`, `date-picker`, `time-picker` | Fluent 2 (cards 2, hovered 3, menus and popovers 4, dialogs and overlays 5); Carbon (`dialog` and `card-hover` 0) |
 | `surface-outline-color` | floating surfaces (menus, dialogs, rich tooltips, pickers, sheets, modal drawers and rails) draw a hairline of this colour at rest, instead of none; under forced colours every raised surface draws one in `CanvasText` whatever the theme | Bootstrap (`$border-color-translucent`, as `color-border-subtle`) |
 
@@ -203,8 +203,8 @@ that leaves it out ships none of its CSS (`t.has-role`):
 | `inverse-accent-hover-color`, `inverse-accent-pressed-color` | the same for `color-inverse-accent` (a snackbar's action), with the accent states | the same |
 
 The ring is `focus-ring-color` on the page. A component or scope whose
-surface is not the page's -- an inverse snackbar, a vibrant toolbar, an
-island, a tinted Bootstrap alert -- re-points it for what it holds with
+surface is not the page's -- an inverse snackbar, a vibrant toolbar, a
+coloured surface, a tinted Bootstrap alert -- re-points it for what it holds with
 `m.surface-focus-ring($content, $container)`: the ring takes the surface's
 content colour and the inner line its container colour, so a ring never
 sits in the colour it is drawn on. A component that draws its own ring
@@ -236,7 +236,7 @@ icon buttons, a selected button-group member, a selected date) takes the
 step as its colour with no tint on top -- the published hover and pressed
 fills where the design system has them (Carbon `$button-primary-hover` /
 `-active`, Fluent 2 `colorBrandBackgroundHover` / `Pressed`, Bootstrap's
-`button-variant` 15% / 20% shade). Islands that re-point the accent derive
+`button-variant` 15% / 20% shade). Surfaces and tones that re-point the accent derive
 their steps with `m.accent-state-roles($accent, $toward)`. The Material
 build defines neither role and ships the CSS it shipped before.
 
@@ -244,7 +244,7 @@ Deviations, where a theme's own specification asks for less:
 
 | Theme | What | Contrast | Source |
 |---|---|---|---|
-| Material | accent labels on islands, a tonal button in medium contrast, a filled button on the inverse island, while hovered or pressed | from 4.3:1 (at least 3:1, `stateFloor` in `test/lib/themes.js`) | M3 state layers: content colour at 8% hover, 10% press over the container (m3.material.io/foundations/interaction/states/state-layers); M3 holds its role pairs to 4.5:1 at rest only |
+| Material | accent labels on coloured surfaces, a tonal button in medium contrast, a filled button on the inverse surface, while hovered or pressed | from 4.3:1 (at least 3:1, `stateFloor` in `test/lib/themes.js`) | M3 state layers: content colour at 8% hover, 10% press over the container (m3.material.io/foundations/interaction/states/state-layers); M3 holds its role pairs to 4.5:1 at rest only |
 | Bootstrap | the off switch's knob on its track | 1.8:1 light, 2.3:1 dark (the border 1.3:1 / 1.9:1 on the page) | `$form-switch-color` rgba($black, .25) / `$form-switch-color-dark` rgba($white, .25) on `$form-check-input-bg`, inside `$form-check-input-border` (Bootstrap 5.3 `_variables.scss`, `_variables-dark.scss`) |
 | Apple | the off switch's white thumb on its track (light) | 1.3:1 (the AA outline keeps the track 3.3:1 on the page) | WebKit RenderThemeCocoa.mm: a white thumb on a light grey off track (systemGray5 here, `src/themes/apple/_components.scss`), the thumb's edge drawn by its shadow |
 
@@ -521,7 +521,7 @@ component includes into its own rules, so they come with the component.
 radius to a shared role. A theme that wants another role for one names it in
 its `components` map under `bs-<variable>`: `"bs-emphasis-color":
 "color-emphasis"`, `"bs-border-radius": "radius-md"`. The value is a role
-name, since the `-rgb` triplets need its build-time colour. Token islands keep
+name, since the `-rgb` triplets need its build-time colour. Surfaces and tones keep
 the shared roles, the only ones they re-point.
 
 **The Bootstrap layer.** With `$enable-bootstrap-compat` on, the re-skin

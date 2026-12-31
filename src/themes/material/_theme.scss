@@ -69,7 +69,6 @@ $theme: (
   "color-value": meta.get-function("color-value", $module: "roles"),
   "components": material-components.$tokens,
   "motion": map.merge($motion, material-components.$motion),
-  "class-names": roles.$class-names,
   "lists": (
     "type-scales": typography.roles(),
     "status-colors": -status-colors(),

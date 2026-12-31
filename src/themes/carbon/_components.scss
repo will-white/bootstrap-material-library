@@ -27,6 +27,9 @@ $tokens: (
   // with its label colour; accent fills take $button-primary-hover / -active
   // instead (_theme.scss).
   "state-layer-color": #8d8d8d,
+  // $interactive is 4.1:1 on $layer-hover-01 and 3.8:1 on $layer-accent-01
+  // (AA): on those two surfaces it starts from $button-primary-hover.
+  "surface-accent-step": true,
   "btn-height": fn.rem(48),
   "btn-padding-inline": -r("space-4"),
   "btn-padding-inline-end": fn.rem(64),

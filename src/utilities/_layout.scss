@@ -1,0 +1,221 @@
+// ============================================================================
+// m3x layout classes: how a box arranges what is in it.
+//
+//   stack, cluster, split, auto-grid   one arrangement each
+//   gap, pad, align, justify, grow     one adjustment each
+//   content-width                      a centred column with gutters
+//   visually-hidden                    for screen readers only
+//
+// They live in the utilities layer, so they arrange a component's root (a
+// card) as well as a plain element. None has a breakpoint variant: a cluster
+// and a split wrap, and an auto-grid drops columns, when their own box is too
+// narrow. Steps are the theme's spacing roles, space-1 to space-8.
+// ============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../config" as c;
+@use "../base/theme" as t;
+@use "../selection";
+@use "../components/layout" as adaptive;
+
+$-steps: (1, 2, 3, 4, 5, 6, 7, 8);
+$-align: ("start": flex-start, "center": center, "end": flex-end, "stretch": stretch, "baseline": baseline);
+$-justify: ("center": center, "end": flex-end);
+$-pad: (null: padding, "inline": padding-inline, "block": padding-block);
+
+@function -space($step) {
+  @if $step == "none" or $step == 0 {
+    @return t.role("space-none");
+  }
+  @if not list.index($-steps, $step) {
+    @error "m3x: no spacing step \"#{$step}\" (1 to 8, or \"none\").";
+  }
+  @return t.role("space-#{$step}");
+}
+
+// A variable the page may set, never declared by the library: under the
+// theme's name for it, or the plain one in a theme that has none.
+@function -hook($name, $default) {
+  $prop: if(t.has-role($name), t.prop($name), "--#{c.$prefix}-#{$name}");
+  @return var(#{$prop}, $default);
+}
+
+@function -pick($map, $value, $what) {
+  @if not map.has-key($map, $value) {
+    @error "m3x: no #{$what} \"#{$value}\" (known: #{map.keys($map)}).";
+  }
+  @return map.get($map, $value);
+}
+
+// --- arrangements -------------------------------------------------------------
+
+@mixin stack($gap: 4) {
+  display: flex;
+  flex-direction: column;
+  gap: #{-space($gap)};
+}
+
+@mixin cluster($gap: 2) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: #{-space($gap)};
+}
+
+// The two ends of a row; the second goes under the first where they do not
+// fit side by side.
+@mixin split($gap: 4) {
+  @include cluster($gap);
+  justify-content: space-between;
+}
+
+// As many equal columns as fit at $min or wider, and never one wider than
+// the box.
+@mixin auto-grid($min: null, $gap: 4) {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, #{$min or -hook("auto-grid-min", calc(#{t.role("space-8")} * 4))}), 1fr)
+  );
+  gap: #{-space($gap)};
+}
+
+@mixin content-width($max: null) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: #{$max or -hook("content-max-width", calc(#{t.role("space-8")} * 18))};
+  margin-inline: auto;
+  padding-inline: #{-space(4)};
+}
+
+// --- adjustments --------------------------------------------------------------
+
+@mixin gap($step) {
+  gap: #{-space($step)};
+}
+
+// $axis: null for all four sides, "inline" or "block".
+@mixin pad($step, $axis: null) {
+  #{-pick($-pad, $axis, "padding axis")}: #{-space($step)};
+}
+
+@mixin align($to) {
+  align-items: #{-pick($-align, $to, "alignment")};
+}
+
+@mixin justify($to) {
+  justify-content: #{-pick($-justify, $to, "justification")};
+}
+
+// Takes the room its row or column has left.
+@mixin grow {
+  flex: 1 1 auto;
+  min-inline-size: #{t.role("space-none")};
+}
+
+// --- for screen readers -------------------------------------------------------
+
+// Off the page and in the accessibility tree. The minimum sizes go too: a
+// button's own would keep its box.
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: #{t.role("stroke-hairline")};
+  block-size: #{t.role("stroke-hairline")};
+  min-inline-size: #{t.role("space-none")};
+  min-block-size: #{t.role("space-none")};
+  margin: calc(-1 * #{t.role("stroke-hairline")});
+  padding: #{t.role("space-none")};
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: none;
+}
+
+// The same until it, or something in it, has focus: a skip link.
+@mixin visually-hidden-focusable {
+  &:not(:focus):not(:focus-within) {
+    @include visually-hidden;
+  }
+}
+
+// --- classes ------------------------------------------------------------------
+
+@mixin arrangements {
+  $p: c.$prefix;
+  $displayed: (".#{$p}-stack", ".#{$p}-cluster", ".#{$p}-split", ".#{$p}-auto-grid");
+
+  .#{$p}-stack {
+    @include stack;
+  }
+  .#{$p}-cluster {
+    @include cluster;
+  }
+  .#{$p}-split {
+    @include split;
+  }
+  .#{$p}-auto-grid {
+    @include auto-grid;
+  }
+  .#{$p}-content-width {
+    @include content-width;
+  }
+
+  // The gap is the only space between the parts: the default margins of a
+  // bare paragraph, heading or list would add to it.
+  :where(#{$displayed}) > :where(:not([class])) {
+    margin-block: #{t.role("space-none")};
+  }
+
+  @each $step in list.join(("none",), $-steps) {
+    .#{$p}-gap-#{$step} {
+      @include gap($step);
+    }
+  }
+  // Both axes, then one: ui-pad-4 ui-pad-inline-6 is 4 above and 6 beside.
+  @each $axis in map.keys($-pad) {
+    @each $step in $-steps {
+      .#{$p}-pad#{if($axis, "-#{$axis}", "")}-#{$step} {
+        @include pad($step, $axis);
+      }
+    }
+  }
+  @each $to in map.keys($-align) {
+    .#{$p}-align-#{$to} {
+      @include align($to);
+    }
+  }
+  @each $to in map.keys($-justify) {
+    .#{$p}-justify-#{$to} {
+      @include justify($to);
+    }
+  }
+  .#{$p}-grow {
+    @include grow;
+  }
+
+  .#{$p}-visually-hidden {
+    @include visually-hidden;
+  }
+  .#{$p}-visually-hidden-focusable {
+    @include visually-hidden-focusable;
+  }
+
+  // The size-class visibility classes (components/layout) sit in the
+  // components layer, under the display these arrangements set.
+  @if selection.on("layout") {
+    @each $class in map.keys(c.$window-size-classes) {
+      $hidden: (".#{$p}-hide-#{$class}",);
+      @each $other in map.keys(c.$window-size-classes) {
+        @if $other != $class {
+          $hidden: list.append($hidden, ".#{$p}-only-#{$other}", comma);
+        }
+      }
+      @include adaptive.only($class) {
+        :where(#{$hidden}):is(#{$displayed}) {
+          display: none;
+        }
+      }
+    }
+  }
+}

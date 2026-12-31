@@ -94,7 +94,7 @@ $-globals: (
   "z-raised", "z-sticky", "z-nav", "z-overlay", "z-snackbar", "z-tooltip",
   "elevation-tint-1", "elevation-tint-2", "elevation-tint-3", "elevation-tint-4", "elevation-tint-5",
   "corner-shape", "stroke-hairline", "stroke-thick", "stroke-heavy",
-  "container-color", "surface-tint-base", "elevation-level",
+  "container-color", "surface-tint-base", "elevation-level", "auto-grid-min", "content-max-width",
   "emphasis-pressed-state-layer-opacity", "emphasis-selected-state-layer-opacity",
   "emphasis-selected-container-color",
 );
@@ -201,18 +201,3 @@ $-globals: (
   }
   @return $answer;
 }
-
-// Utility class names: Material keeps M3's (.m3-bg-primary,
-// .m3-shape-extra-small) for the neutral utilities (bg-accent, radius-xs).
-@function -class-names() {
-  $out: ();
-  @each $neutral, $m3 in $-colors {
-    $out: map.set($out, "bg-#{$neutral}", "bg-#{$m3}");
-    $out: map.set($out, "text-#{$neutral}", "text-#{$m3}");
-  }
-  @each $neutral, $m3 in $-radii {
-    $out: map.set($out, "radius-#{$neutral}", "shape-#{$m3}");
-  }
-  @return $out;
-}
-$class-names: -class-names();
