@@ -22,6 +22,15 @@ All notable changes to m3x. The format follows
   the full colour of its status. An active one takes the active item's text
   colour, to go with its background.
 
+## 1.12.0
+
+### Changed
+
+- A `<table>` and a `<caption>` without a class get Bootstrap's base styles:
+  borders collapse, and the caption is below the table, padded and aligned to
+  the start. The caption keeps the text colour around it, where Bootstrap mutes
+  it, so that it reads on a toast or a filled block.
+
 ## 1.11.0
 
 ### Added

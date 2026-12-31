@@ -240,6 +240,18 @@
     font-size: #{t.role("type-body-small-size")};
   }
 
+  table:where(:not([class])) {
+    border-collapse: collapse;
+    caption-side: bottom;
+  }
+
+  // Its colour stays the surface's: the page's muted text, which Bootstrap
+  // gives it, does not read on a toast, a tooltip or a filled block.
+  caption:where(:not([class])) {
+    padding-block: #{t.role("space-2")};
+    text-align: start;
+  }
+
   figure:where(:not([class])) {
     margin-block: #{t.role("space-none")} #{t.role("space-4")};
   }

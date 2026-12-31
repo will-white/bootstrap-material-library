@@ -192,6 +192,8 @@ const DIFFERS = [
 // More than one tag's own rule at work: [name, markup, what stock settles].
 const TOGETHER = [
   ['kbd in kbd[class]', '<kbd class="x"><kbd>K</kbd></kbd>', ['padding-top', 'padding-left', 'font-size', 'font-family', 'color', 'background-color']],
+  ['table without a class', '<table></table>', ['border-collapse', 'caption-side']],
+  ['caption without a class', '<table><caption>C</caption></table>', ['padding-top', 'padding-bottom', 'text-align', 'caption-side']],
   ['p.form-control-plaintext', '<p class="form-control-plaintext">T</p>', ['margin-top', 'margin-bottom']],
   ['dd.form-control-plaintext', '<dd class="form-control-plaintext">T</dd>', ['margin-top', 'margin-bottom']],
 ];
@@ -240,7 +242,7 @@ function rebooted({ rules, style, together, dir }) {
   for (const [name, html, props] of together) {
     main.innerHTML = html;
     const cs = getComputedStyle(main.querySelector(':scope *:not(:has(*))'));
-    for (const p of props) out[`${name}|${p}`] = cs.getPropertyValue(p);
+    for (const p of props) out[`${name}|${p}`] = side(cs.getPropertyValue(p));
   }
   main.remove();
   return out;
@@ -348,6 +350,19 @@ async function elements(browser, built, findings) {
     }
     await page.setViewportSize({ width: REBOOT_WIDTHS[0], height: 800 });
     compare(rtl, await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
+    // Stock mutes a caption with the page's text colour, wherever it is. The
+    // library's toast is an inverse surface, where that is unreadable, so a
+    // caption without a class takes the colour around it.
+    checked++;
+    const [caption, toast, around] = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      main.innerHTML = '<div class="toast show"><table><caption>C</caption></table></div>';
+      const out = [main.querySelector('caption'), main.querySelector('.toast'), main].map((e) => getComputedStyle(e).color);
+      main.replaceChildren();
+      return out;
+    });
+    if (toast === around) add('caption without a class', 'cannot be read on a surface: the toast has the page\'s text colour');
+    if (caption !== toast) add('caption without a class', `color ${normal(caption)} in a toast, whose text is ${normal(toast)}`);
     compare(linked, await links(page));
     // By the system's scheme, and by Bootstrap's own switch against it.
     for (const [scheme, system, attribute] of [['light', 'light'], ['dark', 'dark'], ['light', 'dark', 'light'], ['dark', 'light', 'dark']]) {
