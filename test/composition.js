@@ -8,11 +8,9 @@
 //             4.5:1, and the focus ring 3:1, on the surface itself, in cards
 //             and raised and sunken surfaces inside it and in other
 //             surfaces inside it. While hovered or pressed the
-//             buttons' labels keep that too on a pale coloured surface and
-//             3:1 on the others (a strong fill has nothing to spare; on
-//             the page's own steps they are the theme's own colours,
-//             which test/feedback.js measures), and a filled button on a
-//             coloured surface changes;
+//             buttons' labels keep that too (Material 3:1, its state layer:
+//             test/lib/themes.js), and a filled button on a coloured
+//             surface changes;
 //   text      every .<p>-text-* class holds 4.5:1 on the page;
 //   tones     .<p>-tone-* on a control and on an ancestor paints it alike, in
 //             the tone's own colour, readable at rest, hovered and pressed;
@@ -27,7 +25,6 @@ const { launch } = require('./lib/browser');
 const themes = require('./lib/themes');
 
 const AA = 4.5;
-const STATE_FLOOR = 3;
 // The surfaces in the page's own colours.
 const NEUTRAL = /^surface-(base|lowest|low|mid|high|highest|bright|raised|sunken)$/;
 
@@ -164,9 +161,7 @@ async function colours(browser, theme, css, failures, counts) {
       const when = state === 'hover' ? ' while hovered' : ' while pressed';
       const now = await tab.evaluate(labels);
       const buttons = now.filter(([what, on]) => /button/.test(what) && !on.includes(' in '));
-      const firm = ([, on]) => /-strong|inverse/.test(on) || NEUTRAL.test(on);
-      need(buttons.filter(firm), STATE_FLOOR, when);
-      need(buttons.filter((b) => !firm(b)), theme.stateFloor || AA, when);
+      need(buttons, theme.stateFloor || AA, when);
       now.forEach((b, i) => { if (buttons.includes(b) && b[0] === 'filled button' && !m3 && !NEUTRAL.test(b[1]) && b[3] === still[i][3]) low.push([0, `${b[1]}: ${b[0]} looks the same${when}`]); });
       states[state] = await tab.evaluate(controls);
     }

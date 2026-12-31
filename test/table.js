@@ -9,7 +9,7 @@
 //              narrow as they are;
 //   tokens     each colour token reaches the part it names;
 //   sort       ascending, descending and none look different, up is up and down is down, and a change of order
-//              moves nothing;
+//              moves nothing; its button answers hover, press and focus;
 //   rows       a row answers the pointer only in a --row-hover table;
 //              a stripe, a selection and a hovered selection each show; a
 //              table nested in a cell takes none of it;
@@ -134,6 +134,27 @@ async function check(browser, theme, say) {
   if (!near(pair.back, pair.step) || !(pair.up < 0) || !(pair.down > 0) || pair.order !== '1,1') say(`the two chevrons of an unsorted column are not one above the other after its label (${JSON.stringify(pair)})`);
   const widths = await p.evaluate((o) => o.map((x) => box(`#s-${x}`).width), ORDERS);
   if (new Set(widths.map((w) => w.toFixed(1))).size > 1) say(`the sort button changes width with the order: ${widths.join(', ')}`);
+
+  // The button answers the pointer, a press and the keyboard, and its ring
+  // lies inside it, where the scroller and the next cell cannot cut it.
+  const face = () => p.evaluate(() => { const s = getComputedStyle(document.querySelector('#s-none')); return { fill: s.backgroundColor, cursor: s.cursor, ring: s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth), offset: parseFloat(s.outlineOffset) }; });
+  await p.addStyleTag({ content: '* { transition: none !important; }' });
+  const idle = await face();
+  await p.locator('#s-none').hover();
+  const above = await face();
+  await p.mouse.down();
+  const down = await face();
+  await p.mouse.up();
+  await p.mouse.move(0, 0);
+  await p.evaluate(() => document.activeElement.blur());
+  await p.keyboard.press('Tab');
+  await p.keyboard.press('Tab');
+  await p.keyboard.press('Tab');
+  const focused = await face();
+  if (idle.cursor !== 'pointer') say(`the sort button's cursor is ${idle.cursor}`);
+  if (above.fill === idle.fill) say('the sort button looks the same while hovered');
+  if (down.fill === above.fill) say('the sort button looks the same pressed as hovered');
+  if (!(focused.ring > 0) || focused.offset > -focused.ring + 0.01) say(`the focused sort button's ring is ${focused.ring}px wide at ${focused.offset}px, not inside it`);
 
   // rows
   const nested = '<tr id="outer"><td></td><td colspan="2"><table class="m3-table"><tbody><tr id="inner"><td>Nested</td></tr></tbody></table></td></tr>';

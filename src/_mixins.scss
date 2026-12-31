@@ -240,11 +240,13 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // with the theme's choice state-layer-color where it makes one -- a neutral
 // tint, as Carbon's $background-hover and Fluent's subtle backgrounds are,
 // instead of a tint of accent text toward the text itself -- or with its
-// content colour.
+// content colour. A strong surface names its own tint (--_surface-tint,
+// utilities/_surfaces.scss): its content is only just readable on it, so the
+// tint has to move it the other way.
 @mixin fill-state {
   $tint: choice("state-layer-color");
   @if accent-states() {
-    --_state-color: var(--_fill-tint, #{$tint or var(--_content)});
+    --_state-color: var(--_fill-tint, var(--_surface-tint, #{$tint or var(--_content)}));
   } @else if $tint {
     --_state-color: #{$tint};
   }

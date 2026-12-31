@@ -33,6 +33,7 @@
 
 $tokens: (
   // Buttons: rounded rectangles; the large ("prominent") size is 50pt.
+  "surface-accent-shade": 12%, // the accent is 4.34:1 on systemGray5 while hovered
   "btn-shape": -r("radius-md"),
   "btn-min-width": fn.rem(44), // [HIG-layout] 44pt default control size
   "btn-shape-square": -r("radius-md"),

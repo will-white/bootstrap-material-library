@@ -547,7 +547,7 @@ function checkConfig(failures) {
   for (const v of listed) if (!config.has(v)) failures.push(`docs/sass-api.md: $${v} is not a !default in src/_config.scss`);
 }
 
-// Sizes: README tables "| Theme | `.min.css` | gzip | `.compat.min.css` | gzip |"
+// Sizes: README tables "| Theme | Default, minified | gzip | With Bootstrap, minified | gzip |"
 // and the button-only one.
 const KB = (n) => Math.round(n / 1024);
 // In the README's order.
@@ -570,7 +570,7 @@ async function measure(compile) {
 }
 
 function sizeTables(rows) {
-  const t1 = ['| Theme | `.min.css` | gzip | `.compat.min.css` | gzip |', '|---|---|---|---|---|'];
+  const t1 = ['| Theme | Default, minified | gzip | With Bootstrap, minified | gzip |', '|---|---|---|---|---|'];
   const t2 = ['| Theme | `$components: ("button")` | gzip | with the Bootstrap layer | gzip |', '|---|---|---|---|---|'];
   for (const name of Object.keys(TITLE).filter((n) => rows[n])) {
     const r = rows[name];

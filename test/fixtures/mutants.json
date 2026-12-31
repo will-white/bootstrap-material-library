@@ -126,5 +126,8 @@
  { "theme": "material", "selector": ".m3-list-item:is([aria-selected=true], [aria-current=true], [aria-current=page], :disabled, [aria-disabled=true]) :is(.m3-list-item__overline, .m3-list-item__headline, .m3-list-item__supporting, .m3-list-item__leading:not(.m3-list-item__leading--avatar), .m3-list-item__trailing)", "prop": "color", "to": null, "suite": "variants" },
  { "theme": "material", "selector": "input[type=checkbox].m3-checkbox[aria-invalid=true]:where(:not(:disabled))", "prop": "border-color", "to": null, "suite": "aria" },
  { "theme": "material", "selector": ".m3-field--valid > .m3-field__supporting", "prop": "color", "to": null, "suite": "variants" },
- { "theme": "material", "selector": ".form-control.is-valid:where(:not(:disabled)), .was-validated .form-control:valid", "prop": "--_indicator", "to": null, "suite": "aria" }
+ { "theme": "material", "selector": ".form-control.is-valid:where(:not(:disabled)), .was-validated .form-control:valid", "prop": "--_indicator", "to": null, "suite": "aria" },
+ { "theme": "neutral", "selector": ".ui-table__sort:focus-visible", "prop": "outline-offset", "to": null, "suite": "table" },
+ { "theme": "neutral", "selector": ".ui-table__sort:active", "prop": "--_state-opacity", "to": null, "suite": "table" },
+ { "theme": "apple", "selector": ".ui-carousel__indicator::before", "prop": "width", "to": null, "suite": "a11y" }
 ]

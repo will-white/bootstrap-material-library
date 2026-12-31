@@ -111,6 +111,8 @@ $-neutral: (
 @mixin -paint {
   --_surface-step: var(--_on-surface);
   --_accent-step: #{-page-text()};
+  --_surface-tint: initial;
+  --_accent-label: var(--_surface);
   @include -ladder(var(--_surface), var(--_on-surface), var(--_surface-step));
   #{t.prop("color-text")}: var(--_on-surface);
   #{t.prop("color-text-muted")}: var(--_on-surface);
@@ -131,6 +133,12 @@ $-neutral: (
 // page's text, and not toward it.
 @mixin -strong-step {
   --_surface-step: #{-page-text()};
+  // What a hovered or pressed text or outlined button mixes into it, too.
+  --_surface-tint: #{-page-text()};
+  // A filled button here is the content's colour, and there is none further
+  // away for its hover and press to go to: they come nearer its label, which
+  // starts a little further off.
+  --_accent-label: color-mix(in srgb, #{-page-text()} 12%, var(--_surface));
   // The page's text may be nearer the fill than the content is.
   --_accent-step: var(--_on-surface);
 }
@@ -141,10 +149,10 @@ $-neutral: (
 // content is the page's text already, that is the step one sees.
 @mixin -accent-as-content {
   #{t.prop("color-accent")}: var(--_on-surface);
-  #{t.prop("color-on-accent")}: var(--_surface);
+  #{t.prop("color-on-accent")}: var(--_accent-label);
   @if m.accent-states() {
     #{t.prop("accent-hover-color")}: color-mix(in srgb, var(--_surface) 5%, color-mix(in srgb, var(--_accent-step) 25%, var(--_on-surface)));
-    #{t.prop("accent-pressed-color")}: color-mix(in srgb, var(--_surface) 9%, color-mix(in srgb, var(--_accent-step) 50%, var(--_on-surface)));
+    #{t.prop("accent-pressed-color")}: color-mix(in srgb, var(--_surface) 7%, color-mix(in srgb, var(--_accent-step) 50%, var(--_on-surface)));
   }
 }
 
@@ -156,11 +164,19 @@ $-neutral: (
 // A theme whose accent text does not hold 4.5:1 on its two furthest surface
 // steps says so with the choice surface-accent-step: there the accent, its
 // hover and its press each move one state along, away from the surface.
+// One whose accent has no hover of its own to move along to says how much of
+// the text colour to mix into it there, with surface-accent-shade.
 @mixin -neutral-surface($name) {
   $fill: t.role("color-#{map.get($-neutral, $name)}");
   @if list.index(("high", "highest"), $name) and m.choice("surface-accent-step") {
     #{t.prop("color-accent")}: #{t.role("accent-hover-color")};
     #{t.prop("accent-hover-color")}: #{t.role("accent-pressed-color")};
+  }
+  @if list.index(("high", "highest"), $name) and m.choice("surface-accent-shade") {
+    // From the pressed role: a role cannot be mixed from itself.
+    @each $role in ("color-accent", "accent-hover-color") {
+      #{t.prop($role)}: color-mix(in srgb, #{t.role("color-text")} #{m.choice("surface-accent-shade")}, #{t.role("accent-pressed-color")});
+    }
   }
   background-color: #{$fill};
   color: #{t.role("color-text")};
