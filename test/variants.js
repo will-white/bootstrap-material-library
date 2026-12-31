@@ -24,6 +24,10 @@
 //   paired    a label beside a field is level with its value, tabs meet the
 //             edge of a card header, a heading class looks like the heading,
 //             a dark menu is the theme's own dark menu;
+//   plain     without a class, a link is a classed one's colour at rest and
+//             hovered, a heading that wraps does not leave a word alone on
+//             its last line, and in forced colours a field takes the ring
+//             the library's own select and a .form-control have;
 //   optional  a dialog without a title or actions still pads its text; a
 //             dialog over a dialog is on top.
 //
@@ -380,6 +384,65 @@ async function windows(browser, port, prefix, add) {
   }
 }
 
+const FIELDS = { input: '<input data-field="input">', select: '<select data-field="select"><option>One</option></select>', textarea: '<textarea data-field="textarea"></textarea>', checkbox: '<input type="checkbox" data-field="checkbox">', range: '<input type="range" data-field="range">' };
+const PLAIN = `<p><a href="#" id="link">Link</a> <a class="x" href="#" id="classed">Link</a></p>
+  ${[1, 2, 3, 4, 5, 6].map((n) => `<h${n} data-heading>A heading with a few words in it</h${n}>`).join('')}
+  <select class="m3-select" data-field="own"><option>One</option></select><input class="form-control" data-field="form-control">${Object.values(FIELDS).join('')}`;
+
+async function plain(browser, port, add) {
+  const url = `http://127.0.0.1:${port}/plain.html`;
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, reducedMotion: 'reduce' });
+  const forced = await browser.newPage({ viewport: { width: 1000, height: 1000 }, reducedMotion: 'reduce', forcedColors: 'active' });
+  try {
+    await Promise.all([page.goto(url), forced.goto(url)]);
+    const colour = (id) => page.evaluate((i) => getComputedStyle(document.getElementById(i)).color, id);
+    const rest = [await colour('link'), await colour('classed')];
+    if (rest[0] !== rest[1]) add(`a link is ${rest[0]}, one with a class ${rest[1]}`);
+    await page.hover('#link');
+    const over = await colour('link');
+    await page.hover('#classed');
+    const classed = await colour('classed');
+    if (over === rest[0]) add('a link without a class does not change when it is hovered');
+    else if (over !== classed) add(`a hovered link is ${over}, one with a class ${classed}`);
+    // Set just too narrow for one line, where filling it leaves a word over.
+    for (const { tag, even, filled } of await page.evaluate(() => [...document.querySelectorAll('[data-heading]')].map((h) => {
+      h.style.inlineSize = 'max-content';
+      h.style.inlineSize = `${h.getBoundingClientRect().width * 0.95}px`;
+      const share = () => {
+        const range = document.createRange();
+        range.selectNodeContents(h);
+        const lines = [...range.getClientRects()].map((r) => r.width);
+        return lines.length < 2 ? 0 : Math.min(...lines) / Math.max(...lines);
+      };
+      const even = share();
+      h.style.textWrap = 'wrap';
+      return { tag: h.localName, even, filled: share() || 1 };
+    }))) {
+      if (filled > 0.5) add(`<${tag}> would not leave a word over: the check is vacuous`);
+      if (even < 0.6) add(even ? `<${tag}> wraps with a last line ${Math.round(even * 100)}% as long as its longest` : `<${tag}> does not wrap`);
+    }
+    // The ring, not its distance: the library's fields never draw it inside.
+    const ring = async (name) => {
+      await forced.focus(`[data-field="${name}"]`);
+      await forced.keyboard.press('Shift+Tab');
+      await forced.keyboard.press('Tab');
+      return forced.evaluate((n) => {
+        const e = document.querySelector(`[data-field="${n}"]`);
+        const c = getComputedStyle(e);
+        return e.matches(':focus-visible') ? `${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor}` : 'nothing: it has no focus';
+      }, name);
+    };
+    const want = await ring('own');
+    if (!/^solid/.test(want)) add(`in forced colours the library's focused select draws ${want}`);
+    for (const name of ['form-control', ...Object.keys(FIELDS)]) {
+      const got = await ring(name);
+      if (got !== want) add(`in forced colours a focused ${name === 'form-control' ? '.form-control' : `${name} without a class`} draws ${got}; the library's select ${want}`);
+    }
+  } finally {
+    await Promise.all([page.close(), forced.close()]);
+  }
+}
+
 const LABELS = ['-sm', '', '-lg'];
 const PAIRED = [
   ...LABELS.map((s) => `<div class="row" data-label="${s}"><label class="col-3 col-form-label ${s && `col-form-label${s}`}" for="cl${s}">Label</label><div class="col-9"><input class="form-control ${s && `form-control${s}`}" id="cl${s}"></div></div>`),
@@ -458,6 +521,7 @@ function pages(theme) {
   ].join('')));
   put('responsive', shell(RESPONSIVE.map(([, html, always, at], i) => [['off', ''], ['on', always], ...Object.keys(BREAKPOINTS).map((b) => [b, at(b)])].map(([k, c]) => `<div data-resp="${i}-${k}" style="position:relative;block-size:120px">${html(c)}</div>`).join('')).join('').replace(/dropdown-menu-end dropdown-menu-start force-start/g, 'dropdown-menu-start')));
   put('windows', shell(Object.keys(WINDOWS).flatMap((w) => ['div', 'span'].flatMap((t) => ['only', 'hide'].map((k) => `<${t} class="m3-${k}-${w}" data-window="${t}-${k}-${w}">x</${t}>`))).join('')));
+  put('plain', shell(PLAIN));
   for (const scheme of ['light', 'dark']) put(`paired-${scheme}`, shell(PAIRED.join(''), scheme));
   LONGS.forEach(([, html], i) => put(`long-${i}`, shell(html)));
   put('optional', shell(dialog('', 'Body', true, 'no-title') + dialog('Title', 'Body', false, 'no-actions') + dialog('', 'Body', false, 'bare') + dialog('Under', paragraphs(5), true, 'under') + dialog('Over', 'Body', true, 'over')));
@@ -478,7 +542,7 @@ async function run(names = []) {
         else failures.push(`${theme.name}: ${f}`);
       };
       try {
-        await Promise.all([distinct(browser, server.port, add), geometry(browser, server.port, theme.prefix, add), surfaces(browser, server.port, theme.prefix, add), responsive(browser, server.port, add), windows(browser, server.port, theme.prefix, add), paired(browser, server.port, add)]);
+        await Promise.all([distinct(browser, server.port, add), geometry(browser, server.port, theme.prefix, add), surfaces(browser, server.port, theme.prefix, add), responsive(browser, server.port, add), windows(browser, server.port, theme.prefix, add), paired(browser, server.port, add), plain(browser, server.port, add)]);
       } finally {
         server.close();
       }

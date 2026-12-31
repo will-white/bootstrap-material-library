@@ -325,7 +325,9 @@ Across the themes:
   with a breakpoint in its name does what the plain one does, on its side of
   the breakpoint only; `.m3-only-*` and `.m3-hide-*` follow M3's window size
   classes; labels, heading classes, card header tabs and the
-  dark menu match what they stand beside or in for. A theme's
+  dark menu match what they stand beside or in for; without a class, a link
+  hovers as a classed one, a heading that wraps leaves no word alone, and a
+  field in forced colours has the ring of the library's own. A theme's
   intended exceptions are listed in the suite with their reasons.
 - **layout** (`test/layout.js`): every Bootstrap class with a breakpoint in
   its name, its plain counterpart, and eighteen grid layouts compute to what
@@ -358,9 +360,10 @@ changes, and an entry that is no longer true all fail
   stock declares. The Bootstrap theme is held to all of them, Material to
   everything but colour, type, corners and shadows. In every theme, an
   element with a class keeps stock's reboot (its box, a heading's size, a
-  `kbd`'s and a `caption`'s colours), a `table` and a `caption` without one
-  keep its box, each `--bs-*-rgb` is the colour it names, by the system's scheme and by
-  `data-bs-theme`, and links take the page's link variables.
+  `kbd`'s and a `caption`'s colours), one without a class keeps its box but
+  for the spacing the suite lists as the base layer's own, each `--bs-*-rgb`
+  is the colour it names, by the system's scheme and by `data-bs-theme`, and
+  links take the page's link variables.
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of
   stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a
   time, on stock and on every theme, at rest, hovered, focused and pressed;
