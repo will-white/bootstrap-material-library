@@ -32,7 +32,7 @@ Bootstrap and Carbon build from the same components.
 
 - [Quick start](#quick-start)
 - [Themes](#themes) and their sizes
-- [Components](#components): [Actions](#actions) · [Communication](#communication) · [Containment](#containment) · [Navigation](#navigation) · [Selection](#selection) · [Text inputs](#text-inputs) · [Icon and disclosure](#icon-and-disclosure) · [Utility classes](#utility-classes)
+- [Components](#components): [Actions](#actions) · [Communication](#communication) · [Containment](#containment) · [Navigation](#navigation) · [Selection](#selection) · [Text inputs](#text-inputs) · [Icon and disclosure](#icon-and-disclosure) · [Data](#data) · [Utility classes](#utility-classes)
 - [How to override](#how-to-override-in-recommended-order)
 - [Bootstrap interop](#bootstrap-interop)
 - [Browser support](#browser-support)
@@ -298,6 +298,11 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 
 - <a id="icon"></a>[Icon](docs/components/icon.md): the contract for a Material Symbols font you load
 - <a id="disclosure"></a>[Disclosure](docs/components/disclosure.md): an animated `<details>` (m3x extension)
+
+### Data
+
+- <a id="table"></a>[Table](docs/components/table.md): a native `<table>` with sortable, sticky, striped and selectable forms (m3x extension)
+- <a id="skeleton"></a>[Skeleton](docs/components/skeleton.md): the shape of content still loading (m3x extension)
 
 ### Charts
 

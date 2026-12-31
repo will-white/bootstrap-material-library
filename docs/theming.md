@@ -106,6 +106,9 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
 | `<slot>-elevation` | the level (0-5) a surface takes on the theme's ramp, instead of the base's: `card`, `card-hover`, `menu` (menus, the select's picker, `.dropdown-menu`), `tooltip-rich` (`.popover`), `snackbar`, `dialog` (`.modal-content`), `sheet`, `drawer-modal`, `rail-modal`, `search-panel`, `color-palette`, `date-picker`, `time-picker` | Fluent 2 (cards 2, hovered 3, menus and popovers 4, dialogs and overlays 5); Carbon (`dialog` and `card-hover` 0) |
+| `table-typescale`, `table-header-typescale` | a table's type scale (`.<p>-table`), and its header's and footer's, instead of `body-medium` and `title-small` | Carbon (`label-large`, its body-compact-01), Fluent 2 and Bootstrap (header `body-medium`) |
+| `table-header-weight` | the table header's and footer's weight, instead of its type scale's | Bootstrap (700) |
+| `table-stripe-order` | which rows `.<p>-table--striped` fills, instead of the even ones | Bootstrap (`odd`, `$table-striped-order`) |
 | `surface-outline-color` | floating surfaces (menus, dialogs, rich tooltips, pickers, sheets, modal drawers and rails) draw a hairline of this colour at rest, instead of none; under forced colours every raised surface draws one in `CanvasText` whatever the theme | Bootstrap (`$border-color-translucent`, as `color-border-subtle`) |
 
 ### Charts
@@ -480,7 +483,7 @@ theirs:
 | `date-picker` | `button`, `icon-button`, `dialog`, `text-field` |
 | `time-picker` | `button`, `dialog` |
 | `layout` | `navigation-bar`, `navigation-rail`, `navigation-drawer` |
-| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `chart` | nothing |
+| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `chart`, `table`, `skeleton` | nothing |
 
 Content a component can hold is not a dependency: a badge on an icon button,
 the button a tooltip or menu is anchored to, a FAB, split button, color
