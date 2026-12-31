@@ -26,8 +26,8 @@ one-line summary of each component. Everything else is here.
 - [Browser support](browser-support.md): every gated feature and its fallback
 - [Accessibility](accessibility.md): the floor the library holds
 - [Printing](printing.md): what every theme does on paper
-- [Sass API](sass-api.md): every option, the public functions and mixins, core
-  builds, building only some components
+- [Sass API](sass-api.md): every option, the public functions and mixins,
+  builds with the Bootstrap layer, building only some components
 - [Spec conformance](conformance.md): the M3 values held, and the departures
 
 ## Themes

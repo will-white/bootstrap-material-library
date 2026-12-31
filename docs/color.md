@@ -84,8 +84,8 @@ defined once with `light-dark()`; forcing a theme is just:
 [data-theme="dark"]  { color-scheme: dark; }
 ```
 
-`[data-bs-theme]` is aliased to the same mechanism, so existing Bootstrap theme
-togglers keep working. Either attribute works on any element, not only the
+In the builds with the Bootstrap layer `[data-bs-theme]` is the same switch, so
+existing Bootstrap theme togglers keep working. It works on any element, not only the
 root: a `[data-theme="dark"]` section of a light page paints exactly as a dark
 page does -- its own surface, text colour and accent included -- and a
 `[data-contrast]` level above it still applies. (The roles are registered

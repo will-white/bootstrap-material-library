@@ -23,7 +23,7 @@ no `@import`).
   $prefix: "m3",                   // class prefix + the library's own token tiers (--m3-sys-*, --m3-<component>-*)
   $sys-prefix: "md",               // the M3 tier: --md-ref-*, --md-sys-*, --md-extended-*, --md-seed
   $legacy-global-aliases: true,    // also emit the pre-1.0 global names (--m3-space-4 beside --m3-sys-space-4)
-  $enable-bootstrap-compat: true,  // --bs-* remap (9a)
+  $enable-bootstrap-compat: false, // the Bootstrap layer, and its --bs-* remap (9a); themes/<name>/compat turns it on
   $enable-bootstrap-reskin: true,  // component re-skin (9b)
   $enable-bootstrap-grid: true,    // containers + .row/.col grid
   $enable-bootstrap-utilities: true, // full utility API (9c)
@@ -116,13 +116,14 @@ the API):
 theme's Sass entry under the `sass` condition. Token exports are at
 `m3x/<name>.tokens.json` (Material's is `m3x/m3x.tokens.json`).
 
-## Core builds
+## Builds with the Bootstrap layer
 
-Every theme also ships a **core** build without the Bootstrap layer --
-no `--bs-*` variables, no `.btn`/`.form-control`, grid, utility API or
-helpers -- for projects that use only the library's own classes:
-`dist/<name>.core.css` (`dist/m3x.core.css` for Material), from
-`src/themes/<name>/core.scss`, also reachable as `m3x/themes/<name>/core`.
+A theme's own build holds the library's classes alone. Each theme also has
+one with the Bootstrap layer -- the `--bs-*` variables, `.btn` and
+`.form-control`, the grid, the utility API and the helpers -- for a project
+that has Bootstrap 5.3 markup ([Bootstrap interop](bootstrap-interop.md)):
+`dist/<name>.compat.css` (`dist/m3x.compat.css` for Material), from
+`src/themes/<name>/compat.scss`, also reachable as `m3x/themes/<name>/compat`.
 Everything else, settings and Sass configuration included, is the same.
 
 ## Building only the components you use
@@ -134,7 +135,7 @@ statement, the theme's tokens, the element base and the utility classes:
 
 ```scss
 @use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field", "checkbox"));
-@use "pkg:m3x/themes/carbon/core" with ($components: ("button"));  // smallest: no Bootstrap layer
+@use "pkg:m3x/themes/carbon/compat" with ($components: ("button")); // with .btn and the rest of the Bootstrap layer
 @use "pkg:m3x" with ($components: ("button", "card"));             // Material
 ```
 
@@ -146,5 +147,5 @@ they render through one of the library's (`.btn` with `"button"`, `.modal`
 with `"dialog"`, `.form-check-input[type="radio"]` with `"radio"`); the
 `--bs-*` variables, grid, utility API, helpers and the Bootstrap-only
 components (alerts, tables, pagination, ...) emit in full, so the smallest
-builds use the core entry. The README sizes a button-only build of each
+builds leave the layer out. The README sizes a button-only build of each
 theme, under [Themes](../README.md#themes).

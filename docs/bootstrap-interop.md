@@ -2,8 +2,12 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-Enabled by default (`$enable-bootstrap-compat`, `$enable-bootstrap-reskin`).
-Three pieces:
+The Bootstrap layer is a way out of Bootstrap 5.3, and is **not in the default
+build**. A page with Bootstrap markup loads `dist/<name>.compat.css`
+(`m3x/m3x.compat.css` for Material), or in Sass `pkg:m3x/themes/<name>/compat`,
+which turns on `$enable-bootstrap-compat`. New pages need none of it:
+[Migrating from Bootstrap](migrating-from-bootstrap.md) says what to write
+instead. Its pieces:
 
 - **Variable remap (9a).** `var(--bs-primary)`, `--bs-body-bg`,
   `--bs-border-radius`, `--bs-box-shadow`, the `-bg-subtle`/`-border-subtle`/
@@ -28,13 +32,13 @@ Three pieces:
   visuals from the same mixins as the `.m3-*` classes (see the table below).
   The re-skin styles Bootstrap's existing class + state contract and never
   alters markup expectations.
-- **Grid (on by default, `$enable-bootstrap-grid`).** Containers
+- **Grid (`$enable-bootstrap-grid`).** Containers
   (`.container`, `-fluid`, `-{sm..xxl}`), the `.row`/`.col-*` flex grid with
   the `--bs-gutter-x/y` contract, `.row-cols-*`, offsets, orders, `.g-*`
   gutters, and the CSS-grid opt-in (`.grid`, `.g-col-*`, `.g-start-*`), all
   responsive across `$grid-breakpoints` (576/768/992/1200/1400px) and driven
   by the spacing scale. Emitted in the `bootstrap-compat` layer.
-- **Utility API (on by default, `$enable-bootstrap-utilities`).** The full
+- **Utility API (`$enable-bootstrap-utilities`).** The full
   Bootstrap 5.3 utility set generated from tokens: spacing, gap, display
   (incl. print), flex, float, object-fit, order, and text-alignment with
   responsive variants; plus align, opacity, overflow, shadow, focus-ring,
@@ -46,7 +50,7 @@ Three pieces:
   and the `--bs-text-opacity`/`--bs-bg-opacity`/`--bs-border-opacity`/
   `--bs-link-opacity` contracts are honored through `color-mix()` instead of
   `rgba(var(--bs-*-rgb))`.
-- **Helpers + content classes (on by default, `$enable-bootstrap-helpers`).**
+- **Helpers + content classes (`$enable-bootstrap-helpers`).**
   `.visually-hidden(-focusable)`, `.stretched-link`, `.ratio-*`,
   `.fixed-*`/`.sticky-*`, `.vstack`/`.hstack`, `.vr`, `.clearfix`,
   `.icon-link`, and the type/content classes (`.lead`, `.display-*`,
@@ -59,8 +63,7 @@ Three pieces:
 Together these cover what a typical Bootstrap app consumes from
 `bootstrap.css`; the components table below lists what still needs
 Bootstrap's *JavaScript*. Sizes are in the [Themes](../README.md#themes) table: turn off the
-grid, utilities, or helpers flags to trim a build, or use a theme's core
-build (`dist/<name>.core.css`), which leaves the whole Bootstrap layer out.
+grid, utilities, or helpers flags to trim a build.
 
 ## Component variables
 
@@ -107,7 +110,7 @@ reserved layer so every m3x layer beats it:
 ```css
 @layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
 @import url("bootstrap.min.css") layer(bootstrap);
-@import url("m3x.css");
+@import url("m3x.compat.css");
 ```
 
 Everything m3x defines beats the `bootstrap` layer, and because every

@@ -421,13 +421,13 @@ output (merged rules and conditional blocks, shared declarations in one
 rule) only where the cascade cannot tell, and keeps the expanded and the
 minified file the same stylesheet rule for rule.
 
-Each theme also has a core entry, `src/themes/<name>/core.scss`, which
-forwards `index.scss` with `$enable-bootstrap-compat: false`. It builds to
-`dist/<name>.core.css` (Material: `dist/m3x.core.css`): the same theme
-without the `bootstrap-compat` layer, the `--bs-*` variables, the Bootstrap
-utility API or helpers. `test/core.js` checks that a core build paints the
-library's own components exactly as the full build does. A new theme needs
-the same two-line `core.scss`.
+Each theme also has an entry with the Bootstrap layer,
+`src/themes/<name>/compat.scss`, which forwards `index.scss` with
+`$enable-bootstrap-compat: true`. It builds to `dist/<name>.compat.css`
+(Material: `dist/m3x.compat.css`): the same theme plus the
+`bootstrap-compat` layer, the `--bs-*` variables, the Bootstrap utility API
+and the helpers. `test/core.js` checks that the library's own components
+paint the same in both. A new theme needs the same two-line `compat.scss`.
 
 ### Visual baselines
 
@@ -456,11 +456,11 @@ reports the version mismatch instead of pixel differences.
 ## Building only some components
 
 Every entry -- `m3x/src` (`pkg:m3x`), each theme's `index.scss` and its
-`core.scss` -- takes `$components`, the components to build:
+`compat.scss` -- takes `$components`, the components to build:
 
 ```scss
 @use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field", "checkbox"));
-@use "pkg:m3x/themes/neutral/core" with ($components: ("button"));
+@use "pkg:m3x/themes/neutral/compat" with ($components: ("button"));
 @use "pkg:m3x" with ($components: ("dialog", "card"));
 ```
 
@@ -503,7 +503,7 @@ input of a toggle, `.<prefix>-toggle-input` before a `label.<prefix>-btn` or
 `button-group`.
 
 `test/components.js` proves the table. For every component in every theme
-it builds that component alone (the core entry, and in Neutral with the
+it builds that component alone (and in Neutral with the
 Bootstrap layer too) and paints the component's own markup -- every
 specimen of it in `test/fixtures/sink.html` and `demo/catalog.html` -- in
 Chromium, light and dark, checking each element's computed styles, its
@@ -588,8 +588,7 @@ use it), the Bootstrap-only components (alerts, breadcrumb, accordion,
 pagination, placeholders, tables with their variants, `.table-active` and
 `.caption-top`), `.text-bg-*`, `.form-label`, `.form-text`, validation
 feedback and tooltips, the grid, the utility API and the helpers. A small
-build that needs no Bootstrap markup should use the core entry with
-`$components`; `$enable-bootstrap-grid`, `-utilities` and `-helpers` trim a
+build leaves the layer out; `$enable-bootstrap-grid`, `-utilities` and `-helpers` trim a
 build that keeps it.
 
 **Adding a component** means an entry in `src/_catalog.scss` (with its
@@ -605,8 +604,13 @@ build.
 
 ## Migration
 
-**From m3x before the split.** Nothing changes. `@use "m3x/src"`,
-`dist/m3x.css`, the `.m3-*` and Bootstrap class names, every `--md-*` and
+**From m3x 1.x.** `dist/<name>.css` and `@use "m3x/src"` no longer carry the
+Bootstrap layer: a page with Bootstrap markup loads `dist/<name>.compat.css`,
+or `themes/<name>/compat` in Sass. The `.core` files and entries are gone,
+since that is what the plain names now are. The renamed and removed classes
+are in the [changelog](../CHANGELOG.md).
+
+**From m3x before the split.** The `.m3-*` class names, every `--md-*` and
 `--m3-*` token, the Sass config (`$prefix`, `$enable-*`, `$seed`, ...) and the
 public mixins are where they were, and the Material build's computed styles
 match the pre-split baseline (`test/equivalence.js`) apart from the recorded
@@ -622,8 +626,9 @@ package: M3's token modules and shape library now live in
    "m3x/src/themes/<name>"` instead of `dist/m3x.css` / `m3x/src`.
 2. Rename the class prefix: `.m3-btn` becomes `.ui-btn` (or configure
    `$prefix: "m3"` on the theme's module to keep your markup:
-   `@use "m3x/src/themes/neutral" with ($prefix: "m3")`). Bootstrap's class
-   names (`.btn`, `.form-control`, ...) are the same in every theme.
+   `@use "m3x/src/themes/neutral" with ($prefix: "m3")`). In the builds with
+   the Bootstrap layer its class names (`.btn`, `.form-control`, ...) are the
+   same in every theme.
 3. Component tokens keep their names under the prefix:
    `--m3-btn-height` becomes `--ui-btn-height`.
 4. Material's system tokens do not exist outside Material. Re-point the
@@ -643,7 +648,7 @@ node scripts/new-theme.js acme "Acme"
 ```
 
 This writes `src/themes/acme/` (`_theme.scss`, `_components.scss`,
-`_select.scss`, `index.scss`, `core.scss`), a theme built on Neutral that
+`_select.scss`, `index.scss`, `compat.scss`), a theme built on Neutral that
 compiles at once with a copy of Neutral's values, and registers it in
 `scripts/build.js` and `test/lib/themes.js` (add `unofficial: true` there
 for an interpretation of someone else's design system). Then set every role

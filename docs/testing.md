@@ -10,9 +10,10 @@ those, for example `node test/run.js a11y motion`. The full run takes about
 ten minutes on four cores.
 
 Each theme has two builds, and a suite says which it means
-(`test/lib/themes.js`): `built()` is the core build, the library's own classes
+(`test/lib/themes.js`): `built()` is the core build (the default, `dist/<name>.css`), the
+library's own classes
 alone, and is what a native suite tests; `built('bootstrap')` adds the
-Bootstrap layer. `scripts/builds.js` is the one place that names their files.
+Bootstrap layer (`dist/<name>.compat.css`). `scripts/builds.js` is the one place that names their files.
 A fixture with both kinds of markup is split (`test/lib/native.js`): the native
 part under core, Bootstrap's under the other. The suites that keep their
 fixture whole (browsers, equivalence, motion, optimize, overflow, print, states,
@@ -267,7 +268,7 @@ Across the themes:
   surface renders is the one its system's package publishes
   (`@fluentui/tokens`, `@carbon/styles` over `@carbon/themes`, Bootstrap's
   `_variables.scss`), with Bootstrap's border on its floating surfaces.
-- **package** (`test/package.js`): every theme and its core build resolve
+- **package** (`test/package.js`): every theme and its build with the Bootstrap layer resolve
   through the package `exports` from a simulated install, every export
   target and every documentation page is in the tarball, and `@use "pkg:m3x/themes/<name>" with (...)`
   configures a theme.
@@ -280,8 +281,8 @@ Across the themes:
 - **independence** (`test/independence.js`, no browser): native never depends
   on the Bootstrap layer. No partial in `src/components/`, `src/utilities/` or
   `src/base/`, nor a shared one, loads anything from `src/compat/` or names a
-  `--bs-*` property, and no core build has one. The names of Bootstrap's that
-  native still uses, and the unprefixed classes core still styles, are in
+  `--bs-*` property, and no core build has one. Names of
+  Bootstrap's in native source, and unprefixed classes in core, would be in
   `test/ledger/independence.json` with the native equivalent of each.
 - **native-gaps** (`test/native-gaps.js`, no browser): every class the
   Bootstrap layer adds belongs to a family, and each family names the native
@@ -303,7 +304,7 @@ Across the themes:
   compiler (a devDependency, used when its version is sass's), or else on a
   pool of worker threads.
 - **checklist** (`test/checklist.js`, no browser): every directory in
-  `src/themes` is built and tested, and each theme has its core entry, its
+  `src/themes` is built and tested, and each theme has both entries, its
   `dist/` files, a Sources header (and an UNOFFICIAL notice where it is
   one), a demo option and entry, README and `docs/motion.md` mentions and
   light and dark screenshots. It also compiles a theme from

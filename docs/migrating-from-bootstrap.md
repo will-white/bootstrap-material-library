@@ -2,15 +2,15 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-The Bootstrap layer keeps Bootstrap 5.3 markup working while you move off it.
+The Bootstrap layer (the `.compat.css` builds) keeps Bootstrap 5.3 markup
+working while you move off it.
 This page says what to write instead of its utility classes. For components
 (`.btn`, `.card`, `.modal`) see the
 [interop table](bootstrap-interop.md#interop-table).
 
 The classes below are written with `ui-`; in Material the prefix is `m3-`.
 They need nothing from the Bootstrap layer, so once a page has none of the
-left column, it can use a core build
-([Core builds](sass-api.md#core-builds)).
+left column, it can load the theme's own build: drop the `.compat`.
 
 ## The spacing numbers are different
 

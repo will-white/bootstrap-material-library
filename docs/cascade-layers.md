@@ -16,14 +16,14 @@ The **first statement** of the compiled CSS is exactly:
    ```css
    @layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
    @import url("bootstrap.min.css") layer(bootstrap);
-   @import url("m3x.css");
+   @import url("m3x.compat.css");
    ```
 
 3. `tokens` -- all `@property` registrations and every tier-1/2/3 custom
    property (M3 system tokens, palettes, component tokens, motion, shape,
    spacing, elevation, state opacities).
 4. `bootstrap-compat` -- remaps `--bs-*` variables onto M3 tokens and emits the
-   full Bootstrap component re-skin. Compiled only when enabled. Sits **after**
+   full Bootstrap component re-skin. Compiled only in the `.compat` builds. Sits **after**
    `bootstrap` so its definitions win. Split into `own`, `rules` and `hooks` sub-layers
    (see *Box ownership* below).
 5. `base` -- element defaults: body typography, headings on the M3 typescale,
