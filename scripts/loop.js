@@ -9,7 +9,8 @@
 //
 //   1 regression   a suite fails, or a known fault is no longer noticed
 //   2 blind spot   a mutant survived: strengthen a suite until it is caught
-//   3 gap          a recorded difference from Bootstrap or M3: fix the
+//   3 gap          a recorded difference from Bootstrap or M3, a tie of
+//                  native's to Bootstrap, or a thing native lacks: fix the
 //                  library, then prune the ledger
 const fs = require('fs');
 const path = require('path');
@@ -56,7 +57,8 @@ if (fs.existsSync(file)) {
     queue.push({ rank: 2, kind: 'blind spot', what: `${source}: ${list.length} mutant(s) survive`, how: list.map((s) => `\`${s.selector.slice(0, 80)} { ${s.prop} }\``).slice(0, 4).join(', ') });
   }
 }
-for (const suite of ['contract', 'bs-vars', 'm3-tokens']) {
+// Native first: the core build is what a new page is written on.
+for (const suite of ['independence', 'native-gaps', 'm3-tokens', 'contract', 'bs-vars']) {
   // Small groups first: they close.
   for (const g of ledger.read(suite).filter((x) => x.status === 'gap').sort((a, b) => Object.keys(a.entries).length - Object.keys(b.entries).length)) {
     const keys = Object.keys(g.entries);

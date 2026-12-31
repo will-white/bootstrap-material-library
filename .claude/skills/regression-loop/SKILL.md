@@ -1,6 +1,6 @@
 ---
 name: regression-loop
-description: Run one round of m3x's regression loop - measure the suites, plant mutants, then close the most urgent regression, blind spot or Bootstrap/M3 gap and prove it. Use when asked to run the regression loop, hunt for blind spots, improve the tests, or close a Bootstrap or M3 gap.
+description: Run one round of m3x's regression loop - measure the suites, plant mutants, then close the most urgent regression, blind spot, native gap or Bootstrap/M3 gap and prove it. Use when asked to run the regression loop, hunt for blind spots, improve the tests, or close a Bootstrap or M3 gap.
 ---
 
 # One round of the regression loop
@@ -34,6 +34,12 @@ and open nothing.
   in the base; the animation ruleset for anything that moves), with stock
   Bootstrap or M3's token as the reference. Then
   `node test/contract.js --prune` (or `test/m3-tokens.js`).
+- **Native gap** (`independence`, `native-gaps`). Build it in the library, under a
+  prefixed name of its own, never in `src/compat/` and never by reading
+  `--bs-*`. A tie to Bootstrap moves into `src/compat/`. If it is not clear
+  that native wants the thing, stop and ask. Then `node test/<suite>.js
+  --prune`; if the class has another name than `test/native-gaps.js` expects,
+  correct the name there.
 
 ## 3. Prove it
 

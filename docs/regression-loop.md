@@ -24,7 +24,7 @@ right from the published packages of Bootstrap and Material, not from
 baselines of this library ([Tests](testing.md)).
 
 **Mutants.** `npm run mutate` plants small faults in a scratch copy of
-`dist/`: a declaration dropped, a number changed, a side or keyword swapped, a
+`dist/`, in both builds of a theme: a declaration dropped, a number changed, a side or keyword swapped, a
 colour role re-pointed. The suites that notice "catch" it; a survivor is a
 blind spot.
 
@@ -44,6 +44,14 @@ same seed and count only.
 Not every survivor is a hole. A fallback a later rule always replaces can go
 without anything changing. Those are listed with the reason in
 `test/ledger/mutants.json`.
+
+**Native.** `independence` lists what still ties the library's own classes to
+the Bootstrap layer, and `native-gaps` what the layer has and native lacks
+(`test/ledger/independence.json`, `test/ledger/native-gaps.json`). They come
+first among the gaps. A name in `native-gaps` is a job to be done, not a class
+to copy: whether the library wants a utility for it at all is a person's
+decision, and leaving one out for good is `accepted`, which the guard does not
+let an agent write.
 
 **Known gaps.** `test/ledger/contract.json` and `test/ledger/m3-tokens.json`
 list every known difference from stock Bootstrap and from M3: `gap` is work to
@@ -65,7 +73,7 @@ replayed on every pull request.
 ## What the agent cannot do
 
 `npm run loop:guard` compares the checks themselves with `main` and blocks a
-change that adds to a ledger, relabels a gap as accepted, drops a known fault,
+change that adds to a ledger (any file in `test/ledger/`), relabels a gap as accepted, drops a known fault,
 removes a suite or makes a check optional. Baselines recorded again, lines
 taken out of a test and mutants judged harmless are listed for the reviewer.
 On pull requests, `.github/workflows/regression.yml` runs the copy of the
