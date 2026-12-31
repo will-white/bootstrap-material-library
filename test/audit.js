@@ -11,6 +11,7 @@ const { settle } = require('./lib/settle');
 const path = require('path');
 const sass = require('sass');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIX = path.join(__dirname, 'fixtures');
@@ -167,7 +168,7 @@ function parity(a, b) {
 }
 
 async function run({ verbose = false } = {}) {
-  const dist = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+  const dist = themes.css(themes.theme('material', 'bootstrap'));
   const memory = {
     '/m3x.css': dist,
     '/m3x-parity.css': parityCss(),

@@ -55,29 +55,36 @@ the repository: `npm install m3x` gets them, and in a clone `npm install`
 builds them (the `prepare` script; `npm run build` rebuilds, `npm test`
 rebuilds whatever is out of date before testing).
 
-**2. Load one theme.** Each theme is one stylesheet. Material keeps M3's own
-class and token names; the other five share the `ui` prefix.
+**2. Load one theme.** Each theme is one stylesheet, the **core build**: the
+library's own classes and nothing else. Material keeps M3's token names; the
+other five share the `ui` prefix.
 
 | Theme | Stylesheet | Classes | Sass entry |
 |---|---|---|---|
-| Material 3 | `m3x/m3x.css` | `.m3-*`, `--md-*`, `--m3-*` | `pkg:m3x` |
-| Neutral | `m3x/neutral.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/neutral` |
-| Apple | `m3x/apple.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/apple` |
-| Fluent 2 | `m3x/fluent.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/fluent` |
-| Bootstrap | `m3x/bootstrap.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/bootstrap` |
-| Carbon | `m3x/carbon.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/carbon` |
+| Material 3 | `m3x/m3x.core.css` | `.m3-*`, `--md-*`, `--m3-*` | `pkg:m3x/themes/material/core` |
+| Neutral | `m3x/neutral.core.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/neutral/core` |
+| Apple | `m3x/apple.core.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/apple/core` |
+| Fluent 2 | `m3x/fluent.core.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/fluent/core` |
+| Bootstrap | `m3x/bootstrap.core.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/bootstrap/core` |
+| Carbon | `m3x/carbon.core.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/carbon/core` |
 
-Each also comes minified (`m3x/carbon.min.css`) and as a smaller core build
-without the Bootstrap layer (`m3x/carbon.core.css`; see [Themes](#themes)).
-With a bundler, import it; without one, link the file:
+Each also comes minified (`m3x/carbon.core.min.css`). With a bundler, import
+it; without one, link the file:
 
 ```css
-@import url("m3x/m3x.css");
+@import url("m3x/m3x.core.css");
 ```
 
 ```html
-<link rel="stylesheet" href="node_modules/m3x/dist/m3x.css">
+<link rel="stylesheet" href="node_modules/m3x/dist/m3x.core.css">
 ```
+
+**Coming from Bootstrap?** Load the build with the Bootstrap layer instead
+(`m3x/m3x.css`, `m3x/carbon.css`): the same theme, and Bootstrap 5.3 markup
+works in it as it is (`.btn.btn-primary`, `.form-control`, the grid and the
+utilities). It is a way over, not a second set of components: it is about
+twice the size and gets no features of its own. Move a page to the library's
+classes, then load the core build ([Bootstrap interop](#bootstrap-interop)).
 
 **3. Write markup.** Components are classes on semantic HTML, and nothing
 needs JavaScript:
@@ -102,10 +109,7 @@ needs JavaScript:
 ```
 
 In the other themes the same page is `.ui-headline-medium`, `.ui-field`,
-`.ui-switch`, `.ui-btn` and so on: replace `m3-` with `ui-`. Bootstrap 5.3
-markup works in every theme's full build as it is (`.btn.btn-primary`,
-`.form-control`, `.form-check-input`, the grid and the utilities; see
-[Bootstrap interop](#bootstrap-interop)).
+`.ui-switch`, `.ui-btn` and so on: replace `m3-` with `ui-`.
 
 **4. Scheme, contrast and density** are attributes and one property, the
 same in every theme, on the root or on any element:
@@ -123,11 +127,11 @@ importer (`--pkg-importer=node` on the command line,
 `new NodePackageImporter()` in the API):
 
 ```scss
-@use "pkg:m3x" with ($seed: #00695c);  // Material from your own brand colour
+@use "pkg:m3x/themes/material/core" with ($seed: #00695c);  // Material from your own brand colour
 ```
 
 ```scss
-@use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field"));
+@use "pkg:m3x/themes/carbon/core" with ($prefix: "acme", $components: ("button", "text-field"));
 ```
 
 The options are under [Sass API](#sass-api).
@@ -150,12 +154,12 @@ build from the same components:
 
 | Theme | Build | Look |
 |---|---|---|
-| Material 3 | `dist/m3x.css` | M3 Expressive: tonal colour from a seed, shape morphs, spring motion |
-| Neutral | `dist/neutral.css` | an original, quiet design: thin borders, little shadow, minimal motion |
-| Apple | `dist/apple.css` | system font, translucent bars and menus, alerts, sliding segmented control, inset grouped lists, critically damped springs |
-| Fluent 2 | `dist/fluent.css` | Fluent UI web tokens, layered input strokes, Acrylic menus and bars, black/white focus ring |
-| Bootstrap | `dist/bootstrap.css` | Bootstrap 5.3's own values (checked against the `bootstrap` package) |
-| Carbon | `dist/carbon.css` | IBM Carbon v11: square corners, 32/40/48px controls, bottom-border fields, productive motion |
+| Material 3 | `dist/m3x.core.css` | M3 Expressive: tonal colour from a seed, shape morphs, spring motion |
+| Neutral | `dist/neutral.core.css` | an original, quiet design: thin borders, little shadow, minimal motion |
+| Apple | `dist/apple.core.css` | system font, translucent bars and menus, alerts, sliding segmented control, inset grouped lists, critically damped springs |
+| Fluent 2 | `dist/fluent.core.css` | Fluent UI web tokens, layered input strokes, Acrylic menus and bars, black/white focus ring |
+| Bootstrap | `dist/bootstrap.core.css` | Bootstrap 5.3's own values (checked against the `bootstrap` package) |
+| Carbon | `dist/carbon.core.css` | IBM Carbon v11: square corners, 32/40/48px controls, bottom-border fields, productive motion |
 
 > The Apple, Fluent 2, Bootstrap and Carbon themes are **unofficial**
 > interpretations of public design guidance. They are not affiliated with or
@@ -170,14 +174,14 @@ npm run build              # all six
 npm run build -- carbon    # one
 ```
 
-Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`);
-Bootstrap class names work in every theme. Scheme (`[data-theme]`),
+Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`).
+Scheme (`[data-theme]`),
 contrast (`[data-contrast]`) and density are settings that work the same in
 all six.
 
-Every theme also ships a **core** build without the Bootstrap layer
-(`dist/<name>.core.css`, `m3x/themes/<name>/core`), for projects that use only
-the library's own classes ([Core builds](docs/sass-api.md#core-builds)). The
+`dist/<name>.core.css` is the core build ([Core builds](docs/sass-api.md#core-builds));
+`dist/<name>.css` adds the Bootstrap layer, for a project that has Bootstrap
+markup or is leaving it. The
 files in `dist/` have been through an optimizer that regroups Sass's output
 without changing what it does ([The optimizer](docs/artifacts.md#the-optimizer)).
 Sizes, minified and gzipped:

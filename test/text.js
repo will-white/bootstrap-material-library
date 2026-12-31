@@ -38,6 +38,7 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 const ROOT = themes.ROOT;
 const FREEZE = `*, *::before, *::after { transition: none !important; animation: none !important; }`;
@@ -119,14 +120,15 @@ const KNOWN = [
   { theme: 'apple', condition: 'large', specimen: 'navigation drawer, long labels', finding: '"1.024" runs' },
 ];
 
-const PAGE = (css) => `<!doctype html><html lang="de"><head><meta charset="utf-8">
+// The specimens a build draws: Bootstrap's need its layer.
+const PAGE = (css, build) => `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/theme.css"><style>${FREEZE}
 body { margin: 0; padding: 8px; }
 .case { margin-block-end: 16px; }
 [data-shown] { opacity: 1 !important; visibility: visible !important; }
 </style><style>${css}</style></head><body class="m3-body-medium">
-${SPECIMENS.join('\n')}
+${SPECIMENS.filter((s) => !build || buildFor(s) === build).join('\n')}
 </body></html>`;
 
 // Runs in the page: every way text is lost.
@@ -273,7 +275,7 @@ async function check(browser, theme, port, shots) {
           const found = await page.evaluate(`(${inspect})(${JSON.stringify(theme.prefix)})`);
           for (const f of found) {
             if (KNOWN.some((k) => k.theme === theme.name && k.condition === c.name && f.startsWith(`${k.specimen}: `) && f.includes(k.finding))) continue;
-            failures.push(`${theme.name} ${c.name} ${c.width}px ${scheme} ${dir}: ${f}`);
+            failures.push(`${theme.label} ${c.name} ${c.width}px ${scheme} ${dir}: ${f}`);
           }
           if (shots) await page.screenshot({ path: path.join(shots, `${theme.name}-${c.name}-${scheme}-${dir}.png`), fullPage: true });
         }
@@ -368,20 +370,22 @@ async function whole(browser, theme) {
 }
 
 async function run(names = [], shots) {
-  const list = themes.built().filter((t) => !names.length || names.includes(t.name));
+  const list = themes.BUILDS.flatMap((b) => themes.built(b)).filter((t) => !names.length || names.includes(t.name));
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const browser = await launch();
   const failures = [];
   try {
     for (const theme of list) {
       const memory = { '/theme.css': themes.css(theme) };
-      for (const c of CONDITIONS) memory[`/${c.name}.html`] = themes.adapt(PAGE(c.css), theme);
+      for (const c of CONDITIONS) memory[`/${c.name}.html`] = themes.adapt(PAGE(c.css, theme.build), theme);
       const server = await serve(ROOT, memory);
       try {
         const found = await check(browser, theme, server.port, shots);
-        found.push(...(await whole(browser, theme)).map((f) => `${theme.name}: ${f}`));
+        // The squeezed rows and tables are Bootstrap's own markup.
+        const bootstrap = theme.build === 'bootstrap';
+        if (bootstrap) found.push(...(await whole(browser, theme)).map((f) => `${theme.name}: ${f}`));
         failures.push(...found);
-        console.log(`[text] ${theme.name}: ${found.length ? `${found.length} finding(s)` : `${SPECIMENS.length} specimens keep their text under ${CONDITIONS.map((c) => c.name).join(', ')}, light and dark, ltr and rtl, and ${Object.keys(SHORT).length} components keep a short word whole`}`);
+        console.log(`[text] ${theme.label}: ${found.length ? `${found.length} finding(s)` : `${SPECIMENS.filter((s) => buildFor(s) === theme.build).length} specimens keep their text under ${CONDITIONS.map((c) => c.name).join(', ')}, light and dark, ltr and rtl${bootstrap ? `, and ${Object.keys(SHORT).length} components keep a short word whole` : ''}`}`);
       } finally {
         server.close();
       }

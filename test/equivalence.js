@@ -26,6 +26,7 @@ const { settle } = require('./lib/settle');
 const path = require('path');
 const postcss = require('postcss');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIX = path.join(ROOT, 'test/fixtures');
@@ -96,7 +97,7 @@ async function capture() {
   const fixture = fs.readFileSync(path.join(FIX, 'sink.html'), 'utf8');
   if (!fixture.includes('<!--HEAD-->')) throw new Error('sink.html lost its <!--HEAD--> placeholder');
   const server = await serve(ROOT, {
-    '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'),
+    '/m3x.css': themes.css(themes.theme('material', 'bootstrap')),
     '/page.html': fixture.replace('<!--HEAD-->', `<style>@import url("/m3x.css");</style>${OPEN}`),
   });
   const browser = await launch();

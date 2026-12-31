@@ -213,7 +213,7 @@ function readManifest() {
 }
 
 function selected(names) {
-  const built = themes.built();
+  const built = themes.built('bootstrap');
   const unknown = names.filter((n) => !built.some((t) => t.name === n));
   if (unknown.length) throw new Error(`no built theme named ${unknown.join(', ')} (built: ${built.map((t) => t.name).join(', ')})`);
   return names.length ? built.filter((t) => names.includes(t.name)) : built;
@@ -306,7 +306,7 @@ async function run() {
   if (!manifest) return ['no visual baselines recorded: run `npm run visual:record` and commit test/fixtures/visual/'];
   const problem = platformProblem();
   if (problem) return [problem];
-  const list = themes.built();
+  const list = themes.built('bootstrap');
   const fixture = readFixture();
   const browser = await launchPinned();
   const version = browser.version();

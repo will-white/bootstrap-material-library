@@ -91,8 +91,8 @@ async function capture(browser, theme, pages) {
 }
 
 async function run() {
-  const material = themes.THEMES.find((t) => t.material);
-  const others = themes.built().filter((t) => !t.material);
+  const material = themes.theme('material', 'bootstrap');
+  const others = themes.built('bootstrap').filter((t) => !t.material);
   if (!others.length) return [];
   const fixture = (f) => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8').replace(/^[\s\S]*?<body[^>]*>|<\/body>[\s\S]*$/g, '');
   const names = [...new Set([material, ...others].flatMap(classes))].sort();

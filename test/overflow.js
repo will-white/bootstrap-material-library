@@ -40,7 +40,7 @@ const FREEZE = `*, *::before, *::after { transition: none !important; animation:
 
 function demoPage(theme) {
   const html = fs.readFileSync(path.join(ROOT, 'demo/index.html'), 'utf8')
-    .replace('href="../dist/m3x.css"', 'href="/theme.css"')
+    .replace(/href="\.\.\/dist\/[\w.]+\.css"/, 'href="/theme.css"')
     .replace('</head>', `<style>${FREEZE}</style></head>`);
   return themes.adapt(html, theme);
 }
@@ -49,7 +49,7 @@ function demoPage(theme) {
 // for (the others see its component sections through the theme demo).
 function catalogPage() {
   return fs.readFileSync(path.join(ROOT, 'demo/catalog.html'), 'utf8')
-    .replace('href="../dist/m3x.css"', 'href="/theme.css"')
+    .replace(/href="\.\.\/dist\/[\w.]+\.css"/, 'href="/theme.css"')
     .replace('</head>', `<style>${FREEZE}</style></head>`);
 }
 
@@ -166,7 +166,7 @@ async function check(browser, theme, port) {
 }
 
 async function run(names = []) {
-  const list = themes.built().filter((t) => !names.length || names.includes(t.name));
+  const list = themes.built('bootstrap').filter((t) => !names.length || names.includes(t.name));
   const browser = await launch();
   const failures = [];
   try {

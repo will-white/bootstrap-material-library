@@ -65,7 +65,7 @@ function page(theme, scheme) {
 
 (async () => {
   const pick = process.argv.slice(2);
-  const list = themes.built().filter((t) => !pick.length || pick.includes(t.name));
+  const list = themes.built('bootstrap').filter((t) => !pick.length || pick.includes(t.name));
   const b = await launch();
   try {
     for (const theme of list) {

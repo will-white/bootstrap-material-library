@@ -2,13 +2,24 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-five suites against the built CSS, rebuilding `dist/`
+`npm test` runs forty-seven suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
 those, for example `node test/run.js a11y motion`. The full run takes about
-ten minutes on four cores. The ones below check Material;
-the last group runs on every theme:
+ten minutes on four cores.
+
+Each theme has two builds, and a suite says which it means
+(`test/lib/themes.js`): `built()` is the core build, the library's own classes
+alone, and is what a native suite tests; `built('bootstrap')` adds the
+Bootstrap layer. `scripts/builds.js` is the one place that names their files.
+A fixture with both kinds of markup is split (`test/lib/native.js`): the native
+part under core, Bootstrap's under the other. The suites that keep their
+fixture whole (browsers, equivalence, motion, optimize, overflow, print, states,
+visual, the demo pages and examples) use the build with the layer, and `core`
+proves that what they find about native markup holds without it.
+
+The ones below check Material; the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
   sRGB tier out of the built CSS and asserts M3's minimum ratios for every
@@ -257,10 +268,24 @@ Across the themes:
   through the package `exports` from a simulated install, every export
   target and every documentation page is in the tarball, and `@use "pkg:m3x/themes/<name>" with (...)`
   configures a theme.
-- **core** (`test/core.js`): each core build carries no `--bs-*` property and
-  no class name stock Bootstrap defines (bar the state classes components
-  read), keeps the layer order, and paints every library element of the
-  fixture exactly as the full build does, in light and dark.
+- **core** (`test/core.js`): each core build against the same theme with the
+  Bootstrap layer: smaller, in the same layer order, and drawing native markup
+  alike. The fixture without its Bootstrap markup computes every CSS longhand
+  the same in both, pseudo-elements included, light and dark and with every
+  hover, focus and press rule made to match; and beside Bootstrap's markup
+  every library element is painted the same.
+- **independence** (`test/independence.js`, no browser): native never depends
+  on the Bootstrap layer. No partial in `src/components/`, `src/utilities/` or
+  `src/base/`, nor a shared one, loads anything from `src/compat/` or names a
+  `--bs-*` property, and no core build has one. The names of Bootstrap's that
+  native still uses, and the unprefixed classes core still styles, are in
+  `test/ledger/independence.json` with the native equivalent of each.
+- **native-gaps** (`test/native-gaps.js`, no browser): every class the
+  Bootstrap layer adds belongs to a family, and each family names the native
+  class that does its job. One that is not in the core builds is a gap in
+  `test/ledger/native-gaps.json`; a class in no family fails, and so does a
+  listed gap that has been closed. `node test/native-gaps.js --list` prints the
+  table.
 - **components** (`test/components.js`): `$components` in every theme. The
   default selection, through the build's optimizer, builds byte-identical to
   `dist/`; a button-only build is

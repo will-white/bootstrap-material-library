@@ -38,6 +38,7 @@
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 const FREEZE = '*, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; caret-color: transparent !important; }';
 const ICON = '<svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v16H4z"/></svg>';
@@ -514,9 +515,12 @@ async function paired(browser, port, add) {
   }
 }
 
+// Each page under the build that draws it: one of native markup alone, under
+// the core build; one that compares it with Bootstrap's, or holds only that,
+// with the Bootstrap layer.
 function pages(theme) {
-  const m = { '/theme.css': themes.css(theme) };
-  const put = (name, html) => { m[`/${name}.html`] = themes.adapt(html, theme); };
+  const m = Object.fromEntries(themes.BUILDS.map((b) => [`/${b}.css`, themes.css(themes.theme(theme.name, b))]));
+  const put = (name, html) => { m[`/${name}.html`] = themes.adapt(html.replace('/theme.css', `/${buildFor(html)}.css`), theme); };
   for (const scheme of ['light', 'dark']) put(`distinct-${scheme}`, shell(DISTINCT.map(([, cases], g) => Object.values(cases).map((h, c) => `<div class="shot" data-shot="${g}-${c}">${h}</div>`).join('')).join(''), scheme));
   put('geometry', shell([
     ...SIZES.map(([, , list], i) => list.map((h, k) => `<div class="wide" data-size="${i}-${k}">${h}</div>`).join('')),

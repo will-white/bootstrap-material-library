@@ -81,17 +81,12 @@ function deadVars(text) {
 // map, a generated name that went wrong -- and computes to its initial value
 // without any error at build time.
 function undeclared() {
-  const { built, css } = require('./lib/themes');
+  const { BUILDS, built, css } = require('./lib/themes');
   const out = [];
-  const fs = require('fs');
-  const path = require('path');
-  for (const theme of built()) {
-    // The core build too: without the Bootstrap layer nothing may lean on a
-    // property only that layer declares.
-    const core = path.join(__dirname, '..', 'dist', theme.file.replace(/\.css$/, '.core.css'));
-    for (const [file, text] of [[theme.file, css(theme)], ...(fs.existsSync(core) ? [[path.basename(core), fs.readFileSync(core, 'utf8')]] : [])]) {
-    for (const name of deadVars(text)) out.push(`${file}: var(${name}) has no fallback and nothing declares ${name}`);
-    }
+  // Both builds: without the Bootstrap layer nothing may lean on a property
+  // only that layer declares.
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
+    for (const name of deadVars(css(theme))) out.push(`${theme.file}: var(${name}) has no fallback and nothing declares ${name}`);
   }
   return out;
 }
@@ -141,9 +136,9 @@ function floorLists() {
 // m.hover-selector). Hover that moves something is held to
 // (pointer: fine) as well by the motion suite (R9).
 function ungatedHover() {
-  const { built, css } = require('./lib/themes');
+  const { BUILDS, built, css } = require('./lib/themes');
   const out = [];
-  for (const theme of built()) {
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
     const text = css(theme).replace(/\/\*[\s\S]*?\*\//g, '');
     const stack = [];
     let start = 0;
@@ -170,9 +165,9 @@ function ungatedHover() {
 // the base's (spring:, stand-in:) roles both work this way; a bare linear()
 // would leave those browsers on `ease`.
 function springStandIns() {
-  const { built, css } = require('./lib/themes');
+  const { BUILDS, built, css } = require('./lib/themes');
   const out = [];
-  for (const theme of built()) {
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
     const text = css(theme).replace(/\/\*[\s\S]*?\*\//g, '');
     const first = new Map();
     for (const m of text.matchAll(/(--[\w-]+):\s*([^;}]+)[;}]/g)) if (!first.has(m[1])) first.set(m[1], [m[2].trim(), m.index]);

@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const sass = require('sass');
 const { THEMES } = require('../scripts/build');
+const { file } = require('../scripts/builds');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(__dirname, 'fixtures/api.json');
@@ -53,7 +54,7 @@ function mixins() {
 
 function capture() {
   const out = { version: version(), themes: {}, sass: { ...sassApi('index'), mixins: mixins() } };
-  for (const theme of Object.values(THEMES)) for (const suffix of ['', '.core']) out.themes[`${theme.out[0]}${suffix}`] = names(`${theme.out[0]}${suffix}.css`);
+  for (const theme of Object.values(THEMES)) for (const build of ['bootstrap', 'core']) { const f = file(theme.out[0], build); out.themes[f.replace(/\.css$/, '')] = names(f); }
   return out;
 }
 

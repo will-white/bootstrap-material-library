@@ -48,6 +48,7 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { finishAll } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { BUILDS } = require('../scripts/builds');
 const { catalog, resolve } = require('./lib/catalog');
 const { pool } = require('./lib/sass-pool');
 const { OWN, HOLDS, extract } = require('./lib/specimens');
@@ -65,9 +66,7 @@ const COMPAT_THEMES = ['neutral'];
 // so there are twice as many as cores.
 const TABS = Math.max(4, Math.min(8, 2 * os.cpus().length));
 
-const entry = (theme, core) => (theme.name === 'material'
-  ? (core ? 'src/themes/material/core' : 'src/index')
-  : `src/themes/${theme.name}/${core ? 'core' : 'index'}`);
+const entry = (theme, core) => BUILDS[core ? 'core' : 'bootstrap'].entry(theme.name).replace(/\.scss$/, '');
 
 const source = (theme, { components, core = false } = {}) => {
   const config = components ? ` with ($components: (${components.map((c) => `"${c}"`).join(', ')}${components.length === 1 ? ',' : ''}))` : '';
@@ -196,7 +195,7 @@ async function tabs(browser, count) {
 async function run() {
   const started = Date.now();
   const failures = [];
-  const list = themes.built();
+  const list = themes.built('bootstrap');
   if (!list.length) return ['no theme in dist/: run npm run build'];
 
   // The catalog: one entry per component partial, every dependency known,
@@ -227,7 +226,7 @@ async function run() {
   };
   const jobs = new Map();
   for (const theme of list) {
-    const hasCore = fs.existsSync(path.join(DIST, theme.file.replace(/\.css$/, '.core.css')));
+    const hasCore = fs.existsSync(path.join(DIST, themes.theme(theme.name).file));
     const modes = COMPAT_THEMES.includes(theme.name) ? ['core', 'compat'] : ['core'];
     jobs.set(theme.name, {
       full: built(theme),
@@ -289,7 +288,7 @@ async function run() {
     const perTheme = list.map(async (theme) => {
       const p = theme.prefix;
       const job = jobs.get(theme.name);
-      const coreFile = theme.file.replace(/\.css$/, '.core.css');
+      const coreFile = themes.theme(theme.name).file;
       const full = dist(theme.file);
       const fullCore = job.core ? dist(coreFile) : null;
       const layers = order(full);
@@ -307,7 +306,7 @@ async function run() {
       checks.push((async () => {
         const small = await job.button;
         const smallMin = small.length;
-        const fullMin = fs.statSync(path.join(DIST, theme.file.replace(/\.css$/, '.min.css'))).size;
+        const fullMin = fs.statSync(themes.minified(theme)).size;
         if (smallMin > fullMin * 0.6) out.push(`${theme.name}: the button-only build is ${smallMin} bytes minified, not much smaller than ${theme.file}'s ${fullMin}`);
         if (order(small) !== layers) out.push(`${theme.name}: the button-only build's layer statement "${order(small)}" differs from "${layers}"`);
         const classes = classNames(small);

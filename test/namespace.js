@@ -16,8 +16,10 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+const themes = require('./lib/themes');
+
 const ROOT = path.resolve(__dirname, '..');
-const css = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+const css = themes.css(themes.theme('material'));
 
 // Component stems, read from the partials that declare them (same derivation
 // the token export uses).

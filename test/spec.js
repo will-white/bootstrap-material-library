@@ -6,9 +6,10 @@ const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
-const CSS_TEXT = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+const CSS_TEXT = themes.css(themes.theme('material'));
 const ICON = '<span class="m3-icon">home</span>';
 
 // M3 Expressive size ramp shared by .m3-btn, .m3-icon-btn and .m3-split-button:
@@ -194,7 +195,7 @@ const TOKENS = {
 
 async function run() {
   const server = await serve(ROOT, {
-    '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'),
+    '/m3x.css': themes.css(themes.theme('material')),
     '/spec.html': PAGE,
   });
   const browser = await launch();

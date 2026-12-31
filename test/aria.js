@@ -70,11 +70,12 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 const { docFiles } = require('./lib/docs-files');
 
 const ROOT = themes.ROOT;
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = themes.built().map((t) => t.name);
+const THEMES = themes.built('bootstrap').map((t) => t.name);
 // Themes checked at a time, each in pages of its own.
 const AT_ONCE = 2;
 const SCHEMES = ['light', 'dark'];
@@ -123,7 +124,7 @@ function sinkPage(theme) {
 }
 
 function demoPage(theme, file) {
-  const html = fs.readFileSync(path.join(ROOT, 'demo', file), 'utf8').replace('href="../dist/m3x.css"', 'href="/theme.css"');
+  const html = fs.readFileSync(path.join(ROOT, 'demo', file), 'utf8').replace(/href="\.\.\/dist\/[\w.]+\.css"/, 'href="/theme.css"');
   return themes.adapt(html, theme);
 }
 
@@ -165,9 +166,11 @@ function examples() {
   return out;
 }
 
+// An example under the build that draws it; the fixture and the demo pages
+// hold Bootstrap's markup too.
 function examplePage(theme, html) {
   return themes.adapt(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>m3x example</title>
-<link rel="stylesheet" href="/theme.css">${OPEN}</head>
+<link rel="stylesheet" href="/${buildFor(html)}.css">${OPEN}</head>
 <body class="m3-body-medium"><div id="example" style="padding: 24px">
 ${html}
 </div></body></html>`, theme);
@@ -364,9 +367,9 @@ async function run(opts = {}) {
   const counts = {};
   const list = examples();
   try {
-    const queue = themes.built();
+    const queue = themes.built('bootstrap');
     const check = async (theme) => {
-      const memory = { '/theme.css': themes.css(theme), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html'), '/parity.html': parityPage(theme) };
+      const memory = { '/theme.css': themes.css(theme), '/bootstrap.css': themes.css(theme), '/core.css': themes.css(themes.theme(theme.name)), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html'), '/parity.html': parityPage(theme) };
       list.forEach((e, i) => { memory[`/example/${i}.html`] = examplePage(theme, e.html); });
       const server = await serve(ROOT, memory);
       const base = `http://127.0.0.1:${server.port}`;

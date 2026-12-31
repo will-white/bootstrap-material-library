@@ -468,7 +468,7 @@ async function check(browser, name, css, bundle, used) {
 
 async function run(names = []) {
   const bundle = fs.readFileSync(require.resolve('bootstrap/dist/js/bootstrap.bundle.js'), 'utf8');
-  const list = themes.built().filter((t) => !names.length || names.includes(t.name));
+  const list = themes.built('bootstrap').filter((t) => !names.length || names.includes(t.name));
   const browser = await launch();
   try {
     const used = new Set();

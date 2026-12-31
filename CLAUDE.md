@@ -11,11 +11,25 @@ design-neutral base (`src/base/`, `src/components/`, `src/compat/`,
 - Component defaults are `var()` fallbacks at the point of use, never `:root`
   aliases, so re-pointing a role on an ancestor reaches the components inside
   it (`test/cascade.js`).
-- The Material build (`src/index.scss`, `dist/m3x.css`) keeps M3's public
-  API: `.m3-*` classes, `--md-*` and `--m3-*` tokens, the Sass config and
-  mixins.
+- The Material theme keeps M3's token vocabulary, `--md-*`: the names are the
+  specification's. The `.m3-*` classes, `--m3-*` tokens, Sass config and
+  mixins are ours and may change.
 - Never weaken a test to make it pass. Change an expectation only when the
   change is intended, and say why in the commit message.
+
+## Native and Bootstrap
+
+- Native never depends on the Bootstrap layer (`src/compat/`). A native class
+  carries the prefix, ships in the core build, reads no `--bs-*` property and
+  loads nothing from `src/compat/`. The layer may use native mixins and roles.
+  `test/independence.js` enforces this; what is still tied is listed in
+  `test/ledger/independence.json`, which only shrinks.
+- The layer is a migration path. It keeps Bootstrap markup working and gets no
+  new features: what a page needs is added natively, under a name of our own.
+- `test/native-gaps.js` lists what the layer has and native lacks.
+- A native suite tests the core build (`themes.built()`); one about Bootstrap
+  asks for `themes.built('bootstrap')`. `scripts/builds.js` is the only place
+  that names the files.
 
 ## Animation ruleset
 
@@ -71,7 +85,7 @@ theme's specification breaks a rule above, record the exception in
 (`.claude/skills/regression-loop/SKILL.md`) runs one round. For every change:
 
 - `test/ledger/` only shrinks. Closing a gap means fixing the library and
-  running `node test/contract.js --prune` (or `test/m3-tokens.js`), never
+  running `node test/contract.js --prune` (or the suite it belongs to), never
   adding an entry or relabelling a gap as accepted.
 - A new or changed rule in `src/` needs a suite that notices when it breaks:
   `node scripts/mutate.js --changed origin/main`.

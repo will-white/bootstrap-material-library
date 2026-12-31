@@ -336,7 +336,7 @@ async function run(opts = {}) {
   const used = new Set();
   const grid = cssGrid();
   const names = classes(stock('ltr', grid));
-  const built = themes.built().filter((t) => !wanted.length || wanted.includes(t.name));
+  const built = themes.built('bootstrap').filter((t) => !wanted.length || wanted.includes(t.name));
   const browser = await launch();
   try {
     for (const dir of DIRECTIONS) {

@@ -23,10 +23,14 @@
 // <section> per page, so each hover restyles a small document. Clicks are
 // cancelled, so no checkbox toggles and no link navigates, and a press does
 // not move focus.
-const fs = require('fs');
+//
+// The core build is asked about the fixture's native markup, and the build with
+// the Bootstrap layer about Bootstrap's and what stands beside it: test/core.js
+// proves every other control is styled alike in both, hovered and pressed too.
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { fixtures } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -182,7 +186,7 @@ async function tab(browser, tabs, colorScheme) {
 
 async function pass(page, theme, server, colorScheme, url) {
   await page.goto(`http://127.0.0.1:${server.port}${url}`, { waitUntil: 'load' });
-  const n = await page.evaluate(install, [themes.adapt(CONTROLS, theme), themes.adapt(SKIP, theme), themes.adapt(GLYPH, theme)]);
+  const n = await page.evaluate(install, [themes.adapt(theme.build === 'core' ? CONTROLS : `:is(${CONTROLS})[data-near]`, theme), themes.adapt(SKIP, theme), themes.adapt(GLYPH, theme)]);
   const failures = [];
   let measured = 0;
   const unreachable = [];
@@ -201,7 +205,7 @@ async function pass(page, theme, server, colorScheme, url) {
       out.forEach((o, k) => {
         if (o.ratio >= Math.min(o.min, theme.stateFloor || Infinity)) return;
         const was = at.rest[k] && at.rest[k].text === o.text ? ` (${r2(at.rest[k].ratio)}:1 at rest)` : '';
-        failures.push(`${theme.name} ${colorScheme} ${state}: ${at.id} "${o.text}": ${r2(o.ratio)}:1${was}, needs ${o.min}:1`);
+        failures.push(`${theme.label} ${colorScheme} ${state}: ${at.id} "${o.text}": ${r2(o.ratio)}:1${was}, needs ${o.min}:1`);
       });
     }
   }
@@ -221,25 +225,25 @@ function sections(fixture) {
 }
 
 async function run() {
-  const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
   const still = '<style>*, *::before, *::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto !important; } #sink :not([data-state-c]) { pointer-events: none !important; } #sink [data-state-c] { pointer-events: auto !important; }</style>';
-  const pages = sections(fixture);
   const browser = await launch();
+  const fixture = await fixtures(browser);
+  const pages = { core: sections(fixture.core), bootstrap: sections(fixture.bootstrap).filter((p) => p.includes(' data-near')) };
   const servers = [];
   const failures = [];
   const counts = [];
   const covered = new Set();
   try {
     const jobs = [];
-    for (const theme of themes.built()) {
+    for (const theme of themes.BUILDS.flatMap((b) => themes.built(b))) {
       const files = { '/theme.css': themes.css(theme) };
-      pages.forEach((page, k) => {
+      pages[theme.build].forEach((page, k) => {
         files[`/s${k}.html`] = themes.adapt(page, theme).replace('<!--HEAD-->', `<style>@import url("/theme.css");</style>${still}`);
       });
       const server = await serve(ROOT, files);
       servers.push(server);
       for (const colorScheme of ['light', 'dark']) {
-        pages.forEach((_, k) => jobs.push({ theme, server, colorScheme, url: `/s${k}.html` }));
+        pages[theme.build].forEach((_, k) => jobs.push({ theme, server, colorScheme, url: `/s${k}.html` }));
       }
     }
     // Six pages at once: each pass waits on input events about half the
@@ -263,10 +267,13 @@ async function run() {
     results.forEach((r, k) => {
       failures.push(...r.failures);
       for (const u of r.unreachable) covered.add(u);
-      const key = `${jobs[k].theme.name} ${jobs[k].colorScheme}`;
+      const key = `${jobs[k].theme.label} ${jobs[k].colorScheme}`;
       tally.set(key, (tally.get(key) || 0) + r.measured);
     });
-    for (const [key, n] of tally) counts.push(`${key} ${n}`);
+    for (const [key, n] of tally) {
+      counts.push(`${key} ${n}`);
+      if (n < 100) failures.push(`${key}: only ${n} controls hovered; the page may not have rendered`);
+    }
   } finally {
     await browser.close();
     for (const s of servers) s.close();

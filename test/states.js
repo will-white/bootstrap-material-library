@@ -316,7 +316,7 @@ async function run() {
   const extra = fs.readFileSync(path.join(ROOT, 'test/fixtures/states.html'), 'utf8');
   const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8').replace('<section id="utils">', `${extra}<section id="utils">`);
   const failures = [];
-  const list = themes.built();
+  const list = themes.built('bootstrap');
   // Every invalidated tile re-rasterised whole: a partial raster draws an
   // anti-aliased rounded edge that crosses the invalidated rect a shade
   // off (measured: a disabled filled select's corners, Apple, 3-5 px that
