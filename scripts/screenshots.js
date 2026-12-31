@@ -49,7 +49,7 @@ const body = `
   <div class="m3-card m3-card--outlined col"><div class="m3-card__slot"><h3 class="m3-title-medium" style="margin:0 0 4px">Outlined card</h3><p class="m3-body-medium" style="margin:0">The theme decides the stroke and corner.</p></div></div>
 </div>
 </main>
-<nav class="m3-nav-bar"><a class="m3-nav-bar__item active" aria-current="page" href="#"><span class="m3-nav-bar__icon">&#9733;</span><span class="m3-nav-bar__label">Favorites</span></a><a class="m3-nav-bar__item" href="#"><span class="m3-nav-bar__icon">&#9719;</span><span class="m3-nav-bar__label">Recents</span></a><a class="m3-nav-bar__item" href="#"><span class="m3-nav-bar__icon">&#9881;</span><span class="m3-nav-bar__label">Settings</span></a></nav>`;
+<nav class="m3-nav-bar"><a class="m3-nav-bar__item" aria-current="page" href="#"><span class="m3-nav-bar__icon">&#9733;</span><span class="m3-nav-bar__label">Favorites</span></a><a class="m3-nav-bar__item" href="#"><span class="m3-nav-bar__icon">&#9719;</span><span class="m3-nav-bar__label">Recents</span></a><a class="m3-nav-bar__item" href="#"><span class="m3-nav-bar__icon">&#9881;</span><span class="m3-nav-bar__label">Settings</span></a></nav>`;
 
 function page(theme, scheme) {
   const bg = theme.material ? 'var(--md-sys-color-surface)' : `var(--${theme.prefix}-color-surface)`;

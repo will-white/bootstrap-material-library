@@ -111,7 +111,7 @@ ${Object.keys(BUTTON_RAMP).map((s) => `<div class="${mod('m3-split-button', s)}"
   <div class="m3-rail__header" id="rail-header-slot"><button class="m3-icon-btn" type="button" aria-label="M">${ICON}</button></div>
   <a class="m3-rail__item" href="#" id="rail-header-item"><span class="m3-rail__icon">${ICON}</span>A</a></aside>
 <aside class="m3-rail" id="rail-rhythm">
-  <a class="m3-rail__item active" href="#" id="rail-item-1"><span class="m3-rail__icon">${ICON}</span>A</a>
+  <a class="m3-rail__item" aria-current="page" href="#" id="rail-item-1"><span class="m3-rail__icon">${ICON}</span>A</a>
   <a class="m3-rail__item" href="#" id="rail-item-2"><span class="m3-rail__icon">${ICON}</span>B</a></aside>
 <aside class="m3-rail m3-rail--expanded" id="rail-expanded">
   <a class="m3-rail__item" href="#" id="rail-exp-item"><span class="m3-rail__icon" id="rail-exp-icon">${ICON}</span>A</a></aside>

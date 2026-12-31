@@ -119,8 +119,7 @@ $tokens: (
     --#{c.$prefix}-icon-optical-size: 24;
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled;
   }
 }

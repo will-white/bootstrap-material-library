@@ -8,7 +8,7 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 | Classes | `.m3-drawer` + `--modal` (on `<dialog>`); `__headline`, `__item`, `__badge` |
 | Tokens | `--m3-drawer-*` (`src/components/_navigation-drawer.scss`) |
 | Bootstrap | none (a navbar's `.offcanvas` is a [sheet](sheet.md)) |
-| Yours | `aria-current="page"` on the active destination (`.active` paints the same but is not announced); `showModal()` for the modal drawer. The drawer is a `<nav>`, as the rail |
+| Yours | `aria-current="page"` on the active destination; `showModal()` for the modal drawer. The drawer is a `<nav>`, as the rail |
 
 ```html
 <nav class="m3-drawer" aria-labelledby="mail-nav">

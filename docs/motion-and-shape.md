@@ -19,7 +19,7 @@ handles, menu entry and the shape morphs ride them; build your own with
 
 **Shape morphs.** Buttons and icon buttons take a squarer shape while pressed
 (`--m3-btn-shape-pressed`, per size) and when selected (`aria-pressed="true"`
-or a checked `.m3-btn-check`: `--m3-btn-shape-selected`); square toggles go
+or a checked `.m3-toggle-input`: `--m3-btn-shape-selected`); square toggles go
 round instead. Connected button groups and the dense toolbar keep their own
 geometry. Icon-button tokens mirror these (`--m3-icon-btn-shape-*`). The pill
 itself is animatable: `corner-full` is 9999px, which renders as a pill but

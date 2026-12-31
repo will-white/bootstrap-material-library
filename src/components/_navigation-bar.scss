@@ -26,8 +26,7 @@
 //     </a>
 //   </nav>
 //
-// The active destination is marked with aria-current="page" (preferred) or
-// the .active interop class; both render identically.
+// The active destination is marked with aria-current="page".
 //
 // A destination never takes more than its share of the bar: a label that
 // does not fit is cut at the destination's edge, never drawn over the next
@@ -123,8 +122,7 @@ $tokens: (
     @include m.pressed-opacity;
   }
 
-  // Active destination: aria-current="page" (preferred) or .active interop.
-  &.active,
+  // Active destination: aria-current="page".
   &[aria-current="page"] {
     color: #{v("nav-bar-active-label-color")};
 

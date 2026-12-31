@@ -52,7 +52,8 @@ Functions and mixins are forwarded for building your own components:
 `state-layer()`, `typescale()`, `focus-ring()`, `elevation()`,
 `surface-tint()`, `material-shape()`, `transition()`
 (with `$spring-properties`), `spring-transition()`, `hover()`, `touch-target()`,
-the ownership mixins `own-box()` / `own-region()` / `own-pseudo()`, the
+`when-disabled()` (`:disabled` and `aria-disabled="true"`), `pressed()` (a
+press that a disabled control does not show), the ownership mixins `own-box()` / `own-region()` / `own-pseudo()`, the
 layout helpers `layout-at("medium")` / `layout-only("compact")`, and every
 component's rules mixins under prefixed names (`btn-filled`, `card-container`,
 `field-input-filled`, ...):

@@ -14,8 +14,9 @@
 //   --m3-button-group-selected-label-color      on-primary     selected member
 //
 // Members are .m3-btn (any variant) and/or .m3-icon-btn (any variant). A
-// member is selected when it carries aria-pressed="true" or .active, or when
-// it is the label of a checked .m3-btn-check hidden input placed right
+// member is selected when it carries aria-pressed="true" (a link:
+// aria-current="page"), or when
+// it is the label of a checked .m3-toggle-input hidden input placed right
 // before it (radios = single select, checkboxes = multi select; zero JS).
 //
 // Markup:
@@ -33,9 +34,9 @@
 //
 //   <fieldset class="m3-button-group m3-button-group--connected m3-button-group--small"
 //             aria-label="Alignment">
-//     <input class="m3-btn-check" type="radio" name="align" id="al" checked>
+//     <input class="m3-toggle-input" type="radio" name="align" id="al" checked>
 //     <label class="m3-btn m3-btn--outlined" for="al">Left</label>
-//     <input class="m3-btn-check" type="radio" name="align" id="ac">
+//     <input class="m3-toggle-input" type="radio" name="align" id="ac">
 //     <label class="m3-btn m3-btn--outlined" for="ac">Center</label>
 //   </fieldset>
 //
@@ -47,6 +48,7 @@
 // on "a member that is not the last child" (inputs precede their labels).
 // ============================================================================
 
+@use "sass:list";
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../mixins" as m;
@@ -76,8 +78,11 @@ $tokens: (
 }
 
 
+// What a selected member states.
+$selected: ':is([aria-pressed="true"], [aria-current="page"], [aria-current="true"])';
+
 // Standard group: a row of members that keep their own shapes.
-@mixin base($members: $members, $check: ".#{c.$prefix}-btn-check", $button: ".#{c.$prefix}-btn", $text: ".#{c.$prefix}-btn--text") {
+@mixin base($members: $members, $input: ".#{c.$prefix}-toggle-input", $button: ".#{c.$prefix}-btn", $text: ".#{c.$prefix}-btn--text", $selected: $selected) {
   @include m.own-box;
   display: inline-flex;
   align-items: center;
@@ -91,7 +96,7 @@ $tokens: (
   // and no room for a trailing icon at its end.
   > #{$button} {
     @include button.no-min-inline-size;
-    @include button.no-padding-inline-end($button, $text);
+    @include button.no-padding-inline-end($text);
   }
 
   // A member keeps its content's width: a label never runs out of a
@@ -101,9 +106,10 @@ $tokens: (
   }
 
   // Selected member (either kind of group): primary container. Outlined
-  // members drop their outline color so the fill reads as one shape.
-  > :is(#{$members}):is([aria-pressed="true"], .active),
-  > #{$check}:checked + :is(#{$members}) {
+  // members drop their outline color so the fill reads as one shape. A
+  // disabled member keeps the disabled colours, selected or not.
+  > :is(#{$members})#{$selected}:where(:not(#{list.join(m.$disabled-states, (), comma)})),
+  > #{$input}:checked:where(:not(:disabled)) + :is(#{$members}) {
     --_container: #{v("button-group-selected-container-color")};
     --_content: #{v("button-group-selected-label-color")};
     @include m.accent-fill;
@@ -121,7 +127,7 @@ $tokens: (
 // shape. Every rule here is (0,3,0) or higher, so the group geometry beats a
 // member's own shape modifier; the selected rules are emitted last so they
 // win the equal-specificity ties against the inner-corner rules.
-@mixin connected($members: $members, $check: ".#{c.$prefix}-btn-check") {
+@mixin connected($members: $members, $input: ".#{c.$prefix}-toggle-input", $selected: $selected) {
   gap: #{v("button-group-connected-gap")};
 
   // Members are buttons, so --_pill-radius (half their height) is theirs;
@@ -140,8 +146,8 @@ $tokens: (
     border-end-end-radius: #{v("button-group-inner-shape")};
   }
 
-  > :is(#{$members}):is([aria-pressed="true"], .active),
-  > #{$check}:checked + :is(#{$members}) {
+  > :is(#{$members})#{$selected},
+  > #{$input}:checked + :is(#{$members}) {
     border-radius: m.pill(#{v("button-group-selected-shape")});
   }
 
@@ -151,12 +157,6 @@ $tokens: (
   > .#{c.$prefix}-icon-btn::after {
     width: 100%;
   }
-}
-
-// The hidden input of the .m3-btn-check + label pattern (button.check; kept
-// here for the Bootstrap layer and consumers that include it by this name).
-@mixin check($members: $members) {
-  @include button.check($members);
 }
 
 // Sizes: re-point the tokens the members read. Icon buttons follow the
@@ -240,7 +240,7 @@ $tokens: (
     @include size-xl;
   }
 
-  .#{$p}-btn-check {
-    @include check;
+  .#{$p}-toggle-input {
+    @include button.toggle-input($members);
   }
 }

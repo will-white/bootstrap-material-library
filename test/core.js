@@ -2,8 +2,9 @@
 // without its Bootstrap layer.
 //
 //   bootstrap-free  no --bs-* property, and no class name stock Bootstrap 5.3
-//                   defines, apart from the state classes the library's own
-//                   components read (.active, .disabled, validation states);
+//                   defines, its state classes (.active, .disabled,
+//                   .is-invalid ...) included; and every class the build
+//                   does name carries the theme's prefix;
 //   smaller         the core build is smaller than the full one;
 //   same layers     the same @layer order statement opens both builds;
 //   same paint      every element of the one-of-everything fixture that is
@@ -22,10 +23,6 @@ const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-
-// Class names Bootstrap defines that the library's own components use for
-// their own state, so a core build legitimately carries them.
-const STATE = new Set(['active', 'disabled', 'show', 'is-valid', 'is-invalid', 'was-validated']);
 
 // Differences that are the point of a core build, with the reason.
 const EXPECTED = [
@@ -66,8 +63,10 @@ async function run() {
 
       const bs = [...new Set(core.match(/--bs-[\w-]+/g) || [])];
       if (bs.length) failures.push(`${coreFile}: ${bs.length} --bs-* propert(ies), e.g. ${bs.slice(0, 3).join(', ')}`);
-      const leaked = [...classNames(core)].filter((c) => stock.has(c) && !STATE.has(c));
+      const leaked = [...classNames(core)].filter((c) => stock.has(c));
       if (leaked.length) failures.push(`${coreFile}: Bootstrap class names ${leaked.slice(0, 8).map((c) => `.${c}`).join(' ')}${leaked.length > 8 ? ` and ${leaked.length - 8} more` : ''}`);
+      const bare = [...classNames(core)].filter((c) => !c.startsWith(`${theme.prefix}-`));
+      if (bare.length) failures.push(`${coreFile}: class names without the prefix: ${bare.slice(0, 8).map((c) => `.${c}`).join(' ')}`);
       const min = (f) => fs.statSync(path.join(DIST, f.replace(/\.css$/, '.min.css'))).size;
       if (min(coreFile) >= min(theme.file)) failures.push(`${coreFile}: not smaller than ${theme.file}`);
       const order = (css) => (css.match(/@layer [\w-]+(, ?[\w-]+)+;/) || [''])[0];
@@ -107,7 +106,7 @@ async function run() {
                 rows.push([key, PROPS.map((p) => (sized && (p === 'width' || p === 'height') ? 'sized by siblings' : cs.getPropertyValue(p)))]);
               }
               return rows;
-            }, { PROPS, prefix: theme.prefix, stock: [...stock].filter((c) => !STATE.has(c)) });
+            }, { PROPS, prefix: theme.prefix, stock: [...stock] });
             await page.close();
           }
           const fullRows = new Map(shots.full);

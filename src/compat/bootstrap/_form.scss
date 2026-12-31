@@ -15,6 +15,23 @@
 @use "../../components/text-field" as field;
 @use "../../components/select";
 
+// Bootstrap's validation classes on a control, drawn as :user-invalid and
+// the valid modifier are. A disabled control stays disabled.
+@mixin -validation {
+  &.is-invalid:where(:not(:disabled)) {
+    @include field.invalid-state;
+  }
+  .was-validated &:invalid {
+    @include field.invalid-state;
+  }
+  &.is-valid:where(:not(:disabled)) {
+    @include field.valid-state;
+  }
+  .was-validated &:valid {
+    @include field.valid-state;
+  }
+}
+
 @mixin rules {
   .form-label {
     @include m.own-box;
@@ -53,6 +70,7 @@
     .form-control {
       @include field.input-base;
       @include field.input(field.variant("control"));
+      @include -validation;
       text-align: start; // as the browser's own input; a parent's is not inherited
     }
 
@@ -126,7 +144,8 @@
 
   @if selection.on("select") {
     .form-select {
-      @include select.control;
+      @include select.control($valid: null);
+      @include -validation;
       text-align: start;
     }
 
@@ -398,6 +417,17 @@
         @if $control == "outlined" {
           > textarea.form-control {
             @include field.textarea-label-backdrop-focused;
+
+            @each $color, $states in (
+              "field-error-color": ("&:focus.is-invalid", ".was-validated &:focus:invalid"),
+              "field-valid-color": ("&:focus.is-valid", ".was-validated &:focus:valid"),
+            ) {
+              @each $state in $states {
+                #{$state} + label {
+                  --_ring: #{field.v($color)};
+                }
+              }
+            }
           }
         }
       }
@@ -408,9 +438,8 @@
     }
   }
 
-  // Validation: .is-invalid / .is-valid / .was-validated are wired INSIDE the
-  // field mixins (identical rendering to :user-invalid). Here: feedback text
-  // and check/radio/select coloring only. Selector lists never mix
+  // Validation beside the fields themselves (-validation): feedback text and
+  // check/radio coloring. Selector lists never mix
   // :user-invalid with class selectors (older-browser safety).
   // (display after the mixin, which sets it too.)
   .invalid-feedback {

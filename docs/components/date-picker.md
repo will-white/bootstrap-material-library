@@ -33,6 +33,10 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 </div>
 ```
 
+**Disabled** is `disabled` on a `<button>`, or `aria-disabled="true"` on a
+link or on a button that should stay focusable; both look the same
+([State system](../states.md#disabled)).
+
 The previous/next arrows are mirrored by the component in right-to-left.
 **The year view** (`.m3-date-picker__years` of `__year` buttons) is the
 same surface with the calendar swapped for a scrolling three-column grid of

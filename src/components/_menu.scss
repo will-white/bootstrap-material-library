@@ -141,8 +141,10 @@ $tokens: (
   }
 
   // A chosen item (a selected option, a checked radio inside a label item):
-  // secondary container, as M3's selected menu item.
-  &.active,
+  // secondary container, as M3's selected menu item. A link to the page
+  // being shown says so with aria-current.
+  &[aria-current="page"],
+  &[aria-current="true"],
   &[aria-checked="true"],
   &[aria-selected="true"] {
     --_container: #{t.role("color-secondary-container")};
@@ -161,8 +163,7 @@ $tokens: (
     outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -317,6 +318,15 @@ $tokens: (
 
   .#{$p}-menu__shortcut {
     @include shortcut;
+  }
+
+  // A disabled item's shortcut is disabled with it.
+  .#{$p}-menu__item {
+    @include m.when-disabled {
+      > .#{$p}-menu__shortcut {
+        color: inherit;
+      }
+    }
   }
 
   // A theme whose shortcut text steps up while its item is hovered or
