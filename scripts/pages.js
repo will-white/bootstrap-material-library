@@ -2,10 +2,12 @@
 //
 //   site/index.html     demo/themes.html
 //   site/catalog.html   demo/catalog.html (the demo reads its sections)
+//   site/bootstrap.html demo/index.html, both vocabularies on one page
+//   site/examples/      demo/examples/, whole pages
 //   site/css/<file>     each theme's minified stylesheet
 //
 // The demo in demo/ loads ../dist/*.css; the site has no dist/, so those
-// paths are rewritten to css/. Build the themes first (npm run build).
+// paths are rewritten to css/, and links to demo/index.html to its new name. Build the themes first (npm run build).
 //
 //   node scripts/pages.js
 const fs = require('fs');
@@ -13,16 +15,16 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'site');
-const FILES = ['m3x', 'neutral', 'apple', 'fluent', 'bootstrap', 'carbon'];
+const FILES = ['m3x', 'm3x.compat', 'neutral', 'apple', 'fluent', 'bootstrap', 'carbon'];
 
 // A hosted copy says what it is, for search and link previews.
 const SEARCH = '<meta name="claude:search" content="A live demo of m3x, a zero-JavaScript CSS component library, rendered in six themes: Material, Neutral, Apple, Fluent 2, Bootstrap and Carbon. Switch the theme, light or dark scheme, contrast and density to restyle the same buttons, cards, navigation, selection controls and form fields. The non-Material themes are unofficial approximations.">';
 
 function rewrite(html) {
-  return html.replace(/\.\.\/dist\/([\w-]+)\.css/g, (m, name) => {
+  return html.replace(/\.\.\/dist\/([\w.-]+)\.css/g, (m, name) => {
     if (!FILES.includes(name)) throw new Error(`unknown stylesheet ${m}`);
     return `css/${name}.css`;
-  });
+  }).replace(/href="index\.html"/g, 'href="bootstrap.html"');
 }
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -41,8 +43,11 @@ const index = rewrite(fs.readFileSync(path.join(ROOT, 'demo/themes.html'), 'utf8
   .replace(/ Serve the repository over HTTP to load them\./, '')
   .replace(/(<title>[^<]*<\/title>)/, `$1\n  ${SEARCH}\n  <link rel="icon" href="data:,">`);
 fs.writeFileSync(path.join(OUT, 'index.html'), index);
-fs.writeFileSync(path.join(OUT, 'catalog.html'), rewrite(fs.readFileSync(path.join(ROOT, 'demo/catalog.html'), 'utf8')));
+const EXAMPLES = fs.readdirSync(path.join(ROOT, 'demo/examples')).filter((f) => f.endsWith('.html')).map((f) => `examples/${f}`);
+fs.mkdirSync(path.join(OUT, 'examples'));
+const PAGES = { 'catalog.html': 'catalog.html', 'bootstrap.html': 'index.html', ...Object.fromEntries(EXAMPLES.map((f) => [f, f])) };
+for (const [to, from] of Object.entries(PAGES)) fs.writeFileSync(path.join(OUT, to), rewrite(fs.readFileSync(path.join(ROOT, 'demo', from), 'utf8')));
 
 const size = (f) => fs.statSync(path.join(OUT, f)).size;
-const files = ['index.html', 'catalog.html', ...FILES.map((n) => `css/${n}.css`)];
+const files = ['index.html', ...Object.keys(PAGES), ...FILES.map((n) => `css/${n}.css`)];
 console.log(`site/: ${files.length} files, ${Math.round(files.reduce((a, f) => a + size(f), 0) / 1024)} KB`);

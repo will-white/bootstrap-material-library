@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aurora Mail Settings - m3x demo</title>
+  <title>m3x with Bootstrap's markup: two vocabularies on one page</title>
   <link rel="stylesheet" href="../dist/m3x.compat.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;icon_names=bookmark,favorite,home,notifications,push_pin,send&amp;display=block">
   <style>
-    /* Demo shell scaffolding only -- everything visual comes from m3x.css. */
+    /* Demo shell scaffolding only -- everything visual comes from m3x.compat.css. */
     .demo-shell { display: grid; grid-template-columns: auto 1fr; min-height: 100dvh; }
     .demo-main { padding: var(--m3-sys-space-5); max-width: 72rem; margin-inline: auto; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m3-sys-space-6); }
     .demo-grid { display: grid; gap: var(--m3-sys-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; }
@@ -22,7 +22,7 @@
     .demo-slot__tag { flex: 0 0 8rem; color: var(--md-sys-color-on-surface-variant); font-family: ui-monospace, monospace; }
     .demo-slot__card { inline-size: 8rem; }
     #slot-css, #family-css { font-family: ui-monospace, monospace; color: var(--md-sys-color-on-surface-variant); }
-    .demo-bar-label { display: inline-flex; align-items: center; gap: var(--m3-sys-space-2); }
+    .demo-bar-label { display: inline-flex; white-space: nowrap; align-items: center; gap: var(--m3-sys-space-2); }
     .demo-bar-select { --m3-field-height: 2.5rem; min-inline-size: 7rem; }
     @media (max-width: 48rem) { .demo-shell { grid-template-columns: minmax(0, 1fr); } .demo-shell > .m3-rail { display: none; } }
     /* Demo shell only: the app bar is one nowrap row by design, and this demo
@@ -94,6 +94,14 @@
   </nav>
 
   <main class="demo-main">
+
+    <section aria-labelledby="intro-h">
+      <h2 id="intro-h" class="m3-headline-small">Two vocabularies on one page</h2>
+      <p class="m3-body-large">This settings page mixes m3x's own classes (<code>.m3-btn</code>) with Bootstrap 5.3's
+        (<code>.btn</code>), for a site that is moving from one to the other. It needs the build with the Bootstrap
+        layer, <code>dist/m3x.compat.css</code>. New pages do not: the <a href="catalog.html">catalog</a> and the
+        <a href="examples/dashboard.html">example pages</a> use the library's own classes on the default build.</p>
+    </section>
 
     <!-- ================================================================ -->
     <section id="account" aria-labelledby="account-h">
@@ -623,6 +631,13 @@
           </nav>
           <div class="progress" role="progressbar" aria-label="Import progress" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
             <div class="progress-bar" style="width: 70%;">70%</div>
+          </div>
+          <div class="demo-row">
+            <span class="badge text-bg-primary">Primary</span>
+            <span class="badge text-bg-success">Synced</span>
+            <span class="badge text-bg-warning">Warning</span>
+            <span class="badge text-bg-danger">Error</span>
+            <span class="badge text-bg-dark">Dark</span>
           </div>
         </div>
 

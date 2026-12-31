@@ -15,9 +15,10 @@ alone, and is what a native suite tests; `built('bootstrap')` adds the
 Bootstrap layer. `scripts/builds.js` is the one place that names their files.
 A fixture with both kinds of markup is split (`test/lib/native.js`): the native
 part under core, Bootstrap's under the other. The suites that keep their
-fixture whole (browsers, equivalence, motion, optimize, overflow, print, states,
-visual, the demo pages and examples) use the build with the layer, and `core`
-proves that what they find about native markup holds without it.
+fixture whole (browsers, equivalence, motion, optimize, print, states and
+visual) use the build with the layer, and `core` proves that what they find
+about native markup holds without it. A demo page is tested on the build it
+links.
 
 The ones below check Material; the last group runs on every theme:
 
@@ -398,13 +399,16 @@ Across the themes:
   and nothing hidden is. Then the keys the browser gives the library's own
   components, without JavaScript: arrows in a choice, Escape in a menu and a
   dialog, Space on a disclosure, a slider, a select.
-- **examples** (`test/examples.js`): the pages in `demo/examples/`, whole:
-  nothing overflows from 320px up, axe-core's full rule set passes light and
-  dark, Tab walks through them, each menu, drawer, modal, tab and panel opens
-  uncovered and on screen, and the sticky bar stays on top. What the markup
-  asks for (hidden feedback, centred text, a check level with its label) is
-  as in stock `bootstrap.css`, which is also the control. What a design
-  system means to do otherwise is listed in the suite.
+- **examples** (`test/examples.js`): four whole pages, twice: in the library's
+  own classes on the core build (`demo/examples/`), and in Bootstrap's markup
+  on the build with the layer (`demo/bootstrap/`). Nothing overflows from
+  320px up, axe-core's full rule set passes light and dark, Tab walks through
+  them, each menu, drawer, modal, tab and panel opens uncovered and on screen,
+  and the sticky bar stays on top. A native page uses no class the core
+  stylesheet lacks. On Bootstrap's, what the markup asks for (hidden
+  feedback, centred text, a check level with its label) is as in stock
+  `bootstrap.css`, which is also the control. What a design system means to
+  do otherwise is listed in the suite.
 
 Against sources outside the repository. Their known differences are listed in
 `test/ledger/`, which only shrinks: a new difference, a known one that
