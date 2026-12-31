@@ -8,16 +8,62 @@
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
 @use "../../components/button";
+@use "../button-sizes";
 @use "../../components/button-group";
 @use "../../components/toolbar";
 @use "../../components/split-button";
 @use "../../components/select";
 @use "themes";
 
+// The selected member of a .btn-group.
+$-selected: ':is([aria-pressed="true"], .active)';
+
+// Buttons stacked in a group: the first member's top and the last one's
+// bottom are the button's own, and the edges between them are joined. A
+// $check input before a member is not one, and a $toggle keeps its bottom, as
+// in Bootstrap: what follows it is its hidden menu. A nested $group joins by
+// its place.
+@mixin -stack($item, $check, $group, $toggle, $text) {
+  @include m.own-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+
+  > #{$item} {
+    @include m.focus-ring;
+    @include button.no-min-inline-size;
+    @include button.no-padding-inline-end($text);
+  }
+
+  > #{$group} > #{$toggle}:first-child {
+    border-radius: m.pill(#{button.v("btn-shape")});
+  }
+
+  > :not(#{$check}) + #{$item},
+  > #{$item} ~ #{$item},
+  > #{$group}:not(:first-child) > #{$item} {
+    border-start-start-radius: #{t.role("radius-xs")};
+    border-start-end-radius: #{t.role("radius-xs")};
+  }
+
+  > #{$item}:not(:last-child, #{$toggle}),
+  > #{$group}:not(:last-child) > #{$item} {
+    border-end-start-radius: #{t.role("radius-xs")};
+    border-end-end-radius: #{t.role("radius-xs")};
+  }
+
+  > :not(#{$check}) + #{$item},
+  > #{$item} ~ #{$item},
+  > #{$group}:not(:first-child) {
+    margin-block-start: #{t.role("stroke-hairline")};
+  }
+}
+
 @mixin rules {
   @if selection.on("button") {
     .btn {
-      @include button.base($check: ".btn-check");
+      @include button.base($input: ".btn-check");
       @include button.min-inline-size;
     }
 
@@ -51,12 +97,12 @@
     }
 
     .btn-sm {
-      @include button.bootstrap-small;
+      @include button-sizes.bootstrap-small;
       @include button.min-inline-size("xs");
     }
 
     .btn-lg {
-      @include button.bootstrap-large;
+      @include button-sizes.bootstrap-large;
     }
 
     .btn.active,
@@ -108,8 +154,8 @@
     // seam, small inner corners, selected member primary); vertical groups
     // keep the stacked layout.
     .btn-group {
-      @include button-group.base(".btn", ".btn-check", ".btn");
-      @include button-group.connected(".btn", ".btn-check");
+      @include button-group.base(".btn", ".btn-check", ".btn", ".btn-link", $-selected);
+      @include button-group.connected(".btn", ".btn-check", $-selected);
       position: relative;
       align-items: stretch;
 
@@ -123,7 +169,7 @@
     }
 
     .btn-group-vertical {
-      @include button.stack(".btn", ".btn-check", ".btn-group", ".dropdown-toggle");
+      @include -stack(".btn", ".btn-check", ".btn-group", ".dropdown-toggle", ".btn-link");
       position: relative;
       // A dropdown or group in the stack is as round as the buttons beside it.
       @include button-group.shape(button.v("btn-shape"));
@@ -134,7 +180,7 @@
     }
 
     .btn-group-lg > .btn {
-      @include button.bootstrap-large;
+      @include button-sizes.bootstrap-large;
     }
 
     .btn-toolbar {
@@ -187,7 +233,7 @@
     // Hidden-input button contract (.btn-check + label.btn): the group's
     // check mixin (invisible, focus ring and disabled state on the label).
     .btn-check {
-      @include button-group.check(".btn");
+      @include button.toggle-input(".btn");
     }
 
     // A standalone toggle (outside a group) reads as tonal when checked; inside

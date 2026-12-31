@@ -9,7 +9,7 @@
 //
 //   OWN        the class blocks each library component draws: a class is
 //              <prefix>-<block>, or <prefix>-<block>__* or --* (BEM). A
-//              block can belong to more than one component (.m3-btn-check,
+//              block can belong to more than one component (.m3-toggle-input,
 //              the hidden input of a toggle, comes with button, icon-button
 //              and button-group).
 //   bootstrap  (with the Bootstrap layer only) Bootstrap 5.3's classes, each
@@ -47,8 +47,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 
 const OWN = {
-  'button': ['btn', 'btn-check', 'btn-group'],
-  'icon-button': ['icon-btn', 'btn-check'],
+  'button': ['btn', 'toggle-input'],
+  'icon-button': ['icon-btn', 'toggle-input'],
   'fab': ['fab'],
   'segmented-button': ['segmented'],
   'badge': ['badge', 'badge-anchor'],
@@ -78,7 +78,7 @@ const OWN = {
   'search': ['search'],
   'select': ['select'],
   'toolbar': ['toolbar'],
-  'button-group': ['button-group', 'btn-check'],
+  'button-group': ['button-group', 'toggle-input'],
   'split-button': ['split-button'],
   'fab-menu': ['fab-menu'],
   'loading-indicator': ['loading-indicator'],

@@ -24,7 +24,7 @@ Rounded"`.
   the `opsz` axis to the rendered pixel size: button icons at the axis
   minimum of 20, XL icon buttons at 40, a large FAB at 36.
 - **Fill on select.** `--m3-icon-fill` is a registered `<number>` that
-  selected controls set to 1 (`aria-pressed`, a checked `.m3-btn-check`,
+  selected controls set to 1 (`aria-pressed`, a checked `.m3-toggle-input`,
   `aria-current` navigation, active tabs, selected chips and segments); the
   FILL axis interpolates over the short standard transition, so an outlined
   symbol fills in place. `.m3-icon--filled` sets it directly.

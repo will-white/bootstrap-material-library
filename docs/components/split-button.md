@@ -22,6 +22,10 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 </div>
 ```
 
+**Disabled** is `disabled` on a `<button>`, or `aria-disabled="true"` on a
+link or on a button that should stay focusable; both look the same
+([State system](../states.md#disabled)).
+
 The two halves are independently enabled buttons on one pill, with M3's
 paddings, seam corners and a 48dp trailing half. While the menu is open (or
 the toggle carries `aria-expanded="true"`) the toggle morphs to a circle

@@ -21,8 +21,6 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 <div role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden>…</div>
 ```
 
-The active tab is `aria-selected="true"`, `.active`, or the label after a
-checked `.m3-tabs__input`; only `aria-selected` and the checked radio are
-announced, so `.active` alone draws a selection a screen reader does not
-hear. A `.m3-badge` or `.m3-badge-anchor` inside a tab
+The active tab is `aria-selected="true"`, `aria-current="page"` where the
+tabs are links to pages, or the label after a checked `.m3-tabs__input`. A `.m3-badge` or `.m3-badge-anchor` inside a tab
 sits in the tab's own row.

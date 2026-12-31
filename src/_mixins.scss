@@ -371,6 +371,47 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
   }
 }
 
+// How a control says it is disabled: natively, or in ARIA
+// (aria-disabled="true", for a link, which has no disabled attribute, and for
+// a button that stays focusable). Both draw the same. A layer that draws
+// other markup with these mixins names that markup's own states around them
+// with disabled-as.
+$disabled-states: (":disabled", '[aria-disabled="true"]') !default;
+
+@mixin when-disabled {
+  $selectors: ();
+  @each $state in $disabled-states {
+    $selectors: list.append($selectors, "&#{$state}", comma);
+  }
+  #{$selectors} {
+    @content;
+  }
+}
+
+@mixin disabled-as($states...) {
+  $outer: $disabled-states;
+  $disabled-states: $states !global;
+  @content;
+  $disabled-states: $outer !global;
+}
+
+// A press that shows in shape, size or opacity, which the disabled
+// treatment below does not reset. An element disabled in ARIA still takes
+// keyboard focus, and Space or Enter makes it :active, so it is left out.
+// :where() keeps the rule at the specificity of a plain :active.
+@mixin pressed {
+  &:active:where(:not(#{list.join($disabled-states, (), comma)})) {
+    @content;
+  }
+}
+
+// The disabled treatments take the pointer away: no hover, no press, no
+// click, which on an aria-disabled link is all CSS can do -- Enter still
+// follows it unless it has no href. The focus ring stays (focus-ring draws
+// an outline, which these leave alone). The cursor over a disabled control
+// is its surroundings', since it takes no pointer; not-allowed is for a rule
+// that gives pointer-events back, say to explain the control on hover.
+//
 // M3 disabled treatment: content at 38%, container at 12% of on-surface.
 @mixin disabled {
   --_container: color-mix(
@@ -1363,13 +1404,13 @@ $enter-travel: var(--_enter-travel, 1);
   // dim is an opacity change and stays under reduced motion.
   @if t.has-role("press-scale") {
     @media (prefers-reduced-motion: no-preference) {
-      &:active {
+      @include pressed {
         scale: t.role("press-scale");
       }
     }
   }
   @if t.has-role("press-dim-opacity") {
-    &:active {
+    @include pressed {
       opacity: t.role("press-dim-opacity");
     }
   }

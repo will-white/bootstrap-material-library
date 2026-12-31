@@ -307,3 +307,22 @@ $root-font-size: 16 !default;
 // with "button", .modal with "dialog"); the rest of the Bootstrap layer
 // emits in full. See docs/theming.md, "Building only some components".
 $components: catalog.names() !default;
+
+// What forces a colour scheme on an element and everything inside it
+// (functions: scheme-scopes): the attributes, which take "light" or "dark",
+// and the classes. The library's own is [data-theme]. The Bootstrap layer
+// adds 5.3's [data-bs-theme] and the classes it deprecated in its favour:
+// .navbar-dark, which 5.3 still ships as `.navbar-dark,
+// .navbar[data-bs-theme="dark"]`, .navbar-light ("for light background
+// colors", a no-op since 5.2 because the light scheme was the only one) and
+// .dropdown-menu-dark. .carousel-dark is the LIGHT scheme: it is for light
+// slides, and draws dark controls on them.
+$scheme-attributes: ("data-theme",);
+$scheme-classes: (light: (), dark: ());
+@if $enable-bootstrap-compat {
+  $scheme-attributes: ("data-theme", "data-bs-theme");
+  $scheme-classes: (
+    light: (".navbar-light", ".carousel-dark"),
+    dark: (".navbar-dark", ".dropdown-menu-dark"),
+  );
+}

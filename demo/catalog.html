@@ -1194,7 +1194,7 @@
     <p class="cat-note m3-body-small"><code>:user-invalid</code> means &ldquo;invalid <em>after</em> the user has
       had a go&rdquo;, so a required field is not red before it is touched. Type something into the field below and
       clear it. <code>:open</code> flips a select&rsquo;s chevron while its picker is showing.
-      <code>.is-invalid</code> is emitted byte-identical to <code>:user-invalid</code> for Bootstrap parity.</p>
+      <code>aria-invalid="true"</code>, which a script sets, draws the same error.</p>
     <div class="cat-specimen">
       <label class="m3-field m3-field--outlined" style="inline-size: 15rem;">
         <input class="m3-field__input" type="email" required placeholder=" " aria-labelledby="cf-1" aria-describedby="cf-1-help">
@@ -1880,14 +1880,14 @@
         <div class="m3-carousel__item m3-surface-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-default">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
+        <button class="m3-carousel__indicator" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 5"></button>
       </div>
       <p class="cat-note m3-body-small">The dots are <code>.m3-carousel__indicators</code>, and every layout
-        below carries a row. m3x styles them and stops there &mdash; which dot is <code>.active</code> is scroll
+        below carries a row. m3x styles them and stops there &mdash; which dot is current is scroll
         state, and this page supplies the few lines that track it, reading each layout&rsquo;s own
         <code>scroll-snap-align</code> so the centred and start-aligned layouts both report the right item.</p>
       <p class="cat-note m3-body-small"><code>--multi-browse</code> &mdash; large, medium and small at once.</p>
@@ -1899,7 +1899,7 @@
         <div class="m3-carousel__item m3-surface-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-multi">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
+        <button class="m3-carousel__indicator" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1914,7 +1914,7 @@
         <div class="m3-carousel__item m3-surface-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-hero">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
+        <button class="m3-carousel__indicator" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1929,7 +1929,7 @@
         <div class="m3-carousel__item m3-surface-highest" style="min-block-size: 7rem; display: grid; place-content: center;">Surface</div>
       </div>
       <div class="m3-carousel__indicators" data-dots-for="cat-carousel-uncontained">
-        <button class="m3-carousel__indicator active" type="button" aria-label="Slide 1" aria-current="true"></button>
+        <button class="m3-carousel__indicator" type="button" aria-label="Slide 1" aria-current="true"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 2"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 3"></button>
         <button class="m3-carousel__indicator" type="button" aria-label="Slide 4"></button>
@@ -1989,7 +1989,7 @@
         indicator behind it.</p>
       <div class="cat-specimen" style="align-items: stretch; padding: 0;">
         <nav class="m3-nav-bar" style="position: static; inline-size: 100%;" aria-label="Primary">
-          <a class="m3-nav-bar__item active" href="#navigation" aria-current="page"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-nav-bar__item" href="#navigation" aria-current="page"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
           <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
           <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">send</span></span>Sent</a>
           <a class="m3-nav-bar__item" href="#navigation"><span class="m3-nav-bar__icon"><span class="m3-icon" aria-hidden="true">settings</span></span>Settings</a>
@@ -2008,7 +2008,7 @@
         breakpoint without changing its HTML.</p>
       <div class="cat-specimen" style="padding: 0; align-items: flex-start;">
         <nav class="m3-rail" style="position: static;" aria-label="Primary rail">
-          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-rail__item" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">archive</span></span>Archive</a>
         </nav>
@@ -2017,7 +2017,7 @@
             <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
             <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button>
           </div>
-          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-rail__item" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">archive</span></span>Archive</a>
         </nav>
@@ -2028,7 +2028,7 @@
             <button class="m3-icon-btn" type="button" aria-label="Menu"><span class="m3-icon" aria-hidden="true">menu</span></button>
             <button class="m3-fab m3-fab--small" type="button" aria-label="Compose"><span class="m3-icon" aria-hidden="true">edit</span></button>
           </div>
-          <a class="m3-rail__item active" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
+          <a class="m3-rail__item" href="#navigation" aria-current="page"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">inbox</span></span>Inbox</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">star</span></span>Starred</a>
           <a class="m3-rail__item" href="#navigation"><span class="m3-rail__icon"><span class="m3-icon" aria-hidden="true">archive</span></span>Archive</a>
         </nav>
@@ -2044,7 +2044,7 @@
       <div class="cat-specimen" style="padding: 0;">
         <nav class="m3-drawer" style="position: static;" aria-label="Mail">
           <div class="m3-drawer__headline">Mail</div>
-          <a class="m3-drawer__item active" href="#navigation" aria-current="page"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox<span class="m3-drawer__badge">24</span></a>
+          <a class="m3-drawer__item" href="#navigation" aria-current="page"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox<span class="m3-drawer__badge">24</span></a>
           <a class="m3-drawer__item" href="#navigation"><span class="m3-icon" aria-hidden="true">star</span>Starred</a>
           <a class="m3-drawer__item" href="#navigation"><span class="m3-icon" aria-hidden="true">drafts</span>Drafts<span class="m3-drawer__badge">3</span></a>
           <hr class="m3-divider">
@@ -2060,17 +2060,17 @@
         over the label &mdash; a property of the bar, so every tab shares it and the indicator stays on one line.</p>
       <div class="cat-specimen cat-specimen--stack" style="justify-items: stretch;">
         <nav class="m3-tabs" aria-label="Folders">
-          <button class="m3-tabs__tab active" type="button" aria-current="page">Inbox <span class="m3-badge">24</span></button>
+          <button class="m3-tabs__tab" type="button" aria-current="page">Inbox <span class="m3-badge">24</span></button>
           <button class="m3-tabs__tab" type="button">Starred</button>
           <button class="m3-tabs__tab" type="button">Archive</button>
         </nav>
         <nav class="m3-tabs" aria-label="Folders with icons">
-          <button class="m3-tabs__tab active" type="button" aria-current="page"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox</button>
+          <button class="m3-tabs__tab" type="button" aria-current="page"><span class="m3-icon" aria-hidden="true">inbox</span>Inbox</button>
           <button class="m3-tabs__tab" type="button"><span class="m3-icon" aria-hidden="true">star</span>Starred</button>
           <button class="m3-tabs__tab" type="button"><span class="m3-icon" aria-hidden="true">archive</span>Archive</button>
         </nav>
         <nav class="m3-tabs m3-tabs--secondary" aria-label="Secondary tabs">
-          <button class="m3-tabs__tab active" type="button" aria-current="page">All</button>
+          <button class="m3-tabs__tab" type="button" aria-current="page">All</button>
           <button class="m3-tabs__tab" type="button">Unread</button>
         </nav>
       </div>
@@ -2895,7 +2895,7 @@
     else root.removeAttribute("data-contrast");
   });
   // Carousel indicators. The library styles the dots and stops there: which
-  // one is .active is scroll state, and this is the consumer's share of it.
+  // one is current is scroll state, and this is the consumer's share of it.
   document.querySelectorAll("[data-dots-for]").forEach(function (dots) {
     var track = document.getElementById(dots.dataset.dotsFor);
     if (!track) return;
@@ -2923,7 +2923,6 @@
       if (track.scrollLeft <= 1) near = 0;
       else if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 1) near = items.length - 1;
       buttons.forEach(function (b, i) {
-        b.classList.toggle("active", i === near);
         b.setAttribute("aria-current", i === near ? "true" : "false");
       });
     }

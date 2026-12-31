@@ -187,10 +187,12 @@ Across the themes:
   a control's name, a snackbar is a live region, a progress bar announces
   the value it draws, a group or toolbar is named, a rail or drawer is a
   `<nav>`, and a switch is `role="switch"`. State
-  parity: a text field with `aria-invalid="true"` is drawn as one with
-  `.is-invalid`, and a Bootstrap component's current item with `aria-current`
-  or `aria-selected` as one with `.active`, every computed style. Exceptions are in its commented
-  `ALLOW` list, and an entry that matches nothing fails.
+  parity, over every computed style: `aria-invalid="true"` is drawn as
+  `:user-invalid`, `aria-disabled="true"` as `:disabled`, each ARIA form of a
+  current or selected item as the others, and in Bootstrap's markup the ARIA
+  form as the state class. An `aria-disabled` control keeps its focus ring
+  and does not answer Space. Exceptions are in its commented `ALLOW` list,
+  and an entry that matches nothing fails.
 - **anatomy** (`test/anatomy.js`): the geometry an anatomy variant adds lines
   up with the markup it decorates: a sliding segmented thumb sits under the
   checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span

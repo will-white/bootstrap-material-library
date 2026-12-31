@@ -150,7 +150,7 @@ async function run() {
                 rows.push([key, PROPS.map((p) => (sized && (p === 'width' || p === 'height') ? 'sized by siblings' : cs.getPropertyValue(p)))]);
               }
               return rows;
-            }, { PROPS, prefix: theme.prefix, stock: [...stock].filter((c) => !STATE.has(c)) });
+            }, { PROPS, prefix: theme.prefix, stock: [...stock] });
             await page.close();
           }
           const fullRows = new Map(shots.full);

@@ -8,7 +8,7 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 | Classes | `.m3-carousel` + `--multi-browse` / `--hero` / `--uncontained`; `__item`; `__indicators` with `__indicator`s |
 | Tokens | `--m3-carousel-*` (`src/components/_carousel.scss`) |
 | Bootstrap | `.carousel` (its own markup, driven by Bootstrap's JS) |
-| Yours | `tabindex="0"` on the track; its name (APG Carousel: a `region` with `aria-roledescription="carousel"`, each item a `group` "slide"); autoplay, if you want it, with a pause button |
+| Yours | `tabindex="0"` on the track; `aria-current="true"` on the current indicator; its name (APG Carousel: a `region` with `aria-roledescription="carousel"`, each item a `group` "slide"); autoplay, if you want it, with a pause button |
 
 ```html
 <div class="m3-carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photos">

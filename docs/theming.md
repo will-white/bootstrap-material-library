@@ -90,9 +90,9 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | Choice | Effect | Used by |
 |---|---|---|
 | `btn-label-align` | the button's label alignment (`start`), instead of centred | Carbon |
-| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`) pads both ends alike | Carbon (64px) |
+| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.btn-group`) pads both ends alike | Carbon (64px) |
 | `btn-text-padding-inline` | the text button's inline padding, instead of `space-3` | Carbon |
-| `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
+| `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
 | `btn-selected-container-color`, `btn-selected-label-color` | the fill and label a selected button or icon button takes, whatever its variant, instead of the theme's shape morph or selection tint alone. A theme with neither must name them, or a toggle looks the same on and off (`test/variants.js`) | Carbon (`$layer-selected-inverse`), Fluent 2 (`$colorBrandBackgroundSelected`) |
 | `btn-shape-<size>` | a size rung's corner (`xs`, `small`, `medium`, `large`, `xl`), instead of `btn-shape` | Fluent 2 (`-xs` `radius-xs`, `-medium` `radius-lg`) |
 | `btn-label-typescale-<size>` | a size rung's label type scale, instead of `label-large` (`xs`, `small`) or the rung's own (`medium` `title-medium`, `large` `headline-small`, `xl` `headline-large`) | Fluent 2 (`-xs` `label-medium`) |
@@ -498,7 +498,7 @@ palette or select in a toolbar, an icon button in a text field's trailing
 slot, a switch in a list item. Name those yourself. Components that reuse another's
 *mixins* (a select drawn with the text field's and the menu's rules) need
 nothing: the mixins are included into their own selectors. The hidden
-input of a toggle, `.<prefix>-btn-check` before a `label.<prefix>-btn` or
+input of a toggle, `.<prefix>-toggle-input` before a `label.<prefix>-btn` or
 `label.<prefix>-icon-btn`, comes with `button`, `icon-button` and
 `button-group`.
 

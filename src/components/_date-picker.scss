@@ -669,8 +669,10 @@ $tokens: (
   }
 
   // Last so it wins over selected/today at equal specificity.
-  #{$day}:disabled {
-    @include day-disabled;
+  #{$day} {
+    @include m.when-disabled {
+      @include day-disabled;
+    }
   }
 
   .#{$p}-date-picker__input {

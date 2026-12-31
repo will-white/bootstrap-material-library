@@ -27,6 +27,9 @@ const COLOUR = '(success|danger|warning|info|light|dark)';
 const re = (s) => new RegExp(`^(${s})$`);
 // A rule of the core build's own, for a class whose job an element does.
 const element = (selector) => ({ element: selector });
+// An attribute the core build's own rules read, for a class that says what
+// state a control is in.
+const attribute = (name) => ({ attribute: name });
 
 // [family, the layer's classes, native: any one of these covers it]. A
 // native class is written without its prefix; a pattern stands for a group.
@@ -137,6 +140,12 @@ const FAMILIES = [
   ['focus ring', re('focus-ring(-.*)?'), ['focus-ring']],
   ['selection and pointer', re('user-select-.*|pe-(none|auto)'), [/^(user-select|pointer-events)-/]],
 
+  // State, which native reads from the browser and from ARIA.
+  ['current item', re('active'), [attribute('aria-current')]],
+  ['disabled link', re('disabled'), [attribute('aria-disabled')]],
+  ['field error', re('is-invalid|was-validated'), [attribute('aria-invalid')]],
+  ['field accepted', re('is-valid'), ['field--valid']],
+
   // Bootstrap's own machinery.
   ['script states', re('fade|show|showing|hiding|collapsing|collapsed|carousel-(fade|item-.*)|modal-static|pointer-event'), []],
   ['dark variants', re('carousel-dark'), []],
@@ -164,7 +173,7 @@ async function find() {
     const own = [...classNames(css)].filter((c) => c.startsWith(`${theme.prefix}-`));
     const names = own.map((c) => c.slice(theme.prefix.length + 1));
     const tags = elementRules(css);
-    const has = (n) => (n.element ? tags.has(n.element) && n.element : names.find((x) => (n instanceof RegExp ? n.test(x) : x === n)));
+    const has = (n) => (n.attribute ? css.includes(`[${n.attribute}`) && `[${n.attribute}]` : n.element ? tags.has(n.element) && n.element : names.find((x) => (n instanceof RegExp ? n.test(x) : x === n)));
     for (const [name, , native] of FAMILIES) covered.get(name).push(native.map(has).find(Boolean) || null);
     const core = new Set(classNames(css));
     for (const c of classNames(themes.css(theme))) {
@@ -178,7 +187,7 @@ async function find() {
   if (unknown.size) broken.push(`the Bootstrap layer has ${[...unknown].slice(0, 12).map((c) => `.${c}`).join(' ')}${unknown.size > 12 ? ` and ${unknown.size - 12} more` : ''}, in no family of test/native-gaps.js: say what does its job natively`);
   for (const [name, , native] of FAMILIES) {
     if (!members.get(name).size) broken.push(`family "${name}" takes no class of the Bootstrap layer: remove it`);
-    else if (covered.get(name).some((x) => !x)) findings.set(name, `nothing native for ${name}: ${native.map((n) => (n.element ? `<${n.element}>` : n instanceof RegExp ? n.source : `.${n}`)).join(', ') || 'none planned'}`);
+    else if (covered.get(name).some((x) => !x)) findings.set(name, `nothing native for ${name}: ${native.map((n) => (n.attribute ? `[${n.attribute}]` : n.element ? `<${n.element}>` : n instanceof RegExp ? n.source : `.${n}`)).join(', ') || 'none planned'}`);
   }
   return { findings, broken, members, covered };
 }

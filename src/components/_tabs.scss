@@ -13,7 +13,7 @@
 //   --m3-tabs-pill-container-color  secondary-container (active pill)
 //   --m3-tabs-pill-label-color      on-secondary-container (active pill)
 //
-// Markup (buttons or links; .active / [aria-current="page"] /
+// Markup (buttons or links; [aria-current="page"] /
 // [aria-selected="true"] all mark the active tab, but only the attributes
 // are announced). Tabs that switch panels are APG's Tabs pattern: each tab
 // states aria-selected and names its panel with aria-controls, and your
@@ -141,7 +141,7 @@ $tokens: (
     outline-offset: calc(-1 * #{t.role("focus-ring-offset")});
   }
 
-  &:is(:disabled, .disabled) {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -203,7 +203,7 @@ $tokens: (
   @include m.typescale("label-large");
   @include m.state-layer;
 
-  &:is(:disabled, .disabled) {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -245,7 +245,6 @@ $tokens: (
   }
 
   // All old-syntax selectors: one shared list is safe.
-  .#{$p}-tabs__tab.active,
   .#{$p}-tabs__tab[aria-current="page"],
   .#{$p}-tabs__tab[aria-selected="true"] {
     @include tab-active;
@@ -271,7 +270,6 @@ $tokens: (
     @include secondary;
   }
 
-  .#{$p}-tabs--secondary .#{$p}-tabs__tab.active,
   .#{$p}-tabs--secondary .#{$p}-tabs__tab[aria-current="page"],
   .#{$p}-tabs--secondary .#{$p}-tabs__tab[aria-selected="true"],
   .#{$p}-tabs--secondary .#{$p}-tabs__input:checked + .#{$p}-tabs__tab {

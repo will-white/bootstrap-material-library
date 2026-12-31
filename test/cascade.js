@@ -137,7 +137,8 @@ async function schemeSubtrees(theme) {
     { name: 'dark page, [data-bs-theme="light"] subtree', os: 'dark', attr: 'data-bs-theme="light"', like: 'light' },
     // The OS asking for more contrast reaches into a forced scheme too.
     { name: 'light page at prefers-contrast: more, [data-theme="dark"] subtree', os: 'light', contrast: 'more', attr: 'data-theme="dark"', like: 'dark-more' },
-  ];
+    // Bootstrap's attribute is the Bootstrap layer's alone.
+  ].filter((c) => theme.build === 'bootstrap' || !/data-bs-/.test(c.attr));
   const memory = { '/theme.css': css(theme), '/plain.html': html('') };
   cases.forEach((c, i) => { memory[`/case${i}.html`] = html(c.attr); });
   const server = await serve(ROOT, memory);
@@ -185,7 +186,7 @@ async function schemeSubtrees(theme) {
     }
   }
   if (!failures.length) {
-    console.log(`[cascade ${theme.label}] [data-theme] and [data-bs-theme] on a subtree paint ${shots.light.rows.length} fixture elements as the page in that scheme does, both ways: ok`);
+    console.log(`[cascade ${theme.label}] [data-theme]${theme.build === 'bootstrap' ? ' and [data-bs-theme]' : ''} on a subtree paint ${shots.light.rows.length} fixture elements as the page in that scheme does, both ways: ok`);
   }
   return failures;
 }

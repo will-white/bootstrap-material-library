@@ -23,6 +23,10 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 </label>
 ```
 
+**Disabled** is `disabled` on a `<button>`, or `aria-disabled="true"` on a
+link or on a button that should stay focusable; both look the same
+([State system](../states.md#disabled)).
+
 A chip is one line and never wider than its box (M3: Android's `Chip` does
 not support multi-line text, Material Web ellipsizes its label; Carbon's tag
 truncates): a label that does not fit is cut at the chip's edge, or ends in

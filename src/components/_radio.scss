@@ -5,6 +5,8 @@
 //   --m3-radio-size            20px               outer diameter (border box)
 //   --m3-radio-outline-color   on-surface-variant unselected ring color
 //   --m3-radio-selected-color  primary            selected ring + dot color
+//   --m3-radio-error-color     error              ring, dot and 40dp layer while
+//                                                 :user-invalid
 //   --m3-radio-dot-size        10px               inner dot diameter
 //
 // Markup:
@@ -29,6 +31,7 @@ $tokens: (
   "radio-size": null,
   "radio-outline-color": #{t.ref("color-text-muted")},
   "radio-selected-color": #{t.ref("color-accent")},
+  "radio-error-color": #{t.ref("color-danger")},
   "radio-dot-size": null,
   "radio-state-layer-color": #{t.ref("color-text")},
   "radio-selected-state-layer-color": #{t.ref("color-accent")},
@@ -133,8 +136,31 @@ $tokens: (
   }
 }
 
+// The error look, after control: a required group left unanswered
+// (:user-invalid), or a group that states aria-invalid="true" -- ARIA puts it
+// on the radiogroup, not on a radio.
+@mixin error {
+  &:user-invalid:where(:not(:disabled)) {
+    @include -error-colors;
+  }
+
+  &:is([role="radiogroup"][aria-invalid="true"] *):where(:not(:disabled)) {
+    @include -error-colors;
+  }
+}
+
+@mixin -error-colors {
+  --_layer-color: #{v("radio-error-color")};
+  border-color: #{v("radio-error-color")};
+
+  &::after {
+    background-color: #{v("radio-error-color")};
+  }
+}
+
 @mixin classes {
   input[type="radio"].#{c.$prefix}-radio {
     @include control;
+    @include error;
   }
 }

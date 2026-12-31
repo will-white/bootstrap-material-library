@@ -55,7 +55,10 @@ Functions and mixins are forwarded for building your own components:
 the class families of [Utility classes](utilities.md) (`surface("danger")`,
 `tone("danger")`, `stack()`, `cluster()`, `split()`, `auto-grid()`,
 `content-width()`, `gap()`, `pad()`, `align()`, `justify()`, `grow()`,
-`visually-hidden()`, `visually-hidden-focusable()`), the ownership mixins `own-box()` / `own-region()` / `own-pseudo()`, the
+`visually-hidden()`, `visually-hidden-focusable()`), `when-disabled()`
+(`:disabled` and `aria-disabled="true"`), `pressed()` (a press that a disabled
+control does not show), the ownership mixins `own-box()` / `own-region()` /
+`own-pseudo()`, the
 layout helpers `layout-at("medium")` / `layout-only("compact")`, and every
 component's rules mixins under prefixed names (`btn-filled`, `card-container`,
 `field-input-filled`, ...):

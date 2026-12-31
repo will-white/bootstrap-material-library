@@ -202,8 +202,7 @@ $tokens: (
     block-size: #{v("fab-menu-item-icon-size")};
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled;
   }
 }

@@ -23,6 +23,7 @@
 // ============================================================================
 
 @use "../config" as c;
+@use "../mixins" as m;
 @use "bootstrap/reboot";
 @use "bootstrap/transitions";
 @use "bootstrap/button";
@@ -47,13 +48,17 @@
 @use "bootstrap/form";
 @use "bootstrap/carousel";
 
+// Bootstrap's markup says disabled with its class; the library's mixins are
+// told so for these rules only.
 @mixin reskin {
-  @if c.$bootstrap-reskin-scope {
-    @scope (#{c.$bootstrap-reskin-scope}) {
+  @include m.disabled-as(":disabled", ".disabled") {
+    @if c.$bootstrap-reskin-scope {
+      @scope (#{c.$bootstrap-reskin-scope}) {
+        @include -rules;
+      }
+    } @else {
       @include -rules;
     }
-  } @else {
-    @include -rules;
   }
 }
 

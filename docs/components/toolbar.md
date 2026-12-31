@@ -33,10 +33,10 @@ itself and re-points the tokens every control reads:
 - `--m3-icon-btn-*` and `--m3-btn-*` sizes, icon sizes, and shapes become the
   dense tokens (`--m3-toolbar-dense-control-size` 28px, `-icon-size` 20px,
   `-control-shape` corner-extra-small), so `.m3-icon-btn`, `.m3-btn`,
-  `.m3-btn-check` and Bootstrap's `.btn`, `.btn-group`, `.btn-check`,
+  `.m3-toggle-input` and Bootstrap's `.btn`, `.btn-group`, `.btn-check`,
   `.dropdown-toggle` compact with no extra classes. Bootstrap's `.form-select`
   inside the bar takes the `.m3-toolbar__select` look (compat layer).
-- Toggled controls (`aria-pressed="true"`, or a checked `.m3-btn-check` before
+- Toggled controls (`aria-pressed="true"`, or a checked `.m3-toggle-input` before
   its `label.m3-icon-btn`) get the `--m3-toolbar-dense-selected-*` rectangle
   (secondary-container by default) through the icon button's
   `--m3-icon-btn-selected-container-color` token.

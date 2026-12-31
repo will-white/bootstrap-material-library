@@ -53,9 +53,9 @@ body { margin: 0; }
 <div class="gap"></div>
 <div class="edge">${tip('rich start', btn('Info'), true)}${tip('rich end', btn('Info'), true)}</div>
 <div class="gap"></div>
-<nav class="m3-tabs" data-tabs="tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab${i ? '' : ' active'}" type="button">${t}</button>`).join('')}</nav>
-<nav class="m3-tabs m3-tabs--secondary" data-tabs="secondary tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab${i ? '' : ' active'}" type="button">${t}</button>`).join('')}</nav>
-<ul class="nav nav-tabs" data-tabs=".nav-tabs">${TABS.map((t, i) => `<li class="nav-item"><a class="nav-link${i ? '' : ' active'}" href="#">${t}</a></li>`).join('')}</ul>
+<nav class="m3-tabs" data-tabs="tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab"${i ? '' : ' aria-current="page"'} type="button">${t}</button>`).join('')}</nav>
+<nav class="m3-tabs m3-tabs--secondary" data-tabs="secondary tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab"${i ? '' : ' aria-current="page"'} type="button">${t}</button>`).join('')}</nav>
+<ul class="nav nav-tabs" data-tabs=".nav-tabs">${TABS.map((t, i) => `<li class="nav-item"><a class="nav-link" href="#">${t}</a></li>`).join('')}</ul>
 <div class="edge">${split('menu-start')}${split('menu-end')}</div>
 <dialog class="m3-dialog" data-dialog="dialog"><h2 class="m3-dialog__title">Use location?</h2><div class="m3-dialog__content">${LONG}</div><div class="m3-dialog__actions"><button class="m3-btn m3-btn--text" type="button">Disagree</button><button class="m3-btn m3-btn--text" type="button">Agree</button></div></dialog>
 <dialog class="m3-dialog m3-dialog--fullscreen" data-dialog="full-screen dialog"><h2 class="m3-dialog__title">New event</h2><div class="m3-dialog__content">${LONG}</div><div class="m3-dialog__actions"><button class="m3-btn m3-btn--text" type="button">Save</button></div></dialog>

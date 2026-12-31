@@ -30,15 +30,9 @@
 //   --m3-btn-icon-size-xl             40px            .m3-btn--xl
 //   --m3-btn-icon-optical-size(-medium/-large/-xl)  20 / 24 / 32 / 40
 //                                            opsz axis of a child .m3-icon
-//   Bootstrap's own ramp keeps Bootstrap's metrics (it is not an M3 ramp):
 //   --m3-btn-height-small             40px   .m3-btn--small (M3's small rung,
 //                                            which is also the default height)
-//   --m3-btn-height-bootstrap-small   32px   .btn-sm
-//   --m3-btn-height-bootstrap-large   48px   .btn-lg
 //   --m3-btn-padding-inline-small     space-4 (16px)
-//   --m3-btn-padding-inline-bootstrap-large  space-6 (32px)
-//   --m3-btn-padding-inline-bootstrap-small  space-4 (16px)
-//   --m3-btn-icon-size-bootstrap-small       icon-size-small (18px)
 //   --m3-btn-icon-size-small          18px            .m3-btn--small
 //   --m3-btn-shape                    corner-full
 //   --m3-btn-shape-square             corner-medium   .m3-btn--square (default,
@@ -48,12 +42,12 @@
 //                                                    --large / --xl
 //   --m3-btn-shape-pressed            corner-small    shape while :active
 //                                                    (xs / small / default)
-//   --m3-btn-shape-pressed-medium     corner-medium   --medium / .btn-lg
+//   --m3-btn-shape-pressed-medium     corner-medium   --medium
 //   --m3-btn-shape-pressed-large      corner-large    --large / --xl
 //   --m3-btn-shape-selected           corner-medium   round toggle selected
 //                                                    (aria-pressed / checked
-//                                                    .m3-btn-check)
-//   --m3-btn-shape-selected-medium    corner-large    --medium / .btn-lg
+//                                                    .m3-toggle-input)
+//   --m3-btn-shape-selected-medium    corner-large    --medium
 //   --m3-btn-shape-selected-large     corner-extra-large  --large / --xl
 //   (a selected .m3-btn--square goes the other way: corner-full)
 //   --m3-btn-outline-width            1px (hairline token)
@@ -92,16 +86,12 @@ $tokens: (
   "btn-height-large": null,
   "btn-height-xl": null,
   "btn-height-small": t.ref("control-height"),
-  "btn-height-bootstrap-small": t.ref("control-height-sm"),
-  "btn-height-bootstrap-large": t.ref("control-height-lg"),
   "btn-padding-inline": t.ref("space-4"),
   "btn-padding-inline-xs": t.ref("space-3"),
   "btn-padding-inline-medium": t.ref("space-5"),
   "btn-padding-inline-large": t.ref("space-7"),
   "btn-padding-inline-xl": null,
   "btn-padding-inline-small": t.ref("space-4"),
-  "btn-padding-inline-bootstrap-small": t.ref("space-4"),
-  "btn-padding-inline-bootstrap-large": t.ref("space-6"),
   "btn-icon-gap": t.ref("space-2"),
   "btn-icon-size": t.ref("icon-size-small"),
   "btn-icon-size-xs": t.ref("icon-size-small"),
@@ -109,7 +99,6 @@ $tokens: (
   "btn-icon-size-large": null,
   "btn-icon-size-xl": null,
   "btn-icon-size-small": t.ref("icon-size-small"),
-  "btn-icon-size-bootstrap-small": t.ref("icon-size-small"),
   "btn-icon-optical-size": null,
   "btn-icon-optical-size-medium": null,
   "btn-icon-optical-size-large": null,
@@ -145,7 +134,7 @@ $tokens: (
 
 // Structure + state machinery shared by every variant (and by Bootstrap's
 // .btn). Variants only re-point the tier-4 private variables.
-@mixin base($check: ".#{c.$prefix}-btn-check") {
+@mixin base($input: ".#{c.$prefix}-toggle-input") {
   @include m.own-box;
   // Default look when no variant class is present: filled.
   --_container: #{v("btn-container-color")};
@@ -213,12 +202,12 @@ $tokens: (
   // Every animated radius goes through m.pill() so "full" is a finite,
   // interpolable half-height (see the mixins).
   @if m.provided($tokens, "btn-shape-pressed") {
-    &:active {
+    @include m.pressed {
       border-radius: m.pill(#{v("btn-shape-pressed")});
     }
   }
   &[aria-pressed="true"],
-  #{$check}:checked + & {
+  #{$input}:checked + & {
     --#{c.$prefix}-icon-fill: 1;
     @if m.provided($tokens, "btn-shape-selected") {
       border-radius: m.pill(#{v("btn-shape-selected")});
@@ -230,8 +219,7 @@ $tokens: (
     @include selected-choice;
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled;
   }
 }
@@ -293,8 +281,7 @@ $tokens: (
     @include m.elevation(2);
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled;
   }
 }
@@ -306,8 +293,7 @@ $tokens: (
   border: #{v("btn-outline-width")} solid
     #{v("btn-outlined-outline-color")};
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,
@@ -324,8 +310,7 @@ $tokens: (
   --_content: #{v("btn-text-label-color")};
   padding-inline: #{m.choice("btn-text-padding-inline") or t.role("space-3")};
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -395,11 +380,10 @@ $tokens: (
 // Gives back the room a theme keeps at a label button's end for a trailing
 // icon (btn-padding-inline-end), for a button that is a member of a group: a
 // segment of a set, padded alike at both ends (Carbon's content switcher,
-// $spacing-05 each side). A text member keeps its own variant padding.
-// Nothing without the choice.
-@mixin no-padding-inline-end($item: ".#{c.$prefix}-btn") {
+// $spacing-05 each side). A text member ($text) keeps its own variant
+// padding. Nothing without the choice.
+@mixin no-padding-inline-end($text: ".#{c.$prefix}-btn--text") {
   @if m.choice("btn-padding-inline-end") {
-    $text: if($item == ".btn", ".btn-link", ".#{c.$prefix}-btn--text");
     &:not(#{$text}) {
       padding-inline-end: #{v("btn-padding-inline")};
     }
@@ -481,38 +465,14 @@ $tokens: (
   @include -size-choices("small");
 }
 
-// --- Bootstrap parity sizes -------------------------------------------------
-// .btn-sm / .btn-lg are Bootstrap's ramp, not M3's, and keep Bootstrap's
-// metrics so a re-skinned Bootstrap page keeps its layout. .btn-sm sets its
-// height directly rather than re-pointing --m3-btn-height, which keeps the
-// pill radius on the 40px base and matches what stock Bootstrap renders.
-@mixin bootstrap-small {
-  --#{c.$prefix}-btn-icon-size: #{v("btn-icon-size-bootstrap-small")};
-  @include m.control-min-height(v("btn-height-bootstrap-small"));
-  padding-inline: #{v("btn-padding-inline-bootstrap-small")};
-  @include m.typescale("label-medium");
-}
-
-@mixin bootstrap-large {
-  --#{c.$prefix}-btn-shape-square: #{v("btn-shape-square-medium")};
-  @if m.provided($tokens, "btn-shape-pressed-medium") {
-    --#{c.$prefix}-btn-shape-pressed: #{v("btn-shape-pressed-medium")};
-  }
-  @if m.provided($tokens, "btn-shape-selected-medium") {
-    --#{c.$prefix}-btn-shape-selected: #{v("btn-shape-selected-medium")};
-  }
-  @include m.control-min-height(v("btn-height-bootstrap-large"));
-  padding-inline: #{v("btn-padding-inline-bootstrap-large")};
-}
-
 // Square shape (M3 Expressive "square" buttons): the radius follows the
 // size via the --m3-btn-shape-square token the size modifiers re-point.
-@mixin square($check: ".#{c.$prefix}-btn-check") {
+@mixin square($input: ".#{c.$prefix}-toggle-input") {
   border-radius: m.pill(#{v("btn-shape-square")});
 
   // Square toggles morph the other way: round when selected.
   &[aria-pressed="true"],
-  #{$check}:checked + & {
+  #{$input}:checked + & {
     @if -morphs() {
       border-radius: m.pill(#{t.role("radius-full")});
     }
@@ -520,12 +480,12 @@ $tokens: (
   }
 }
 
-// The hidden input of the .m3-btn-check + label pattern: invisible, out of
+// The hidden input of the .m3-toggle-input + label pattern: invisible, out of
 // flow, non-interactive to the pointer (the label is the target) but still
 // focusable, so keyboard state drives the label through sibling selectors.
 // A checked input selects the .m3-btn or .m3-icon-btn label after it, in a
 // button group, a dense toolbar or on its own.
-@mixin check($members: ".#{c.$prefix}-btn, .#{c.$prefix}-icon-btn") {
+@mixin toggle-input($members: ".#{c.$prefix}-btn, .#{c.$prefix}-icon-btn") {
   @include m.own-box;
   display: block;
   position: absolute;
@@ -544,12 +504,12 @@ $tokens: (
   }
 }
 
-// .m3-btn-check, emitted once: by the button group where it is built (its
+// .m3-toggle-input, emitted once: by the button group where it is built (its
 // place in the full build), otherwise by the button or the icon button,
 // whichever comes first ($earlier: the components emitted before the caller
 // that would have drawn it). A checked input toggles either kind of label;
 // the sibling selectors name only the kinds this build draws.
-@mixin check-classes($earlier: ()) {
+@mixin toggle-input-classes($earlier: ()) {
   @if not selection.on("button-group", $earlier...) {
     $members: ();
     @each $name, $class in ("button": "btn", "icon-button": "icon-btn") {
@@ -558,76 +518,9 @@ $tokens: (
       }
     }
 
-    .#{c.$prefix}-btn-check {
-      @include check($members);
+    .#{c.$prefix}-toggle-input {
+      @include toggle-input($members);
     }
-  }
-}
-
-// Connected group: outer corners keep the button shape, inner corners flatten
-// to extra-small.
-@mixin group($item: ".#{c.$prefix}-btn") {
-  @include m.own-box;
-  display: inline-flex;
-  vertical-align: middle;
-
-  > #{$item} {
-    @include m.focus-ring;
-    @include no-min-inline-size;
-    @include no-padding-inline-end($item);
-
-    &:not(:first-child) {
-      border-start-start-radius: #{t.role("radius-xs")};
-      border-end-start-radius: #{t.role("radius-xs")};
-      margin-inline-start: #{t.role("stroke-hairline")};
-    }
-
-    &:not(:last-child) {
-      border-start-end-radius: #{t.role("radius-xs")};
-      border-end-end-radius: #{t.role("radius-xs")};
-    }
-  }
-}
-
-// Buttons stacked in a group: the first member's top and the last one's
-// bottom are the button's own, and the edges between them are joined. A
-// $check input before a member is not one, and a $toggle keeps its bottom, as
-// in Bootstrap: what follows it is its hidden menu. A nested $group joins by
-// its place.
-@mixin stack($item, $check, $group, $toggle) {
-  @include m.own-box;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  vertical-align: middle;
-
-  > #{$item} {
-    @include m.focus-ring;
-    @include no-min-inline-size;
-    @include no-padding-inline-end($item);
-  }
-
-  > #{$group} > #{$toggle}:first-child {
-    border-radius: m.pill(#{v("btn-shape")});
-  }
-
-  > :not(#{$check}) + #{$item},
-  > #{$item} ~ #{$item},
-  > #{$group}:not(:first-child) > #{$item} {
-    border-start-start-radius: #{t.role("radius-xs")};
-    border-start-end-radius: #{t.role("radius-xs")};
-  }
-
-  > #{$item}:not(:last-child, #{$toggle}),
-  > #{$group}:not(:last-child) > #{$item} {
-    border-end-start-radius: #{t.role("radius-xs")};
-    border-end-end-radius: #{t.role("radius-xs")};
-  }
-
-  > :not(#{$check}) + #{$item},
-  > #{$item} ~ #{$item},
-  > #{$group}:not(:first-child) {
-    margin-block-start: #{t.role("stroke-hairline")};
   }
 }
 
@@ -713,9 +606,5 @@ $tokens: (
     @include square;
   }
 
-  .#{c.$prefix}-btn-group {
-    @include group;
-  }
-
-  @include check-classes;
+  @include toggle-input-classes;
 }

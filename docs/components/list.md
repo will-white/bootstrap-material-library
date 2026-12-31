@@ -23,3 +23,11 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
   </li>
 </ul>
 ```
+
+**The current item** says so: `aria-current="page"` on a link to the page
+being shown, `aria-current="true"` on another current item, or
+`aria-selected="true"` on an option of a `role="listbox"`.
+
+**A disabled item** is a `<button disabled>`, or a link or button with
+`aria-disabled="true"` ([State system](../states.md#disabled)); its headline,
+supporting text and trailing text are disabled with it.

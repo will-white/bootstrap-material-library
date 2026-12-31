@@ -10,7 +10,7 @@
 @use "../mixins" as m;
 @use "theme" as t;
 
-// A forced scheme on a subtree ([data-theme], [data-bs-theme]): the element
+// A forced scheme on a subtree ([data-theme]): the element
 // paints what the root gives the page in that scheme -- its surface, text
 // colour, accent and scrollbars -- since those are set on the root and
 // inherited already resolved to the page's scheme. Emitted in the tokens
@@ -43,8 +43,7 @@
   // light text on white paper (Blink only darkens it to grey) -- or, with
   // backgrounds on, a near-black sheet. Chromium already prints a page whose
   // color-scheme allows light in light (light-dark() resolves to its light
-  // side when printing); a forced [data-theme="dark"] or [data-bs-theme=
-  // "dark"] scope is printed the same way. A site that wants a dark printout
+  // side when printing); a forced [data-theme="dark"] scope is printed the same way. A site that wants a dark printout
   // sets color-scheme itself, unlayered, under @media print.
   @media print {
     :root,

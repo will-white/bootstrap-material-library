@@ -194,7 +194,7 @@ have an M3 counterpart that needs no JS at all.
 | `.badge` | `.m3-badge` | No | `.text-bg-*` re-points the badge tokens |
 | `.breadcrumb` | -- (styled natively) | No | `--bs-breadcrumb-divider` still respected |
 | `.btn`, `.btn-*`, `.btn-outline-*` | `.m3-btn` + variants | No | `primary`->filled, `secondary`->tonal, others re-point filled |
-| `.btn-group`, `.btn-check` | `.m3-button-group--connected`, `.m3-btn-check` | No | horizontal groups render as connected button groups (checked member = primary); `.btn-group-vertical` stacks |
+| `.btn-group`, `.btn-check` | `.m3-button-group--connected`, `.m3-toggle-input` | No | horizontal groups render as connected button groups (checked member = primary); `.btn-group-vertical` stacks |
 | `.btn-close` | `.m3-icon-btn` (CSS-drawn cross) | No | |
 | `.card` + parts | `.m3-card--outlined` + parts | No | `.card-body` acts as the donut slot |
 | `.carousel` | `.m3-carousel` (scroll-snap) | Yes (autoplay/controls) | M3 counterpart needs no JS at all. `.carousel-dark` (dark controls, for light slides) puts the carousel in the light scheme |
@@ -219,7 +219,7 @@ have an M3 counterpart that needs no JS at all.
 | `.form-range` | `.m3-slider` | No | |
 | `.input-group` (+ `-sm` / `-lg`) | -- (field-aware joining) | No | the field sets the height; a button stretches to it |
 | `.form-floating` | `.m3-field` floating label | No | identical markup shape (input then label); the anatomy slots are m3x-only |
-| validation (`.is-invalid`/`.was-validated`) | `:user-invalid` | No | **pixel-identical error treatment by construction** |
+| validation (`.is-invalid`/`.was-validated`) | `:user-invalid`, `aria-invalid="true"` | No | **pixel-identical error treatment by construction** |
 | grid (`.container`, `.row`, `.col-*`, `.g-*`, `.grid`) | -- (token-driven, same contract) | No | responsive across `$grid-breakpoints` |
 | utilities (`.d-*`, `.m-*`, `.text-*`, `.bg-*`, `.rounded-*`, ...) | -- (generated from tokens) | No | no `!important`; opacity contracts via `color-mix()` |
 | helpers (`.visually-hidden`, `.stretched-link`, `.ratio`, `.sticky-top`, ...) | -- | No | in the `utilities` layer |
@@ -231,6 +231,14 @@ have an M3 counterpart that needs no JS at all.
 breadcrumb or carousel indicator is drawn for `aria-current="page"` or
 `"true"` and `aria-selected="true"` as it is for `.active`, so what is
 announced is what is shown. Bootstrap's own JavaScript sets both.
+
+**State classes** (`.active`, `.disabled`, `.is-valid`, `.is-invalid`,
+`.was-validated`) are read on Bootstrap's own classes only. When you move an
+element to a library class, move its state too: `aria-current`,
+`aria-selected` or `aria-pressed` for `.active`; `disabled` or
+`aria-disabled="true"` for `.disabled`; `aria-invalid="true"` for
+`.is-invalid`; `.m3-field--valid`, on the field, for `.is-valid`. Nothing
+replaces `.was-validated`: `:user-invalid` waits for the user by itself.
 
 **Additive M3 components with no Bootstrap ancestor:** icon buttons, FABs,
 segmented buttons, chips, navigation bar / rail / drawer, bottom app bar,

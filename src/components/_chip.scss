@@ -141,8 +141,7 @@ $tokens: (
   @include m.focus-ring;
   @include m.motion((background-color, color) "color");
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,

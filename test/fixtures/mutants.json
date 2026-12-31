@@ -86,8 +86,8 @@
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".btn-toolbar .input-group", "prop": "inline-size", "to": null, "suite": "layout" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".nav-fill .nav-item .nav-link, .nav-justified .nav-item .nav-link, .progress-stacked > .progress > .progress-bar", "prop": "inline-size", "to": null, "suite": "layout" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".nav-link.disabled, .nav-link:disabled", "prop": "color", "to": null, "suite": "variants" },
- { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".dropdown-item:disabled, .dropdown-item.disabled, .nav-tabs .nav-link:is(:disabled, .disabled)", "prop": "--_content", "to": null, "suite": "variants" },
- { "theme": "material", "at": "@layer components / @layer rules", "selector": ".m3-tabs__tab:is(:disabled, .disabled), .m3-tabs__input:disabled + .m3-tabs__tab", "prop": "--_content", "to": null, "suite": "variants" },
+ { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".dropdown-item:disabled, .dropdown-item.disabled, .nav-tabs .nav-link:disabled, .nav-tabs .nav-link.disabled", "prop": "--_content", "to": null, "suite": "variants" },
+ { "theme": "material", "at": "@layer components / @layer rules", "selector": ".m3-tabs__tab:disabled, .m3-tabs__tab[aria-disabled=true], .m3-tabs__input:disabled + .m3-tabs__tab", "prop": "--_content", "to": null, "suite": "variants" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".row > legend", "prop": "float", "from": "left", "to": null, "suite": "layout" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".table > :not(caption) > * > *", "prop": "overflow-wrap", "from": "break-word", "to": "anywhere", "suite": "text" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".nav-link", "prop": "overflow-wrap", "from": "break-word", "to": "anywhere", "suite": "text" },
@@ -122,5 +122,9 @@
  { "theme": "material", "selector": ".m3-breadcrumb__link", "prop": "min-height", "to": null, "suite": "alert-nav" },
  { "theme": "material", "selector": ".m3-breadcrumb__item:not(:last-child)::after", "prop": "rotate", "to": "-45deg", "suite": "alert-nav" },
  { "theme": "material", "selector": ".m3-pagination__list", "prop": "row-gap", "to": null, "suite": "alert-nav" },
- { "theme": "material", "selector": ".m3-pagination__page[aria-current=page]", "prop": "--_container", "to": null, "suite": "alert-nav" }
+ { "theme": "material", "selector": ".m3-pagination__page[aria-current=page]", "prop": "--_container", "to": null, "suite": "alert-nav" },
+ { "theme": "material", "selector": ".m3-list-item:is([aria-selected=true], [aria-current=true], [aria-current=page], :disabled, [aria-disabled=true]) :is(.m3-list-item__overline, .m3-list-item__headline, .m3-list-item__supporting, .m3-list-item__leading:not(.m3-list-item__leading--avatar), .m3-list-item__trailing)", "prop": "color", "to": null, "suite": "variants" },
+ { "theme": "material", "selector": "input[type=checkbox].m3-checkbox[aria-invalid=true]:where(:not(:disabled))", "prop": "border-color", "to": null, "suite": "aria" },
+ { "theme": "material", "selector": ".m3-field--valid > .m3-field__supporting", "prop": "color", "to": null, "suite": "variants" },
+ { "theme": "material", "selector": ".form-control.is-valid:where(:not(:disabled)), .was-validated .form-control:valid", "prop": "--_indicator", "to": null, "suite": "aria" }
 ]

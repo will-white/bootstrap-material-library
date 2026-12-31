@@ -7,6 +7,7 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 |---|---|
 | Classes | `.m3-field` + `--filled` / `--outlined`, and `--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` (below); `__input`, `__label`, `__supporting`, `__counter`, `__leading`, `__trailing`, `__prefix`, `__suffix` |
 | Tokens | `--m3-field-*` (`src/components/_text-field.scss`) |
+| States | `:user-invalid` or `aria-invalid="true"` on the input (error); `.m3-field--valid` on the field (checked and accepted) |
 | Bootstrap | `.form-control` (filled) and its sizes, `.form-floating` (the same markup shape: input, then label), `.input-group`; `.is-invalid` / `.was-validated` |
 | Yours | the counter's number; a long suffix's width; `aria-labelledby` and `aria-describedby` on the input when the field carries supporting text, a counter or a button (a wrapping `<label>` names the input with all of its text) |
 
@@ -71,9 +72,27 @@ longer one:
 
 **Error state** reaches the trailing icon and the counter as well as the
 label and supporting text, through the same selectors as everything else
-(`:user-invalid`, `.is-invalid`, `.was-validated :invalid`, and
-`aria-invalid="true"`, so a validating script that tells assistive tech the
-field is invalid draws it as invalid too).
+(`:user-invalid`, and `aria-invalid="true"`, so a validating script that
+tells assistive tech the field is invalid draws it as invalid too).
+
+**A valid field** is marked `.m3-field--valid`, for a value your code has
+checked and accepted, such as a free user name. ARIA has no such state:
+`aria-invalid="false"` only says there is no error, so it draws nothing.
+Colour alone tells nobody who cannot see it, so say it in the supporting text
+too. An error, the browser's or yours, wins over the mark.
+
+```html
+<label class="m3-field m3-field--outlined m3-field--valid">
+  <input class="m3-field__input" placeholder=" " value="ada"
+         aria-labelledby="user-label" aria-describedby="user-help">
+  <span class="m3-field__label" id="user-label">User name</span>
+  <span class="m3-field__supporting" id="user-help">This name is free</span>
+</label>
+```
+
+The mark works around a select or a date input in the field as well; on their
+own these take [`.m3-select--valid`](select.md) and
+[`.m3-datetime--valid`](datetime.md).
 
 **The counter's number is yours.** CSS cannot count characters; the element
 is styled and placed at the end of the supporting row, and your script (or
