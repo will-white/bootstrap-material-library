@@ -361,6 +361,9 @@ changes, and an entry that is no longer true all fail
   `kbd`'s and a `caption`'s colours), a `table` and a `caption` without one
   keep its box, each `--bs-*-rgb` is the colour it names, by the system's scheme and by
   `data-bs-theme`, and links take the page's link variables.
+  What stock paints from a status's variables (`.alert-danger`'s border is
+  `--bs-danger-border-subtle`), each theme paints from its own; where one does
+  not, the test says what it must be instead.
 - **bs-vars** (`test/bs-vars.js`): every per-component custom property of
   stock Bootstrap (`--bs-btn-bg`, `--bs-card-spacer-x`, ...) is set, one at a
   time, on stock and on every theme, at rest, hovered, focused and pressed;

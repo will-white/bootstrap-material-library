@@ -76,6 +76,10 @@ const STEPS = [
   ]),
 ];
 
+// How long an event or an element may take, in ms. How fast Bootstrap is is
+// test/bootstrap-js.js's matter; here a slow machine must not read as "never".
+const PATIENCE = 20000;
+
 // In the page. Focus leaves a hidden element on the next frame.
 async function look(want) {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -143,7 +147,7 @@ async function trace(browser, css, reference) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(PATIENCE);
   try {
     await page.setContent(`<!doctype html><html><head><style>${css}</style></head>${PAGE}</html>`);
     await page.addScriptTag({ content: JS });
@@ -157,12 +161,12 @@ async function trace(browser, css, reference) {
       try {
         if (event) {
           const [type, sel] = event.split(' ');
-          await page.evaluate(([t, s]) => {
+          await page.evaluate(([t, s, PATIENCE]) => {
             window.fired = new Promise((ok) => {
               document.querySelector(s).addEventListener(t, () => ok(true), { once: true });
-              setTimeout(() => ok(false), 2500);
+              setTimeout(() => ok(false), PATIENCE);
             });
-          }, [type, sel]);
+          }, [type, sel, PATIENCE]);
         }
         await act(page);
         const fired = event ? await page.evaluate(() => window.fired) : true;
