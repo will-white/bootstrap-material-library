@@ -642,14 +642,7 @@
   }
 
   .accordion-flush > .accordion-item {
-
-    &:first-child {
-      border-block-start-width: 0;
-    }
-
-    &:last-child {
-      border-block-end-width: 0;
-    }
+    @include -no-outer-edge("accordion");
     border-inline-width: revert-layer;
     border-radius: revert-layer;
 
@@ -751,14 +744,21 @@
 
   .list-group-flush > .list-group-item {
     border-inline-width: 0;
+    @include -no-outer-edge("list-group");
+  }
+}
 
-    &:first-child {
-      border-block-start-width: 0;
-    }
+// A flush group draws only the lines between its items, also once a page sets
+// their width; until then that is the theme's to say.
+@mixin -no-outer-edge($name) {
+  --_bs-none: calc(0 * var(--bs-#{$name}-border-width));
 
-    &:last-child {
-      border-block-end-width: 0;
-    }
+  &:first-child {
+    border-block-start-width: var(--_bs-none, revert-layer);
+  }
+
+  &:last-child {
+    border-block-end-width: var(--_bs-none, revert-layer);
   }
 }
 
