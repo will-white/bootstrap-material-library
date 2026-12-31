@@ -13,6 +13,7 @@
 //   reboot    an element that carries a class still gets stock's reboot: the
 //             box of each tag, a heading's size, and the look of the tags stock
 //             paints from its variables (docs/bootstrap-interop.md)
+//             without a class, the box, but for the values DIFFERS lists
 //   triplets  each --bs-*-rgb is the colour its name says, in the light
 //             scheme, and in the dark one for those stock restates there
 //   links     a link and an underlined nav's link, at rest, hovered with a
@@ -183,12 +184,25 @@ const DIFFERS = [
   ['kbd', /^border-.*-radius$/, (t) => ['neutral', 'fluent', 'carbon'].includes(t), 'the theme\'s smallest corner is tighter'],
   ['th', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see'],
   ['legend', /^float$/, null, 'a block of the full width, where stock floats one that wide'],
+  // Without a class, "<tag>": the base layer's own page, whose reset takes
+  // the margins off. The last item is the value it has instead, exactly.
+  ...[1, 2, 3, 4, 5, 6].map((n) => [`<h${n}>`, /^margin-bottom$/, null, 'the reset\'s: a page spaces its headings', '0px']),
+  ['<hr>', /^margin-(top|bottom)$/, null, 'the reset\'s, and nothing gives it back: not decided', '0px'],
+  ['<p>', /^margin-(top|bottom)$/, null, 'the theme\'s spacing, on both sides', '8px'],
+  ['<img>', /^vertical-align$/, null, 'the reset makes it a block, which has no use for it', 'baseline'],
+  ['<svg>', /^vertical-align$/, null, 'the reset makes it a block, which has no use for it', 'baseline'],
+  ['<textarea>', /^resize$/, null, 'the browser\'s', 'both'],
+  ['<kbd>', /^padding-(top|bottom)$/, null, 'the theme\'s spacing', '0px'],
+  ['<kbd>', /^padding-(left|right)$/, null, 'the theme\'s spacing', '4px'],
+  ['<mark>', /^padding-(top|bottom)$/, null, 'the theme\'s spacing', '0px'],
+  ['<mark>', /^padding-(left|right)$/, null, 'the theme\'s spacing', '4px'],
+  ['<th>', /^border-.*-style$/, null, 'stock draws it 0 wide: nothing to see', 'none'],
+  ['<legend>', /^float$/, null, 'as with a class', 'none'],
 ];
 // More than one tag's own rule at work: [name, markup, what stock settles].
 const TOGETHER = [
   ['kbd in kbd[class]', '<kbd class="x"><kbd>K</kbd></kbd>', ['padding-top', 'padding-left', 'font-size', 'font-family', 'color', 'background-color']],
-  ['table without a class', '<table></table>', ['border-collapse', 'caption-side']],
-  ['caption without a class', '<table><caption>C</caption></table>', ['padding-top', 'padding-bottom', 'text-align', 'caption-side']],
+  ['caption without a class', '<table><caption>C</caption></table>', ['text-align', 'caption-side']],
   ['p.form-control-plaintext', '<p class="form-control-plaintext">T</p>', ['margin-top', 'margin-bottom']],
   ['dd.form-control-plaintext', '<dd class="form-control-plaintext">T</dd>', ['margin-top', 'margin-bottom']],
 ];
@@ -219,14 +233,16 @@ function rebootRules(tags) {
   return out;
 }
 
-function rebooted({ rules, style, together, dir }) {
+function rebooted({ rules, plain, style, together, dir }) {
   const main = document.body.appendChild(document.createElement('main'));
   main.style.cssText = style;
   main.dir = dir;
+  // A legend is one only in a fieldset.
+  const home = (tag) => (tag === 'legend' ? main.appendChild(document.createElement('fieldset')) : main);
   // text-align in the direction it is read in.
   const side = (v) => (v === 'start' ? (dir === 'rtl' ? 'right' : 'left') : v === 'end' ? (dir === 'rtl' ? 'left' : 'right') : v);
   const out = Object.fromEntries(Object.entries(rules).flatMap(([tag, props]) => {
-    let el = main;
+    let el = home(tag);
     for (const name of tag.split(' ')) {
       el = el.appendChild(document.createElementNS(`http://www.w3.org/${name === 'svg' ? '2000/svg' : '1999/xhtml'}`, name));
       el.setAttribute('class', 'x');
@@ -234,6 +250,12 @@ function rebooted({ rules, style, together, dir }) {
     const cs = getComputedStyle(el);
     return props.map((p) => [`${tag}[class]|${p}`, side(cs.getPropertyValue(p))]);
   }));
+  // The same tag without a class: the base layer's, held to its box.
+  for (const [tag, props] of Object.entries(plain)) {
+    const el = home(tag).appendChild(document.createElementNS(`http://www.w3.org/${tag === 'svg' ? '2000/svg' : '1999/xhtml'}`, tag));
+    const cs = getComputedStyle(el);
+    for (const p of props) out[`<${tag}>|${p}`] = cs.getPropertyValue(p);
+  }
   for (const [name, html, props] of together) {
     main.innerHTML = html;
     const cs = getComputedStyle(main.querySelector(':scope *:not(:has(*))'));
@@ -312,14 +334,15 @@ async function elements(browser, built, findings) {
   const rules = await names.evaluate(rebootRules, TAGS);
   await names.close();
   for (const [tag, props] of Object.entries(rules)) rules[tag] = props.filter((p) => BOX.test(p) || (/^h\d$/.test(tag) && HEADING.test(p)) || (PAINTED[tag] && PAINTED[tag].test(p)));
+  const plain = Object.fromEntries(Object.entries(rules).filter(([tag]) => !tag.includes(' ')).map(([tag, props]) => [tag, props.filter((p) => BOX.test(p))]));
   const triplets = tripletNames(css);
   const wanted = {};
   for (const width of REBOOT_WIDTHS) {
     await reference.setViewportSize({ width, height: 800 });
-    wanted[width] = await reference.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'ltr' });
+    wanted[width] = await reference.evaluate(rebooted, { rules, plain, style: PAGE, together: TOGETHER, dir: 'ltr' });
   }
   const mirrored = await blank(browser, stock('bootstrap.rtl.css'));
-  const rtl = await mirrored.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' });
+  const rtl = await mirrored.evaluate(rebooted, { rules, plain, style: PAGE, together: TOGETHER, dir: 'rtl' });
   await mirrored.close();
   const linked = await links(reference);
   await reference.close();
@@ -334,17 +357,17 @@ async function elements(browser, built, findings) {
         checked++;
         const [what, prop] = key.split('|');
         if (normal(value) === normal(b[key])) continue;
-        const left = DIFFERS.findIndex(([tag, re, themed]) => what === `${tag}[class]` && re.test(prop) && (!themed || themed(theme.name)));
+        const left = DIFFERS.findIndex(([tag, re, themed, , is]) => what === (tag[0] === '<' ? tag : `${tag}[class]`) && re.test(prop) && (!themed || themed(theme.name)) && (is === undefined || is === normal(b[key])));
         if (left >= 0) used.add(left);
         else add(what, `${prop} ${normal(b[key])}, stock ${normal(value)}${at}`);
       }
     };
     for (const width of REBOOT_WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
-      compare(wanted[width], await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'ltr' }), ` at ${width}px`);
+      compare(wanted[width], await page.evaluate(rebooted, { rules, plain, style: PAGE, together: TOGETHER, dir: 'ltr' }), ` at ${width}px`);
     }
     await page.setViewportSize({ width: REBOOT_WIDTHS[0], height: 800 });
-    compare(rtl, await page.evaluate(rebooted, { rules, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
+    compare(rtl, await page.evaluate(rebooted, { rules, plain, style: PAGE, together: TOGETHER, dir: 'rtl' }), ' in rtl');
     // Stock mutes a caption with the page's text colour, wherever it is. The
     // library's toast is an inverse surface, where that is unreadable, so a
     // caption without a class takes the colour around it.
@@ -375,7 +398,7 @@ async function elements(browser, built, findings) {
     for (const [id, list] of bad) findings.set(`${theme.name} ${id}`, list.join('; '));
   }));
   const stale = DIFFERS.filter((_, i) => !used.has(i)).filter(([, , themed]) => !themed || built.some((t) => themed(t.name)));
-  return { checked, stale: stale.map(([tag]) => `DIFFERS in test/contract.js lists ${tag}[class], which no longer differs: remove it`), tags: Object.values(rules).filter((p) => p.length).length, triplets: Math.min(triplets.light.length, triplets.dark.length) };
+  return { checked, stale: stale.map(([tag]) => `DIFFERS in test/contract.js lists ${tag[0] === '<' ? tag : `${tag}[class]`}, which no longer differs: remove it`), tags: Object.values(rules).filter((p) => p.length).length, triplets: Math.min(triplets.light.length, triplets.dark.length) };
 }
 
 // The named colours: the ones stock declares once and never again for a scheme.
