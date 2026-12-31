@@ -323,6 +323,7 @@ const TIGHT = [
   `<ul class="navbar-nav flex-row" style="width: 280px" data-tight=".navbar-nav">${items('', 'nav-item', 'nav-link')}</ul>`,
   `<div class="card" style="width: 280px"><div class="card-header"><ul class="nav nav-tabs card-header-tabs flex-nowrap" data-tight=".card-header-tabs">${items('', 'nav-item', 'nav-link')}</ul></div></div>`,
   `<ul class="pagination" style="width: 280px" data-tight=".pagination of words" data-fits>${items('', 'page-item', 'page-link')}</ul>`,
+  `<ul class="pagination flex-nowrap" style="width: 280px" data-tight=".pagination.flex-nowrap">${items('', 'page-item', 'page-link')}</ul>`,
   `<ul class="pagination" style="width: 280px" data-tight=".pagination of numbers" data-fits>${[...'«12345678»'].map((n) => `<li class="page-item"><a class="page-link" href="#">${n}</a></li>`).join('')}</ul>`,
   `<div class="d-flex" style="width: 280px" data-tight=".pagination beside a field" data-fits><input class="form-control" aria-label="x"><ul class="pagination">${items('', 'page-item', 'page-link')}</ul></div>`,
 ].flatMap((html) => ['ltr', 'rtl'].map((dir) => `<div dir="${dir}">${html}</div>`)).join('');
