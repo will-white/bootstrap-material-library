@@ -78,6 +78,9 @@ $tokens: (
   color: #{v("checkbox-outline-color")};
   display: inline-grid;
   place-content: center;
+  // The box on the middle of the text beside it. On the baseline it would
+  // hang by its mark, and move up when that is drawn.
+  vertical-align: middle;
   cursor: pointer;
   flex: none;
   @include m.motion((background-color, border-color) "color");

@@ -66,7 +66,9 @@ smaller. A page with Bootstrap markup loads `dist/<theme>.compat.css`, or
 
 - Small targets: a chip's cross, a carousel's dots and a dense toolbar's split
   toggle take a tap at least 24px wide (WCAG 2.5.8). In Apple, day cells, rail
-  and drawer items, tabs and split toggles are 44pt.
+  and drawer items, tabs, page buttons and split toggles are 44pt.
+- A checkbox stays where it is when it is ticked. Beside text, and in a table
+  row, it moved up by 3 to 6px.
 - A link with a class of your own has the page's link colour. In a build
   without the Bootstrap layer it had the browser's.
 - Neutral: the switch's track has its colour. A helper missing from the

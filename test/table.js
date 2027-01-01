@@ -6,7 +6,8 @@
 //              either density, so the whole cell is the target;
 //   columns    figures end where their column does, and so does the label of
 //              the button that sorts them; a column of checkboxes is as
-//              narrow as they are;
+//              narrow as they are, each in the middle of its row, and one
+//              stays where it is when it is ticked;
 //   tokens     each colour token reaches the part it names;
 //   sort       ascending, descending and none look different, up is up and down is down, and a change of order
 //              moves nothing; its button answers hover, press and focus;
@@ -92,6 +93,18 @@ async function check(browser, theme, say) {
   if (!near(cols.n1, cols.n2) || !near(cols.n1, cols.end - cols.pad)) say('figures do not end at the end of their column');
   if (!near(cols.total, cols.n1)) say(`the numeric header's label ends ${(cols.total - cols.n1).toFixed(1)}px from the figures below it`);
   if (!near(cols.control, cols.box + 2 * cols.pad, 1)) say(`a checkbox column is ${cols.control}px wide for a ${cols.box}px checkbox`);
+
+  for (const state of ['empty', 'checked', 'indeterminate']) {
+    const off = await p.evaluate((s) => {
+      const c = document.querySelector('#c2');
+      c.checked = s === 'checked'; c.indeterminate = s === 'indeterminate';
+      const [a, b] = [c, c.closest('td')].map((el) => el.getBoundingClientRect());
+      const d = (a.top + a.height / 2) - (b.top + b.height / 2);
+      c.checked = false; c.indeterminate = false;
+      return d;
+    }, state);
+    if (Math.abs(off) > 1.5) say(`${state === 'empty' ? 'an' : 'a'} ${state} checkbox sits ${off.toFixed(1)}px off the middle of its row`);
+  }
 
   if (!await p.evaluate(() => { const s = getComputedStyle(document.querySelector('#n1')); return s.fontVariantNumeric === 'tabular-nums' && s.whiteSpace === 'nowrap'; })) say('figures are not tabular, or wrap');
 

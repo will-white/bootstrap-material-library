@@ -464,10 +464,7 @@ async function check(browser, theme, port, mode) {
     notes.push(`${p.checked} painted${label}`);
     if (f.checked < 100 || p.checked < 100) failures.push(`${theme.label}${label}: only ${f.checked} controls focused and ${p.checked} shot; the page may not have rendered`);
     if (process.env.A11Y_STATS) fs.appendFileSync(process.env.A11Y_STATS, p.stats.map((x) => `${theme.label}${label}\t${x.join('\t')}\n`).join(''));
-    // The whole fixture in view, so every target can be hit-tested.
-    const h = await page.evaluate(() => document.documentElement.scrollHeight);
     if (mode === MODES[0]) {
-      await page.setViewportSize({ width: 1280, height: Math.min(h, 30000) });
       // The fixture's open Bootstrap modal and offcanvas cover the page, and
       // its open drawer a strip of it.
       await page.addStyleTag({ content: '.modal, .modal-backdrop, .offcanvas, .offcanvas-backdrop { display: none !important; } dialog[class*="-drawer--modal"] { position: static !important; }' });
@@ -476,6 +473,16 @@ async function check(browser, theme, port, mode) {
       // controls inside one, not the next example's.
       await page.addStyleTag({ content: '#sink > section > *, #sink :is([class*="-surface-"], [data-contrast]) > * { margin: 24px !important; }' });
       await settle(page);
+      // The whole fixture in view, so every target can be hit-tested. Its
+      // height is read after the margins above, and the page is at its top:
+      // the focus pass leaves it scrolled, and a target out of view is not
+      // measured.
+      const h = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: 1280, height: Math.min(h, 30000) });
+      await page.evaluate(() => scrollTo(0, 0));
+      await settle(page);
+      const unseen = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
+      if (unseen[0] || unseen[1] > 0) failures.push(`${theme.label} target: ${unseen[1]}px of the page are out of view, so their controls are not measured`);
       const near = theme.build !== 'core';
       const t = await page.evaluate(([f, n]) => (0, eval)(`(${f})`)(24, n), [String(targetPass), near]);
       if (t.reached < t.checked * 0.8) failures.push(`${theme.label} target: only ${t.reached} of ${t.checked} controls are on top at their centre; something covers the page`);
