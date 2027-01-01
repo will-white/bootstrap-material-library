@@ -7,8 +7,8 @@ All notable changes to m3x. The format follows
 ## 2.0.0
 
 **The Bootstrap layer is no longer in the default build.** `dist/<theme>.css`,
-`m3x/src` and `themes/<name>` hold the library's own classes alone, at half the
-size. A page with Bootstrap markup loads `dist/<theme>.compat.css`, or
+`m3x/src` and `themes/<name>` hold the library's own classes alone, 41 to 47%
+smaller. A page with Bootstrap markup loads `dist/<theme>.compat.css`, or
 `themes/<name>/compat` in Sass, and looks as it did.
 
 ### Added
@@ -26,8 +26,9 @@ size. A page with Bootstrap markup loads `dist/<theme>.compat.css`, or
   - `visually-hidden`, `visually-hidden-focusable`, and `radius-*` in every
     theme.
 - Native components: table, skeleton, alert, breadcrumb and pagination.
-- `aria-disabled="true"` looks disabled on every control, so a link drawn as a
-  button can be. Checkbox, radio and the time picker's input have an error look
+- `aria-disabled="true"` looks as `disabled` does on buttons, chips, items,
+  tabs, pages and navigation ([the list](docs/states.md#disabled)), so a link
+  drawn as a button can be. Checkbox, radio and the time picker's input have an error look
   (`aria-invalid="true"`), and `field--valid`, `select--valid` and
   `datetime--valid` mark a value a script has accepted.
 - [Migrating from Bootstrap's utilities](docs/migrating-from-bootstrap.md).

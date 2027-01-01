@@ -28,12 +28,7 @@ const { capture, STATES, always } = require('./optimize');
 const ROOT = path.resolve(__dirname, '..');
 
 // Differences that are the point of a core build, with the reason.
-const EXPECTED = [
-  // A motion pattern, not a paint: the class sets no colour, so a link
-  // carrying it takes its colour from Bootstrap's reboot parity for classed
-  // elements in the full build, and from the page (here the UA) in core.
-  [/^a\.\w+-container-transform#/, /^(color|caret-color|-webkit-text-(fill|stroke)-color|(border-\w+|border-(block|inline)-(start|end)|column-rule|row-rule|outline|text-decoration|text-emphasis)-color)$/],
-];
+const EXPECTED = [];
 
 const PROPS = [
   'display', 'position', 'box-sizing', 'width', 'height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',

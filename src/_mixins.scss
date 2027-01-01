@@ -272,6 +272,43 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
   @include accent-fill(false);
 }
 
+// The page's own text colour, which no surface re-points: the darkest colour
+// of a light page and the lightest of a dark one.
+@function page-text() {
+  @if t.has-role("color-on-background") {
+    @return t.role("color-on-background");
+  }
+  @return t.role("color-text");
+}
+
+// For a container with a fill of its own that a surface does not re-point (an
+// alert, a selected table row): $fill, and the $content that reads on it. On
+// a coloured surface the accent is the surface's content colour, picked for
+// the surface's fill and not for this one, so its controls take $content
+// there: the surface says so with --_painted (utilities/_surfaces.scss).
+// Anywhere else the accent is the one it inherits, moved $shade of the way to
+// $content; $swap is the fallback for its label. The container computes them and its children take them: a role
+// cannot be re-pointed from itself. A $fill of null is a translucent one: the
+// surface shows through it, and its tint and its labels still apply.
+@mixin island($fill, $content, $shade: 0%, $swap: 0%) {
+  --_own-accent: color-mix(in srgb, #{$content} var(--_painted, #{$shade}), #{t.role("color-accent")});
+  --_own-content: #{$content};
+  @if $fill {
+    --_own-on-accent: color-mix(in srgb, #{$fill} var(--_painted, #{$swap}), #{t.role("color-on-accent")});
+    --_code-color: #{$content};
+    --_surface-tint: initial;
+  }
+}
+
+@mixin island-children($opaque: true) {
+  #{t.prop("color-accent")}: var(--_own-accent);
+  @if $opaque {
+    #{t.prop("color-on-accent")}: var(--_own-on-accent);
+  }
+  #{t.prop("color-text")}: var(--_own-content);
+  @include accent-state-roles(var(--_own-accent), if($opaque, var(--_own-content), var(--_accent-step, #{page-text()})));
+}
+
 // For a scope that re-points color-accent to $accent: the hover and pressed
 // steps move it toward $toward, the scope's text colour (which contrasts
 // with the surface its fills sit on, so the step moves away from their
@@ -312,7 +349,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // any color to tint toward instead -- at 100% that is a full container swap,
 // at 12% a nudge.
 @mixin emphasis-layer {
-  --_emphasis-color: #{t.role("select-tint-color")};
+  --_emphasis-color: var(--_surface-tint, #{t.role("select-tint-color")});
   --_emphasis-opacity: #{t.role("state-none")};
 }
 

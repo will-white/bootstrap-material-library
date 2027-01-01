@@ -191,8 +191,22 @@ $-padding-block: "max(#{t.role("space-1")}, calc(#{v("table-cell-padding-block")
   white-space: nowrap;
 }
 
+// A theme whose accent misses 4.5:1 on its furthest surface steps
+// (surface-accent-step) has it on a stripe too, which is one of them.
 @mixin row-striped {
   --_row: #{v("table-stripe-color")};
+
+  // Not on a coloured surface, where the accent has nowhere further to go.
+  @if m.choice("surface-accent-step") {
+    $keep: var(--_painted, 0%);
+    --_stripe-accent: color-mix(in srgb, #{t.role("color-accent")} #{$keep}, #{t.role("accent-hover-color")});
+    --_stripe-accent-hover: color-mix(in srgb, #{t.role("accent-hover-color")} #{$keep}, #{t.role("accent-pressed-color")});
+
+    > * {
+      #{t.prop("color-accent")}: var(--_stripe-accent);
+      #{t.prop("accent-hover-color")}: var(--_stripe-accent-hover);
+    }
+  }
 }
 
 // For reading across a wide row, so it is the table's choice, not every
@@ -206,6 +220,21 @@ $-padding-block: "max(#{t.role("space-1")}, calc(#{v("table-cell-padding-block")
   --_content: #{v("table-row-selected-content-color")};
   // The checkbox in it draws its ring on this fill, not on the page.
   @include m.surface-focus-ring(v("table-row-selected-content-color"), v("table-row-selected-container-color"));
+  // Its links, buttons and checkbox: the accent, a little nearer the row's
+  // text, which is the colour known to read on this fill.
+  $opaque: not m.choice("table-row-selected-translucent");
+  $shade: 30%;
+  $swap: 0%;
+  @if m.choice("table-row-selected-inverts") {
+    $shade: var(--_row-inverted, 30%);
+    $swap: var(--_row-inverted, 0%);
+  }
+  @include m.island(if($opaque, v("table-row-selected-container-color"), null), v("table-row-selected-content-color"), $shade, $swap);
+
+  > * {
+    @include m.island-children($opaque);
+  }
+
   // Its state is a fill: kept in economy printing (m.print-exact).
   @include m.print-exact;
 
@@ -343,9 +372,37 @@ $-padding-block: "max(#{t.role("space-1")}, calc(#{v("table-cell-padding-block")
   }
 }
 
+// A theme whose selected fill turns from pale to deep above the standard
+// contrast level (Material's secondary container): its accent is the page's
+// and turns the other way, so the row's controls take the row's text colour
+// there. The nearest level wins, so it is inherited and set at each.
+@mixin -inverted-levels {
+  @if c.$contrast != "standard" {
+    :root {
+      --_row-inverted: 100%;
+    }
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --_row-inverted: 100%;
+    }
+  }
+  [data-contrast="standard"] {
+    --_row-inverted: initial;
+  }
+  [data-contrast="medium"],
+  [data-contrast="high"] {
+    --_row-inverted: 100%;
+  }
+}
+
 @mixin classes {
   $p: c.$prefix;
   $t: ".#{$p}-table";
+
+  @if m.choice("table-row-selected-inverts") {
+    @include -inverted-levels;
+  }
 
   #{$t} {
     @include table;

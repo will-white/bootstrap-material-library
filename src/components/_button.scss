@@ -237,6 +237,19 @@ $tokens: (
   }
 }
 
+// A selected outlined or text button writes the accent on a tint of itself. A
+// theme whose accent has too little to spare for that moves it toward the
+// text colour by the choice btn-selected-accent-shade.
+@mixin -selected-label($label) {
+  $shade: m.choice("btn-selected-accent-shade");
+  @if $shade {
+    &[aria-pressed="true"],
+    .#{c.$prefix}-toggle-input:checked + & {
+      --_content: color-mix(in srgb, #{t.role("color-text")} #{$shade}, #{$label});
+    }
+  }
+}
+
 // Does this theme morph the button's corners on press or selection?
 @function -morphs() {
   @return m.provided($tokens, "btn-shape-pressed") or m.provided($tokens, "btn-shape-selected");
@@ -267,6 +280,7 @@ $tokens: (
 @mixin tonal {
   --_container: #{v("btn-tonal-container-color")};
   @include m.accent-fill(false);
+  --_surface-tint: initial; // its fill is its own, not the surface's
   --_content: #{v("btn-tonal-label-color")};
 
   @include -hover-lift;
@@ -291,6 +305,7 @@ $tokens: (
   --_container: transparent;
   @include m.accent-fill(false);
   --_content: #{v("btn-outlined-label-color")};
+  @include -selected-label(v("btn-outlined-label-color"));
   border: #{v("btn-outline-width")} solid
     #{v("btn-outlined-outline-color")};
 
@@ -310,6 +325,7 @@ $tokens: (
   @include m.accent-fill(false);
   --_content: #{v("btn-text-label-color")};
   padding-inline: #{m.choice("btn-text-padding-inline") or t.role("space-3")};
+  @include -selected-label(v("btn-text-label-color"));
 
   @include m.when-disabled {
     @include m.disabled-bare;

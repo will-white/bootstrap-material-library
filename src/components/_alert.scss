@@ -130,10 +130,20 @@ $tokens: (
   --_alert-icon: #{v("alert-#{$name}-icon-color")};
   --_alert-outline: #{v("alert-#{$name}-outline-color")};
 
-  @if not m.choice("alert-keeps-accent") {
+  @if m.choice("alert-keeps-accent") {
+    // A container that is a surface step has the surface's own there.
+    $own: not m.choice("alert-#{$name}-on-surface-step");
+    @include m.island(if($own, var(--_alert-container), null), var(--_alert-content));
+
+    > * {
+      @include m.island-children($own);
+    }
+  } @else {
     // The page's text colour: a hovered or pressed accent steps toward it,
     // away from its label and from the container.
-    --_alert-toward: #{t.role("color-text")};
+    --_alert-toward: #{m.page-text()};
+    --_code-color: var(--_alert-content);
+    --_surface-tint: initial;
 
     > * {
       #{t.prop("color-accent")}: var(--_alert-content);

@@ -146,6 +146,10 @@ $tokens: (
     --_container: #{v("drawer-active-container-color")};
     --_content: #{v("drawer-active-color")};
   }
+
+  @include m.when-disabled {
+    @include m.disabled-bare;
+  }
 }
 
 // Section headline above a group of items.

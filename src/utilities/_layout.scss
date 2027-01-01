@@ -157,6 +157,13 @@ $-pad: (null: padding, "inline": padding-inline, "block": padding-block);
   .#{$p}-auto-grid {
     @include auto-grid;
   }
+  // What the browser keeps closed stays closed.
+  dialog:not([open]):is(#{$displayed}) {
+    display: none;
+  }
+  [popover]:not(:popover-open):is(#{$displayed}) {
+    display: none;
+  }
   .#{$p}-content-width {
     @include content-width;
   }

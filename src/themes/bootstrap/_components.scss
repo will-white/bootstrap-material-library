@@ -15,6 +15,7 @@
 $tokens: (
   // Buttons: $btn-padding-x .75rem, $border-radius; heights follow
   // $input-height (38px).
+  "btn-selected-accent-shade": 45%, // the accent on its own tint is under 4.5:1 on a gray surface
   "btn-padding-inline": -r("space-3"),
   "btn-shape": -r("radius-md"),
   "btn-shape-square": -r("radius-md"),
@@ -87,6 +88,7 @@ $tokens: (
   "table-stripe-order": odd,
   "table-stripe-color": color-mix(in srgb, #{-r("color-emphasis")} 5%, transparent),
   "table-row-hover-opacity": 7.5%,
+  "table-row-selected-translucent": true,
   "table-row-selected-container-color": color-mix(in srgb, #{-r("color-emphasis")} 10%, transparent),
   "table-row-selected-content-color": -r("color-text"),
   // Placeholders: currentcolor at $placeholder-opacity-max .5, square.

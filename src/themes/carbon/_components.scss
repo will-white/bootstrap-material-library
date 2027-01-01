@@ -42,7 +42,7 @@ $tokens: (
   "btn-outlined-outline-color": -r("color-accent"),
   // Selected: the content switcher's $layer-selected-inverse and
   // $text-inverse, Carbon's one filled selected button.
-  "btn-selected-container-color": -r("color-text"),
+  "btn-selected-container-color": -r("color-on-background"),
   "btn-selected-label-color": -r("color-on-inverse-surface"),
   "icon-btn-size": fn.rem(40), // icon-only button, md
   "icon-btn-shape": $-square,
@@ -150,7 +150,7 @@ $tokens: (
   "chip-container-color": -r("color-secondary-container"),
   "chip-label-color": -r("color-on-secondary-container"), // $tag-color-gray, paired with its fill
   "chip-label-typescale": "label-medium",
-  "chip-selected-container-color": -r("color-text"),
+  "chip-selected-container-color": -r("color-on-background"),
   "chip-selected-label-color": -r("color-on-inverse-surface"),
 
   // Overlays: the modal is $layer-01 with $spacing-05 padding, 48rem wide
@@ -199,19 +199,19 @@ $tokens: (
   "alert-gap": -r("space-4"),
   "alert-close-size": fn.rem(48),
   "alert-info-container-color": -r("color-info-notification"),
-  "alert-info-content-color": -r("color-text"),
+  "alert-info-content-color": -r("color-on-background"),
   "alert-info-icon-color": -r("color-info"), // $support-info
   "alert-info-outline-color": color-mix(in srgb, #{-r("color-info")} 40%, #{-r("color-info-notification")}),
   "alert-success-container-color": -r("color-success-notification"),
-  "alert-success-content-color": -r("color-text"),
+  "alert-success-content-color": -r("color-on-background"),
   "alert-success-icon-color": -r("color-success"), // $support-success, AA
   "alert-success-outline-color": color-mix(in srgb, #{-r("color-success")} 40%, #{-r("color-success-notification")}),
   "alert-warning-container-color": -r("color-warning-notification"),
-  "alert-warning-content-color": -r("color-text"),
+  "alert-warning-content-color": -r("color-on-background"),
   "alert-warning-icon-color": -r("color-warning"), // $support-warning, AA
   "alert-warning-outline-color": color-mix(in srgb, #{-r("color-warning")} 40%, #{-r("color-warning-notification")}),
   "alert-danger-container-color": -r("color-danger-notification"),
-  "alert-danger-content-color": -r("color-text"),
+  "alert-danger-content-color": -r("color-on-background"),
   "alert-danger-icon-color": -r("color-danger"), // $support-error
   "alert-danger-outline-color": color-mix(in srgb, #{-r("color-danger")} 40%, #{-r("color-danger-notification")}),
 

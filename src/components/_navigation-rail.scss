@@ -168,7 +168,7 @@ $tokens: (
     }
   }
 
-  &:active {
+  @include m.pressed {
     @include m.pressed-opacity;
   }
 
@@ -180,6 +180,15 @@ $tokens: (
       --#{c.$prefix}-icon-fill: 1;
       --_container: #{v("rail-active-icon-container-color")};
       color: #{v("rail-active-icon-color")};
+    }
+  }
+
+  @include m.when-disabled {
+    @include m.disabled-bare;
+    color: var(--_content);
+
+    #{$icon} {
+      color: inherit;
     }
   }
 }

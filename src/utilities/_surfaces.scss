@@ -18,6 +18,7 @@
 @use "sass:map";
 @use "sass:string";
 @use "../config" as c;
+@use "../functions" as fn;
 @use "../mixins" as m;
 @use "../base/theme" as t;
 
@@ -69,15 +70,6 @@ $-neutral: (
   @return $out;
 }
 
-// The page's own text colour, which no surface re-points: the darkest colour
-// of a light page and the lightest of a dark one.
-@function -page-text() {
-  @if t.has-role("color-on-background") {
-    @return t.role("color-on-background");
-  }
-  @return t.role("color-text");
-}
-
 // --- shared declarations ----------------------------------------------------
 
 // The surface roles inside a coloured region: its fill, and steps of the
@@ -87,11 +79,11 @@ $-neutral: (
   #{t.prop("color-surface-lowest")}: #{$fill};
   #{t.prop("color-surface-bright")}: #{$fill};
   @each $role, $amount in (
-    "surface-low": 4%,
-    "surface-container": 6%,
-    "surface-high": 8%,
-    "surface-dim": 8%,
-    "surface-highest": 11%
+    "surface-low": 3%,
+    "surface-container": 4%,
+    "surface-high": 5%,
+    "surface-dim": 5%,
+    "surface-highest": 5.5%
   ) {
     #{t.prop("color-#{$role}")}: color-mix(in srgb, #{$step} #{$amount}, #{$fill});
   }
@@ -110,8 +102,10 @@ $-neutral: (
 
 @mixin -paint {
   --_surface-step: var(--_on-surface);
-  --_accent-step: #{-page-text()};
+  --_accent-step: #{m.page-text()};
   --_surface-tint: initial;
+  // For what has a fill of its own on it (m.island).
+  --_painted: 100%;
   --_accent-label: var(--_surface);
   @include -ladder(var(--_surface), var(--_on-surface), var(--_surface-step));
   #{t.prop("color-text")}: var(--_on-surface);
@@ -132,13 +126,13 @@ $-neutral: (
 // from its accent), so its ladder steps away from the content, toward the
 // page's text, and not toward it.
 @mixin -strong-step {
-  --_surface-step: #{-page-text()};
+  --_surface-step: #{m.page-text()};
   // What a hovered or pressed text or outlined button mixes into it, too.
-  --_surface-tint: #{-page-text()};
+  --_surface-tint: #{m.page-text()};
   // A filled button here is the content's colour, and there is none further
   // away for its hover and press to go to: they come nearer its label, which
   // starts a little further off.
-  --_accent-label: color-mix(in srgb, #{-page-text()} 12%, var(--_surface));
+  --_accent-label: color-mix(in srgb, #{m.page-text()} 12%, var(--_surface));
   // The page's text may be nearer the fill than the content is.
   --_accent-step: var(--_on-surface);
 }
@@ -198,7 +192,7 @@ $-neutral: (
 @mixin -toned {
   #{t.prop("color-accent")}: var(--_tone);
   #{t.prop("color-on-accent")}: var(--_on-tone);
-  @include m.accent-state-roles(var(--_tone), -page-text());
+  @include m.accent-state-roles(var(--_tone), m.page-text());
   #{t.prop("color-accent-container")}: var(--_tone-container);
   #{t.prop("color-on-accent-container")}: var(--_on-tone-container);
   // The controls that rest on the secondary container. Their own tokens, not
@@ -272,9 +266,11 @@ $-neutral: (
 }
 
 // The children of a surface painted with the accent. The surface's own
-// class is left out: it paints with the accent it inherits.
+// class is left out: it paints with the accent it inherits. So is a scope
+// that states every colour for itself, in a theme that has those.
 @mixin -accent-children($surfaces) {
-  @at-root :where(#{$surfaces}) > :where(:not(#{$surfaces})) {
+  $own: if(m.choice("scheme-restates-colors"), ", #{fn.scheme-scopes()}", "");
+  @at-root :where(#{$surfaces}) > :where(:not(#{$surfaces}#{$own})) {
     @include -accent-as-content;
   }
 }
@@ -329,8 +325,38 @@ $-neutral: (
   #{$strong} {
     @include -strong-step;
   }
+  // The accent of a strong surface is its content colour, so an accent-strong
+  // surface in one is the other way round: painted with the lighter of the
+  // two, and written on in the darker. What moves away from its content there
+  // is what a pale surface does. In a pale surface in between it is not.
+  $inner: -class("surface-accent-strong");
+  $pale: ();
+  @each $name, $def in -coloured() {
+    @if not list.nth($def, 3) {
+      $pale: list.append($pale, -class("surface-#{$name}"), comma);
+    }
+  }
+  :where(#{$strong}) #{$inner} {
+    --_surface-step: var(--_on-surface);
+    --_accent-step: #{m.page-text()};
+    --_surface-tint: initial;
+    --_accent-label: var(--_surface);
+  }
+  :where(#{$strong}) :where(#{$pale}) #{$inner} {
+    @include -strong-step;
+  }
   #{$accented} {
     @include -accent-as-content;
+  }
+  // A theme whose schemes state every colour again where they are set has the
+  // page's colours back there, and nothing the surface handed down applies.
+  @if m.choice("scheme-restates-colors") {
+    :where(#{$all}) :where(#{fn.scheme-scopes()}) {
+      --_painted: initial;
+      --_code-color: initial;
+      --_surface-tint: initial;
+      --_focus-ring-color: initial;
+    }
   }
   #{-class("surface-inverse")} {
     @include -accent-inverse;

@@ -243,6 +243,13 @@ const DISABLED = (p) => {
     'snackbar action': one(`${p}-snackbar__action`, `<div class="${p}-snackbar">`, '</div>'),
     'snackbar close': one(`${p}-snackbar__close`, `<div class="${p}-snackbar">`, '</div>', ''),
     'date picker day': one(`${p}-date-picker__day`),
+    'nav bar item': one(`${p}-nav-bar__item`, `<nav class="${p}-nav-bar">`, '</nav>', `<span class="${p}-nav-bar__icon"></span>x`),
+    'rail item': one(`${p}-rail__item`, `<nav class="${p}-rail">`, '</nav>', `<span class="${p}-rail__icon"></span>x`),
+    'expanded rail item': one(`${p}-rail__item`, `<nav class="${p}-rail ${p}-rail--expanded">`, '</nav>', `<span class="${p}-rail__icon"></span>x`),
+    'adaptive nav item': one(`${p}-adaptive-nav__item`, `<nav class="${p}-adaptive-nav" style="position: static">`, '</nav>', `<span class="${p}-adaptive-nav__icon"></span><span class="${p}-adaptive-nav__label">x</span>`),
+    'drawer item': one(`${p}-drawer__item`, `<nav class="${p}-drawer">`, '</nav>'),
+    'tab': one(`${p}-tabs__tab`, `<div class="${p}-tabs">`, '</div>'),
+    'pagination page': one(`${p}-pagination__page`, `<nav class="${p}-pagination"><ol class="${p}-pagination__list"><li>`, '</li></ol></nav>'),
     'toolbar dropdown': one(`${p}-toolbar__dropdown`, `<div class="${p}-toolbar ${p}-toolbar--dense">`, '</div>'),
     'selected group member': (a) => `<div class="${p}-button-group"><button type="button" class="${p}-btn ${p}-btn--outlined" aria-pressed="true" ${a}>x</button></div>`,
   };

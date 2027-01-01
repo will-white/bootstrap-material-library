@@ -118,8 +118,15 @@ $tokens: (
     }
   }
 
-  &:active #{$icon} {
-    @include m.pressed-opacity;
+  @include m.pressed {
+    #{$icon} {
+      @include m.pressed-opacity;
+    }
+  }
+
+  // The pill has a transition of its own, so it needs this of its own.
+  &:focus-visible #{$icon} {
+    @include m.keyboard-instant;
   }
 
   @include m.when-disabled {

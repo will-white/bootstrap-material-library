@@ -394,20 +394,33 @@ function targetPass(size = 24, near = false, only = '', not = '') {
     // so the circle is drawn that much smaller.
     const radius = size / 2 - 1;
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    // An open overlay (a popover, a modal, a menu dropped out of an open
+    // <details>) lies over the page; what it covers is not a neighbour.
+    const above = (n) => {
+      for (let m = n; m; m = m.parentElement) {
+        if (m.matches(':popover-open, dialog[open]:modal')) return m;
+        if (m.matches('details[open] > :not(summary)') && /^(absolute|fixed)$/.test(getComputedStyle(m).position)) return m;
+      }
+      return null;
+    };
     let clash = null;
     for (let a = 0; a < 16 && !clash; a++) {
       const x = cx + radius * Math.cos((a * Math.PI) / 8), y = cy + radius * Math.sin((a * Math.PI) / 8);
       const o = owner(document.elementFromPoint(x, y));
-      // An open overlay (a popover, a modal, a menu dropped out of an open
-      // <details>) lies over the page; what it covers is not a neighbour.
-      const above = (n) => {
-        for (let m = n; m; m = m.parentElement) {
-          if (m.matches(':popover-open, dialog[open]:modal')) return m;
-          if (m.matches('details[open] > :not(summary)') && /^(absolute|fixed)$/.test(getComputedStyle(m).position)) return m;
-        }
-        return null;
-      };
       if (o && o !== el && o !== hit && o.control !== el && !hit.contains(o) && !o.contains(hit) && (size === 24 || above(o) === above(el))) clash = o;
+    }
+    // The pixel lost there is made up by measuring: the boxes are exact, where
+    // the hit test also finds targets larger than their box.
+    for (const o of clash ? [] : targets) {
+      if (o === el || hit.contains(o) || o.contains(hit) || (o.labels && [...o.labels].includes(hit))) continue;
+      const q = o.getBoundingClientRect();
+      // A disabled control is no target, and of one that lies under this (a
+      // field under its clear button) only what shows is: the hit test's part.
+      if (o.disabled || (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) continue;
+      const ocs = getComputedStyle(o);
+      if (q.width < 2 || q.height < 2 || ocs.visibility === 'hidden' || ocs.opacity === '0' || above(o) !== above(el)) continue;
+      const x = Math.max(q.left - cx, 0, cx - q.right), y = Math.max(q.top - cy, 0, cy - q.bottom);
+      if (Math.hypot(x, y) < size / 2 - 0.05) { clash = o; break; }
     }
     if (clash) bad.push(`${label(el)}: ${Math.round(r.width)}x${Math.round(r.height)}px, and a ${size}px circle reaches ${label(clash)}`);
   }

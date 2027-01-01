@@ -90,7 +90,7 @@ const FAMILIES = [
   ['field message', re('(in)?valid-(feedback|tooltip)'), ['field__supporting']],
 
   // Layout.
-  ['page container', re(`container(-fluid|${BP})`), ['container', 'page']],
+  ['page container', re(`container(-fluid|${BP})`), ['container', 'page', 'content-width']],
   ['columns', re('row|grid|col(-auto|-(sm|md|lg|xl|xxl)(-auto)?)?|row-cols-.*'), [/^auto-grid/, /^grid(-|$)/]],
   ['column spans, offsets and order', re('(col|g-col|g-start|offset|order)-.*'), [/^(span|col-span|grid-item)/]],
   ['gaps', re('(g|gx|gy|gap|row-gap|column-gap)-.*'), [/^gap-/]],
@@ -105,7 +105,7 @@ const FAMILIES = [
   ['display', re('d-.*'), [/^(block|inline|flex|contents)$/]],
   ['flex and grid alignment', re('(flex|justify-content|align-(items|content|self))-.*'), [/^(align|justify)-/, /^(stack|cluster)--/]],
   ['margins', re('m[tbsexy]?-.*'), [/^margin-/]],
-  ['padding', re('p[tbsexy]?-.*'), [/^(padding|inset)-/]],
+  ['padding', re('p[tbsexy]?-.*'), [/^(pad|padding|inset)-/]],
   ['size', re('[wh]-.*|m[wh]-100|(min-)?v[wh]-100'), [/^(width|size|measure)-/]],
   ['position', re('position-.*|(top|bottom|start|end)-\\d+|translate-middle.*|z-.*'), [/^(position|layer)-/]],
   ['overflow', re('overflow-.*'), [/^(overflow|scroll)-/]],

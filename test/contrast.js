@@ -107,7 +107,11 @@ function rendered(SKIP) {
     const r = el.getBoundingClientRect();
     for (let n = el; n; n = n.parentElement) {
       const b = getComputedStyle(n, '::before');
-      if (b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6) {
+      const own = getComputedStyle(n);
+      // With a negative z-index it lies under n's own background, unless n
+      // holds it in a stacking context.
+      const under = parseInt(b.zIndex, 10) < 0 && own.isolation !== 'isolate' && own.zIndex === 'auto' && own.transform === 'none' && own.opacity === '1' && px(own.backgroundColor)[3] > 0.9;
+      if (!under && b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6) {
         const c = px(b.backgroundColor);
         if (c[3] > 0.9 && parseFloat(b.opacity) > 0.9) return c;
       }

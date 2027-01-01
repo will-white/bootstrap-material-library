@@ -108,7 +108,14 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
-| `surface-accent-step` | `true` where accent text misses 4.5:1 on the two furthest surface steps: `.<p>-surface-high` and `-highest` then start from the accent's hover colour | Carbon |
+| `surface-accent-step` | `true` where accent text misses 4.5:1 on the two furthest surface steps: `.<p>-surface-high` and `-highest` then start from the accent's hover colour, and so does a striped row | Carbon, Fluent 2 |
+| `tabs-tab-min-width`, `date-picker-modal-cell-size`, `date-picker-arrow-gap` | a minimum width for a tab, a larger day cell in a modal date picker, and a gap between its arrows | Apple (44pt targets; 10px) |
+| `surface-accent-shade` | how much of the text colour the accent takes on those two steps, for a theme whose accent has no hover colour of its own to start from | Apple (12%) |
+| `btn-selected-accent-shade` | how much of the text colour the label of a selected outlined or text button takes, where the accent on its own tint misses 4.5:1 | Apple (40%), Bootstrap (45%) |
+| `table-row-selected-translucent` | `true` where the selected row's fill lets the surface under it show, so what it holds keeps that surface's colours | Bootstrap |
+| `table-row-selected-inverts` | `true` where the selected row's fill turns from pale to deep above the standard contrast level; links and controls in it then take the row's text colour | Material |
+| `alert-<status>-on-surface-step` | `true` where a status alert's container is a surface step, so a coloured surface re-points it | Fluent 2 (`info`) |
+| `scheme-restates-colors` | `true` where a `[data-theme]` element states every colour again, and so leaves a coloured surface around it | Material |
 | `<slot>-elevation` | the level (0-5) a surface takes on the theme's ramp, instead of the base's: `card`, `card-hover`, `menu` (menus, the select's picker, `.dropdown-menu`), `tooltip-rich` (`.popover`), `snackbar`, `dialog` (`.modal-content`), `sheet`, `drawer-modal`, `rail-modal`, `search-panel`, `color-palette`, `date-picker`, `time-picker` | Fluent 2 (cards 2, hovered 3, menus and popovers 4, dialogs and overlays 5); Carbon (`dialog` and `card-hover` 0) |
 | `table-typescale`, `table-header-typescale` | a table's type scale (`.<p>-table`), and its header's and footer's, instead of `body-medium` and `title-small` | Carbon (`label-large`, its body-compact-01), Fluent 2 and Bootstrap (header `body-medium`) |
 | `table-header-weight` | the table header's and footer's weight, instead of its type scale's | Bootstrap (700) |

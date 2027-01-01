@@ -152,3 +152,10 @@ $tokens: map.merge($tokens, bootstrap.$tokens);
 $motion: map.merge($motion, bootstrap.$motion);
 $tokens: map.merge($tokens, motion-patterns.$tokens);
 $motion: map.merge($motion, motion-patterns.$motion);
+
+// A [data-theme] element states every colour again (tokens/_color-scheme.scss):
+// inside a coloured surface it starts from the page's colours.
+$tokens: map.merge($tokens, (
+  "scheme-restates-colors": true,
+  "table-row-selected-inverts": true,
+));

@@ -29,7 +29,8 @@ on Bootstrap's own markup in the Bootstrap layer.
 the tab order and submits nothing. Use `aria-disabled="true"` where that is
 not possible or not wanted. It is drawn exactly the same, on buttons, icon
 buttons, FABs, FAB menu items, chips, list and menu items, split buttons,
-snackbar actions and date-picker days:
+snackbar actions, date-picker days, pagination pages, tabs and the items of
+the navigation bar, rail, drawer and adaptive navigation:
 
 ```html
 <!-- a link has no disabled attribute; without an href it goes nowhere -->

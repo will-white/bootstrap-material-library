@@ -148,8 +148,7 @@ $tokens: (
     @include current;
   }
 
-  &:disabled,
-  &[aria-disabled="true"] {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }

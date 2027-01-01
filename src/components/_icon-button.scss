@@ -225,6 +225,7 @@ $tokens: (
 }
 
 @mixin tonal {
+  --_surface-tint: initial; // its fill is its own, not the surface's
   --_container: #{v("icon-btn-tonal-container-color")};
   --_content: #{v("icon-btn-tonal-color")};
   --_checked-content: #{v("icon-btn-tonal-color")};

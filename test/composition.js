@@ -36,6 +36,18 @@ const content = (p) => `<span data-is="text">Text</span> <span class="${p}-text-
   <button class="${p}-btn ${p}-btn--filled" data-is="filled button">Filled</button>
   <button class="${p}-btn ${p}-btn--outlined" data-is="outlined button">Outlined</button>`;
 
+// What has a fill of its own, or a state's, on a surface: a surface re-points
+// the accent and the text for its own fill, and these have to hold on theirs.
+const STATUS = ['', 'info', 'success', 'warning', 'danger'];
+const islands = (p) => {
+  const controls = (what) => `<a href="#" data-is="link in ${what}">Link</a> <button class="${p}-btn ${p}-btn--text" data-is="text button in ${what}">Text</button> <button class="${p}-btn ${p}-btn--filled" data-is="filled button in ${what}">Filled</button>`;
+  return `<p><a href="#" data-is="link">Link</a> <button class="${p}-btn ${p}-btn--tonal" data-is="tonal button">Tonal</button>
+    <button class="${p}-btn ${p}-btn--outlined" aria-pressed="true" data-is="selected button">On</button>
+    <label class="${p}-chip ${p}-chip--filter"><input class="${p}-chip__input" type="checkbox" checked><span class="${p}-chip__label" data-is="selected chip">Chip</span></label></p>
+  ${STATUS.map((s) => `<div class="${p}-alert ${s && `${p}-alert--${s}`}"><div class="${p}-alert__body"><span data-is="${s || 'plain'} alert">Alert</span> <code data-is="code in ${s || 'plain'} alert">code</code> ${controls(`${s || 'plain'} alert`)}</div></div>`).join('')}
+  <table class="${p}-table ${p}-table--striped"><tbody>${['', '', 'aria-selected="true"'].map((a, i) => { const what = a ? 'selected row' : ['odd row', 'even row'][i]; return `<tr ${a}><td><span data-is="${what}">Cell</span> ${controls(what)}</td></tr>`; }).join('')}</tbody></table>`;
+};
+
 // What goes inside a surface besides plain content: [what, class list].
 const NESTED = (p) => [
   ['a card', `${p}-card`],
@@ -45,6 +57,7 @@ const NESTED = (p) => [
   ['an accent surface', `${p}-surface-accent`],
   ['a strong danger surface', `${p}-surface-danger-strong`],
   ['an inverse surface', `${p}-surface-inverse`],
+  ['a strong accent surface', `${p}-surface-accent-strong`],
 ];
 
 const CONTROLS = (p) => [
@@ -64,7 +77,8 @@ function page(css, p) {
   const texts = names(css, p, 'text');
   const control = ([what, cls], tone, how, extra = '') => `<button class="${cls} ${extra}" data-control="${what}" data-tone="${tone}" data-how="${how}">Go</button>`;
   const body = `
-  ${surfaces.map((s) => `<div class="${p}-${s}" data-on="${s}">${content(p)}</div>
+  ${surfaces.map((s) => `<div class="${p}-${s}" data-on="${s}">${content(p)}${islands(p)}</div>
+    ${s === 'surface-accent-strong' ? ['light', 'dark'].map((x) => `<div class="${p}-${s}"><div class="${p}-surface-base" data-theme="${x}" data-on="a ${x} page in ${s}">${content(p)}<a href="#" data-is="link">Link</a></div><div data-theme="${x}"><div class="${p}-surface-base" data-on="a ${x} island in ${s}">${content(p)}</div></div></div>`).join('') : ''}
     ${NESTED(p).map(([what, cls]) => `<div class="${p}-${s}"><div class="${cls}" data-on="${what} in ${s}">${content(p)}</div>${/accent/.test(s) ? `<section><div class="${cls}" data-on="${what} deeper in ${s}">${content(p)}</div></section>` : ''}</div>`).join('')}`).join('\n')}
   ${['surface-accent', 'surface-accent-strong', 'surface-danger-strong', 'surface-inverse'].map((s) => `<div class="${p}-tone-danger"><div class="${p}-${s}" data-on="${s} under a tone">${content(p)}</div></div>`).join('')}
   <div>${texts.map((x) => `<span class="${p}-${x}" data-on="${x}" data-is="text">Text</span>`).join(' ')}</div>
@@ -128,7 +142,7 @@ async function colours(browser, theme, css, failures, counts) {
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
   const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
-  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-on]:not([data-on*=" in "]) > button, [data-control]' });
+  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-on]:not([data-on*=" in "]) button, [data-on]:not([data-on*=" in "]) a, [data-control]' });
   // Colours are read right after a state or scheme changes: the page turns
   // transitions off.
   const force = async (states) => {
@@ -160,7 +174,7 @@ async function colours(browser, theme, css, failures, counts) {
       await force(state === 'hover' ? ['hover'] : ['hover', 'active']);
       const when = state === 'hover' ? ' while hovered' : ' while pressed';
       const now = await tab.evaluate(labels);
-      const buttons = now.filter(([what, on]) => /button/.test(what) && !on.includes(' in '));
+      const buttons = now.filter(([what, on]) => /button|link/.test(what) && !on.includes(' in '));
       need(buttons, theme.stateFloor || AA, when);
       now.forEach((b, i) => { if (buttons.includes(b) && b[0] === 'filled button' && !m3 && !NEUTRAL.test(b[1]) && b[3] === still[i][3]) low.push([0, `${b[1]}: ${b[0]} looks the same${when}`]); });
       states[state] = await tab.evaluate(controls);
@@ -224,6 +238,7 @@ async function layout(browser, theme, css, failures, counts) {
     ${['start', 'center', 'end', 'stretch', 'baseline'].map((a) => `<div data-id="align ${a}" class="${c(`cluster align-${a}`)}"></div>`).join('')}
     ${['center', 'end'].map((a) => `<div data-id="justify ${a}" class="${c(`split justify-${a}`)}"></div>`).join('')}
     ${['stack', 'cluster', 'split', 'auto-grid'].map((a) => `<div data-id="${a} hide-large" class="${c(`${a} hide-large`)}"></div><div data-id="${a} only-large" class="${c(`${a} only-large`)}"></div><div data-id="${a} hide-compact" class="${c(`${a} hide-compact`)}"></div><div data-id="${a} only-compact" class="${c(`${a} only-compact`)}"></div>`).join('')}
+    ${['stack', 'cluster', 'split', 'auto-grid'].map((a) => `<dialog data-id="${a} closed dialog" class="${c(a)}"></dialog><dialog open data-id="${a} open dialog" class="${c(a)}"></dialog><div popover data-id="${a} closed popover" class="${c(a)}"></div>`).join('')}
     <button data-id="hidden" class="${c('btn btn--filled visually-hidden')}">Hidden text</button>
     <a data-id="skip" href="#x" class="${c('btn btn--filled visually-hidden-focusable')}">Skip to content</a>
   </body></html>`);
@@ -291,6 +306,9 @@ async function layout(browser, theme, css, failures, counts) {
     is(`${a} only-large`, { display: shown });
     is(`${a} hide-compact`, { display: shown });
     is(`${a} only-compact`, { display: 'none' });
+    is(`${a} closed dialog`, { display: 'none' });
+    is(`${a} open dialog`, { display: shown });
+    is(`${a} closed popover`, { display: 'none' });
     is(`${a} at 500px`, { [`${a} hide-large`]: shown, [`${a} only-large`]: 'none', [`${a} hide-compact`]: 'none', [`${a} only-compact`]: shown }, compact);
   }
   is('hidden', { w: 1, h: 1, clip: 'inset(50%)' });
