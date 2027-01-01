@@ -139,5 +139,5 @@
  { "theme": "carbon", "selector": ".ui-alert--info", "prop": "--_alert-content", "to": "var(--ui-color-text)", "suite": "composition" },
  { "theme": "fluent", "selector": ".ui-alert--success > *, .ui-alert--warning > *, .ui-alert--danger > *, .ui-table > tbody > tr[aria-selected=true] > *", "prop": "--ui-color-text", "to": null, "suite": "composition" },
  { "theme": "apple", "selector": "input[type=checkbox].ui-checkbox", "prop": "vertical-align", "to": null, "suite": "table" },
- { "theme": "apple", "selector": ".ui-pagination__page", "prop": "min-height", "to": "calc(36px)", "suite": "a11y" }
+ { "theme": "apple", "selector": ".ui-pagination__page, .ui-pagination__ellipsis", "prop": "min-inline-size", "to": "36px", "suite": "a11y" }
 ]

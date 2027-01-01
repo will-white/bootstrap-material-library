@@ -239,6 +239,11 @@ async function run() {
     });
   }
 
+  // The optimizer runs in this process and holds it for seconds at a time:
+  // every full build is done before the first page asks this process for
+  // anything.
+  await Promise.allSettled([...jobs.values()].flatMap((job) => [job.full, job.core]));
+
   const browser = await launch();
   const memory = {};
   const server = await serve(ROOT, memory);
@@ -284,6 +289,13 @@ async function run() {
         b.drop();
       }
     };
+
+    // The pages are served by this process, which also parses every build.
+    // Builds that finish together would be parsed in one go, for seconds on
+    // a slow machine, and a page asking for its stylesheet would time out. So
+    // they take turns, with the server answering in between.
+    let line = Promise.resolve();
+    const turn = () => (line = line.then(() => new Promise((r) => setImmediate(r))));
 
     const perTheme = list.map(async (theme) => {
       const p = theme.prefix;
@@ -336,6 +348,7 @@ async function run() {
               out.push(`${label}: ${e.message.split('\n')[0]}`);
               return;
             }
+            await turn();
             counts.alone++;
             if (mode === 'core') singles[name] = css;
             if (order(css) !== layers) out.push(`${label}: layer statement "${order(css)}" differs from "${layers}"`);
@@ -371,7 +384,11 @@ async function run() {
       //    class the build draws is a component's or a foundation (drawn by
       //    every single-component build).
       if (Object.keys(singles).length === names.length) {
-        const drawn = Object.fromEntries(Object.entries(singles).map(([n, css]) => [n, new Set([...classNames(css)].filter((c) => c.startsWith(`${p}-`)))]));
+        const drawn = {};
+        for (const [n, css] of Object.entries(singles)) {
+          await turn();
+          drawn[n] = new Set([...classNames(css)].filter((c) => c.startsWith(`${p}-`)));
+        }
         const inBlock = (c, b) => c === `${p}-${b}` || c.startsWith(`${p}-${b}__`) || c.startsWith(`${p}-${b}--`);
         const owned = (c) => Object.values(OWN).some((blocks) => blocks.some((b) => inBlock(c, b)));
         const foundation = new Set([...drawn[names[0]]].filter((c) => names.every((n) => drawn[n].has(c))));
