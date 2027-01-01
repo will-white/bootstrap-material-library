@@ -52,7 +52,9 @@
       @include tabs.bar;
 
       .nav-link {
-        @include tabs.tab;
+        @include m.disabled-as(":is(:disabled, .disabled)") {
+          @include tabs.tab;
+        }
       }
 
       .nav-link#{state.$current},

@@ -86,7 +86,7 @@
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".btn-toolbar .input-group", "prop": "inline-size", "to": null, "suite": "layout" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".nav-fill .nav-item .nav-link, .nav-justified .nav-item .nav-link, .progress-stacked > .progress > .progress-bar", "prop": "inline-size", "to": null, "suite": "layout" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".nav-link.disabled, .nav-link:disabled", "prop": "color", "to": null, "suite": "variants" },
- { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".dropdown-item:disabled, .dropdown-item.disabled, .nav-tabs .nav-link:disabled, .nav-tabs .nav-link.disabled", "prop": "--_content", "to": null, "suite": "variants" },
+ { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".dropdown-item:disabled, .dropdown-item.disabled, .nav-tabs .nav-link:is(:disabled, .disabled)", "prop": "--_content", "to": null, "suite": "variants" },
  { "theme": "material", "at": "@layer components / @layer rules", "selector": ".m3-tabs__tab:disabled, .m3-tabs__tab[aria-disabled=true], .m3-tabs__input:disabled + .m3-tabs__tab", "prop": "--_content", "to": null, "suite": "variants" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".row > legend", "prop": "float", "from": "left", "to": null, "suite": "layout" },
  { "theme": "material", "at": "@layer bootstrap-compat / @layer rules", "selector": ".table > :not(caption) > * > *", "prop": "overflow-wrap", "from": "break-word", "to": "anywhere", "suite": "text" },
@@ -135,7 +135,7 @@
  { "theme": "carbon", "at": "@layer components / @layer rules / @media (max-width: 599.98px)", "selector": ".ui-btn:where(:is(.ui-btn, input:not([type=checkbox], [type=radio], [type=hidden], [hidden]), select, textarea):not([hidden], [type=hidden]) ~ *)", "prop": "padding-inline-end", "to": null, "suite": "text" },
  { "theme": "carbon", "at": "@layer components / @layer rules / @media (max-width: 599.98px)", "selector": ".ui-btn:where(:has(~ :is(.ui-btn, input:not([type=checkbox], [type=radio], [type=hidden], [hidden]), select, textarea):not([hidden], [type=hidden])))", "prop": "padding-inline-end", "to": null, "suite": "text" },
  { "theme": "carbon", "selector": ".ui-table--striped > tbody > tr:nth-child(even)", "prop": "--_stripe-accent", "to": "var(--ui-color-accent)", "suite": "composition" },
- { "theme": "neutral", "selector": "dialog:not([open]):is(.ui-stack, .ui-cluster, .ui-split, .ui-auto-grid)", "prop": "display", "to": null, "suite": "composition" },
+ { "theme": "neutral", "selector": "dialog:not([open]):is(.ui-stack, .ui-cluster, .ui-split, .ui-auto-grid), .d-none", "prop": "display", "to": null, "suite": "composition" },
  { "theme": "carbon", "selector": ".ui-alert--info", "prop": "--_alert-content", "to": "var(--ui-color-text)", "suite": "composition" },
- { "theme": "fluent", "selector": ".ui-table > tbody > tr[aria-selected=true] > *", "prop": "--ui-color-text", "to": null, "suite": "composition" }
+ { "theme": "fluent", "selector": ".ui-alert--success > *, .ui-alert--warning > *, .ui-alert--danger > *, .ui-table > tbody > tr[aria-selected=true] > *", "prop": "--ui-color-text", "to": null, "suite": "composition" }
 ]
