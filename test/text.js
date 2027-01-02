@@ -342,9 +342,9 @@ const ROWS = ['btn btn-primary', 'm3-btn m3-btn--filled'].flatMap((c) => [
   ...['px-2', 'px-md-4', 'pe-none'].map((u) => row(288, `two ${c} ${u} beside a field`, FIELD + labels(`${c} ${u}`, ['Subscribe', 'Cancel']))),
 ]).concat(
   row(288, 'two .btn (--bs-btn-padding-x: 0) beside a field', FIELD + labels('btn btn-primary', ['Subscribe', 'Cancel'], 'style="--bs-btn-padding-x: 0"')),
-  ...['dropdown', 'dropup'].flatMap((c) => {
+  ...['dropdown', 'dropup', 'dropend', 'dropstart', 'dropdown-center', 'dropup-center'].flatMap((c) => {
     const drop = `<div class="${c}">${labels('btn btn-primary dropdown-toggle', ['Subscribe'])}</div>`;
-    return [...(c === 'dropdown' ? [row(200, `a .${c} beside a field`, FIELD + drop), row(200, `a .${c} before a field`, drop + FIELD)] : []), row(300, `two .${c}`, drop + drop)];
+    return [row(200, `a .${c} beside a field`, FIELD + drop), row(200, `a .${c} before a field`, drop + FIELD), row(300, `two .${c}`, drop + drop)];
   }),
   ...['<select class="form-select" aria-label="x"></select>', `<div class="form-floating">${FIELD}<label>x</label></div>`, `<div class="input-group">${FIELD}</div>`].map((f) => row(190, `a .btn beside ${f.slice(0, 26)}`, f + labels('btn btn-primary', ['Subscribe']))),
 ).flatMap((html) => ['ltr', 'rtl'].map((dir) => `<div dir="${dir}">${html}</div>`)).join('');

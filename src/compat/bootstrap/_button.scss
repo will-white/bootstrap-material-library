@@ -80,7 +80,7 @@ $-dropdowns: ".dropdown, .dropup, .dropend, .dropstart, .dropdown-center, .dropu
   @if selection.on("button-group", "split-button") {
     // Beside a field as wide as the row, a button stops shrinking at the
     // longest word of its label, as in stock.
-    $-wrappers: ".dropdown, .btn-group-vertical";
+    $-wrappers: "#{$-dropdowns}, .btn-group-vertical";
 
     :is(#{$-fields}) ~ .btn {
       @include button.whole-label;

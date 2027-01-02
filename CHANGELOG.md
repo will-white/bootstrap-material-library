@@ -24,7 +24,8 @@ All notable changes to m3x. The format follows
 - `.placeholder-glow` and `.placeholder-wave` keep the box of their element: two
   paragraphs of placeholders ran into each other.
 - Short words stay whole when space is tight. A `.btn` or `.m3-btn` beside a
-  form field ("Sear/ch" in a search form), a link in a nav or a pagination, a
+  form field ("Sear/ch" in a search form), on its own or in a dropdown of any
+  direction, a link in a nav or a pagination, a
   form label, a card title and a `.table` column could shrink to a letter a
   line. They stop at their longest word now, as in Bootstrap. So a row of tabs
   with `.flex-nowrap` can be wider than a phone, and so can a long address in a
