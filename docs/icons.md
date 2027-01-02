@@ -24,13 +24,13 @@ Rounded"`.
   the `opsz` axis to the rendered pixel size: button icons at the axis
   minimum of 20, XL icon buttons at 40, a large FAB at 36.
 - **Fill on select.** `--m3-icon-fill` is a registered `<number>` that
-  selected controls set to 1 (`aria-pressed`, a checked `.m3-btn-check`,
+  selected controls set to 1 (`aria-pressed`, a checked `.m3-toggle-input`,
   `aria-current` navigation, active tabs, selected chips and segments); the
   FILL axis interpolates over the short standard transition, so an outlined
   symbol fills in place. `.m3-icon--filled` sets it directly.
 - **Weight, grade, optical size.** `--m3-icon-weight` (100 to 700),
   `--m3-icon-grade` (-25 to 200) and `--m3-icon-optical-size` (20 to 48) are
-  the other axes, all inherited, all settable per island or per icon.
+  the other axes, all inherited, all settable per region or per icon.
 - **Missing font.** A symbol is text, so without its font it would render
   as a word clipped to the icon box. `.m3-icon` therefore lists an embedded
   blank face after `--m3-icon-font`: 332 bytes of woff2 in which a-z, 0-9,

@@ -201,13 +201,12 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
   @include m.focus-ring;
   @include m.motion((background-color, color) "color");
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
 
-// Selected/active item (aria-selected, .active): secondary container.
+// Selected item (aria-current, aria-selected): secondary container.
 @mixin item-selected {
   --_container: #{t.role("color-secondary-container")};
   --_content: #{t.role("color-on-secondary-container")};
@@ -383,17 +382,18 @@ $tokens: map.set($tokens, "list-divider-inset", calc( #{m.token($tokens, "list-i
     @include item-interactive;
   }
 
-  .#{$p}-list-item.active,
   .#{$p}-list-item[aria-selected="true"],
-  .#{$p}-list-item[aria-current="true"] {
+  .#{$p}-list-item[aria-current="true"],
+  .#{$p}-list-item[aria-current="page"] {
     @include item-selected;
   }
 
   // On the selected container, text and icons take the container's
   // content colour: the resting colours pair with the surface, not with the
   // secondary container (at high contrast, on-surface on M3's
-  // secondary-container is about 3:1).
-  .#{$p}-list-item:is(.active, [aria-selected="true"], [aria-current="true"])
+  // secondary-container is about 3:1). A disabled item's parts take the
+  // disabled content colour the same way.
+  .#{$p}-list-item:is([aria-selected="true"], [aria-current="true"], [aria-current="page"], :disabled, [aria-disabled="true"])
     :is(
       .#{$p}-list-item__overline,
       .#{$p}-list-item__headline,

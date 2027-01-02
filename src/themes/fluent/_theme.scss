@@ -72,7 +72,7 @@ $colors: (
   "color-secondary-container": -s(#ebebeb, #333333), // $colorSubtleBackgroundSelected
   "color-on-secondary-container": -s(#242424, #ffffff), // $colorNeutralForeground1
   // Fluent has no tertiary: its berry palette ($colorPaletteBerry*).
-  "color-tertiary": -s(#af33a1, #da7ed0), // Foreground1
+  "color-tertiary": -s(#af33a1, #edbbe7), // Foreground1; dark AA Foreground2: Foreground1 is 4.4:1 on color-surface-highest
   "color-on-tertiary": -s(#ffffff, #242424),
   "color-tertiary-container": -s(#fdf5fc, #3a1136), // Background1
   "color-on-tertiary-container": -s(#6d2064, #edbbe7), // Foreground2
@@ -97,6 +97,11 @@ $colors: (
   "color-on-info": -s(#ffffff, #242424),
   "color-info-container": -s(#ebf3fc, #082338),
   "color-on-info-container": -s(#115ea3, #62abf5),
+  // A message bar's stroke: $colorStatusSuccessBorder1 and so on; high:
+  // Border2 (the alert, _components.scss).
+  "color-success-border-subtle": -hc(#9fd89f, #107c10, #107c10, #9fd89f),
+  "color-warning-border-subtle": -hc(#fdcfb4, #f7630c, #bc4b09, #f98845),
+  "color-danger-border-subtle": -hc(#eeacb2, #c50f1f, #c50f1f, #dc626d),
   // Surfaces: $colorNeutralBackground1-6. Light pages sit on Background1
   // with Background2-5 for layers; dark pages on Background2 (#1F1F1F)
   // with cards and flyouts lifted to Background1 (#292929) and 6.
@@ -125,6 +130,7 @@ $colors: (
   // webDarkTheme (@fluentui/tokens; web-components text-input.styles.js).
   "color-stroke-disabled": -s(#e0e0e0, #424242),
   "color-text-disabled": -s(#bdbdbd, #5c5c5c),
+  "color-skeleton": -s(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)), // $colorNeutralStencil1Alpha
   "color-inverse-surface": -s(#292929, #ffffff), // $colorNeutralBackgroundInverted
   "color-on-inverse-surface": -s(#ffffff, #242424), // $colorNeutralForegroundInverted
   "color-inverse-accent": -s(#479ef5, #0f6cbd), // the other scheme's brand foreground

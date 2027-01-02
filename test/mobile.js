@@ -53,14 +53,17 @@ body { margin: 0; }
 <div class="gap"></div>
 <div class="edge">${tip('rich start', btn('Info'), true)}${tip('rich end', btn('Info'), true)}</div>
 <div class="gap"></div>
-<nav class="m3-tabs" data-tabs="tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab${i ? '' : ' active'}" type="button">${t}</button>`).join('')}</nav>
-<nav class="m3-tabs m3-tabs--secondary" data-tabs="secondary tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab${i ? '' : ' active'}" type="button">${t}</button>`).join('')}</nav>
-<ul class="nav nav-tabs" data-tabs=".nav-tabs">${TABS.map((t, i) => `<li class="nav-item"><a class="nav-link${i ? '' : ' active'}" href="#">${t}</a></li>`).join('')}</ul>
+<nav class="m3-tabs" data-tabs="tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab"${i ? '' : ' aria-current="page"'} type="button">${t}</button>`).join('')}</nav>
+<nav class="m3-tabs m3-tabs--secondary" data-tabs="secondary tabs">${TABS.map((t, i) => `<button class="m3-tabs__tab"${i ? '' : ' aria-current="page"'} type="button">${t}</button>`).join('')}</nav>
+<ul class="nav nav-tabs" data-tabs=".nav-tabs">${TABS.map((t, i) => `<li class="nav-item"><a class="nav-link${i ? '' : ' active" aria-current="page'}" href="#">${t}</a></li>`).join('')}</ul>
 <div class="edge">${split('menu-start')}${split('menu-end')}</div>
 <dialog class="m3-dialog" data-dialog="dialog"><h2 class="m3-dialog__title">Use location?</h2><div class="m3-dialog__content">${LONG}</div><div class="m3-dialog__actions"><button class="m3-btn m3-btn--text" type="button">Disagree</button><button class="m3-btn m3-btn--text" type="button">Agree</button></div></dialog>
 <dialog class="m3-dialog m3-dialog--fullscreen" data-dialog="full-screen dialog"><h2 class="m3-dialog__title">New event</h2><div class="m3-dialog__content">${LONG}</div><div class="m3-dialog__actions"><button class="m3-btn m3-btn--text" type="button">Save</button></div></dialog>
 <dialog class="m3-sheet--bottom" data-dialog="bottom sheet"><div class="m3-sheet__handle"></div><div class="m3-sheet__slot"><h2>Share</h2>${LONG}<button class="m3-btn m3-btn--text" type="button">Close</button></div></dialog>
 </body></html>`;
+
+// Without the Bootstrap tab bar, for the core build, which does not style it.
+const CORE_PAGE = PAGE.replace(/<ul class="nav nav-tabs".*<\/ul>\n/, '');
 
 // Runs in the page: tooltips and tab bars.
 function inspect() {
@@ -164,16 +167,18 @@ async function check(browser, theme, port) {
 }
 
 async function run(names = []) {
-  const list = themes.built().filter((t) => !names.length || names.includes(t.name));
+  if (CORE_PAGE === PAGE) throw new Error('mobile: the Bootstrap tab bar is still on the core page');
+  const list = [...themes.built().map((t) => [t, CORE_PAGE]), ...themes.built('bootstrap').map((t) => [t, PAGE])]
+    .filter(([t]) => !names.length || names.includes(t.name));
   const browser = await launch();
   const failures = [];
   try {
-    for (const theme of list) {
-      const server = await serve(ROOT, { '/theme.css': themes.css(theme), '/mobile.html': themes.adapt(PAGE, theme) });
+    for (const [theme, html] of list) {
+      const server = await serve(ROOT, { '/theme.css': themes.css(theme), '/mobile.html': themes.adapt(html, theme) });
       try {
         const found = await check(browser, theme, server.port);
         failures.push(...found);
-        console.log(`[mobile] ${theme.name}: ${found.length ? `${found.length} finding(s)` : `on screen at ${SCREENS.map((s) => s.join('x')).join(', ')}, ltr and rtl`}`);
+        console.log(`[mobile] ${theme.name}${html === PAGE ? ' with Bootstrap' : ''}: ${found.length ? `${found.length} finding(s)` : `on screen at ${SCREENS.map((s) => s.join('x')).join(', ')}, ltr and rtl`}`);
       } finally {
         server.close();
       }

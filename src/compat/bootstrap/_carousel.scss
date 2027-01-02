@@ -139,7 +139,7 @@
       z-index: #{t.role("z-raised")};
       display: flex;
       justify-content: center;
-      gap: #{t.role("space-2")};
+      gap: #{carousel.indicator-gap()};
       margin-block-end: #{t.role("space-3")};
       list-style: none;
       padding: #{t.role("space-none")};

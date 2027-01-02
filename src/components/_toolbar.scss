@@ -46,7 +46,7 @@
 //   --m3-toolbar-dense-field-outline-color      outline
 //   --m3-toolbar-dense-swatch-height            3px    the __swatch color bar
 //   --m3-toolbar-dense-menu-offset              space-1  gap to a popover menu
-//   --m3-toolbar-dense-split-toggle-width       14px   a split control's sliver
+//   --m3-toolbar-dense-split-toggle-width       24px   a split control's sliver
 //   --m3-toolbar-dense-split-chevron-size       5px    its chevron
 //   --m3-toolbar-swatch-color                   set per __swatch element; the
 //                                               bar color (currentColor if unset)
@@ -96,7 +96,7 @@
 //       </div>
 //     </div>
 //     <div class="m3-toolbar__group">
-//       <input class="m3-btn-check" type="checkbox" id="bold" checked>
+//       <input class="m3-toggle-input" type="checkbox" id="bold" checked>
 //       <label class="m3-icon-btn" for="bold"><svg ...><title>Bold</title></svg></label>
 //       <button class="m3-icon-btn" aria-label="Italic" aria-pressed="false">
 //         <svg ...></svg>
@@ -159,10 +159,9 @@
 //
 // The dense bar additionally re-points the button, icon-button, and
 // --m3-sys-target-size tokens inside itself, so .m3-btn / .m3-icon-btn /
-// .m3-btn-check -- and Bootstrap's .btn / .btn-group / .btn-check /
-// .dropdown-toggle -- compact automatically; Bootstrap's .form-select inside
+// .m3-toggle-input -- and, with the Bootstrap layer, its own controls -- compact automatically; Bootstrap's .form-select inside
 // it takes the __select look (compat layer). Toggled controls
-// (aria-pressed="true", or a checked .m3-btn-check before its label) get the
+// (aria-pressed="true", or a checked .m3-toggle-input before its label) get the
 // selected-container rectangle. A .m3-split-button inside the bar compacts
 // through its own tokens: an icon-button leading half that applies the
 // action (a toggle when it carries aria-pressed) and a 14px trailing sliver
@@ -426,7 +425,7 @@ $tokens: (
   }
 
   // A checked hidden input toggles its label like aria-pressed="true" does.
-  .#{c.$prefix}-btn-check:checked + .#{c.$prefix}-icon-btn {
+  .#{c.$prefix}-toggle-input:checked + .#{c.$prefix}-icon-btn {
     --_container: #{v("toolbar-dense-selected-container-color")};
     --_content: #{v("toolbar-dense-selected-color")};
   }

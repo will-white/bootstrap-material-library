@@ -51,7 +51,8 @@ $contrast: "standard" !default;
 // Custom color roles: name -> source color. Each name gets a tonal palette
 // (its own chroma, hue harmonized toward the seed by up to 15 degrees) and
 // the roles --md-extended-color-<name>, on-<name>, <name>-container and
-// on-<name>-container, plus .m3-bg-<name> / .m3-text-<name> utilities.
+// on-<name>-container, plus the .m3-surface-<name>, .m3-surface-<name>-strong,
+// .m3-tone-<name> and .m3-text-<name> classes.
 //   @use "m3x/src" with ($custom-colors: ("brand": #ff6f00));
 $custom-colors: () !default;
 // expressive | standard: the spring physics set behind --md-sys-motion-spring-*
@@ -114,11 +115,13 @@ $window-size-classes: (
 // that uses none of them can drop the lot with one flag.
 $enable-shape-library: true !default;
 
-// Bootstrap interop switches (see docs/bootstrap-interop.md).
-// With all of these on (the default) a Bootstrap 5.3 codebase needs nothing
+// Bootstrap interop switches (see docs/bootstrap-interop.md). The first puts
+// the Bootstrap layer in, and is off: themes/<name>/compat.scss turns it on.
+// The others choose its parts, and do nothing without it. With all of these
+// on a Bootstrap 5.3 codebase needs nothing
 // from bootstrap.css: components, grid, utilities, helpers, and reboot-level
 // element defaults all ship from m3x.
-$enable-bootstrap-compat: true !default; // --bs-* variable remap (9a)
+$enable-bootstrap-compat: false !default; // the layer, and its --bs-* variable remap (9a)
 $enable-bootstrap-reskin: true !default; // full component re-skin (9b)
 $enable-bootstrap-grid: true !default; // containers, row/col grid, gutters
 $enable-bootstrap-utilities: true !default; // the full utility API (9c)
@@ -306,3 +309,22 @@ $root-font-size: 16 !default;
 // with "button", .modal with "dialog"); the rest of the Bootstrap layer
 // emits in full. See docs/theming.md, "Building only some components".
 $components: catalog.names() !default;
+
+// What forces a colour scheme on an element and everything inside it
+// (functions: scheme-scopes): the attributes, which take "light" or "dark",
+// and the classes. The library's own is [data-theme]. The Bootstrap layer
+// adds 5.3's [data-bs-theme] and the classes it deprecated in its favour:
+// .navbar-dark, which 5.3 still ships as `.navbar-dark,
+// .navbar[data-bs-theme="dark"]`, .navbar-light ("for light background
+// colors", a no-op since 5.2 because the light scheme was the only one) and
+// .dropdown-menu-dark. .carousel-dark is the LIGHT scheme: it is for light
+// slides, and draws dark controls on them.
+$scheme-attributes: ("data-theme",);
+$scheme-classes: (light: (), dark: ());
+@if $enable-bootstrap-compat {
+  $scheme-attributes: ("data-theme", "data-bs-theme");
+  $scheme-classes: (
+    light: (".navbar-light", ".carousel-dark"),
+    dark: (".navbar-dark", ".dropdown-menu-dark"),
+  );
+}

@@ -6,7 +6,7 @@
 // var(), light-dark() or color-mix(). The host resolves every chart token
 // into a REGISTERED private readout (--_chart-<token>, @property <color>,
 // <length> or <number>), so getComputedStyle() on it answers with absolute
-// values: the scheme, a forced contrast level and a token island above the
+// values: the scheme, a forced contrast level and a surface above the
 // host are already applied, lengths are in px, and an override that is not a
 // valid value falls back to the registered initial value. Reading the
 // readouts is the script's part (docs/components/chart.md); the library

@@ -18,14 +18,14 @@
 //   --m3-carousel-uncontained-width      40%      uniform item, uncontained
 //
 // Markup (the track is the scroll container; indicators sit outside it so
-// they never become a snap column; .active or aria-current="true" marks the
+// they never become a snap column; aria-current="true" marks the
 // current dot):
 //   <div class="m3-carousel" tabindex="0" role="group" aria-label="Photos">
 //     <div class="m3-carousel__item"><img src="a.jpg" alt="..."></div>
 //     <div class="m3-carousel__item"><img src="b.jpg" alt="..."></div>
 //   </div>
 //   <div class="m3-carousel__indicators">
-//     <button class="m3-carousel__indicator active" aria-label="Slide 1"></button>
+//     <button class="m3-carousel__indicator" aria-current="true" aria-label="Slide 1"></button>
 //     <button class="m3-carousel__indicator" aria-label="Slide 2"></button>
 //   </div>
 //
@@ -166,11 +166,16 @@ $tokens: (
 }
 
 // Dot row (a sibling of the track, never inside it).
+// Between dots: with a dot, a pitch no target is under (WCAG 2.5.8 asks 24px).
+@function indicator-gap() {
+  @return calc(#{t.role("space-4")} + #{t.role("space-1")});
+}
+
 @mixin indicators {
   @include m.own-box;
   display: flex;
   justify-content: center;
-  gap: #{t.role("space-2")};
+  gap: #{indicator-gap()};
   padding-block: #{t.role("space-3")};
 }
 
@@ -199,7 +204,12 @@ $tokens: (
   @include m.focus-ring;
   @include m.motion((background-color) "color");
 
-  &.active,
+  // Each target ends where the next dot's begins: over it, a tap on one dot
+  // would reach the one after.
+  &::before {
+    width: calc(100% + #{indicator-gap()});
+  }
+
   &[aria-current="true"] {
     background-color: #{v("carousel-indicator-active-color")};
   }

@@ -35,9 +35,7 @@
 //     </a>
 //   </nav>
 //
-// The active destination is marked with aria-current="page" (preferred) or
-// the .active interop class; both render identically, but only the
-// attribute is announced.
+// The active destination is marked with aria-current="page".
 //
 // A label wider than the rail is cut at the item's edge; wrap it in
 // .m3-rail__label to end it in an ellipsis instead, one line as M3 sets it
@@ -170,12 +168,11 @@ $tokens: (
     }
   }
 
-  &:active {
+  @include m.pressed {
     @include m.pressed-opacity;
   }
 
-  // Active destination: aria-current="page" (preferred) or .active interop.
-  &.active,
+  // Active destination: aria-current="page".
   &[aria-current="page"] {
     color: #{v("rail-active-label-color")};
 
@@ -183,6 +180,15 @@ $tokens: (
       --#{c.$prefix}-icon-fill: 1;
       --_container: #{v("rail-active-icon-container-color")};
       color: #{v("rail-active-icon-color")};
+    }
+  }
+
+  @include m.when-disabled {
+    @include m.disabled-bare;
+    color: var(--_content);
+
+    #{$icon} {
+      color: inherit;
     }
   }
 }
@@ -392,7 +398,6 @@ $tokens: (
     @include expanded-item;
   }
 
-  .#{$p}-rail--expanded .#{$p}-rail__item.active,
   .#{$p}-rail--expanded .#{$p}-rail__item[aria-current="page"] {
     @include expanded-item-active;
   }
@@ -414,7 +419,6 @@ $tokens: (
     @include expanded-item;
   }
 
-  .#{$p}-rail--modal .#{$p}-rail__item.active,
   .#{$p}-rail--modal .#{$p}-rail__item[aria-current="page"] {
     @include expanded-item-active;
   }

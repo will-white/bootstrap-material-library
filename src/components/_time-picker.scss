@@ -92,8 +92,8 @@
 // Field states: :focus paints the selected look (primary-container box,
 // on-primary-container digits) with the shared focus ring; add
 // .m3-time-picker__field--selected on the <label> to hold that look without
-// focus (it re-points the field tokens only). :disabled and :user-invalid
-// use the library's disabled and error treatments. The hidden period radio
+// focus (it re-points the field tokens only). :disabled, :user-invalid and
+// aria-invalid="true" use the library's disabled and error treatments. The hidden period radio
 // covers its option, so hover/focus/pressed land on the input and drive the
 // visible label through the parent-driven state layer.
 //
@@ -289,15 +289,24 @@ $tokens: (
     --_content: #{v("time-picker-field-selected-color")};
   }
 
+  // Two rules, so a browser without :user-invalid keeps the ARIA one.
   &:user-invalid {
-    --_content: #{t.role("color-danger")};
-    caret-color: #{t.role("color-danger")};
+    @include -input-invalid;
+  }
+
+  &[aria-invalid="true"] {
+    @include -input-invalid;
   }
 
   &:disabled {
     @include m.disabled;
     cursor: not-allowed;
   }
+}
+
+@mixin -input-invalid {
+  --_content: #{t.role("color-danger")};
+  caret-color: #{t.role("color-danger")};
 }
 
 @mixin hint {
@@ -671,6 +680,10 @@ $tokens: (
   }
 
   .#{$p}-time-picker__input:user-invalid + .#{$p}-time-picker__hint {
+    @include hint-invalid;
+  }
+
+  .#{$p}-time-picker__input[aria-invalid="true"] + .#{$p}-time-picker__hint {
     @include hint-invalid;
   }
 

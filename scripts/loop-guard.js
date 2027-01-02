@@ -32,8 +32,13 @@ const blocked = [];
 const review = [];
 
 const entries = (text) => new Map((text ? JSON.parse(text).groups : []).flatMap((g) => Object.entries(g.entries).map(([k, sig]) => [k, { status: g.status, sig }])));
-for (const suite of ['contract', 'bs-vars', 'm3-tokens', 'mutants']) {
-  const f = `test/ledger/${suite}.json`;
+// Every ledger there is or was, so a new one is guarded from its first merge.
+const ledgers = new Set([
+  ...git('ls-tree', '--name-only', base, 'test/ledger/').split('\n'),
+  ...(fs.existsSync(path.join(ROOT, 'test/ledger')) ? fs.readdirSync(path.join(ROOT, 'test/ledger')).map((f) => `test/ledger/${f}`) : []),
+].filter((f) => f.endsWith('.json')));
+for (const f of [...ledgers].sort()) {
+  const suite = path.basename(f, '.json');
   const before = was(f);
   // The commit that introduces a ledger has nothing to be compared with.
   if (before === null) { if (now(f)) review.push(`${f} is new: ${entries(now(f)).size} entries`); continue; }

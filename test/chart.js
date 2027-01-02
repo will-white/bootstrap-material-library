@@ -7,13 +7,13 @@
 //
 //   readable     every readout computes to an absolute value of its syntax --
 //                a colour a canvas accepts, a length in px, a number -- on a
-//                chart, a palette strip, inside an island, a forced scheme
+//                chart, a palette strip, on a surface, a forced scheme
 //                and forced contrast levels, with each family modifier and
 //                under overrides, with the page light, dark (by [data-theme]
 //                and by preference) and asking for more contrast;
 //   registered   the build-time initial values match what the light page
 //                computes, and an invalid override falls back to them;
-//   follows      the scheme, islands, contrast and overrides reach the
+//   follows      the scheme, surfaces, contrast and overrides reach the
 //                readouts, a family modifier re-points the series, the strip
 //                paints from them (forced colours included), and a retheme
 //                fires transitionend on a readout a script transitions,
@@ -102,7 +102,7 @@ const page = (theme) => adapt(`<!doctype html><html lang="en"><head><meta charse
 </style></head><body>
 <div class="m3-chart" id="base"></div>
 <div class="m3-chart-palette" id="strip">${SWATCHES}</div>
-<div class="m3-island--inverse" id="islandRoot"><div class="m3-chart" id="island"></div><i id="probe"></i></div>
+<div class="m3-surface-inverse" id="surfaceRoot"><div class="m3-chart" id="surface"></div><i id="probe"></i></div>
 <div data-theme="dark"><div class="m3-chart" id="darkInside"></div></div>
 <div data-theme="light"><div class="m3-chart" id="lightInside"></div></div>
 ${['standard', 'medium', 'high'].map((l) => `<div data-contrast="${l}"><div class="m3-chart" id="${l}"></div></div>`).join('\n')}
@@ -151,7 +151,7 @@ function read({ readouts, accent }) {
     strip: swatches('strip'),
     ramp: swatches('ramp'),
     // Resolved on a property: a role itself computes to its light-dark() text.
-    islandAccent: paint(getComputedStyle(document.getElementById('probe')).color),
+    surfaceAccent: paint(getComputedStyle(document.getElementById('probe')).color),
   };
 }
 
@@ -246,9 +246,9 @@ function follows(theme, shots, initial, readouts, fail) {
   same(hosts.own, hosts.high, all, '[data-contrast] on the chart itself');
   if (near(hosts.base['text-color'], dark.base['text-color'])) fail('the text colour does not change with the scheme');
 
-  same(hosts.island, hosts.base, categorical, 'an island re-coloured the categorical palette, which is identity');
-  if (near(hosts.island['text-color'], hosts.base['text-color'])) fail('an inverse island does not reach the text colour');
-  if (!near(hosts.island['accent-color'], shots.light.islandAccent)) fail('an island\'s accent does not reach the chart\'s');
+  same(hosts.surface, hosts.base, categorical, 'a surface re-coloured the categorical palette, which is identity');
+  if (near(hosts.surface['text-color'], hosts.base['text-color'])) fail('an inverse surface does not reach the text colour');
+  if (!near(hosts.surface['accent-color'], shots.light.surfaceAccent)) fail('a surface\'s accent does not reach the chart\'s');
 
   const o = hosts.override;
   if (!near(o['series-1'], [1, 2, 3, 1])) fail(`series-1 override computes to ${o.raw['series-1']}`);

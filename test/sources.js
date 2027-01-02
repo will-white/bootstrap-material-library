@@ -80,7 +80,7 @@ const FLUENT_COLOURS = {
   'color-secondary': 'colorNeutralForeground2',
   'color-secondary-container': 'colorSubtleBackgroundSelected',
   'color-on-secondary-container': 'colorNeutralForeground1',
-  'color-tertiary': 'colorPaletteBerryForeground1',
+  'color-tertiary': ['colorPaletteBerryForeground1', 'colorPaletteBerryForeground2'], // AA dark
   'color-tertiary-container': 'colorPaletteBerryBackground1',
   'color-on-tertiary-container': 'colorPaletteBerryForeground2',
   'color-danger': ['colorStatusDangerForeground1', 'colorStatusDangerForeground3'], // AA dark

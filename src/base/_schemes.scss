@@ -12,10 +12,11 @@
 @use "sass:map";
 @use "sass:meta";
 @use "../config" as c;
+@use "../functions" as fn;
 
 $role-lead: "--#{c.$prefix}-";
 
-$dark-guard: ':where(:not([data-theme="light"]):not([data-bs-theme="light"]))';
+$dark-guard: fn.dark-guard();
 
 @function is-spring($value) {
   @return meta.type-of($value) == "map" and map.has-key($value, "spring");

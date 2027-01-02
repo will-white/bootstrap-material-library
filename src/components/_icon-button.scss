@@ -113,13 +113,13 @@ $tokens: (
 // no variant class is the standard icon button, so base also carries the
 // standard selected + disabled treatments; variants re-point the tier-4
 // private variables and override the disabled treatment where needed.
-@mixin base($check: ".#{c.$prefix}-btn-check") {
+@mixin base($input: ".#{c.$prefix}-toggle-input") {
   @include m.own-box;
   text-align: center;
   @include m.typescale("label-large");
   --_container: transparent;
   --_content: #{v("icon-btn-color")};
-  // What a checked .btn-check gives its label; each variant names its own.
+  // What a checked toggle input gives its label; each variant names its own.
   --_checked-content: #{v("icon-btn-selected-color")};
 
   display: inline-flex;
@@ -157,15 +157,15 @@ $tokens: (
 
   // M3 Expressive shape morphs (see button.scss); m.pill() keeps "full"
   // finite so the spring interpolates.
-  &:active {
+  @include m.pressed {
     border-radius: m.pill(#{v("icon-btn-shape-pressed")});
   }
   &[aria-pressed="true"],
-  #{$check}:checked + & {
+  #{$input}:checked + & {
     --#{c.$prefix}-icon-fill: 1;
     border-radius: m.pill(#{v("icon-btn-shape-selected")});
     // See the button: the shape morph is the signal until a family flattens
-    // it, and this is the only selected rule a checked .m3-btn-check gets
+    // it, and this is the only selected rule a checked .m3-toggle-input gets
     // (the per-variant container swaps below are [aria-pressed] only).
     @include m.selected-emphasis;
     @include button.selected-choice;
@@ -173,7 +173,7 @@ $tokens: (
 
   // Standard: the icon takes the selected colour, as aria-pressed gives it.
   @if not m.choice("btn-selected-container-color") {
-    #{$check}:checked + & {
+    #{$input}:checked + & {
       --_content: var(--_checked-content);
     }
   }
@@ -184,8 +184,7 @@ $tokens: (
     --_content: #{v("icon-btn-selected-color")};
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -201,8 +200,7 @@ $tokens: (
     --_content: #{v("icon-btn-selected-color")};
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -221,13 +219,13 @@ $tokens: (
     @include button.selected-choice;
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled;
   }
 }
 
 @mixin tonal {
+  --_surface-tint: initial; // its fill is its own, not the surface's
   --_container: #{v("icon-btn-tonal-container-color")};
   --_content: #{v("icon-btn-tonal-color")};
   --_checked-content: #{v("icon-btn-tonal-color")};
@@ -238,8 +236,7 @@ $tokens: (
     @include button.selected-choice;
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled;
   }
 }
@@ -258,8 +255,7 @@ $tokens: (
     @include button.selected-choice;
   }
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,
@@ -315,12 +311,12 @@ $tokens: (
 
 // Square shape: the radius follows the size via the --m3-icon-btn-shape-square
 // token the size modifiers re-point.
-@mixin square($check: ".#{c.$prefix}-btn-check") {
+@mixin square($input: ".#{c.$prefix}-toggle-input") {
   border-radius: m.pill(#{v("icon-btn-shape-square")});
 
   // Square toggles morph the other way: round when selected.
   &[aria-pressed="true"],
-  #{$check}:checked + & {
+  #{$input}:checked + & {
     border-radius: m.pill(#{t.role("radius-full")});
   }
 }
@@ -366,5 +362,5 @@ $tokens: (
     @include square;
   }
 
-  @include button.check-classes($earlier: ("button",));
+  @include button.toggle-input-classes($earlier: ("button",));
 }

@@ -23,6 +23,10 @@
 //             A theme whose design system asks for more (test/lib/themes.js
 //             `target`) is held to that size the same way.
 //
+// The core build is asked about the fixture's native markup, and the build with
+// the Bootstrap layer about Bootstrap's and what stands beside it: test/core.js
+// proves every other control is styled alike in both, focused or not.
+//
 // Contrast has its own suite (contrast.js); this one reads geometry and
 // change: computed styles, and the pixels focus changes.
 const fs = require('fs');
@@ -32,9 +36,11 @@ const { PNG } = require('pngjs');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { fixtures } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+const focusable = (theme) => (theme.build === 'core' ? FOCUSABLE : `:is(${FOCUSABLE})[data-near]`);
 
 // Runs in the page: for each focusable control, does keyboard focus change
 // anything visible?
@@ -288,12 +294,13 @@ function changed(shot, base, x, y, ratio) {
 
 // `ratio`: the change asked at the page's contrast; `standard`, what a
 // subtree forced back to standard contrast ([data-contrast="medium"]) asks.
-// A subtree forced to [data-contrast="high"] asks PX_RATIO.
-async function paintPass(page, ratio = PX_RATIO, standard = ratio) {
+// A subtree forced to [data-contrast="high"] asks PX_RATIO. `controls`: the
+// controls to shoot.
+async function paintPass(page, ratio = PX_RATIO, standard = ratio, controls = FOCUSABLE) {
   const cdp = await page.context().newCDPSession(page);
   // Clips are in page coordinates.
   const shoot = async (clip) => PNG.sync.read(Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { ...clip, scale: 1 } })).data, 'base64'));
-  const boxes = await page.evaluate(pxPrepare, FOCUSABLE);
+  const boxes = await page.evaluate(pxPrepare, controls);
   // Helpers the in-page steps share.
   await page.evaluate(`window.__above = ${pxAbove}; window.pxWhere = ${pxWhere};`);
   const bad = [];
@@ -356,13 +363,16 @@ async function paintPass(page, ratio = PX_RATIO, standard = ratio) {
 
 // Runs in the page: SC 2.5.8 target size, by hit-testing a 24px circle (or
 // a theme's own minimum, `size`).
-function targetPass(size = 24) {
+function targetPass(size = 24, near = false, only = '', not = '') {
   const bad = [];
   let checked = 0;
+  let reached = 0;
   const label = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (el.id ? '#' + el.id : '');
   const targets = document.querySelectorAll('#sink :is(a[href], button, input:not([type="hidden"]), select, summary, [role="button"], [role="tab"], [role="menuitem"])');
   const owner = (n) => n && n.closest('a[href], button, input, select, summary, label, [role="button"], [role="tab"], [role="menuitem"]');
   for (const el of targets) {
+    if (near && !el.hasAttribute('data-near')) continue;
+    if ((only && !el.closest(only)) || (not && el.closest(not))) continue;
     const cs = getComputedStyle(el);
     if (el.disabled || cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[popover]:not(:popover-open), dialog:not([open]), [hidden]')) continue;
     // Inline exception: a link in a sentence.
@@ -374,29 +384,53 @@ function targetPass(size = 24) {
     if (r.width < 1 || r.height < 1) continue;
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     checked++;
+    // Something over the page hides every neighbour, and would pass anything.
+    const mid = owner(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    if (mid && (mid === el || mid === hit || mid.contains(hit) || hit.contains(mid) || mid.control === el)) reached++;
     if (r.width >= size && r.height >= size) continue;
     // Spacing exception: a 24px circle centred on the target overlaps no
-    // other target.
+    // other target. Touching is not overlapping, and a hit test
+    // rounds the point and the box to whole pixels, half a pixel each at most,
+    // so the circle is drawn that much smaller.
+    const radius = size / 2 - 1;
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    // An open overlay (a popover, a modal, a menu dropped out of an open
+    // <details>) lies over the page; what it covers is not a neighbour.
+    const above = (n) => {
+      for (let m = n; m; m = m.parentElement) {
+        if (m.matches(':popover-open, dialog[open]:modal')) return m;
+        if (m.matches('details[open] > :not(summary)') && /^(absolute|fixed)$/.test(getComputedStyle(m).position)) return m;
+      }
+      return null;
+    };
     let clash = null;
     for (let a = 0; a < 16 && !clash; a++) {
-      const x = cx + (size / 2) * Math.cos((a * Math.PI) / 8), y = cy + (size / 2) * Math.sin((a * Math.PI) / 8);
+      const x = cx + radius * Math.cos((a * Math.PI) / 8), y = cy + radius * Math.sin((a * Math.PI) / 8);
       const o = owner(document.elementFromPoint(x, y));
-      // An open overlay (a popover, a modal, a menu dropped out of an open
-      // <details>) lies over the page; what it covers is not a neighbour.
-      const above = (n) => {
-        for (let m = n; m; m = m.parentElement) {
-          if (m.matches(':popover-open, dialog[open]:modal')) return m;
-          if (m.matches('details[open] > :not(summary)') && /^(absolute|fixed)$/.test(getComputedStyle(m).position)) return m;
-        }
-        return null;
-      };
-      if (o && o !== el && o !== hit && !hit.contains(o) && !o.contains(hit) && (size === 24 || above(o) === above(el))) clash = o;
+      if (o && o !== el && o !== hit && o.control !== el && !hit.contains(o) && !o.contains(hit) && (size === 24 || above(o) === above(el))) clash = o;
+    }
+    // The pixel lost there is made up by measuring: the boxes are exact, where
+    // the hit test also finds targets larger than their box.
+    for (const o of clash ? [] : targets) {
+      if (o === el || hit.contains(o) || o.contains(hit) || (o.labels && [...o.labels].includes(hit))) continue;
+      const q = o.getBoundingClientRect();
+      // A disabled control is no target, and of one that lies under this (a
+      // field under its clear button) only what shows is: the hit test's part.
+      if (o.disabled || (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) continue;
+      const ocs = getComputedStyle(o);
+      if (q.width < 2 || q.height < 2 || ocs.visibility === 'hidden' || ocs.opacity === '0' || above(o) !== above(el)) continue;
+      const x = Math.max(q.left - cx, 0, cx - q.right), y = Math.max(q.top - cy, 0, cy - q.bottom);
+      if (Math.hypot(x, y) < size / 2 - 0.05) { clash = o; break; }
     }
     if (clash) bad.push(`${label(el)}: ${Math.round(r.width)}x${Math.round(r.height)}px, and a ${size}px circle reaches ${label(clash)}`);
   }
-  return { bad, checked };
+  return { bad, checked, reached };
 }
+
+// Parts of one compact control, where neighbours touch by design: a dense
+// toolbar is for a pointer, a carousel's dots are one page control, a chip's
+// cross is inside the chip, joined buttons share an edge.
+const COMPACT = ['toolbar--dense', 'carousel__indicators', 'chip', 'button-group--connected'].map((c) => `[class~="ui-${c}"]`).concat('.btn-group', '.btn-group-vertical', '.carousel-indicators').join(', ');
 
 const MODES = [
   { label: '', colorScheme: 'light', contrast: 'no-preference', forcedColors: 'none' },
@@ -417,33 +451,53 @@ async function check(browser, theme, port, mode) {
     await page.goto(`http://127.0.0.1:${port}/page.html`, { waitUntil: 'load' });
     await settle(page);
     await page.keyboard.press('Tab'); // keyboard modality
-    await page.evaluate((f) => { window.__FOCUSABLE = f; }, FOCUSABLE);
+    await page.evaluate((f) => { window.__FOCUSABLE = f; }, focusable(theme));
     const f = await page.evaluate(focusPass);
-    for (const b of f.bad) failures.push(`${theme.name} focus${label}: ${b}`);
+    for (const b of f.bad) failures.push(`${theme.label} focus${label}: ${b}`);
     notes.push(`${f.checked} focus${label}`);
     // A design system whose own ring is translucent is held to it at
     // standard contrast (test/lib/themes.js), never when contrast is asked.
     const standard = theme.focusRatio || PX_RATIO;
     const strict = contrast === 'more' || forcedColors === 'active';
-    const p = await paintPass(page, strict ? PX_RATIO : standard, forcedColors === 'active' ? PX_RATIO : standard);
-    for (const b of p.bad) failures.push(`${theme.name} paint${label}: ${b}`);
+    const p = await paintPass(page, strict ? PX_RATIO : standard, forcedColors === 'active' ? PX_RATIO : standard, focusable(theme));
+    for (const b of p.bad) failures.push(`${theme.label} paint${label}: ${b}`);
     notes.push(`${p.checked} painted${label}`);
-    if (process.env.A11Y_STATS) fs.appendFileSync(process.env.A11Y_STATS, p.stats.map((x) => `${theme.name}${label}\t${x.join('\t')}\n`).join(''));
-    // The whole fixture in view, so every target can be hit-tested.
-    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (f.checked < 100 || p.checked < 100) failures.push(`${theme.label}${label}: only ${f.checked} controls focused and ${p.checked} shot; the page may not have rendered`);
+    if (process.env.A11Y_STATS) fs.appendFileSync(process.env.A11Y_STATS, p.stats.map((x) => `${theme.label}${label}\t${x.join('\t')}\n`).join(''));
     if (mode === MODES[0]) {
-      await page.setViewportSize({ width: 1280, height: Math.min(h, 30000) });
+      // The fixture's open Bootstrap modal and offcanvas cover the page, and
+      // its open drawer a strip of it.
+      await page.addStyleTag({ content: '.modal, .modal-backdrop, .offcanvas, .offcanvas-backdrop { display: none !important; } dialog[class*="-drawer--modal"] { position: static !important; }' });
+      // The fixture sets unrelated examples edge to edge. How far apart they
+      // stand is a page's to say, so what is measured is each example: the
+      // controls inside one, not the next example's.
+      await page.addStyleTag({ content: '#sink > section > *, #sink :is([class*="-surface-"], [data-contrast]) > * { margin: 24px !important; }' });
       await settle(page);
-      const t = await page.evaluate(targetPass);
-      for (const b of t.bad) failures.push(`${theme.name} target: ${b}`);
+      // The whole fixture in view, so every target can be hit-tested. Its
+      // height is read after the margins above, and the page is at its top:
+      // the focus pass leaves it scrolled, and a target out of view is not
+      // measured.
+      const h = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: 1280, height: Math.min(h, 30000) });
+      await page.evaluate(() => scrollTo(0, 0));
+      await settle(page);
+      const unseen = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
+      if (unseen[0] || unseen[1] > 0) failures.push(`${theme.label} target: ${unseen[1]}px of the page are out of view, so their controls are not measured`);
+      const near = theme.build !== 'core';
+      const t = await page.evaluate(([f, n]) => (0, eval)(`(${f})`)(24, n), [String(targetPass), near]);
+      if (t.reached < t.checked * 0.8) failures.push(`${theme.label} target: only ${t.reached} of ${t.checked} controls are on top at their centre; something covers the page`);
+      for (const b of t.bad) failures.push(`${theme.label} target: ${b}`);
       notes.push(`${t.checked} targets`);
       // The design system's own minimum, where it asks for more than
       // the SC (Apple: 44pt). Overlays are left out: what an open menu
       // covers is not a neighbour.
       if (theme.target) {
-        const t2 = await page.evaluate(targetPass, theme.target);
-        for (const b of t2.bad) failures.push(`${theme.name} target (${theme.target}px): ${b}`);
-        notes.push(`${t2.checked} at ${theme.target}px`);
+        for (const [size, only, not] of [[theme.target, '', COMPACT], [theme.compact, COMPACT, '']]) {
+          const t2 = await page.evaluate(([f, ...a]) => (0, eval)(`(${f})`)(...a), [String(targetPass), size, near, only, not]);
+          if (!t2.checked) failures.push(`${theme.label} target: nothing to check at ${size}px`);
+          for (const b of t2.bad) failures.push(`${theme.label} target (${size}px): ${b}`);
+          notes.push(`${t2.checked} at ${size}px`);
+        }
       }
     }
   } finally {
@@ -453,12 +507,14 @@ async function check(browser, theme, port, mode) {
 }
 
 async function run() {
-  const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
   const failures = [];
-  const list = themes.built();
+  const list = themes.BUILDS.flatMap((b) => themes.built(b));
+  const parser = await launch();
+  const fixture = await fixtures(parser);
+  await parser.close();
   const servers = await Promise.all(list.map((theme) => serve(ROOT, {
     '/theme.css': themes.css(theme),
-    '/page.html': themes.adapt(fixture, theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
+    '/page.html': themes.adapt(fixture[theme.build], theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
   })));
   // Every theme in every mode, a browser per worker: shots queue on a
   // browser's compositor, so pages in one browser barely overlap.
@@ -482,7 +538,7 @@ async function run() {
       const mine = jobs.filter((j) => j.theme === theme);
       const f = mine.flatMap((j) => j.result.failures);
       failures.push(...f);
-      console.log(`[a11y ${theme.name}] ${mine.flatMap((j) => j.result.notes).join(', ')}: ${f.length ? f.length + ' failure(s)' : 'ok'}`);
+      console.log(`[a11y ${theme.label}] ${mine.flatMap((j) => j.result.notes).join(', ')}: ${f.length ? f.length + ' failure(s)' : 'ok'}`);
     }
   } finally {
     for (const s of servers) s.close();

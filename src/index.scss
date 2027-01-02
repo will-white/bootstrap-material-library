@@ -1,5 +1,6 @@
 // ============================================================================
-// m3x -- Material 3 on modern CSS primitives, with full Bootstrap interop.
+// m3x -- Material 3 on modern CSS primitives. (themes/material/compat.scss is
+// the same with the Bootstrap layer.)
 // Entry point: assembles every partial into the cascade-layer contract
 //
 //   @layer reset, bootstrap, tokens, bootstrap-compat, base, components,
@@ -21,6 +22,9 @@
 @forward "mixins" hide accent-fill-reset, accent-state, accent-states, emit-ownership, emphasis-layer,
   enter-travel-property, fill-state, global-token, own-box-declarations, own-pseudo-declarations,
   own-region-declarations;
+// Surfaces, tones and layout: every class family as a mixin.
+@forward "utilities/surfaces" hide painted, repointing, surfaces, tones;
+@forward "utilities/layout" hide arrangements;
 // m3.material-shape("cookie-9") and m3.$material-shapes, the shape library.
 @forward "themes/material/shape-library" as material-*;
 @forward "components/button" as btn-*;
@@ -64,7 +68,12 @@
 @forward "components/layout" as layout-*;
 @forward "components/icon" as icon-*;
 @forward "components/disclosure" as disclosure-*;
+@forward "components/alert" as alert-*;
+@forward "components/breadcrumb" as breadcrumb-*;
+@forward "components/pagination" as pagination-*;
 @forward "components/chart" as chart-*;
+@forward "components/table" as table-*;
+@forward "components/skeleton" as skeleton-*;
 
 @use "sass:meta";
 @use "themes/material/tokens" as material-tokens;

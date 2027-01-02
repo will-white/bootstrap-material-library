@@ -52,13 +52,21 @@
 //
 // And state parity, so what is drawn and what is announced cannot disagree:
 //
-//   state-parity           a text field whose input states aria-invalid="true"
-//                          is drawn exactly as one with .is-invalid, and a
-//                          Bootstrap component's current item that states
-//                          aria-current or aria-selected exactly as one with
-//                          .active: every computed style
-//                          of the specimen, its parts and pseudo-elements --
-//                          and differently from the resting one
+//   state-parity           two ways to state the same thing are drawn alike,
+//                          in every computed style of the specimen, its parts
+//                          and pseudo-elements, and unlike the resting one:
+//                          aria-invalid="true" as :user-invalid (a refused
+//                          form submission), aria-disabled="true" as
+//                          :disabled, each ARIA form of a current or selected
+//                          item as the others, an error in a field marked
+//                          valid as an error; and in Bootstrap's markup, a
+//                          current item that states aria-current or
+//                          aria-selected as one with .active, and a control
+//                          in .was-validated as one with .is-valid or
+//                          .is-invalid
+//   disabled-press         an aria-disabled control still takes keyboard
+//                          focus: its focus ring shows, and holding Space on
+//                          it changes nothing
 //
 // A finding is fixed in the markup (or in the CSS that causes it) or listed
 // in ALLOW below with its reason. An ALLOW entry that matches nothing in a
@@ -70,11 +78,12 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 const { docFiles } = require('./lib/docs-files');
 
 const ROOT = themes.ROOT;
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const THEMES = themes.built().map((t) => t.name);
+const THEMES = themes.built('bootstrap').map((t) => t.name);
 // Themes checked at a time, each in pages of its own.
 const AT_ONCE = 2;
 const SCHEMES = ['light', 'dark'];
@@ -123,7 +132,7 @@ function sinkPage(theme) {
 }
 
 function demoPage(theme, file) {
-  const html = fs.readFileSync(path.join(ROOT, 'demo', file), 'utf8').replace('href="../dist/m3x.css"', 'href="/theme.css"');
+  const html = fs.readFileSync(path.join(ROOT, 'demo', file), 'utf8').replace(/href="\.\.\/dist\/[\w.]+\.css"/, 'href="/theme.css"');
   return themes.adapt(html, theme);
 }
 
@@ -165,9 +174,11 @@ function examples() {
   return out;
 }
 
+// An example under the build that draws it; the fixture and the demo pages
+// hold Bootstrap's markup too.
 function examplePage(theme, html) {
   return themes.adapt(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>m3x example</title>
-<link rel="stylesheet" href="/theme.css">${OPEN}</head>
+<link rel="stylesheet" href="/${buildFor(html)}.css">${OPEN}</head>
 <body class="m3-body-medium"><div id="example" style="padding: 24px">
 ${html}
 </div></body></html>`, theme);
@@ -196,24 +207,113 @@ const STATED = { 'nav-tabs link': 'aria-selected="true"', 'list-group-item': 'ar
 // .nav-link alone draws no current state, in stock Bootstrap either.
 const STATELESS = new Set(['nav-link']);
 
-// Each specimen three times: plain, with the class, with the ARIA state.
+// The library's own current or selected items, with each ARIA form.
+const OWN_CURRENT = (p) => ({
+  'nav bar item': [(a) => `<nav class="${p}-nav-bar"><a class="${p}-nav-bar__item" ${a} href="#"><span class="${p}-nav-bar__icon"></span>x</a></nav>`, 'aria-current="page"'],
+  'rail item': [(a) => `<nav class="${p}-rail"><a class="${p}-rail__item" ${a} href="#"><span class="${p}-rail__icon"></span>x</a></nav>`, 'aria-current="page"'],
+  'expanded rail item': [(a) => `<nav class="${p}-rail ${p}-rail--expanded"><a class="${p}-rail__item" ${a} href="#"><span class="${p}-rail__icon"></span>x</a></nav>`, 'aria-current="page"'],
+  'drawer item': [(a) => `<nav class="${p}-drawer"><a class="${p}-drawer__item" ${a} href="#">x <span class="${p}-drawer__badge">1</span></a></nav>`, 'aria-current="page"'],
+  'adaptive nav item': [(a) => `<nav class="${p}-adaptive-nav" style="position: static"><a class="${p}-adaptive-nav__item" ${a} href="#"><span class="${p}-adaptive-nav__icon"></span><span class="${p}-adaptive-nav__label">x</span></a></nav>`, 'aria-current="page"'],
+  'tab': [(a) => `<div class="${p}-tabs"><a class="${p}-tabs__tab" ${a} href="#">x</a></div>`, 'aria-current="page"', 'aria-selected="true"'],
+  'secondary tab': [(a) => `<div class="${p}-tabs ${p}-tabs--secondary"><a class="${p}-tabs__tab" ${a} href="#">x</a></div>`, 'aria-current="page"', 'aria-selected="true"'],
+  'list item': [(a) => `<div class="${p}-list"><a class="${p}-list-item" ${a} href="#"><span class="${p}-list-item__body"><span class="${p}-list-item__headline">x</span></span></a></div>`, 'aria-current="page"', 'aria-current="true"', 'aria-selected="true"'],
+  'menu item': [(a) => `<div class="${p}-menu ${p}-menu--static"><a class="${p}-menu__item" ${a} href="#">x</a></div>`, 'aria-current="page"', 'aria-current="true"', 'aria-checked="true"', 'aria-selected="true"'],
+  'button group member': [(a) => `<div class="${p}-button-group ${p}-button-group--connected"><a class="${p}-btn ${p}-btn--outlined" ${a} href="#">x</a><a class="${p}-btn ${p}-btn--outlined" href="#">y</a></div>`, 'aria-current="page"', 'aria-current="true"'],
+  'carousel indicator': [(a) => `<div class="${p}-carousel__indicators"><a class="${p}-carousel__indicator" ${a} href="#" aria-label="1"></a></div>`, 'aria-current="true"'],
+});
+
+// Every control with a disabled look that can be a link, or a button kept
+// focusable: buttons here, so that Space presses them.
+const DISABLED = (p) => {
+  const one = (cls, before = '', after = '', inner = 'x') => (a) => `${before}<button type="button" class="${cls}" ${a}>${inner}</button>${after}`;
+  const out = {};
+  for (const v of ['', 'filled', 'tonal', 'elevated', 'outlined', 'text']) out[`button ${v}`] = one(`${p}-btn${v && ` ${p}-btn--${v}`}`);
+  for (const v of ['', 'filled', 'tonal', 'outlined']) out[`icon button ${v}`] = one(`${p}-icon-btn${v && ` ${p}-icon-btn--${v}`}`);
+  for (const v of ['', 'tonal', 'outlined', 'elevated']) {
+    for (const part of ['action', 'toggle']) out[`split button ${v} ${part}`] = one(`${p}-btn ${p}-split-button__${part}`, `<div class="${p}-split-button${v && ` ${p}-split-button--${v}`}">`, '</div>');
+  }
+  return {
+    ...out,
+    'fab': one(`${p}-fab`),
+    'fab menu item': one(`${p}-fab-menu__item`),
+    'assist chip': one(`${p}-chip ${p}-chip--assist`),
+    'suggestion chip': one(`${p}-chip ${p}-chip--suggestion`),
+    'list item': one(`${p}-list-item`, `<div class="${p}-list">`, '</div>', ['overline', 'headline', 'supporting'].map((s) => `<span class="${p}-list-item__${s}">x</span>`).join('')),
+    'menu item': one(`${p}-menu__item`, `<div class="${p}-menu ${p}-menu--static">`, '</div>', `x <span class="${p}-menu__shortcut">y</span>`),
+    'snackbar action': one(`${p}-snackbar__action`, `<div class="${p}-snackbar">`, '</div>'),
+    'snackbar close': one(`${p}-snackbar__close`, `<div class="${p}-snackbar">`, '</div>', ''),
+    'date picker day': one(`${p}-date-picker__day`),
+    'nav bar item': one(`${p}-nav-bar__item`, `<nav class="${p}-nav-bar">`, '</nav>', `<span class="${p}-nav-bar__icon"></span>x`),
+    'rail item': one(`${p}-rail__item`, `<nav class="${p}-rail">`, '</nav>', `<span class="${p}-rail__icon"></span>x`),
+    'expanded rail item': one(`${p}-rail__item`, `<nav class="${p}-rail ${p}-rail--expanded">`, '</nav>', `<span class="${p}-rail__icon"></span>x`),
+    'adaptive nav item': one(`${p}-adaptive-nav__item`, `<nav class="${p}-adaptive-nav" style="position: static">`, '</nav>', `<span class="${p}-adaptive-nav__icon"></span><span class="${p}-adaptive-nav__label">x</span>`),
+    'drawer item': one(`${p}-drawer__item`, `<nav class="${p}-drawer">`, '</nav>'),
+    'tab': one(`${p}-tabs__tab`, `<div class="${p}-tabs">`, '</div>'),
+    'pagination page': one(`${p}-pagination__page`, `<nav class="${p}-pagination"><ol class="${p}-pagination__list"><li>`, '</li></ol></nav>'),
+    'toolbar dropdown': one(`${p}-toolbar__dropdown`, `<div class="${p}-toolbar ${p}-toolbar--dense">`, '</div>'),
+    'selected group member': (a) => `<div class="${p}-button-group"><button type="button" class="${p}-btn ${p}-btn--outlined" aria-pressed="true" ${a}>x</button></div>`,
+  };
+};
+
+// Fields and controls that take the error look, required and left empty: the
+// same markup is refused by the browser (kind 1) or says aria-invalid (kind 2).
+const ERRORS = (p) => {
+  const inField = (control) => `<div class="${p}-field">${control}<span class="${p}-field__supporting">x</span></div>`;
+  const select = (cls, a) => `<select class="${p}-select${cls}" aria-label="x" required ${a}><option value="">None</option></select>`;
+  const date = (cls, a) => `<input type="date" class="${p}-datetime${cls}" aria-label="x" required ${a}>`;
+  return {
+    'filled field': (a) => FIELD(p, 'filled', `required ${a}`),
+    'outlined field': (a) => FIELD(p, 'outlined', `required ${a}`),
+    'select': (a) => select('', a),
+    'filled select': (a) => select(` ${p}-select--filled`, a),
+    'select in a field': (a) => inField(select('', a)),
+    'date input': (a) => date('', a),
+    'filled date input': (a) => date(` ${p}-datetime--filled`, a),
+    'date input in a field': (a) => inField(date('', a)),
+    'time picker input': (a) => `<label class="${p}-time-picker__field"><input class="${p}-time-picker__input" required ${a}><span class="${p}-time-picker__hint">Hour</span></label>`,
+    'checkbox': (a) => `<input type="checkbox" class="${p}-checkbox" aria-label="x" required ${a}>`,
+    'radio': (a, i) => `<div role="radiogroup" aria-label="x" ${a}><input type="radio" class="${p}-radio" name="e${i}" aria-label="x" required></div>`,
+  };
+};
+
+// Each specimen three times: plain, stated one way, stated the other. A
+// SUBMIT case is submitted, so that what is invalid in it is :user-invalid.
+const SUBMIT = '<!-- submit -->';
+const VALIDATED = '<!-- validated -->';
 function parityCases(p) {
   const cases = {};
+  for (const [name, [html, ...states]] of Object.entries(OWN_CURRENT(p))) {
+    for (const s of states) cases[`${name}, ${s.replace(/"/g, '')}`] = [html(''), html(states[0]), html(s)];
+  }
+  for (const [name, html] of Object.entries(DISABLED(p))) cases[`disabled ${name}`] = [html(''), html('disabled'), html('aria-disabled="true"')];
+  for (const [name, html] of Object.entries(ERRORS(p))) cases[`invalid ${name}`] = [html('', 0), SUBMIT + html('', 1), html('aria-invalid="true"', 2)];
   for (const v of ['filled', 'outlined']) {
-    cases[`field ${v}`] = [FIELD(p, v, ''), FIELD(p, v, '').replace(`${p}-field__input"`, `${p}-field__input is-invalid"`), FIELD(p, v, 'aria-invalid="true"')];
+    const error = FIELD(p, v, 'aria-invalid="true"');
+    cases[`error in a valid field ${v}`] = [FIELD(p, v, ''), error, error.replace(`${p}-field--${v}`, `${p}-field--${v} ${p}-field--valid`)];
+  }
+  // Bootstrap's own two ways: the class on the control, or on the form.
+  for (const [name, html] of Object.entries({
+    'form-control': (c, value) => `<div><input class="form-control${c}" aria-label="x" required value="${value}"></div>`,
+    'form-select': (c, value) => `<div><select class="form-select${c}" aria-label="x" required><option value="${value}">x</option></select></div>`,
+    'form-floating textarea': (c, value) => `<div class="form-floating"><textarea class="form-control${c}" placeholder="x" required>${value}</textarea><label>x</label></div>`,
+  })) {
+    for (const [state, value] of [['invalid', ''], ['valid', 'x']]) cases[`${name}, ${state}`] = [html('', value), html(` is-${state}`, value), VALIDATED + html('', value)];
   }
   for (const [name, html] of Object.entries(CURRENT)) cases[name] = [html('', ''), html(' active', ''), html('', STATED[name] || 'aria-current="page"')];
   return cases;
 }
 
 function parityPage(theme) {
-  const body = Object.entries(parityCases(theme.prefix)).flatMap(([name, kinds]) => kinds.map((html, i) => `<div data-v="${name}" data-k="${i}">${html}</div>`)).join('\n');
+  const body = Object.entries(parityCases(theme.prefix)).flatMap(([name, kinds]) => kinds.map((html, i) => { const tag = html.startsWith(SUBMIT) ? 'form' : 'div'; return `<${tag}${html.startsWith(VALIDATED) ? ' class="was-validated"' : ''} data-v="${name}" data-k="${i}">${html}</${tag}>`; })).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"></head><body><main>${body}</main></body></html>`;
 }
 
 // Computed styles of every element (and its ::before and ::after) of each
-// specimen, keyed by name and kind: 0 plain, 1 the class, 2 the ARIA state.
+// specimen, keyed by name and kind: 0 plain, 1 and 2 the two ways.
 function parityStyles() {
+  for (const form of document.querySelectorAll('form')) form.requestSubmit();
+  document.activeElement.blur();
+  for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish();
   const out = {};
   for (const box of document.querySelectorAll('[data-v]')) {
     const rows = [];
@@ -233,12 +333,46 @@ function parityStyles() {
 function parity(styles, where) {
   const failures = [];
   for (const v of new Set(Object.keys(styles).map((k) => k.slice(0, k.lastIndexOf(':'))))) {
-    const [plain, cls, aria] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
+    const [plain, one, two] = [0, 1, 2].map((k) => styles[`${v}:${k}`]);
     const diff = (a, b) => a.flatMap((r, i) => Object.keys(r.row).filter((k) => r.row[k] !== b[i].row[k]).map((k) => `${r.el} ${k}: ${r.row[k]} vs ${b[i].row[k]}`));
-    const off = diff(cls, aria);
-    if (off.length) failures.push(`${where}: state-parity: ${v} with the ARIA state is not drawn as with the class (${off.length}): ${off.slice(0, 3).join('; ')}`);
-    if (!STATELESS.has(v) && !diff(plain, cls).length) failures.push(`${where}: state-parity: ${v} is drawn the same with and without its state class, so the check proves nothing`);
+    const off = diff(one, two);
+    if (off.length) failures.push(`${where}: state-parity: ${v} is not drawn alike both ways it is stated (${off.length}): ${off.slice(0, 3).join('; ')}`);
+    if (!STATELESS.has(v) && !diff(plain, one).length) failures.push(`${where}: state-parity: ${v} is drawn the same with and without its state, so the check proves nothing`);
   }
+  return failures;
+}
+
+// Every aria-disabled specimen, focused by keyboard and then pressed with
+// Space held down.
+async function disabledPress(page, where) {
+  const failures = [];
+  let active = 0;
+  // Motion on, so a theme's press scale would show, and settled at once.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+  await page.keyboard.press('Tab');
+  const paint = () => page.evaluate(() => {
+    const el = document.activeElement;
+    return { active: el.matches(':active'), rows: [el, ...el.querySelectorAll('*')].flatMap((n) => [null, '::before', '::after'].flatMap((ps) => { const cs = getComputedStyle(n, ps); return [...cs].filter((k) => !k.startsWith('--')).map((k) => `${ps || ''} ${k}: ${cs.getPropertyValue(k).replace(/\d+\.\d{4,}/g, (x) => (+x).toFixed(3))}`); })) };
+  });
+  for (const box of await page.$$('[data-v^="disabled "][data-k="2"]')) {
+    const name = await box.evaluate((b) => b.dataset.v);
+    const ring = await box.evaluate((b) => {
+      const el = b.querySelector('[aria-disabled="true"]');
+      el.focus();
+      const cs = getComputedStyle(el);
+      return document.activeElement === el && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 1;
+    });
+    if (!ring) { failures.push(`${where}: disabled-press: ${name} shows no focus ring`); continue; }
+    const rest = await paint();
+    await page.keyboard.down('Space');
+    const down = await paint();
+    await page.keyboard.up('Space');
+    if (down.active) active++;
+    const off = rest.rows.map((r, i) => (r === down.rows[i] ? null : `${r} -> ${down.rows[i]}`)).filter(Boolean);
+    if (off.length) failures.push(`${where}: disabled-press: ${name} answers a press (${off.length}): ${off.slice(0, 3).join('; ')}`);
+  }
+  if (!active) failures.push(`${where}: disabled-press: Space pressed nothing, so the check proves nothing`);
   return failures;
 }
 
@@ -364,9 +498,9 @@ async function run(opts = {}) {
   const counts = {};
   const list = examples();
   try {
-    const queue = themes.built();
+    const queue = themes.built('bootstrap');
     const check = async (theme) => {
-      const memory = { '/theme.css': themes.css(theme), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html'), '/parity.html': parityPage(theme) };
+      const memory = { '/theme.css': themes.css(theme), '/bootstrap.css': themes.css(theme), '/core.css': themes.css(themes.theme(theme.name)), '/sink.html': sinkPage(theme), '/demo/index-aria.html': demoPage(theme, 'index.html'), '/parity.html': parityPage(theme) };
       list.forEach((e, i) => { memory[`/example/${i}.html`] = examplePage(theme, e.html); });
       const server = await serve(ROOT, memory);
       const base = `http://127.0.0.1:${server.port}`;
@@ -410,6 +544,7 @@ async function run(opts = {}) {
           await page.goto(`${base}/parity.html`);
           await settle(page);
           failures.push(...parity(await page.evaluate(parityStyles), `${theme.name} ${scheme}`));
+          if (scheme === 'light') failures.push(...await disabledPress(page, `${theme.name} ${scheme}`));
           console.log(`[aria] ${theme.name} ${scheme}: ${checked} pages and examples checked, state parity checked`);
           await context.close();
         }

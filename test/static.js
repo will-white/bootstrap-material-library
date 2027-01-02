@@ -81,17 +81,41 @@ function deadVars(text) {
 // map, a generated name that went wrong -- and computes to its initial value
 // without any error at build time.
 function undeclared() {
-  const { built, css } = require('./lib/themes');
+  const { BUILDS, built, css } = require('./lib/themes');
   const out = [];
-  const fs = require('fs');
-  const path = require('path');
-  for (const theme of built()) {
-    // The core build too: without the Bootstrap layer nothing may lean on a
-    // property only that layer declares.
-    const core = path.join(__dirname, '..', 'dist', theme.file.replace(/\.css$/, '.core.css'));
-    for (const [file, text] of [[theme.file, css(theme)], ...(fs.existsSync(core) ? [[path.basename(core), fs.readFileSync(core, 'utf8')]] : [])]) {
-    for (const name of deadVars(text)) out.push(`${file}: var(${name}) has no fallback and nothing declares ${name}`);
-    }
+  // Both builds: without the Bootstrap layer nothing may lean on a property
+  // only that layer declares.
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
+    for (const name of deadVars(css(theme))) out.push(`${theme.file}: var(${name}) has no fallback and nothing declares ${name}`);
+  }
+  return out;
+}
+
+// Built CSS: every function in a value is CSS's own. Sass writes a call to a
+// function it does not know out as text, without an error: a theme map that
+// forgot its helper shipped `-r("color-surface")` as a switch's track colour.
+const CSS_FUNCTIONS = new Set(`var calc min max clamp cos sin tan atan2 sqrt pow hypot abs sign round mod rem env attr url format local
+  rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark
+  linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient repeating-conic-gradient image-set cross-fade element
+  blur saturate brightness contrast drop-shadow grayscale hue-rotate invert opacity sepia
+  matrix matrix3d translate translatex translatey translatez translate3d scale scalex scaley scalez scale3d rotate rotatex rotatey rotatez rotate3d skew skewx skewy perspective
+  cubic-bezier steps linear repeat minmax fit-content anchor anchor-size scroll view
+  polygon path inset circle ellipse rect xywh shape counter counters`.split(/\s+/));
+
+function unknownFunctions() {
+  const postcss = require('postcss');
+  const { BUILDS, built, css } = require('./lib/themes');
+  const out = [];
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
+    const seen = new Set();
+    postcss.parse(css(theme)).walkDecls((d) => {
+      const value = d.value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/url\([^)]*\)/g, '');
+      for (const m of value.matchAll(/(?<![\w-])(-*[a-z][\w-]*)\(/gi)) {
+        if (CSS_FUNCTIONS.has(m[1].toLowerCase()) || seen.has(m[1])) continue;
+        seen.add(m[1]);
+        out.push(`${theme.file}: ${d.prop}: ${d.value.slice(0, 60)} calls ${m[1]}(), which is not a CSS function`);
+      }
+    });
   }
   return out;
 }
@@ -141,9 +165,9 @@ function floorLists() {
 // m.hover-selector). Hover that moves something is held to
 // (pointer: fine) as well by the motion suite (R9).
 function ungatedHover() {
-  const { built, css } = require('./lib/themes');
+  const { BUILDS, built, css } = require('./lib/themes');
   const out = [];
-  for (const theme of built()) {
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
     const text = css(theme).replace(/\/\*[\s\S]*?\*\//g, '');
     const stack = [];
     let start = 0;
@@ -170,9 +194,9 @@ function ungatedHover() {
 // the base's (spring:, stand-in:) roles both work this way; a bare linear()
 // would leave those browsers on `ease`.
 function springStandIns() {
-  const { built, css } = require('./lib/themes');
+  const { BUILDS, built, css } = require('./lib/themes');
   const out = [];
-  for (const theme of built()) {
+  for (const theme of BUILDS.flatMap((b) => built(b))) {
     const text = css(theme).replace(/\/\*[\s\S]*?\*\//g, '');
     const first = new Map();
     for (const m of text.matchAll(/(--[\w-]+):\s*([^;}]+)[;}]/g)) if (!first.has(m[1])) first.set(m[1], [m[2].trim(), m.index]);
@@ -242,6 +266,9 @@ async function run() {
   const dead = undeclared();
   if (!dead.length) console.log('[static] every var() without a fallback in every built theme names a declared property: ok');
   failures.push(...dead);
+  const unknown = unknownFunctions();
+  if (!unknown.length) console.log('[static] every function in every built theme is one of CSS\'s own: ok');
+  failures.push(...unknown);
   if (pending.length) console.log(`[static] not yet split from Material (reported only): ${pending.join(', ')}`);
   if (!failures.length) console.log(`[static] ${checked} base/component partials carry no M3 names, raw colours or theme values: ok`);
   if (process.env.STATIC_ALL) return failures;

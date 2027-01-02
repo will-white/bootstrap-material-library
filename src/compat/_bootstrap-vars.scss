@@ -11,6 +11,7 @@
 @use "../config" as c;
 @use "../functions" as fn;
 @use "../base/theme" as t;
+@use "../utilities/surfaces";
 
 // Bootstrap theme-color name -> colour role.
 $-theme-map: (
@@ -38,7 +39,7 @@ $-subtle-map: (
 
 // The role behind one of Bootstrap's variables: the shared one, or the
 // theme's own choice, a role name under "bs-<variable>" in its components.
-// $own: false keeps to the shared ones (token islands re-point only those).
+// $own: false keeps to the shared ones (a surface or tone re-points only those).
 @function role-for($name, $default, $own: true) {
   @if $own and t.overrides("bs-#{$name}") {
     @return t.constant("bs-#{$name}");
@@ -164,12 +165,12 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
 // The colour half of the remap. Every declaration here resolves an M3 role,
 // so it has to be re-emitted wherever a subtree re-points those roles -- a
 // single :root declaration substitutes the role AT :root and freezes there,
-// which left Bootstrap's colour utilities on the page palette inside an
-// island or a forced-contrast subtree while the M3 vocabulary followed.
+// which left Bootstrap's colour utilities on the page palette on a
+// surface or a forced-contrast subtree while the M3 vocabulary followed.
 // The --bs-*-rgb triplets cannot follow: they are raw channel lists computed
 // at build time, so rgba(var(--bs-primary-rgb), a) stays the page's primary.
 //
-// $own: whether the theme's own choices (role-for) apply. Not in a token island,
+// $own: whether the theme's own choices (role-for) apply. Not on a surface or under a tone,
 // which re-points the shared roles alone.
 @mixin color-aliases($own: true) {
   // Theme colors.
@@ -204,7 +205,7 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   --bs-body-color: #{t.role("color-text")};
   --bs-emphasis-color: #{t.role(role-for("emphasis-color", "color-text", $own))};
   --bs-secondary-color: #{t.role("color-text-muted")};
-  // An island re-points its text roles to suit its background, not the border.
+  // A surface re-points its text roles to suit its background, not the border.
   --bs-tertiary-color: #{t.role(if($own, role-for("tertiary-color", "color-border"), "color-text-muted"))};
   // The fainter step off the page is the tertiary one.
   --bs-secondary-bg: #{t.role("color-surface-high")};
@@ -335,7 +336,7 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   }
 
   // Contexts that re-point the M3 roles on a subtree: forced contrast levels
-  // and the token islands. Same declarations, re-resolved where they apply.
+  // and the surfaces and tones. Same declarations, re-resolved where they apply.
   // A forced scheme belongs here too: a theme whose roles are registered
   // <color> resolves them where they are declared, so an alias declared on
   // :root alone reaches a [data-theme] subtree in the page's scheme.
@@ -343,10 +344,11 @@ $accent-roles: map.remove($-theme-map, "light", "dark");
   #{fn.scheme-scopes()} {
     @include color-aliases;
   }
-  .#{c.$prefix}-island--inverse,
-  .#{c.$prefix}-island--primary,
-  .#{c.$prefix}-island--tertiary {
+  #{surfaces.repointing()} {
     @include color-aliases($own: false);
+  }
+  #{surfaces.painted()} {
+    --bs-code-color: #{t.role("color-text")};
   }
 
 

@@ -3,7 +3,7 @@
 //
 // Read: README.md, every page under docs/ (not docs/motion-reviews/, which are
 // dated records), the newest section of CHANGELOG.md (older sections describe
-// their own release) and the demo pages (demo/*.html: class attributes and
+// their own release) and the demo pages (demo/ and its folders: class attributes and
 // <code> text).
 //
 //   classes      every `.m3-*` / `.ui-*` class and every Bootstrap class
@@ -62,6 +62,7 @@ const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 const { pool } = require('./lib/sass-pool');
 const { THEMES } = require('../scripts/build');
+const { BUILDS, file: distFile } = require('../scripts/builds');
 const { optimize } = require('../scripts/optimize');
 const { docFiles } = require('./lib/docs-files');
 
@@ -77,9 +78,10 @@ const ALLOW = {
     'brand-cta', 'my-cta', 'sidebar', 'hero', 'section', 'compact-zone', // docs: the reader's own wrappers being themed
     'btn-brand', 'slow-motion', 'brutalist', 'callout', 'url-field', 'avatar', // docs: the reader's own classes in CSS examples
     'cat-support', // demo/catalog.html: an empty badge its stylesheet fills through [data-feature]
+    'slide', // demo/bootstrap/landing.html: read by Bootstrap's carousel.js, drawn by no stylesheet
     'acme-btn', 'ax-btn', // docs: a build with $prefix renamed
     'sheet', // docs: the reader's own wrapper re-pointing the tint base
-    'm3-bg-brand', 'm3-bg-brand-container', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
+    'm3-surface-brand-strong', 'm3-surface-brand', 'm3-tone-brand', 'm3-text-brand', // docs: with $custom-colors: ("brand": ...), compiled by checkPublicApi
     'placeholder-lg', // docs: named as Bootstrap's size that is deliberately not shipped
     'text-black-50', 'text-white-50', // docs, CHANGELOG: the same
   ]),
@@ -116,10 +118,10 @@ const SIZE_SLACK = 0.04;
 // ---------------------------------------------------------------------------
 // What exists.
 
-const builds = Object.entries(THEMES).filter(([, t]) => fs.existsSync(path.join(DIST, `${t.out[0]}.css`)));
+const builds = Object.entries(THEMES).filter(([, t]) => fs.existsSync(path.join(DIST, distFile(t.out[0], 'bootstrap'))));
 const cssOf = (file) => fs.readFileSync(path.join(DIST, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
-const material = cssOf('m3x.css');
-const ui = builds.filter(([n]) => n !== 'material').map(([, t]) => cssOf(`${t.out[0]}.css`)).join('\n');
+const material = cssOf(distFile('m3x', 'bootstrap'));
+const ui = builds.filter(([n]) => n !== 'material').map(([, t]) => cssOf(distFile(t.out[0], 'bootstrap'))).join('\n');
 const classesIn = (css) => new Set([...css.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]));
 const propsIn = (css) => new Set([...css.matchAll(/(--[\w-]+)/g)].map((m) => m[1]));
 const CLASSES = new Set([...classesIn(material), ...classesIn(ui)]);
@@ -210,7 +212,7 @@ function code(text) {
 // ---------------------------------------------------------------------------
 // Matching names that carry placeholders: `--m3-sys-space-1..8`,
 // `--md-sys-motion-spring-{fast,default,slow}-{spatial,effects}`,
-// `dist/<name>.core.css`, `.m3-only-*`, `--md-sys-state-focus-indicator-*`.
+// `dist/<name>.compat.css`, `.m3-only-*`, `--md-sys-state-focus-indicator-*`.
 
 const placeholder = /[*<{]|\.\.(?=\d)|\d\.\./;
 function pattern(name) {
@@ -519,7 +521,7 @@ const SUITES = (() => {
 })();
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-const number = (n) => (n <= 20 ? WORDS[n] : `${['', '', 'twenty', 'thirty', 'forty'][Math.floor(n / 10)]}${n % 10 ? `-${WORDS[n % 10]}` : ''}`);
+const number = (n) => (n <= 20 ? WORDS[n] : `${['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty'][Math.floor(n / 10)]}${n % 10 ? `-${WORDS[n % 10]}` : ''}`);
 
 function checkSuites(failures) {
   const section = read('docs/testing.md');
@@ -545,7 +547,7 @@ function checkConfig(failures) {
   for (const v of listed) if (!config.has(v)) failures.push(`docs/sass-api.md: $${v} is not a !default in src/_config.scss`);
 }
 
-// Sizes: README tables "| Theme | `.min.css` | gzip | `.core.min.css` | gzip |"
+// Sizes: README tables "| Theme | Default, minified | gzip | With Bootstrap, minified | gzip |"
 // and the button-only one.
 const KB = (n) => Math.round(n / 1024);
 // In the README's order.
@@ -554,12 +556,11 @@ async function measure(compile) {
   const rows = {};
   const jobs = [];
   for (const [name, t] of builds) {
-    const full = fs.readFileSync(path.join(DIST, `${t.out[0]}.min.css`));
-    const core = fs.readFileSync(path.join(DIST, `${t.out[0]}.core.min.css`));
+    const full = fs.readFileSync(path.join(DIST, distFile(t.out[0], 'bootstrap', true)));
+    const core = fs.readFileSync(path.join(DIST, distFile(t.out[0], 'core', true)));
     rows[name] = { full: [full.length, zlib.gzipSync(full).length], core: [core.length, zlib.gzipSync(core).length] };
-    const entry = name === 'material' ? 'src/index' : `src/themes/${name}/index`;
-    for (const [key, e] of [['button', entry], ['buttonCore', `src/themes/${name}/core`]]) {
-      jobs.push(compile(`@use "${e}" with ($components: ("button",));`, { style: 'compressed' }).then((css) => {
+    for (const [key, build] of [['button', 'bootstrap'], ['buttonCore', 'core']]) {
+      jobs.push(compile(`@use "${BUILDS[build].entry(name).replace('.scss', '')}" with ($components: ("button",));`, { style: 'compressed' }).then((css) => {
         rows[name][key] = [Buffer.byteLength(css), zlib.gzipSync(css).length];
       }));
     }
@@ -569,24 +570,25 @@ async function measure(compile) {
 }
 
 function sizeTables(rows) {
-  const t1 = ['| Theme | `.min.css` | gzip | `.core.min.css` | gzip |', '|---|---|---|---|---|'];
-  const t2 = ['| Theme | `$components: ("button")` | gzip | core | gzip |', '|---|---|---|---|---|'];
+  const t1 = ['| Theme | Default, minified | gzip | With Bootstrap, minified | gzip |', '|---|---|---|---|---|'];
+  const t2 = ['| Theme | `$components: ("button")` | gzip | with the Bootstrap layer | gzip |', '|---|---|---|---|---|'];
   for (const name of Object.keys(TITLE).filter((n) => rows[n])) {
     const r = rows[name];
-    t1.push(`| ${TITLE[name] || name} | ${KB(r.full[0])} KB | ${KB(r.full[1])} KB | ${KB(r.core[0])} KB | ${KB(r.core[1])} KB |`);
-    t2.push(`| ${TITLE[name] || name} | ${KB(r.button[0])} KB | ${KB(r.button[1])} KB | ${KB(r.buttonCore[0])} KB | ${KB(r.buttonCore[1])} KB |`);
+    t1.push(`| ${TITLE[name] || name} | ${KB(r.core[0])} KB | ${KB(r.core[1])} KB | ${KB(r.full[0])} KB | ${KB(r.full[1])} KB |`);
+    t2.push(`| ${TITLE[name] || name} | ${KB(r.buttonCore[0])} KB | ${KB(r.buttonCore[1])} KB | ${KB(r.button[0])} KB | ${KB(r.button[1])} KB |`);
   }
   return [t1.join('\n'), t2.join('\n')];
 }
 
 // "~28KB minified, about 3% of the bundle" and "$enable-shape-library: false
-// takes its core button build to 161 KB".
+// takes its button-only build to 161 KB".
 async function checkShapeFigures(compile, failures) {
-  // The default build is dist/m3x.min.css (test/components.js holds that).
-  const full = fs.readFileSync(path.join(DIST, 'm3x.min.css'), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
+  // The default build (test/components.js holds that dist/ is this entry's
+  // output).
+  const full = fs.readFileSync(path.join(DIST, distFile('m3x', 'core', true)), 'utf8').replace(/\n*\/\*# sourceMappingURL=[^*]*\*\/\n*$/, '');
   const [without, coreButton] = await Promise.all([
     compile('@use "src/index" with ($enable-shape-library: false);', { style: 'compressed' }),
-    compile('@use "src/themes/material/core" with ($components: ("button",), $enable-shape-library: false);', { style: 'compressed' }),
+    compile('@use "src/index" with ($components: ("button",), $enable-shape-library: false);', { style: 'compressed' }),
   ]);
   // The difference between two dist builds: the one without the library
   // through the same optimizer.
@@ -598,9 +600,9 @@ async function checkShapeFigures(compile, failures) {
     if (Math.abs(+m[2] - (100 * lib) / full.length) > 1) failures.push(`${file}: the shape library is ${((100 * lib) / full.length).toFixed(1)}% of the bundle, not about ${m[2]}%`);
   }
   for (const { m, file } of matches(/\(~(\d+)KB\)/g)) if (Math.abs(+m[1] - KB(lib)) > 1) failures.push(`${file}: the shape library is ${KB(lib)}KB minified, not ~${m[1]}KB`);
-  const builds = matches(/core button build to (\d+) KB/g);
-  if (!builds.length) failures.push(`docs: no page says what $enable-shape-library: false takes the core button build to (${KB(coreButton.length)} KB)`);
-  for (const { m, file } of builds) if (Math.abs(+m[1] - KB(coreButton.length)) > Math.max(1, KB(coreButton.length) * SIZE_SLACK)) failures.push(`${file}: $enable-shape-library: false takes the core button build to ${KB(coreButton.length)} KB, not ${m[1]} KB`);
+  const builds = matches(/button-only build to (\d+) KB/g);
+  if (!builds.length) failures.push(`docs: no page says what $enable-shape-library: false takes the button-only build to (${KB(coreButton.length)} KB)`);
+  for (const { m, file } of builds) if (Math.abs(+m[1] - KB(coreButton.length)) > Math.max(1, KB(coreButton.length) * SIZE_SLACK)) failures.push(`${file}: $enable-shape-library: false takes the button-only build to ${KB(coreButton.length)} KB, not ${m[1]} KB`);
 }
 
 function checkSizes(rows, failures) {
@@ -614,9 +616,9 @@ function checkSizes(rows, failures) {
       continue;
     }
     const [a, b] = full.map((row) => row.slice(title.length + 3).match(/\d+/g).map(Number));
-    const want = [[a, [...r.full, ...r.core], 'full/core'], [b, [...r.button, ...r.buttonCore], 'button-only']];
+    const want = [[a, [...r.core, ...r.full], 'whole'], [b, [...r.buttonCore, ...r.button], 'button-only']];
     for (const [doc, real, label] of want) {
-      const cols = ['min', 'gzip', 'core min', 'core gzip'];
+      const cols = ['min', 'gzip', 'with Bootstrap min', 'with Bootstrap gzip'];
       doc.forEach((d, i) => {
         if (!close(d, real[i])) failures.push(`README.md: ${title} ${label} ${cols[i]} says ${d} KB, the build is ${KB(real[i])} KB (node test/docs.js --sizes)`);
       });
@@ -681,7 +683,7 @@ async function checkExamples(blocks, compile, failures) {
     // exports' sass condition (checked by checkSpecifiers), m3x/src through
     // node_modules.
     source = source
-      .replace(/(["'])pkg:m3x\/themes\/([\w-]+)\/core\1/g, '"src/themes/$2/core"')
+      .replace(/(["'])pkg:m3x\/themes\/([\w-]+)\/compat\1/g, '"src/themes/$2/compat"')
       .replace(/(["'])pkg:m3x\/themes\/([\w-]+)\1/g, '"src/themes/$2/index"')
       .replace(/(["'])(?:pkg:m3x|m3x\/src)\1/g, '"src/index"')
       .replace(/(["'])m3x\/src\/themes\/([\w<>-]+)\1/g, '"src/themes/$2/index"');
@@ -713,7 +715,7 @@ async function checkPublicApi(compile, failures) {
   // The custom colour docs/color.md configures emits the roles and utilities it
   // names.
   const custom = await compile('@use "src/index" with ($components: ("button",), $custom-colors: ("brand": #ff6f00));', {});
-  for (const name of ['--md-extended-color-brand', '--md-extended-color-on-brand', '--md-extended-color-brand-container', '--md-extended-color-on-brand-container', '.m3-bg-brand', '.m3-bg-brand-container', '.m3-text-brand']) {
+  for (const name of ['--md-extended-color-brand', '--md-extended-color-on-brand', '--md-extended-color-brand-container', '--md-extended-color-on-brand-container', '.m3-surface-brand-strong', '.m3-surface-brand', '.m3-tone-brand', '.m3-text-brand']) {
     if (!new RegExp(`${name.replace('.', '\\.')}(?![\\w-])`).test(custom)) failures.push(`docs/color.md: $custom-colors: ("brand": ...) emits no ${name}`);
   }
 
@@ -726,25 +728,35 @@ async function checkPublicApi(compile, failures) {
   for (const { m, file } of matches(/(?:@include |\b)m3\.([a-z][\w-]*)/g)) if (!api.has(m[1]) && !/^(css|min)$/.test(m[1])) failures.push(`${file}: m3.${m[1]} is not public API of @use "m3x/src" as m3`);
 }
 
-// Demo pages: class attributes name built classes or the page's own.
+// Demo pages: class attributes name classes of the stylesheet the page links,
+// or the page's own. Another build having the class is no help to the page: a
+// Bootstrap class on a page with the core build draws nothing.
+const DEMOS = walk('demo').filter((f) => f.endsWith('.html'));
 function checkDemos(failures) {
-  for (const f of fs.readdirSync(path.join(ROOT, 'demo')).filter((x) => x.endsWith('.html'))) {
-    const html = read(`demo/${f}`);
+  const sheets = new Map();
+  for (const f of DEMOS) {
+    const html = read(f);
+    const linked = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]*\/dist\/[^"]*)"/g)].map((m) => path.posix.join(path.posix.dirname(f), m[1]));
+    if (linked.length !== 1) { failures.push(`${f}: links ${linked.length} of the library's stylesheets, not one`); continue; }
+    const [sheet] = linked;
+    if (!fs.existsSync(path.join(ROOT, sheet))) { failures.push(`${f}: links ${sheet}, which the build does not write`); continue; }
+    if (!sheets.has(sheet)) sheets.set(sheet, classesIn(cssOf(path.posix.relative('dist', sheet))));
+    const drawn = sheets.get(sheet);
     const own = new Set();
     for (const st of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) for (const c of classesIn(st[1])) own.add(c);
     const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
     const body = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, (s) => s.replace(/[^\n]/g, ' ')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, (s) => s.replace(/[^\n]/g, ' '));
     for (const m of body.matchAll(/class="([^"]*)"/g)) {
       for (const c of m[1].split(/\s+/).filter(Boolean)) {
-        if (own.has(c) || CLASSES.has(c) || ALLOW.classes.has(c)) continue;
+        if (own.has(c) || drawn.has(c) || ALLOW.classes.has(c)) continue;
         // A hook for the page's script, not a style.
         if (new RegExp(`['".]${c}\\b`).test(scripts)) continue;
-        failures.push(`demo/${f}:${lineAt(html, m.index)}: class ${c} is in no built stylesheet and not the page's own`);
+        failures.push(`${f}:${lineAt(html, m.index)}: class ${c} is not in ${sheet}, which the page links, nor the page's own`);
       }
     }
     for (const m of body.matchAll(/<code>([\s\S]*?)<\/code>/g)) {
       const t = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-      const where = `demo/${f}:${lineAt(html, m.index)}`;
+      const where = `${f}:${lineAt(html, m.index)}`;
       for (const c of classesInText(t)) if (/^(m3|ui)-/.test(c)) checkClass(c, where, failures);
       for (const p of t.matchAll(/(?<![\w-])(--(?:md|m3|ui|bs)-[\w*<>-]*[\w*>])/g)) checkProperty(p[1], where, failures);
     }
@@ -785,7 +797,7 @@ async function run() {
   } finally {
     await sass.close();
   }
-  console.log(`docs: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${DOCS.length} documents and demo/*.html: ${collect.spans.length} code spans, ${collect.blocks.length} code blocks, ${Object.entries(checked).map(([k, n]) => `${n} ${k}`).join(', ')})`);
+  console.log(`docs: ${failures.length ? `${failures.length} failure(s)` : 'OK'} (${DOCS.length} documents and ${DEMOS.length} demo pages: ${collect.spans.length} code spans, ${collect.blocks.length} code blocks, ${Object.entries(checked).map(([k, n]) => `${n} ${k}`).join(', ')})`);
   return failures;
 }
 

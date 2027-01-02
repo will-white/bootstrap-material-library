@@ -1,6 +1,8 @@
 <!doctype html>
-<!-- An example page in Bootstrap's markup, styled by m3x alone. Any theme's
-     stylesheet can take the place of m3x.css: the class names are the same.
+<!-- A shop's dashboard.
+     Written in the library's own classes, with no script: dialogs open with
+     command and menus with popovertarget, both the browser's. The same page
+     in Bootstrap's markup is in demo/bootstrap/.
      test/examples.js uses it in every theme. -->
 <html lang="en">
 <head>
@@ -8,264 +10,276 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard</title>
   <link rel="stylesheet" href="../../dist/m3x.css">
+  <style>
+    /* A menu opens in the middle of the window unless the page puts it by the
+       button that opened it, which is its anchor already. */
+    @supports (position-area: block-end) {
+      .m3-menu { inset: auto; margin: 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; }
+    }
+    /* The library draws radio tabs; which panel shows is the page's to say. */
+    #goals:has(#targets-tab:checked) #notes,
+    #goals:has(#notes-tab:checked) #targets { display: none; }
+  </style>
 </head>
 <body id="top">
-<a class="visually-hidden-focusable" href="#content">Skip to the content</a>
-  <header class="navbar sticky-top bg-body-tertiary border-bottom">
-    <div class="container-fluid">
-      <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open the menu"><span class="navbar-toggler-icon"></span></button>
-      <a class="navbar-brand" href="#top">Harbour</a>
-      <form class="d-none d-sm-flex flex-grow-1 mx-3" role="search">
-        <input class="form-control" type="search" placeholder="Search orders" aria-label="Search orders">
-      </form>
-      <div class="dropdown">
-        <button class="btn btn-link dropdown-toggle" type="button" id="account" data-bs-toggle="dropdown" aria-expanded="false">Account</button>
-        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="account">
-          <li><h2 class="dropdown-header">Signed in as Ada</h2></li>
-          <li><a class="dropdown-item" href="#profile">Profile</a></li>
-          <li><a class="dropdown-item" href="#settings">Settings</a></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="#out">Sign out</a></li>
-        </ul>
-      </div>
+<a class="m3-btn m3-btn--filled m3-visually-hidden-focusable" href="#content">Skip to the content</a>
+<div class="m3-adaptive-layout">
+  <!-- A bar on a phone, a rail on a tablet, a drawer on a desktop. -->
+  <nav class="m3-adaptive-nav" aria-label="Sections">
+    <a class="m3-adaptive-nav__item" href="#dashboard" aria-current="page">
+      <span class="m3-adaptive-nav__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>
+      <span class="m3-adaptive-nav__label">Dashboard</span>
+    </a>
+    <a class="m3-adaptive-nav__item" href="#orders">
+      <span class="m3-adaptive-nav__icon"><span class="m3-badge-anchor"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2zm6 16H6V8h12v12z"/></svg><span class="m3-badge" aria-hidden="true">12</span></span></span>
+      <span class="m3-adaptive-nav__label">Orders<span class="m3-visually-hidden">, 12 new</span></span>
+    </a>
+    <a class="m3-adaptive-nav__item" href="#products">
+      <span class="m3-adaptive-nav__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v3c0 .7.4 1.4 1 1.7V20c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.7c.6-.3 1-1 1-1.7V4a2 2 0 0 0-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></svg></span>
+      <span class="m3-adaptive-nav__label">Products</span>
+    </a>
+    <a class="m3-adaptive-nav__item" href="#customers">
+      <span class="m3-adaptive-nav__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></span>
+      <span class="m3-adaptive-nav__label">Customers</span>
+    </a>
+    <a class="m3-adaptive-nav__item" href="#reports">
+      <span class="m3-adaptive-nav__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9h3.5v10H5V9zm5.3-4h3.4v14h-3.4V5zm5.3 8H19v6h-3.4v-6z"/></svg></span>
+      <span class="m3-adaptive-nav__label">Reports</span>
+    </a>
+  </nav>
+
+  <header class="m3-top-app-bar m3-top-app-bar--sticky">
+    <span class="m3-top-app-bar__title">Harbour</span>
+    <form class="m3-search m3-hide-compact" role="search">
+      <span class="m3-search__leading"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg></span>
+      <input class="m3-search__input" type="search" placeholder="Search orders" aria-label="Search orders">
+    </form>
+    <button class="m3-btn m3-btn--text" type="button" id="account" popovertarget="account-menu">Account</button>
+    <div class="m3-menu" id="account-menu" popover>
+      <span class="m3-menu__header">Signed in as Ada</span>
+      <a class="m3-menu__item" href="#profile">Profile</a>
+      <a class="m3-menu__item" href="#settings">Settings</a>
+      <hr class="m3-divider">
+      <a class="m3-menu__item" href="sign-in.html">Sign out</a>
     </div>
   </header>
 
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-md-3 col-xl-2 border-end">
-        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebar-title">
-          <div class="offcanvas-header">
-            <h2 class="offcanvas-title h5" id="sidebar-title">Harbour</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-          </div>
-          <div class="offcanvas-body d-md-block py-3">
-            <nav class="nav nav-pills flex-column" aria-label="Sections">
-              <a class="nav-link active" aria-current="page" href="#dashboard">Dashboard</a>
-              <a class="nav-link d-flex justify-content-between align-items-center" href="#orders">Orders <span class="badge text-bg-primary">12</span></a>
-              <a class="nav-link" href="#products">Products</a>
-              <a class="nav-link" href="#customers">Customers</a>
-              <a class="nav-link" href="#reports">Reports</a>
-            </nav>
-          </div>
-        </div>
-      </div>
-
-      <main class="col-md-9 col-xl-10 px-md-4 py-3" id="content" tabindex="-1">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2 mb-3 border-bottom">
-          <h1 class="h2 mb-0">Dashboard</h1>
-          <div class="btn-toolbar gap-2" role="toolbar" aria-label="Report">
-            <div class="btn-group btn-group-sm" role="group" aria-label="Period">
-              <input type="radio" class="btn-check" name="period" id="week" checked>
-              <label class="btn btn-outline-primary" for="week">Week</label>
-              <input type="radio" class="btn-check" name="period" id="month">
-              <label class="btn btn-outline-primary" for="month">Month</label>
-              <input type="radio" class="btn-check" name="period" id="year">
-              <label class="btn btn-outline-primary" for="year">Year</label>
-            </div>
-            <button class="btn btn-sm btn-primary" type="button">Export</button>
-          </div>
-        </div>
-
-        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-          One payment was refused. <a class="alert-link" href="#refused">See order 1045</a>.
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
-        </div>
-
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
-          <div class="col">
-            <div class="card h-100">
-              <div class="card-body">
-                <h2 class="card-subtitle h6 text-body-secondary mb-2">Revenue</h2>
-                <p class="card-title h3 mb-1">£48,210</p>
-                <span class="badge rounded-pill text-bg-success">Up 12%</span>
-              </div>
-            </div>
-          </div>
-          <div class="col">
-            <div class="card h-100">
-              <div class="card-body">
-                <h2 class="card-subtitle h6 text-body-secondary mb-2">Orders</h2>
-                <p class="card-title h3 mb-1">1,204</p>
-                <span class="badge rounded-pill text-bg-success">Up 3%</span>
-              </div>
-            </div>
-          </div>
-          <div class="col">
-            <div class="card h-100">
-              <div class="card-body">
-                <h2 class="card-subtitle h6 text-body-secondary mb-2">Refunds</h2>
-                <p class="card-title h3 mb-1">18</p>
-                <span class="badge rounded-pill text-bg-danger">Up 6%</span>
-              </div>
-            </div>
-          </div>
-          <div class="col">
-            <div class="card h-100">
-              <div class="card-body">
-                <h2 class="card-subtitle h6 text-body-secondary mb-2">Visitors</h2>
-                <p class="card-title h3 mb-1">32,881</p>
-                <span class="badge rounded-pill text-bg-secondary">Level</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card mb-4">
-          <div class="card-header">
-            <ul class="nav nav-tabs card-header-tabs" role="tablist">
-              <li class="nav-item" role="presentation"><button class="nav-link active" id="targets-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#targets" aria-controls="targets" aria-selected="true">Targets</button></li>
-              <li class="nav-item" role="presentation"><button class="nav-link" id="notes-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#notes" aria-controls="notes" aria-selected="false" tabindex="-1">Notes</button></li>
-            </ul>
-          </div>
-          <div class="card-body tab-content">
-            <div class="tab-pane fade show active" id="targets" role="tabpanel" aria-labelledby="targets-tab" tabindex="0">
-              <p class="mb-1">Orders packed</p>
-              <div class="progress mb-3" role="progressbar" aria-label="Orders packed" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: 72%">72%</div></div>
-              <p class="mb-1">Replies sent</p>
-              <div class="progress" role="progressbar" aria-label="Replies sent" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: 40%">40%</div></div>
-            </div>
-            <div class="tab-pane fade" id="notes" role="tabpanel" aria-labelledby="notes-tab" tabindex="0">
-              <label class="form-label" for="note">Note for the team</label>
-              <textarea class="form-control" id="note" rows="3"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <h2 class="h4">Recent orders</h2>
-        <div class="table-responsive position-relative" tabindex="0" role="region" aria-label="Recent orders">
-          <table class="table table-hover align-middle">
-            <thead>
-              <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">State</th><th class="text-end" scope="col">Total</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">1042</th>
-                <td>Ada Lovelace</td>
-                <td>12 May 2026</td>
-                <td><span class="badge text-bg-success">Paid</span></td>
-                <td class="text-end">£1,240.00</td>
-                <td class="text-end">
-                  <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for 1042">Actions</button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                      <li><a class="dropdown-item" href="#open">Open</a></li>
-                      <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#refund">Refund</button></li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li><a class="dropdown-item" href="#archive">Archive</a></li>
-                    </ul>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">1043</th>
-                <td>Ibn al-Haytham</td>
-                <td>12 May 2026</td>
-                <td><span class="badge text-bg-warning">Pending</span></td>
-                <td class="text-end">£86.50</td>
-                <td class="text-end">
-                  <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for 1043">Actions</button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                      <li><a class="dropdown-item" href="#open">Open</a></li>
-                      <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#refund">Refund</button></li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li><a class="dropdown-item" href="#archive">Archive</a></li>
-                    </ul>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">1044</th>
-                <td>Hedy Lamarr</td>
-                <td>13 May 2026</td>
-                <td><span class="badge text-bg-success">Paid</span></td>
-                <td class="text-end">£412.00</td>
-                <td class="text-end">
-                  <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for 1044">Actions</button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                      <li><a class="dropdown-item" href="#open">Open</a></li>
-                      <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#refund">Refund</button></li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li><a class="dropdown-item" href="#archive">Archive</a></li>
-                    </ul>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">1045</th>
-                <td>Chien-Shiung Wu</td>
-                <td>14 May 2026</td>
-                <td><span class="badge text-bg-danger">Refused</span></td>
-                <td class="text-end">£2,009.99</td>
-                <td class="text-end">
-                  <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for 1045">Actions</button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                      <li><a class="dropdown-item" href="#open">Open</a></li>
-                      <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#refund">Refund</button></li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li><a class="dropdown-item" href="#archive">Archive</a></li>
-                    </ul>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">1046</th>
-                <td>Grace Hopper</td>
-                <td>15 May 2026</td>
-                <td><span class="badge text-bg-secondary">Draft</span></td>
-                <td class="text-end">£0.00</td>
-                <td class="text-end">
-                  <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for 1046">Actions</button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                      <li><a class="dropdown-item" href="#open">Open</a></li>
-                      <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#refund">Refund</button></li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li><a class="dropdown-item" href="#archive">Archive</a></li>
-                    </ul>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <nav aria-label="Pages of orders">
-          <ul class="pagination justify-content-center flex-wrap">
-            <li class="page-item disabled"><span class="page-link" aria-disabled="true">Previous</span></li>
-            <li class="page-item active" aria-current="page"><a class="page-link" href="#p1">1</a></li>
-            <li class="page-item"><a class="page-link" href="#p2">2</a></li>
-            <li class="page-item"><a class="page-link" href="#p3">3</a></li>
-            <li class="page-item"><a class="page-link" href="#next">Next</a></li>
-          </ul>
-        </nav>
-      </main>
-    </div>
-  </div>
-
-  <div class="modal fade" id="refund" tabindex="-1" aria-labelledby="refund-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title h5" id="refund-title">Refund this order?</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <label class="form-label" for="amount">Amount</label>
-          <div class="input-group">
-            <span class="input-group-text">£</span>
-            <input class="form-control" id="amount" inputmode="decimal" value="86.50">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep it</button>
-          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Refund</button>
-        </div>
+  <main class="m3-content-width m3-pad-block-5 m3-stack m3-gap-5" id="content" tabindex="-1">
+    <div class="m3-split">
+      <h1 class="m3-headline-medium">Dashboard</h1>
+      <div class="m3-cluster m3-gap-3">
+        <fieldset class="m3-segmented" aria-label="Period">
+          <label class="m3-segmented__segment"><input class="m3-segmented__input" type="radio" name="period" checked><span class="m3-segmented__label">Week</span></label>
+          <label class="m3-segmented__segment"><input class="m3-segmented__input" type="radio" name="period"><span class="m3-segmented__label">Month</span></label>
+          <label class="m3-segmented__segment"><input class="m3-segmented__input" type="radio" name="period"><span class="m3-segmented__label">Year</span></label>
+        </fieldset>
+        <button class="m3-btn m3-btn--filled" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Export</button>
       </div>
     </div>
+
+    <div class="m3-alert m3-alert--warning">
+      <svg class="m3-alert__icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+      <div class="m3-alert__body">
+        <p class="m3-alert__title">One payment was refused</p>
+        The bank turned down Chien-Shiung Wu's card. <a href="#order-1045">See order 1045</a>
+      </div>
+    </div>
+
+    <div class="m3-auto-grid" style="--m3-sys-auto-grid-min: 9rem">
+      <section class="m3-card m3-card--outlined">
+        <div class="m3-card__slot m3-stack m3-gap-1">
+          <h2 class="m3-label-large m3-text-muted">Revenue</h2>
+          <p class="m3-headline-medium">£48,210</p>
+          <p class="m3-body-small m3-text-success">Up 12% on last week</p>
+        </div>
+      </section>
+      <section class="m3-card m3-card--outlined">
+        <div class="m3-card__slot m3-stack m3-gap-1">
+          <h2 class="m3-label-large m3-text-muted">Orders</h2>
+          <p class="m3-headline-medium">1,204</p>
+          <p class="m3-body-small m3-text-success">Up 3% on last week</p>
+        </div>
+      </section>
+      <section class="m3-card m3-card--outlined">
+        <div class="m3-card__slot m3-stack m3-gap-1">
+          <h2 class="m3-label-large m3-text-muted">Refunds</h2>
+          <p class="m3-headline-medium">18</p>
+          <p class="m3-body-small m3-text-danger">Up 6% on last week</p>
+        </div>
+      </section>
+      <section class="m3-card m3-card--outlined">
+        <div class="m3-card__slot m3-stack m3-gap-1">
+          <h2 class="m3-label-large m3-text-muted">Visitors</h2>
+          <p class="m3-headline-medium">32,881</p>
+          <p class="m3-body-small m3-text-muted">Level with last week</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="m3-auto-grid" style="--m3-sys-auto-grid-min: 20rem">
+      <section class="m3-card m3-card--outlined" id="goals" aria-label="Goals">
+        <div class="m3-tabs m3-tabs--fixed" role="radiogroup" aria-label="Show">
+          <input class="m3-tabs__input" type="radio" name="goals" id="targets-tab" checked><label class="m3-tabs__tab" for="targets-tab">Targets</label>
+          <input class="m3-tabs__input" type="radio" name="goals" id="notes-tab"><label class="m3-tabs__tab" for="notes-tab">Notes</label>
+        </div>
+        <div class="m3-card__slot m3-stack m3-gap-5" id="targets">
+          <div class="m3-stack m3-gap-2">
+            <div class="m3-split"><span class="m3-body-medium">Orders packed</span><span class="m3-label-large">72%</span></div>
+            <div class="m3-progress" role="progressbar" aria-label="Orders packed" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" style="--m3-progress-value: 72"><div class="m3-progress__bar"></div></div>
+          </div>
+          <div class="m3-stack m3-gap-2">
+            <div class="m3-split"><span class="m3-body-medium">Replies sent</span><span class="m3-label-large">40%</span></div>
+            <div class="m3-progress" role="progressbar" aria-label="Replies sent" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="--m3-progress-value: 40"><div class="m3-progress__bar"></div></div>
+          </div>
+        </div>
+        <div class="m3-card__slot" id="notes">
+          <label class="m3-field m3-field--outlined">
+            <textarea class="m3-field__input" rows="3" placeholder=" "></textarea>
+            <span class="m3-field__label">Note for the team</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Still loading: the shapes stand where the messages will. -->
+      <section class="m3-card m3-card--outlined" aria-busy="true" aria-labelledby="messages">
+        <div class="m3-card__slot m3-stack">
+          <h2 class="m3-title-medium" id="messages">Messages</h2>
+          <div class="m3-cluster m3-gap-4" aria-hidden="true">
+            <span class="m3-skeleton m3-skeleton--circle"></span>
+            <div class="m3-grow m3-body-medium">
+              <span class="m3-skeleton m3-skeleton--text"></span>
+              <span class="m3-skeleton m3-skeleton--text" style="--m3-skeleton-width: 60%"></span>
+            </div>
+          </div>
+          <div class="m3-cluster m3-gap-4" aria-hidden="true">
+            <span class="m3-skeleton m3-skeleton--circle"></span>
+            <div class="m3-grow m3-body-medium">
+              <span class="m3-skeleton m3-skeleton--text"></span>
+              <span class="m3-skeleton m3-skeleton--text" style="--m3-skeleton-width: 60%"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="m3-stack">
+      <h2 class="m3-title-large" id="orders">Recent orders</h2>
+      <div class="m3-table-scroll" role="region" aria-labelledby="orders" tabindex="0">
+        <table class="m3-table m3-table--row-hover">
+          <thead>
+            <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">State</th><th class="m3-table__numeric" scope="col">Total</th><td class="m3-table__control"></td></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1042</th>
+              <td>Ada Lovelace</td>
+              <td>12&nbsp;May&nbsp;2026</td>
+              <td><span class="m3-surface-success m3-radius-full m3-pad-inline-3 m3-pad-block-1 m3-label-medium">Paid</span></td>
+              <td class="m3-table__numeric">£1,240.00</td>
+              <td class="m3-table__control">
+                <button class="m3-icon-btn" type="button" popovertarget="order-1042" aria-label="Actions for 1042"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+                <div class="m3-menu" id="order-1042" popover>
+                  <a class="m3-menu__item" href="#open-1042">Open</a>
+                  <button class="m3-menu__item" type="button" commandfor="refund" command="show-modal">Refund</button>
+                  <hr class="m3-divider">
+                  <a class="m3-menu__item" href="#archive-1042">Archive</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">1043</th>
+              <td>Ibn al-Haytham</td>
+              <td>12&nbsp;May&nbsp;2026</td>
+              <td><span class="m3-surface-warning m3-radius-full m3-pad-inline-3 m3-pad-block-1 m3-label-medium">Pending</span></td>
+              <td class="m3-table__numeric">£86.50</td>
+              <td class="m3-table__control">
+                <button class="m3-icon-btn" type="button" popovertarget="order-1043" aria-label="Actions for 1043"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+                <div class="m3-menu" id="order-1043" popover>
+                  <a class="m3-menu__item" href="#open-1043">Open</a>
+                  <button class="m3-menu__item" type="button" commandfor="refund" command="show-modal">Refund</button>
+                  <hr class="m3-divider">
+                  <a class="m3-menu__item" href="#archive-1043">Archive</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">1044</th>
+              <td>Hedy Lamarr</td>
+              <td>13&nbsp;May&nbsp;2026</td>
+              <td><span class="m3-surface-success m3-radius-full m3-pad-inline-3 m3-pad-block-1 m3-label-medium">Paid</span></td>
+              <td class="m3-table__numeric">£412.00</td>
+              <td class="m3-table__control">
+                <button class="m3-icon-btn" type="button" popovertarget="order-1044" aria-label="Actions for 1044"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+                <div class="m3-menu" id="order-1044" popover>
+                  <a class="m3-menu__item" href="#open-1044">Open</a>
+                  <button class="m3-menu__item" type="button" commandfor="refund" command="show-modal">Refund</button>
+                  <hr class="m3-divider">
+                  <a class="m3-menu__item" href="#archive-1044">Archive</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">1045</th>
+              <td>Chien-Shiung Wu</td>
+              <td>14&nbsp;May&nbsp;2026</td>
+              <td><span class="m3-surface-danger m3-radius-full m3-pad-inline-3 m3-pad-block-1 m3-label-medium">Refused</span></td>
+              <td class="m3-table__numeric">£2,009.99</td>
+              <td class="m3-table__control">
+                <button class="m3-icon-btn" type="button" popovertarget="order-1045" aria-label="Actions for 1045"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+                <div class="m3-menu" id="order-1045" popover>
+                  <a class="m3-menu__item" href="#open-1045">Open</a>
+                  <button class="m3-menu__item" type="button" commandfor="refund" command="show-modal">Refund</button>
+                  <hr class="m3-divider">
+                  <a class="m3-menu__item" href="#archive-1045">Archive</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">1046</th>
+              <td>Grace Hopper</td>
+              <td>15&nbsp;May&nbsp;2026</td>
+              <td><span class="m3-surface-high m3-radius-full m3-pad-inline-3 m3-pad-block-1 m3-label-medium">Draft</span></td>
+              <td class="m3-table__numeric">£0.00</td>
+              <td class="m3-table__control">
+                <button class="m3-icon-btn" type="button" popovertarget="order-1046" aria-label="Actions for 1046"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+                <div class="m3-menu" id="order-1046" popover>
+                  <a class="m3-menu__item" href="#open-1046">Open</a>
+                  <button class="m3-menu__item" type="button" commandfor="refund" command="show-modal">Refund</button>
+                  <hr class="m3-divider">
+                  <a class="m3-menu__item" href="#archive-1046">Archive</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <nav class="m3-pagination" aria-label="Pages of orders">
+        <ul class="m3-pagination__list">
+          <li class="m3-pagination__item"><a class="m3-pagination__page m3-pagination__page--previous" role="link" aria-disabled="true" aria-label="Previous page"></a></li>
+          <li class="m3-pagination__item"><a class="m3-pagination__page" href="#p1" aria-label="Page 1" aria-current="page">1</a></li>
+          <li class="m3-pagination__item"><a class="m3-pagination__page" href="#p2" aria-label="Page 2">2</a></li>
+          <li class="m3-pagination__item"><a class="m3-pagination__page" href="#p3" aria-label="Page 3">3</a></li>
+          <li class="m3-pagination__item"><a class="m3-pagination__page m3-pagination__page--next" href="#p2" aria-label="Next page"></a></li>
+        </ul>
+      </nav>
+    </section>
+  </main>
+</div>
+
+<dialog class="m3-dialog" style="--m3-field-label-bg: var(--m3-sys-container-color)" id="refund" aria-labelledby="refund-title">
+  <h2 class="m3-dialog__title" id="refund-title">Refund this order?</h2>
+  <div class="m3-dialog__content m3-stack">
+    <p>The money is back on the customer's card within five days.</p>
+    <label class="m3-field m3-field--outlined m3-field--prefix">
+      <input class="m3-field__input" id="amount" inputmode="decimal" placeholder=" " value="86.50" aria-labelledby="amount-label">
+      <span class="m3-field__label" id="amount-label">Amount</span>
+      <span class="m3-field__prefix">£</span>
+    </label>
   </div>
-  <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <div class="m3-dialog__actions">
+    <button class="m3-btn m3-btn--text" type="button" commandfor="refund" command="close">Keep it</button>
+    <button class="m3-btn m3-btn--filled m3-tone-danger" type="button" commandfor="refund" command="close">Refund</button>
+  </div>
+</dialog>
 </body>
 </html>

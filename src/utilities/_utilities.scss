@@ -1,64 +1,26 @@
 // ============================================================================
 // m3x utilities (layer: utilities)
-// Typescale classes, color/surface utilities, shape + elevation utilities,
-// the @scope token islands (section 7.3), and the opt-in theme-transition
-// helper (section 5's typed-token interpolation payoff).
+// Typescale, text colour, corner and elevation classes, and the opt-in
+// theme-transition helper (typed colour tokens interpolate). Surfaces and
+// tones are in _surfaces.scss, layout in _layout.scss.
 // ============================================================================
 
 @use "sass:list";
-@use "sass:map";
 @use "sass:string";
 @use "../config" as c;
 @use "../mixins" as m;
 @use "../base/theme" as t;
+@use "surfaces";
 
-// Utility classes are generated from neutral roles. Their CLASS names come
-// from the theme (t.class-name): Material keeps M3's (.m3-bg-primary), other
-// themes use the neutral ones (.ui-bg-accent).
+// Every theme has the same class names; only the prefix differs.
 
-// background role -> paired content role
-$-bg-pairs: (
-  "accent": "on-accent",
-  "on-accent": "accent",
-  "accent-container": "on-accent-container",
-  "secondary": "on-secondary",
-  "secondary-container": "on-secondary-container",
-  "tertiary": "on-tertiary",
-  "tertiary-container": "on-tertiary-container",
-  "danger": "on-danger",
-  "danger-container": "on-danger-container",
-  "surface": "text",
-  "surface-dim": "text",
-  "surface-bright": "text",
-  "surface-lowest": "text",
-  "surface-low": "text",
-  "surface-container": "text",
-  "surface-high": "text",
-  "surface-highest": "text",
-  "inverse-surface": "on-inverse-surface",
+$-text-roles: (
+  "accent": "accent",
+  "secondary": "secondary",
+  "tertiary": "tertiary",
+  "danger": "danger",
+  "muted": "text-muted",
 );
-
-$-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted", "border", "inverse-accent");
-
-
-// See "High contrast" in the island section of classes().
-@mixin -island-high-contrast($p) {
-  @scope (.#{$p}-island--primary) {
-    :scope {
-      #{t.prop("color-accent")}: #{t.role("color-on-accent-container")};
-      @include m.accent-state-roles(t.role("color-on-accent-container"), t.role("color-on-accent-container"));
-      #{t.prop("color-on-accent")}: #{t.role("color-accent-container")};
-    }
-  }
-
-  @scope (.#{$p}-island--tertiary) {
-    :scope {
-      #{t.prop("color-accent")}: #{t.role("color-on-tertiary-container")};
-      @include m.accent-state-roles(t.role("color-on-tertiary-container"), t.role("color-on-tertiary-container"));
-      #{t.prop("color-on-accent")}: #{t.role("color-tertiary-container")};
-    }
-  }
-}
 
 @mixin styles {
   $p: c.$prefix;
@@ -71,45 +33,28 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
     }
   }
 
-  // --- color/surface utilities ----------------------------------------------
-  @each $role, $on in $-bg-pairs {
-    .#{$p}-#{t.class-name("bg-#{$role}")} {
-      background-color: #{t.role("color-#{$role}")};
-      color: #{t.role("color-#{$on}")};
-    }
-  }
+  // --- surfaces (_surfaces.scss) and text colours -----------------------------
+  @include surfaces.surfaces;
 
-  @each $role in $-text-roles {
-    .#{$p}-#{t.class-name("text-#{$role}")} {
+  @each $name, $role in $-text-roles {
+    .#{$p}-text-#{$name} {
       color: #{t.role("color-#{$role}")};
     }
   }
-
-  // Extended roles (success / warning / info) and every configured custom
-  // color: .m3-bg-<name>, .m3-bg-<name>-container, .m3-text-<name>.
+  // success / warning / info and every configured custom colour. A theme may
+  // list a family's container beside it (Material): that is a background,
+  // not a text colour.
   @each $name in t.list("status-colors") {
-    .#{$p}-bg-#{$name} {
-      background-color: #{t.role("color-#{$name}")};
-      color: #{t.role("color-on-#{$name}")};
-    }
-    // A family's container (Material lists success-container too, since it
-    // has its own on- partner) has no container of its own: emitting one
-    // read --md-extended-color-success-container-container, which nothing
-    // declares.
     @if string.slice($name, -10) != "-container" {
-      .#{$p}-bg-#{$name}-container {
-        background-color: #{t.role("color-#{$name}-container")};
-        color: #{t.role("color-on-#{$name}-container")};
+      .#{$p}-text-#{$name} {
+        color: #{t.role("color-#{$name}")};
       }
-    }
-    .#{$p}-text-#{$name} {
-      color: #{t.role("color-#{$name}")};
     }
   }
 
   // --- shape utilities --------------------------------------------------------
   @each $name in ("none", "xs", "sm", "md", "lg", "xl", "full") {
-    .#{$p}-#{t.class-name("radius-#{$name}")} {
+    .#{$p}-radius-#{$name} {
       border-radius: #{t.role("radius-#{$name}")};
     }
   }
@@ -129,165 +74,6 @@ $-text-roles: ("accent", "secondary", "tertiary", "danger", "text", "text-muted"
   @for $level from 0 through 5 {
     .#{$p}-surface-tint-#{$level} {
       @include m.surface-tint($level);
-    }
-  }
-
-  // --- token islands (section 7.3) -------------------------------------------
-  // Context regions that re-point system tokens on the scope root; nested
-  // islands resolve by inheritance from the NEAREST island root. Implemented
-  // in @scope so the rules stay at :scope specificity (0,1,0); where @scope
-  // is unsupported the island simply does not tint (refinement, not
-  // load-bearing structure).
-  @scope (.#{$p}-island--inverse) {
-    :scope {
-      #{t.prop("color-surface")}: #{t.role("color-inverse-surface")};
-      #{t.prop("color-text")}: #{t.role("color-on-inverse-surface")};
-      #{t.prop("color-text-muted")}: #{t.role("color-on-inverse-surface")};
-      #{t.prop("color-accent")}: #{t.role("color-inverse-accent")};
-      @include m.accent-state-roles(t.role("color-inverse-accent"), t.role("color-on-inverse-surface"));
-      // inverse-primary is the OTHER scheme's primary, so the page's
-      // on-primary (which pairs with the page's primary) is the wrong label
-      // colour on it: a filled button came out light-on-light. M3 has no
-      // on-inverse-primary role; inverse-surface is the tone that pairs with
-      // inverse-primary in both schemes, and it is what the island already
-      // sits on.
-      #{t.prop("color-on-accent")}: #{t.role("color-inverse-surface")};
-      #{t.prop("color-surface-lowest")}: #{t.role("color-inverse-surface")};
-      #{t.prop("color-surface-low")}: color-mix(
-        in srgb,
-        #{t.role("color-on-inverse-surface")} 4%,
-        #{t.role("color-inverse-surface")}
-      );
-      #{t.prop("color-surface-container")}: color-mix(
-        in srgb,
-        #{t.role("color-on-inverse-surface")} 6%,
-        #{t.role("color-inverse-surface")}
-      );
-      #{t.prop("color-surface-high")}: color-mix(
-        in srgb,
-        #{t.role("color-on-inverse-surface")} 8%,
-        #{t.role("color-inverse-surface")}
-      );
-      #{t.prop("color-surface-highest")}: color-mix(
-        in srgb,
-        #{t.role("color-on-inverse-surface")} 11%,
-        #{t.role("color-inverse-surface")}
-      );
-      #{t.prop("color-border-subtle")}: color-mix(
-        in srgb,
-        #{t.role("color-on-inverse-surface")} 30%,
-        #{t.role("color-inverse-surface")}
-      );
-      @include m.surface-focus-ring(
-        t.role("color-on-inverse-surface"),
-        t.role("color-inverse-surface")
-      );
-      background-color: #{t.role("color-surface")};
-      color: #{t.role("color-text")};
-    }
-  }
-
-  @scope (.#{$p}-island--primary) {
-    :scope {
-      #{t.prop("color-surface")}: #{t.role("color-accent-container")};
-      #{t.prop("color-text")}: #{t.role("color-on-accent-container")};
-      #{t.prop("color-text-muted")}: #{t.role("color-on-accent-container")};
-      #{t.prop("color-surface-lowest")}: #{t.role("color-accent-container")};
-      #{t.prop("color-surface-low")}: color-mix(
-        in srgb,
-        #{t.role("color-on-accent-container")} 4%,
-        #{t.role("color-accent-container")}
-      );
-      #{t.prop("color-surface-container")}: color-mix(
-        in srgb,
-        #{t.role("color-on-accent-container")} 6%,
-        #{t.role("color-accent-container")}
-      );
-      #{t.prop("color-surface-high")}: color-mix(
-        in srgb,
-        #{t.role("color-on-accent-container")} 8%,
-        #{t.role("color-accent-container")}
-      );
-      #{t.prop("color-surface-highest")}: color-mix(
-        in srgb,
-        #{t.role("color-on-accent-container")} 11%,
-        #{t.role("color-accent-container")}
-      );
-      #{t.prop("color-border-subtle")}: color-mix(
-        in srgb,
-        #{t.role("color-on-accent-container")} 30%,
-        #{t.role("color-accent-container")}
-      );
-      @include m.surface-focus-ring(
-        t.role("color-on-accent-container"),
-        t.role("color-accent-container")
-      );
-      background-color: #{t.role("color-surface")};
-      color: #{t.role("color-text")};
-    }
-  }
-
-  @scope (.#{$p}-island--tertiary) {
-    :scope {
-      #{t.prop("color-surface")}: #{t.role("color-tertiary-container")};
-      #{t.prop("color-text")}: #{t.role("color-on-tertiary-container")};
-      #{t.prop("color-text-muted")}: #{t.role("color-on-tertiary-container")};
-      #{t.prop("color-accent")}: #{t.role("color-tertiary")};
-      @include m.accent-state-roles(t.role("color-tertiary"), t.role("color-on-tertiary-container"));
-      // An island that re-points an accent role re-points its on- partner in
-      // the same breath, or a filled control keeps a label mixed for the
-      // accent it no longer has -- including one inherited from an island
-      // this one is nested in.
-      #{t.prop("color-on-accent")}: #{t.role("color-on-tertiary")};
-      #{t.prop("color-surface-lowest")}: #{t.role("color-tertiary-container")};
-      #{t.prop("color-surface-low")}: color-mix(
-        in srgb,
-        #{t.role("color-on-tertiary-container")} 4%,
-        #{t.role("color-tertiary-container")}
-      );
-      #{t.prop("color-surface-container")}: color-mix(
-        in srgb,
-        #{t.role("color-on-tertiary-container")} 6%,
-        #{t.role("color-tertiary-container")}
-      );
-      #{t.prop("color-surface-high")}: color-mix(
-        in srgb,
-        #{t.role("color-on-tertiary-container")} 8%,
-        #{t.role("color-tertiary-container")}
-      );
-      #{t.prop("color-surface-highest")}: color-mix(
-        in srgb,
-        #{t.role("color-on-tertiary-container")} 11%,
-        #{t.role("color-tertiary-container")}
-      );
-      #{t.prop("color-border-subtle")}: color-mix(
-        in srgb,
-        #{t.role("color-on-tertiary-container")} 30%,
-        #{t.role("color-tertiary-container")}
-      );
-      @include m.surface-focus-ring(
-        t.role("color-on-tertiary-container"),
-        t.role("color-tertiary-container")
-      );
-      background-color: #{t.role("color-surface")};
-      color: #{t.role("color-text")};
-    }
-  }
-
-  // High contrast: a container island's accent is re-pointed to the
-  // container's own on- colour (and the label on a filled control to the
-  // container), because the accent/container pair is only guaranteed at
-  // standard contrast -- M3's high-contrast primary (tone 28) on its
-  // primary-container (tone 40) is about 1.5:1. Applies where the island sits
-  // under [data-contrast="high"], or under prefers-contrast: more, up to the
-  // nearest element that forces another level.
-  @scope ([data-contrast="high"]) to ([data-contrast]:not([data-contrast="high"])) {
-    @include -island-high-contrast($p);
-  }
-
-  @media (prefers-contrast: more) {
-    @scope (:root) to ([data-contrast]:not([data-contrast="high"])) {
-      @include -island-high-contrast($p);
     }
   }
 

@@ -98,7 +98,7 @@ const same = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.ab
 async function find() {
   const findings = new Map();
   const counts = { colour: 0, system: 0, component: 0 };
-  const theme = themes.THEMES.find((t) => t.material);
+  const theme = themes.theme('material');
   const files = [...new Set(COMPONENTS.map(([f]) => f))];
   const t = tokens(['sys-color', 'sys-color__dark', 'sys-shape', 'sys-typescale', 'sys-typescale-emphasized', 'sys-state', 'sys-motion', ...files]);
   const browser = await launch();

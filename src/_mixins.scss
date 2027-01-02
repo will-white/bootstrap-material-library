@@ -26,7 +26,7 @@
 // CSS substitutes a var() where the declaration it sits in applies. A :root
 // declaration therefore freezes the substitution at :root: re-pointing
 // --md-sys-color-primary on a subtree would move the role but not the button
-// token that reads it, so a token island tinted text and nothing else. With
+// token that reads it, so a coloured surface tinted text and nothing else. With
 // the default at the point of use the substitution happens on the component
 // itself, so every upstream tier -- system roles, library globals -- cascades
 // into it, while an override of the token on any ancestor still wins by
@@ -202,7 +202,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // without the roles emits none of this.
 //
 // A scope that re-points color-accent re-points the two state roles with it
-// (the islands derive them, accent-state-roles below); otherwise its
+// (surfaces and tones derive them, accent-state-roles below); otherwise its
 // controls would step to the page's accent while hovered.
 @function accent-states() {
   @return t.has-role("accent-hover-color") and t.has-role("accent-pressed-color");
@@ -240,11 +240,13 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // with the theme's choice state-layer-color where it makes one -- a neutral
 // tint, as Carbon's $background-hover and Fluent's subtle backgrounds are,
 // instead of a tint of accent text toward the text itself -- or with its
-// content colour.
+// content colour. A strong surface names its own tint (--_surface-tint,
+// utilities/_surfaces.scss): its content is only just readable on it, so the
+// tint has to move it the other way.
 @mixin fill-state {
   $tint: choice("state-layer-color");
   @if accent-states() {
-    --_state-color: var(--_fill-tint, #{$tint or var(--_content)});
+    --_state-color: var(--_fill-tint, var(--_surface-tint, #{$tint or var(--_content)}));
   } @else if $tint {
     --_state-color: #{$tint};
   }
@@ -268,6 +270,43 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // nested inside an accent fill by inheritance.
 @mixin accent-fill-reset {
   @include accent-fill(false);
+}
+
+// The page's own text colour, which no surface re-points: the darkest colour
+// of a light page and the lightest of a dark one.
+@function page-text() {
+  @if t.has-role("color-on-background") {
+    @return t.role("color-on-background");
+  }
+  @return t.role("color-text");
+}
+
+// For a container with a fill of its own that a surface does not re-point (an
+// alert, a selected table row): $fill, and the $content that reads on it. On
+// a coloured surface the accent is the surface's content colour, picked for
+// the surface's fill and not for this one, so its controls take $content
+// there: the surface says so with --_painted (utilities/_surfaces.scss).
+// Anywhere else the accent is the one it inherits, moved $shade of the way to
+// $content; $swap is the fallback for its label. The container computes them and its children take them: a role
+// cannot be re-pointed from itself. A $fill of null is a translucent one: the
+// surface shows through it, and its tint and its labels still apply.
+@mixin island($fill, $content, $shade: 0%, $swap: 0%) {
+  --_own-accent: color-mix(in srgb, #{$content} var(--_painted, #{$shade}), #{t.role("color-accent")});
+  --_own-content: #{$content};
+  @if $fill {
+    --_own-on-accent: color-mix(in srgb, #{$fill} var(--_painted, #{$swap}), #{t.role("color-on-accent")});
+    --_code-color: #{$content};
+    --_surface-tint: initial;
+  }
+}
+
+@mixin island-children($opaque: true) {
+  #{t.prop("color-accent")}: var(--_own-accent);
+  @if $opaque {
+    #{t.prop("color-on-accent")}: var(--_own-on-accent);
+  }
+  #{t.prop("color-text")}: var(--_own-content);
+  @include accent-state-roles(var(--_own-accent), if($opaque, var(--_own-content), var(--_accent-step, #{page-text()})));
 }
 
 // For a scope that re-points color-accent to $accent: the hover and pressed
@@ -310,7 +349,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 // any color to tint toward instead -- at 100% that is a full container swap,
 // at 12% a nudge.
 @mixin emphasis-layer {
-  --_emphasis-color: #{t.role("select-tint-color")};
+  --_emphasis-color: var(--_surface-tint, #{t.role("select-tint-color")});
   --_emphasis-opacity: #{t.role("state-none")};
 }
 
@@ -371,6 +410,47 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
   }
 }
 
+// How a control says it is disabled: natively, or in ARIA
+// (aria-disabled="true", for a link, which has no disabled attribute, and for
+// a button that stays focusable). Both draw the same. A layer that draws
+// other markup with these mixins names that markup's own states around them
+// with disabled-as.
+$disabled-states: (":disabled", '[aria-disabled="true"]') !default;
+
+@mixin when-disabled {
+  $selectors: ();
+  @each $state in $disabled-states {
+    $selectors: list.append($selectors, "&#{$state}", comma);
+  }
+  #{$selectors} {
+    @content;
+  }
+}
+
+@mixin disabled-as($states...) {
+  $outer: $disabled-states;
+  $disabled-states: $states !global;
+  @content;
+  $disabled-states: $outer !global;
+}
+
+// A press that shows in shape, size or opacity, which the disabled
+// treatment below does not reset. An element disabled in ARIA still takes
+// keyboard focus, and Space or Enter makes it :active, so it is left out.
+// :where() keeps the rule at the specificity of a plain :active.
+@mixin pressed {
+  &:active:where(:not(#{list.join($disabled-states, (), comma)})) {
+    @content;
+  }
+}
+
+// The disabled treatments take the pointer away: no hover, no press, no
+// click, which on an aria-disabled link is all CSS can do -- Enter still
+// follows it unless it has no href. The focus ring stays (focus-ring draws
+// an outline, which these leave alone). The cursor over a disabled control
+// is its surroundings', since it takes no pointer; not-allowed is for a rule
+// that gives pointer-events back, say to explain the control on hover.
+//
 // M3 disabled treatment: content at 38%, container at 12% of on-surface.
 @mixin disabled {
   --_container: color-mix(
@@ -469,7 +549,7 @@ $nested-controls: 'a[href], button, input, select, textarea, summary, label, [ro
 }
 
 // The focus ring's colour. A coloured surface the theme's ring may not stand
-// out on (a snackbar, a token island, a vibrant toolbar) re-points it with
+// out on (a snackbar, a coloured surface, a vibrant toolbar) re-points it with
 // `surface-focus-ring`: a ring in the page's colour sits near 2:1 on an
 // inverse surface, and an accent ring on an accent container.
 @function focus-ring-color() {
@@ -1363,13 +1443,13 @@ $enter-travel: var(--_enter-travel, 1);
   // dim is an opacity change and stays under reduced motion.
   @if t.has-role("press-scale") {
     @media (prefers-reduced-motion: no-preference) {
-      &:active {
+      @include pressed {
         scale: t.role("press-scale");
       }
     }
   }
   @if t.has-role("press-dim-opacity") {
-    &:active {
+    @include pressed {
       opacity: t.role("press-dim-opacity");
     }
   }

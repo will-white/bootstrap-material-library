@@ -24,8 +24,8 @@
 //   - tier 2: light-dark() pairs, so color-scheme -- and with it
 //     [data-theme="light" | "dark"] on any subtree -- picks the side;
 //     light-dark() takes colours only, so a role whose scheme values are
-//     not colours (a shadow, an opacity) follows [data-theme] and
-//     [data-bs-theme] by selector instead;
+//     not colours (a shadow, an opacity) follows [data-theme] by
+//     selector instead;
 //   - contrast: the -high variants under prefers-contrast: more, and
 //     [data-contrast="standard" | "medium" | "high"] on any subtree forces a
 //     level. A theme without a -high variant for a role keeps its standard
@@ -40,6 +40,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "../config" as c;
+@use "../functions" as fn;
 @use "schemes";
 @use "theme" as t;
 @use "../components/icon";
@@ -106,20 +107,17 @@
   // every browser, on the root or any subtree.
   $uncoloured: schemes.uncoloured($schemed);
   @if list.length(map.keys($uncoloured)) > 0 {
-    [data-theme="light"],
-    [data-bs-theme="light"] {
+    #{fn.scheme-scopes(light, $classes: false)} {
       @include schemes.declare($uncoloured, "light", "standard");
     }
-    [data-theme="dark"],
-    [data-bs-theme="dark"] {
+    #{fn.scheme-scopes(dark, $classes: false)} {
       @include schemes.declare($uncoloured, "dark", "standard");
     }
     // Paper is light (base.scheme-switch): the light side in print, over
     // both the dark preference and a forced dark scope.
     @media print {
       :root,
-      [data-theme="dark"],
-      [data-bs-theme="dark"] {
+      #{fn.scheme-scopes(dark, $classes: false)} {
         @include schemes.declare($uncoloured, "light", "standard");
       }
     }

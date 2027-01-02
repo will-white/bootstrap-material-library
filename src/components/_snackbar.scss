@@ -111,7 +111,7 @@ $tokens: (
   @include m.touch-target;
   @include m.motion((background-color, color) "color");
 
-  &:disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }
@@ -140,7 +140,7 @@ $tokens: (
   @include m.touch-target;
   @include m.motion((background-color, color) "color");
 
-  &:disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
   }
 }

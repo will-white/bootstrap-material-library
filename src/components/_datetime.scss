@@ -38,13 +38,16 @@ $tokens: (
 }
 
 
+// What marks it valid: the field around it, or its own modifier.
+$-valid: "#{field.$valid}, .#{c.$prefix}-datetime--valid";
+
 // The whole control: shared field structure + outlined look by default.
 // Native popup chrome (calendar grid, clock) is themed by accent-color and
 // color-scheme at :root, not by rules here.
 @mixin control {
   @include m.own-box;
   @include field.input-base;
-  @include field.input(field.variant("control-outlined"));
+  @include field.input(field.variant("control-outlined"), $-valid);
   min-inline-size: #{v("datetime-min-width")};
   cursor: default;
 
@@ -58,7 +61,7 @@ $tokens: (
 // Filled variant: overrides the outline look when the --filled class is
 // present (emitted after, at matching specificity, in `classes`).
 @mixin filled {
-  @include field.input(field.variant("control-filled"));
+  @include field.input(field.variant("control-filled"), $-valid);
 }
 
 @mixin classes {

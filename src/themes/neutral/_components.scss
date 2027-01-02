@@ -7,6 +7,10 @@
 @use "../../config" as c;
 @use "../../functions" as fn;
 
+@function -r($role) {
+  @return var(--#{c.$prefix}-#{$role});
+}
+
 $tokens: (
   // Button sizes beyond the base ramp.
   "btn-height-large": fn.rem(56),
@@ -77,6 +81,12 @@ $tokens: (
   "tooltip-rich-max-width": fn.rem(320),
   "tooltip-show-delay": 400ms,
 
+  // Alert, breadcrumb and pagination: the close button is the extra-small
+  // icon button's size, a page the default one's.
+  "alert-close-size": fn.rem(28),
+  "breadcrumb-height": fn.rem(32),
+  "pagination-size": fn.rem(36),
+
   // Size ramps (FAB, icon button), on the same 4px grid.
   "fab-size-small": fn.rem(40),
   "fab-size": fn.rem(48),
@@ -126,6 +136,12 @@ $tokens: (
   "list-item-video-width": fn.rem(100),
   "list-item-video-height": fn.rem(56),
   "list-subheader-height": fn.rem(36),
+  "table-header-height": fn.rem(40),
+  "table-row-height": fn.rem(44), // as list-item-height
+  "table-cell-padding-inline": var(--#{c.$prefix}-space-3),
+  "table-sort-indicator-size": fn.rem(6), // as select-chevron-size
+  "skeleton-circle-size": fn.rem(36), // as list-item-avatar-size
+  "skeleton-block-height": fn.rem(128),
   "loading-indicator-size-small": fn.rem(24),
   "loading-indicator-size": fn.rem(32),
   "loading-indicator-size-large": fn.rem(48),
@@ -157,7 +173,7 @@ $tokens: (
   "toolbar-dense-icon-size": fn.rem(18),
   "toolbar-dense-separator-height": fn.rem(20),
   "toolbar-dense-split-chevron-size": fn.rem(5),
-  "toolbar-dense-split-toggle-width": fn.rem(14),
+  "toolbar-dense-split-toggle-width": fn.rem(24), // WCAG 2.5.8
   "toolbar-dense-swatch-height": fn.rem(3),
   "top-app-bar-height-medium": fn.rem(96),
   "top-app-bar-height-large": fn.rem(128),

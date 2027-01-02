@@ -1,0 +1,90 @@
+{
+ "groups": [
+  {
+   "status": "gap",
+   "reason": "links: colour, underline, an icon beside the text",
+   "entries": {
+    "icon with a link": "19e482ca"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "forms: a checkbox beside its label, a read-only value, field sizes",
+   "entries": {
+    "selection control beside its label": "36f335f5",
+    "read-only value": "e8ad51ce",
+    "field sizes": "baa6eff0"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "parts and variants of components the library has",
+   "entries": {
+    "carousel controls": "7e333486",
+    "navigation pills": "de6506f6",
+    "stacked progress": "ddcaf9c3",
+    "focus ring": "25772350"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "text: alignment, truncation, wrapping, case, a monospace face",
+   "entries": {
+    "text alignment": "0c8a6a9a",
+    "truncated text": "0575bbdf",
+    "wrapping": "867e010f",
+    "text case and decoration": "3947085b",
+    "monospace text": "5bd5e082"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "content: a figure, an image that fits, a list without markers, a media ratio",
+   "entries": {
+    "figure and image": "91aaa1f1",
+    "bare and inline lists": "33830982",
+    "media ratio": "3982a011"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "page structure: a centred page width, column spans, what prints",
+   "entries": {
+    "column spans, offsets and order": "62609cbf",
+    "print display": "7cf1bfe2"
+   }
+  },
+  {
+   "status": "gap",
+   "reason": "one-property utilities; whether native wants them at all is undecided",
+   "entries": {
+    "display": "8500abcb",
+    "margins": "47cfd220",
+    "size": "086893f9",
+    "position": "5d7f5a0c",
+    "overflow": "3739fb2b",
+    "object fit": "dfc588d7",
+    "border": "2b18900f",
+    "opacity": "ae6c1bd3",
+    "visibility": "a5caf2e9",
+    "selection and pointer": "70b52d87",
+    "float": "6e91a4c4",
+    "clearfix": "c0fd0b46"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "classes Bootstrap's script sets while it runs; the library ships none (docs/bootstrap-interop.md)",
+   "entries": {
+    "script states": "728eeae2"
+   }
+  },
+  {
+   "status": "accepted",
+   "reason": "the scheme classes Bootstrap itself deprecated; native: [data-theme] (docs/color.md)",
+   "entries": {
+    "dark variants": "4637fa4d"
+   }
+  }
+ ]
+}

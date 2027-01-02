@@ -5,10 +5,10 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 
 | | |
 |---|---|
-| Classes | `.m3-select` (on a native `<select>`, outlined) + `--filled` |
+| Classes | `.m3-select` (on a native `<select>`, outlined) + `--filled`; `--valid` (checked and accepted; an error wins) |
 | Tokens | `--m3-select-*` (`src/components/_select.scss`) |
 | Bootstrap | `.form-select` and its sizes |
-| Yours | nothing |
+| Yours | `aria-invalid="true"` for an error your script finds (`:user-invalid` draws the browser's own) |
 
 ```html
 <select class="m3-select" aria-label="Sort by">

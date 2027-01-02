@@ -24,8 +24,7 @@
 // Markup (modal, opened with dialog.showModal() from the consumer's code):
 //   <dialog class="m3-drawer--modal" aria-label="Mail"> ...same content... </dialog>
 //
-// Active item: [aria-current="page"] (announced) or .active (the interop
-// class: it paints the same, but a screen reader hears nothing).
+// Active item: [aria-current="page"].
 // ============================================================================
 
 @use "../config" as c;
@@ -142,11 +141,14 @@ $tokens: (
     flex: none;
   }
 
-  &.active,
   &[aria-current="page"] {
     --#{c.$prefix}-icon-fill: 1;
     --_container: #{v("drawer-active-container-color")};
     --_content: #{v("drawer-active-color")};
+  }
+
+  @include m.when-disabled {
+    @include m.disabled-bare;
   }
 }
 
@@ -195,7 +197,7 @@ $tokens: (
   }
 
   // On the active row's container the count takes the row's content colour.
-  .#{$p}-drawer__item:is(.active, [aria-current="page"]) .#{$p}-drawer__badge {
+  .#{$p}-drawer__item[aria-current="page"] .#{$p}-drawer__badge {
     color: inherit;
   }
 }

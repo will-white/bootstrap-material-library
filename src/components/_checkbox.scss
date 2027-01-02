@@ -8,6 +8,10 @@
 //   --m3-checkbox-outline-color             on-surface-variant (unselected)
 //   --m3-checkbox-selected-container-color  primary (checked/indeterminate)
 //   --m3-checkbox-mark-color                on-primary (check mark / dash)
+//   --m3-checkbox-error-color               error  outline, or container when
+//                                           selected, and the 40dp layer, while
+//                                           :user-invalid or aria-invalid="true"
+//   --m3-checkbox-error-mark-color          on-error (check mark / dash)
 //   --m3-checkbox-icon-size                 18px   check glyph box (Material Symbols proportions)
 //   --m3-checkbox-dash-length               12px   indeterminate dash
 //   --m3-checkbox-state-layer-color         on-surface  40dp layer, unselected (pressed: selected color)
@@ -35,6 +39,8 @@ $tokens: (
   "checkbox-outline-color": #{t.ref("color-text-muted")},
   "checkbox-selected-container-color": #{t.ref("color-accent")},
   "checkbox-mark-color": #{t.ref("color-on-accent")},
+  "checkbox-error-color": #{t.ref("color-danger")},
+  "checkbox-error-mark-color": #{t.ref("color-on-danger")},
   "checkbox-icon-size": null,
   "checkbox-dash-length": null,
   "checkbox-state-layer-color": #{t.ref("color-text")},
@@ -72,6 +78,9 @@ $tokens: (
   color: #{v("checkbox-outline-color")};
   display: inline-grid;
   place-content: center;
+  // The box on the middle of the text beside it. On the baseline it would
+  // hang by its mark, and move up when that is drawn.
+  vertical-align: middle;
   cursor: pointer;
   flex: none;
   @include m.motion((background-color, border-color) "color");
@@ -165,8 +174,36 @@ $tokens: (
   }
 }
 
+// The error look, after control. Two rules, so a browser without
+// :user-invalid keeps the ARIA one; :where() leaves a disabled box alone.
+@mixin error {
+  &:user-invalid:where(:not(:disabled)) {
+    @include -error-colors;
+  }
+
+  &[aria-invalid="true"]:where(:not(:disabled)) {
+    @include -error-colors;
+  }
+}
+
+@mixin -error-colors {
+  --_layer-color: #{v("checkbox-error-color")};
+  border-color: #{v("checkbox-error-color")};
+
+  &:is(:checked, :indeterminate) {
+    --_layer-color: #{v("checkbox-error-color")};
+    background-color: #{v("checkbox-error-color")};
+
+    &,
+    &::after {
+      color: #{v("checkbox-error-mark-color")};
+    }
+  }
+}
+
 @mixin classes {
   input[type="checkbox"].#{c.$prefix}-checkbox {
     @include control;
+    @include error;
   }
 }

@@ -37,6 +37,9 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 </div>
 ```
 
+An hour or minute out of range is `:user-invalid`, or `aria-invalid="true"`
+from your script, on the `__input`; its hint takes the error colour with it.
+
 **The dial** is twelve real radio inputs laid out on a circle
 with CSS trigonometry, so picking an hour is a click on a form control and a
 plain `<form>` still submits it. The numbers' order in the markup *is* their

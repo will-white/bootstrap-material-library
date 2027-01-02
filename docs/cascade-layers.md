@@ -16,25 +16,27 @@ The **first statement** of the compiled CSS is exactly:
    ```css
    @layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
    @import url("bootstrap.min.css") layer(bootstrap);
-   @import url("m3x.css");
+   @import url("m3x.compat.css");
    ```
 
 3. `tokens` -- all `@property` registrations and every tier-1/2/3 custom
    property (M3 system tokens, palettes, component tokens, motion, shape,
    spacing, elevation, state opacities).
 4. `bootstrap-compat` -- remaps `--bs-*` variables onto M3 tokens and emits the
-   full Bootstrap component re-skin. Compiled only when enabled. Sits **after**
+   full Bootstrap component re-skin. Compiled only in the `dist/<name>.compat.css` builds. Sits **after**
    `bootstrap` so its definitions win. Split into `own`, `rules` and `hooks` sub-layers
    (see *Box ownership* below).
 5. `base` -- element defaults: body typography, headings on the M3 typescale,
    links, `::selection`, scrollbar color, `accent-color`. Element rules
    target *unclassed* elements (`h2:where(:not([class]))`, ...) at zero added
    specificity, so class-carrying markup in the earlier `bootstrap-compat`
-   layer keeps control of its own typography and link styling.
+   layer keeps control of its own typography and link styling. The tone
+   classes are here too, so a component's own hover and press win over the
+   tone it carries.
 6. `components` -- the full M3 catalog (`own` + `rules` sub-layers).
 7. `utilities` -- typescale classes (baseline and emphasized),
-   color/surface/shape/elevation utilities, M3's transition patterns,
-   token-island context classes, the Bootstrap utility API and helpers
+   surface, text colour, corner, elevation and layout classes, M3's
+   transition patterns, the Bootstrap utility API and helpers
    (`own` + `rules` sub-layers).
 8. `overrides` -- **declared, always empty, owned by downstream consumers.**
    The library never writes into it.

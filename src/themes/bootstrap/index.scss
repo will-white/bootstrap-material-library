@@ -6,10 +6,12 @@
 // ============================================================================
 
 @forward "../../config" with (
-  $prefix: "ui" !default,
-  $enable-bootstrap-compat: true !default
+  $prefix: "ui" !default
 );
 @forward "select";
+// Surfaces, tones and layout as mixins (docs/sass-api.md).
+@forward "../../utilities/surfaces" hide painted, repointing, surfaces, tones;
+@forward "../../utilities/layout" hide arrangements;
 
 @use "sass:meta";
 @use "../../base/values";

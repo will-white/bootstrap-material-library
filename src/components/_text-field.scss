@@ -15,7 +15,7 @@
 //   --m3-field-label-error-color   field-error-color; a theme whose error
 //                                  colour does not read as text on a filled
 //                                  field's container names one that does
-//   --m3-field-valid-color         extended success (Bootstrap parity)
+//   --m3-field-valid-color         extended success (.m3-field--valid)
 //   --m3-field-supporting-color    on-surface-variant
 //   --m3-field-indicator-color     on-surface-variant (filled underline)
 //   --m3-field-indicator-width     1px (hairline token)
@@ -101,7 +101,10 @@
 // then the label stands where the prefix and the value will be.
 //
 // Error rendering is IDENTICAL for :user-invalid (native constraint
-// validation) and the .is-invalid / .was-validated interop classes.
+// validation) and aria-invalid="true". .m3-field--valid on the wrapper says
+// a value was checked and accepted; ARIA has no such state, and
+// aria-invalid="false" only means "no error", so neither it nor :valid draws
+// anything.
 // ============================================================================
 
 @use "sass:map";
@@ -365,30 +368,22 @@ $tokens: (
   }
 }
 
-// Validation states, single visual source for :user-invalid, .is-invalid and
-// .was-validated alike (acceptance: identical error rendering).
-// Validation states re-point the indicator colour only. The indicator's
+// What marks a control inside a field valid (input's $valid, below).
+$valid: ".#{c.$prefix}-field--valid > *";
+
+// Validation states, the single visual source for :user-invalid and
+// aria-invalid="true" alike. They re-point the indicator colour only. The indicator's
 // WIDTH is owned by --_indicator-grow, which only :focus sets, so an invalid
 // focused field reads error at the focused 3px and an invalid resting one
 // reads error at the resting 1px -- both as M3 specifies, with no
 // combinatorial focus x validity rules.
-@mixin filled-invalid-state {
+@mixin invalid-state {
   --_indicator: #{v("field-error-color")};
   caret-color: #{v("field-error-color")};
   @include -invalid-outline;
 }
 
-@mixin filled-valid-state {
-  --_indicator: #{v("field-valid-color")};
-}
-
-@mixin outlined-invalid-state {
-  --_indicator: #{v("field-error-color")};
-  caret-color: #{v("field-error-color")};
-  @include -invalid-outline;
-}
-
-@mixin outlined-valid-state {
+@mixin valid-state {
   --_indicator: #{v("field-valid-color")};
 }
 
@@ -396,7 +391,7 @@ $tokens: (
 // every state works from the input's own pseudo-classes. $centred drops the
 // room a floating label needs and centres the value (the underlined variant,
 // for bare controls).
-@mixin input-filled($centred: false) {
+@mixin input-filled($centred: false, $valid: null) {
   // Resting indicator on the border, the focused growth on an inset shadow
   // drawn inside it: 1px border + (3px - 1px) shadow = the 3px M3 asks for
   // when focused, with the border box -- and so the text -- never moving.
@@ -444,23 +439,21 @@ $tokens: (
     );
   }
 
-  // :user-invalid, .is-invalid (or aria-invalid="true", which a script that
-  // validates sets for assistive tech) and .was-validated are separate rules (never
-  // one selector list) so browsers without :user-invalid keep the others.
+  // Before the error rules, so an error the browser or a script finds wins
+  // over a valid mark that is out of date.
+  @if $valid {
+    &:is(#{$valid}) {
+      @include valid-state;
+    }
+  }
+  // :user-invalid and aria-invalid="true" (which a script that validates
+  // sets for assistive tech) are separate rules, never one selector list, so
+  // browsers without :user-invalid keep the other.
   &:user-invalid {
-    @include filled-invalid-state;
+    @include invalid-state;
   }
-  &:is(.is-invalid, [aria-invalid="true"]) {
-    @include filled-invalid-state;
-  }
-  .was-validated &:invalid {
-    @include filled-invalid-state;
-  }
-  &.is-valid {
-    @include filled-valid-state;
-  }
-  .was-validated &:valid {
-    @include filled-valid-state;
+  &[aria-invalid="true"] {
+    @include invalid-state;
   }
   // Last, so it wins over the validation colours at equal specificity.
   &:disabled {
@@ -471,7 +464,7 @@ $tokens: (
 
 // Outlined variant: full border, focus thickens visually via an inset shadow
 // (no layout shift), label floats through the border with a cutout.
-@mixin input-outlined {
+@mixin input-outlined($valid: null) {
   // Same trick as the filled variant: the outline grows inward on an inset
   // shadow so a focused outline measures the 3px M3 asks for without the
   // border box (and the text inside it) moving.
@@ -502,20 +495,18 @@ $tokens: (
     );
   }
 
+  // Before the error rules, so an error the browser or a script finds wins
+  // over a valid mark that is out of date.
+  @if $valid {
+    &:is(#{$valid}) {
+      @include valid-state;
+    }
+  }
   &:user-invalid {
-    @include outlined-invalid-state;
+    @include invalid-state;
   }
-  &:is(.is-invalid, [aria-invalid="true"]) {
-    @include outlined-invalid-state;
-  }
-  .was-validated &:invalid {
-    @include outlined-invalid-state;
-  }
-  &.is-valid {
-    @include outlined-valid-state;
-  }
-  .was-validated &:valid {
-    @include outlined-valid-state;
+  &[aria-invalid="true"] {
+    @include invalid-state;
   }
   &:disabled {
     background-color: #{v("field-disabled-outlined-container-color")};
@@ -584,16 +575,18 @@ $-defaults: (
   }
 }
 
-@mixin input($variant) {
+// $valid: what marks the control valid, for the library's own classes; each
+// selector weighs one class.
+@mixin input($variant, $valid: null) {
   @if $variant == "filled" {
     // Its value sits below the room a label takes, so a bare filled control
     // is as tall as a filled field.
     @include filled-height;
-    @include input-filled;
+    @include input-filled($valid: $valid);
   } @else if $variant == "underlined" {
-    @include input-filled($centred: true);
+    @include input-filled($centred: true, $valid: $valid);
   } @else {
-    @include input-outlined;
+    @include input-outlined($valid);
     @if $variant == "layered" {
       @include -input-layered;
     }
@@ -776,17 +769,8 @@ $-defaults: (
   &:focus:user-invalid + label {
     --_ring: #{v("field-error-color")};
   }
-  &:focus:is(.is-invalid, [aria-invalid="true"]) + label {
+  &:focus[aria-invalid="true"] + label {
     --_ring: #{v("field-error-color")};
-  }
-  .was-validated &:focus:invalid + label {
-    --_ring: #{v("field-error-color")};
-  }
-  &:focus.is-valid + label {
-    --_ring: #{v("field-valid-color")};
-  }
-  .was-validated &:focus:valid + label {
-    --_ring: #{v("field-valid-color")};
   }
 }
 
@@ -1039,7 +1023,7 @@ $-defaults: (
 
   @each $mod in ("filled", "outlined") {
     #{-variant-root($p, $mod)} .#{$p}-field__input {
-      @include input(variant("field-#{$mod}"));
+      @include input(variant("field-#{$mod}"), $valid);
     }
   }
 
@@ -1091,11 +1075,7 @@ $-defaults: (
     @include label-invalid;
   }
 
-  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) + .#{$p}-field__label {
-    @include label-invalid;
-  }
-
-  .was-validated .#{$p}-field__input:invalid + .#{$p}-field__label {
+  .#{$p}-field__input[aria-invalid="true"] + .#{$p}-field__label {
     @include label-invalid;
   }
 
@@ -1114,11 +1094,7 @@ $-defaults: (
     @include icon-invalid;
   }
 
-  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) ~ .#{$p}-field__trailing {
-    @include icon-invalid;
-  }
-
-  .was-validated .#{$p}-field__input:invalid ~ .#{$p}-field__trailing {
+  .#{$p}-field__input[aria-invalid="true"] ~ .#{$p}-field__trailing {
     @include icon-invalid;
   }
 
@@ -1164,11 +1140,7 @@ $-defaults: (
     @include counter-invalid;
   }
 
-  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) ~ .#{$p}-field__counter {
-    @include counter-invalid;
-  }
-
-  .was-validated .#{$p}-field__input:invalid ~ .#{$p}-field__counter {
+  .#{$p}-field__input[aria-invalid="true"] ~ .#{$p}-field__counter {
     @include counter-invalid;
   }
 
@@ -1181,19 +1153,21 @@ $-defaults: (
     @include supporting-invalid;
   }
 
-  .#{$p}-field__input:is(.is-invalid, [aria-invalid="true"]) ~ .#{$p}-field__supporting {
+  .#{$p}-field__input[aria-invalid="true"] ~ .#{$p}-field__supporting {
     @include supporting-invalid;
   }
 
-  .was-validated .#{$p}-field__input:invalid ~ .#{$p}-field__supporting {
+  // A select or a date input in the field: its error reaches the text too.
+  .#{$p}-field > :user-invalid ~ .#{$p}-field__supporting {
     @include supporting-invalid;
   }
 
-  .#{$p}-field__input.is-valid ~ .#{$p}-field__supporting {
-    @include supporting-valid;
+  .#{$p}-field > [aria-invalid="true"] ~ .#{$p}-field__supporting {
+    @include supporting-invalid;
   }
 
-  .was-validated .#{$p}-field__input:valid ~ .#{$p}-field__supporting {
+  // One class less than the error rules above, which win over it.
+  .#{$p}-field--valid > .#{$p}-field__supporting {
     @include supporting-valid;
   }
 

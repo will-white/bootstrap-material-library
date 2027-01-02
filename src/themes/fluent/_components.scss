@@ -42,8 +42,8 @@ $tokens: (
   // $colorNeutralForeground1 (button.styles.js; react-button
   // useButtonStyles): only primary is brand. Subtle buttons label in
   // $colorNeutralForeground2 #424242; here they take Foreground1 too (~),
-  // the role token islands re-point (color-secondary keeps its page value
-  // on an inverse island, 1.5:1).
+  // the role surfaces re-point (color-secondary keeps its page value
+  // on an inverse surface, 1.5:1).
   "btn-outlined-label-color": -r("color-text"),
   "btn-text-label-color": -r("color-text"),
   "btn-shape": $-rounded,
@@ -139,6 +139,27 @@ $tokens: (
   "list-item-height": fn.rem(32), // ~ list rows as menu items
   // Tabs (medium): $spacingVerticalM above and below a 20px line: 44px.
   "tabs-height": fn.rem(44),
+  // Table (react-table useTableCellStyles, useTableRowStyles,
+  // useTableHeaderCellStyles), medium: 44px rows, a header as tall as its
+  // 32px button, $spacingHorizontalS cells, the header in the row's own
+  // $colorNeutralForeground1 body1. Selected rows are the DataGrid's
+  // default "brand" appearance, $colorBrandBackground2. Hover is
+  // $colorSubtleBackgroundHover, the state layer. No striped form (~).
+  "table-header-height": fn.rem(32),
+  "table-row-height": fn.rem(44),
+  "table-cell-padding-inline": -r("space-2"),
+  "table-cell-padding-block": -r("space-1"), // ~ Fluent pads 0px; room for a cell of two lines, inside the 32px header
+  "table-header-typescale": "body-medium",
+  "table-header-content-color": -r("color-text"),
+  "table-row-selected-container-color": -r("color-accent-container"),
+  "table-row-selected-content-color": -r("color-on-background"),
+  // Skeleton (react-skeleton useSkeletonItemStyles): the "translucent"
+  // appearance, $colorNeutralStencil1Alpha, which is the opaque one's
+  // #e6e6e6 on white and still shows on a filled card; 4px corners; 40 and
+  // 128px are steps of its size scale.
+  "skeleton-color": -r("color-skeleton"),
+  "skeleton-shape": $-rounded,
+  "skeleton-circle-size": fn.rem(40),
   "segmented-height": fn.rem(32),
   "segmented-shape": $-rounded,
   "toolbar-shape": $-rounded,
@@ -183,6 +204,60 @@ $tokens: (
   "time-picker-container-color": -r("color-surface-low"),
   "tooltip-max-width": fn.rem(240),
   "tooltip-show-delay": 250ms,
+
+  // Alert: MessageBar (@fluentui/react-message-bar 9.7.10
+  // useMessageBarStyles; the web-components message-bar has the same box):
+  // $colorStatus*Background1 with a 1px $colorStatus*Border1 stroke,
+  // $borderRadiusMedium, 36px high on one line, 12px to the edges, 8px after
+  // a 20px icon in $colorStatus*Foreground1 (~ warning's is Foreground3 and
+  // dark danger the AA one); body1 text under a body1Strong title, in
+  // $colorNeutralForeground1. Intent "info" is the default look:
+  // $colorNeutralBackground3, $colorNeutralStroke1 and a
+  // $colorNeutralForeground3 icon. A small transparent button closes it
+  // (24px). Links and buttons keep the brand colour.
+  "alert-keeps-accent": true,
+  "alert-padding-block": fn.rem(7), // (36 - 20 line - 2 stroke) / 2
+  "surface-accent-step": true, // $colorBrandForegroundLink is 4.18:1 on the highest dark step
+  "alert-padding-inline": -r("space-3"),
+  "alert-gap": -r("space-2"),
+  "alert-close-size": fn.rem(24),
+  "alert-container-color": -r("color-surface-dim"),
+  "alert-outline-color": -r("color-border"),
+  "alert-info-container-color": -r("color-surface-dim"),
+  "alert-info-on-surface-step": true,
+  "alert-info-content-color": -r("color-text"),
+  "alert-info-icon-color": -r("color-text-muted"),
+  "alert-info-outline-color": -r("color-border"),
+  "alert-success-content-color": -r("color-on-background"),
+  "alert-success-icon-color": -r("color-success"),
+  "alert-success-outline-color": -r("color-success-border-subtle"),
+  "alert-warning-content-color": -r("color-on-background"),
+  "alert-warning-icon-color": -r("color-warning"),
+  "alert-warning-outline-color": -r("color-warning-border-subtle"),
+  "alert-danger-content-color": -r("color-on-background"),
+  "alert-danger-icon-color": -r("color-danger"),
+  "alert-danger-outline-color": -r("color-danger-border-subtle"),
+
+  // Breadcrumb (medium; @fluentui/react-breadcrumb 9.4.9
+  // useBreadcrumbButtonStyles): 32px subtle buttons with
+  // $spacingHorizontalSNudge padding in body1, the current one body1Strong,
+  // between 16px chevrons with no gap. $colorNeutralForeground2 text;
+  // here Foreground1 (~), the role token islands re-point, as the buttons'.
+  "breadcrumb-typescale": "body-medium",
+  "breadcrumb-current-weight": 600,
+  "breadcrumb-link-color": -r("color-text"),
+  "breadcrumb-separator-color": -r("color-text"),
+  "breadcrumb-height": fn.rem(32),
+  "breadcrumb-padding-inline": fn.rem(6),
+  "breadcrumb-shape": $-rounded,
+
+  // Pagination: ~ Fluent 2 publishes none; pages are its subtle buttons and
+  // the current one its selected button.
+  "pagination-size": fn.rem(32),
+  "pagination-shape": $-rounded,
+  "pagination-color": -r("color-text"),
+  "pagination-current-container-color": -r("accent-selected-color"),
+  "pagination-current-color": -r("on-accent-selected-color"),
 
   // CounterBadge (medium, danger): 20px high and at least 20px wide on
   // $colorPaletteRedBackground3 with $colorNeutralForegroundOnBrand

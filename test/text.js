@@ -38,6 +38,7 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 const ROOT = themes.ROOT;
 const FREEZE = `*, *::before, *::after { transition: none !important; animation: none !important; }`;
@@ -63,8 +64,8 @@ const ICON = '<span class="m3-icon">star</span>';
 
 const specimen = (name, html, clip) => `<div class="case" data-case="${name}"${clip ? ' data-clip' : ''}>${html}</div>`;
 const segmented = (label) => `<fieldset class="m3-segmented" aria-label="Ansicht">${DE.map((l, i) => `<label class="m3-segmented__segment"><input class="m3-segmented__input" type="radio" name="seg${label ? 't' : 'b'}"${i ? '' : ' checked'}><span class="m3-segmented__label">${label ? `<span class="m3-segmented__text">${l}</span>` : l}</span></label>`).join('')}</fieldset>`;
-const navBar = (label) => `<nav class="m3-nav-bar" style="position: static; inline-size: 100%;" aria-label="Primary">${DE.map((l, i) => `<a class="m3-nav-bar__item${i ? '' : ' active'}" href="#"${i ? '' : ' aria-current="page"'}><span class="m3-nav-bar__icon">${i === 1 ? `<span class="m3-badge-anchor">${ICON}<span class="m3-badge">3</span></span>` : ICON}</span>${label ? `<span class="m3-nav-bar__label">${l}</span>` : l}</a>`).join('')}</nav>`;
-const rail = (label) => `<nav class="m3-rail" style="position: static; block-size: auto;" aria-label="Rail">${DE.slice(0, 3).map((l, i) => `<a class="m3-rail__item${i ? '' : ' active'}" href="#"${i ? '' : ' aria-current="page"'}><span class="m3-rail__icon">${ICON}</span>${label ? `<span class="m3-rail__label">${l}</span>` : l}</a>`).join('')}</nav>`;
+const navBar = (label) => `<nav class="m3-nav-bar" style="position: static; inline-size: 100%;" aria-label="Primary">${DE.map((l, i) => `<a class="m3-nav-bar__item" href="#"${i ? '' : ' aria-current="page"'}><span class="m3-nav-bar__icon">${i === 1 ? `<span class="m3-badge-anchor">${ICON}<span class="m3-badge">3</span></span>` : ICON}</span>${label ? `<span class="m3-nav-bar__label">${l}</span>` : l}</a>`).join('')}</nav>`;
+const rail = (label) => `<nav class="m3-rail" style="position: static; block-size: auto;" aria-label="Rail">${DE.slice(0, 3).map((l, i) => `<a class="m3-rail__item" href="#"${i ? '' : ' aria-current="page"'}><span class="m3-rail__icon">${ICON}</span>${label ? `<span class="m3-rail__label">${l}</span>` : l}</a>`).join('')}</nav>`;
 
 // The specimens. One-line parts (a segment, a destination, a tab, a chip, a
 // field's label) may truncate with an ellipsis, with the markup the
@@ -77,7 +78,7 @@ const SPECIMENS = [
   specimen('navigation bar, five long bare labels', navBar(false), true),
   specimen('navigation rail, long labels', rail(true)),
   specimen('navigation rail, long bare labels', rail(false), true),
-  specimen('tabs, long labels', `<nav class="m3-tabs" aria-label="Tabs">${DE.slice(0, 3).map((l, i) => `<button class="m3-tabs__tab${i ? '' : ' active'}" type="button">${l}</button>`).join('')}</nav>`),
+  specimen('tabs, long labels', `<nav class="m3-tabs" aria-label="Tabs">${DE.slice(0, 3).map((l, i) => `<button class="m3-tabs__tab"${i ? '' : ' aria-current="page"'} type="button">${l}</button>`).join('')}</nav>`),
   specimen('chips, long labels', `<span class="m3-chip m3-chip--assist">${ICON}<span class="m3-chip__text">${LONG} für alle Geräte</span></span> <span class="m3-chip m3-chip--input"><span class="m3-chip__avatar">M</span><span class="m3-chip__text">${MAIL}</span></span> <label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox" checked><span class="m3-chip__label"><span class="m3-chip__text">${LONG} für alle Geräte</span></span></label>`),
   specimen('chips, long bare labels', `<span class="m3-chip m3-chip--assist">${ICON}${LONG} für alle Geräte</span> <label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox" checked><span class="m3-chip__label">${LONG} für alle Geräte</span></label>`, true),
   specimen('top app bar, long title', `<header class="m3-top-app-bar"><button class="m3-icon-btn" type="button" aria-label="Menu">${ICON}</button><h2 class="m3-top-app-bar__title">${LONG} für alle Geräte</h2><button class="m3-icon-btn" type="button" aria-label="More">${ICON}</button></header>`),
@@ -85,7 +86,7 @@ const SPECIMENS = [
   specimen('extended FAB, long label', `<button class="m3-fab m3-fab--extended" type="button">${ICON}<span class="m3-fab__label">${LONG} öffnen</span></button>`),
   specimen('split button, long label', `<div class="m3-split-button"><button class="m3-btn m3-split-button__action" type="button">${LONG} senden</button><button class="m3-btn m3-split-button__toggle" type="button" aria-label="More"></button></div>`),
   specimen('badges', `<span class="m3-badge">999+</span> <span class="badge text-bg-primary">Neu</span>`),
-  specimen('navigation drawer, long labels', `<nav class="m3-drawer" style="position: static; inline-size: 100%;" aria-label="Drawer"><a class="m3-drawer__item active" href="#" aria-current="page">${ICON}${LONG}<span class="m3-drawer__badge">1.024</span></a><a class="m3-drawer__item" href="#">${ICON}${MAIL}</a></nav>`),
+  specimen('navigation drawer, long labels', `<nav class="m3-drawer" style="position: static; inline-size: 100%;" aria-label="Drawer"><a class="m3-drawer__item" href="#" aria-current="page">${ICON}${LONG}<span class="m3-drawer__badge">1.024</span></a><a class="m3-drawer__item" href="#">${ICON}${MAIL}</a></nav>`),
   specimen('menu, long items', `<div class="m3-menu m3-menu--static"><button class="m3-menu__item" type="button">${LONG} <span class="m3-menu__shortcut">Strg Umschalt Z</span></button><button class="m3-menu__item" type="button">${ICON}${URL}</button></div>`),
   specimen('text fields, long label and value', `<label class="m3-field m3-field--outlined"><input class="m3-field__input" value="${MAIL}" placeholder=" "><span class="m3-field__label">${LONG} für alle Geräte</span><span class="m3-field__supporting">${URL}</span></label>
 <label class="m3-field m3-field--filled"><input class="m3-field__input" placeholder=" "><span class="m3-field__label">${LONG} für alle Geräte</span></label>
@@ -93,6 +94,9 @@ const SPECIMENS = [
   specimen('card, URL and e-mail', `<div class="m3-card m3-card--outlined"><div class="m3-card__slot"><h3 class="m3-title-medium">${LONG}</h3><p class="m3-body-medium">Öffnen Sie ${URL} oder schreiben Sie an ${MAIL}.</p><p class="m3-body-medium" lang="ja">${JA}</p></div><div class="m3-card__actions"><button class="m3-btn m3-btn--text" type="button">${LONG}</button></div></div>`),
   specimen('list, URL and e-mail', `<ul class="m3-list"><li class="m3-list-item m3-list-item--two-line"><span class="m3-list-item__leading">${ICON}</span><span class="m3-list-item__body"><span class="m3-list-item__headline">${MAIL}</span><span class="m3-list-item__supporting">${URL}</span></span><span class="m3-list-item__trailing m3-list-item__trailing--meta">14:32</span></li><li class="m3-list-item"><span class="m3-list-item__body"><span class="m3-list-item__headline" lang="ja">${JA}</span></span></li></ul>`),
   specimen('snackbar, URL', `<div class="m3-snackbar" role="status"><span class="m3-snackbar__text">Link kopiert: ${URL}</span><button class="m3-snackbar__action" type="button">Rückgängig</button><button class="m3-snackbar__close" type="button" aria-label="Dismiss"></button></div>`),
+  specimen('alert, URL and long buttons', `<div class="m3-alert m3-alert--warning"><span class="m3-icon m3-alert__icon">star</span><div class="m3-alert__body"><p class="m3-alert__title">${LONG}</p>Öffnen Sie ${URL} oder <a href="#">${MAIL}</a>.</div><div class="m3-alert__actions"><button class="m3-btn m3-btn--filled" type="button">${LONG}</button><button class="m3-btn m3-btn--text" type="button">Rückgängig</button></div><button class="m3-icon-btn m3-alert__close" type="button" aria-label="Dismiss"></button></div>`),
+  specimen('breadcrumb, long levels', `<nav class="m3-breadcrumb" aria-label="Pfad"><ol class="m3-breadcrumb__list">${[...DE.slice(0, 3), `${LONG} für alle Geräte`, MAIL].map((l, i, a) => `<li class="m3-breadcrumb__item">${i < a.length - 1 ? `<a class="m3-breadcrumb__link" href="#">${l}</a>` : `<span class="m3-breadcrumb__link" aria-current="page">${l}</span>`}</li>`).join('')}</ol></nav>`),
+  specimen('pagination, long arrows', `<nav class="m3-pagination" aria-label="Seiten"><ul class="m3-pagination__list"><li class="m3-pagination__item"><button class="m3-pagination__page m3-pagination__page--previous" type="button">Vorherige Seite der ${LONG}</button></li>${[1, 20, 300, 4000].map((n) => `<li class="m3-pagination__item"><a class="m3-pagination__page" href="#">${n}</a></li>`).join('')}<li class="m3-pagination__item"><button class="m3-pagination__page m3-pagination__page--next" type="button">Nächste Seite</button></li></ul></nav>`),
   specimen('dialog, URL', `<dialog class="m3-dialog m3-dialog--static" open><h2 class="m3-dialog__title">${LONG} übernehmen?</h2><div class="m3-dialog__content"><p class="m3-body-medium">Die Änderungen gelten für ${MAIL} und ${URL}.</p></div><div class="m3-dialog__actions"><button class="m3-btn m3-btn--text" type="button">Abbrechen</button><button class="m3-btn m3-btn--text" type="button">Übernehmen</button></div></dialog>`),
   specimen('tooltip, URL', `<span class="m3-tooltip-anchor" style="display: inline-block; margin-block-end: 12rem;"><button class="m3-btn m3-btn--outlined" type="button">Info</button><span class="m3-tooltip m3-tooltip--rich" role="tooltip" data-shown><span class="m3-tooltip__title">${LONG}</span> ${URL}</span></span>`),
   specimen('date picker, German', `<div class="m3-date-picker m3-date-picker--docked"><div class="m3-date-picker__nav"><button class="m3-date-picker__menu" type="button" aria-haspopup="menu" aria-expanded="false">September 2026</button><span class="m3-date-picker__arrows"><button class="m3-icon-btn" type="button" aria-label="Zurück">${ICON}</button><button class="m3-icon-btn" type="button" aria-label="Weiter">${ICON}</button></span></div><div class="m3-date-picker__grid">${['M', 'D', 'M', 'D', 'F', 'S', 'S'].map((d) => `<span class="m3-date-picker__weekday">${d}</span>`).join('')}${Array.from({ length: 28 }, (_, i) => `<button class="m3-date-picker__day${i === 9 ? ' m3-date-picker__day--selected' : ''}" type="button">${i + 1}</button>`).join('')}</div><div class="m3-date-picker__actions"><button class="m3-btn m3-btn--text" type="button">Abbrechen</button><button class="m3-btn m3-btn--text" type="button">Übernehmen</button></div></div>`),
@@ -119,14 +123,15 @@ const KNOWN = [
   { theme: 'apple', condition: 'large', specimen: 'navigation drawer, long labels', finding: '"1.024" runs' },
 ];
 
-const PAGE = (css) => `<!doctype html><html lang="de"><head><meta charset="utf-8">
+// The specimens a build draws: Bootstrap's need its layer.
+const PAGE = (css, build) => `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/theme.css"><style>${FREEZE}
 body { margin: 0; padding: 8px; }
 .case { margin-block-end: 16px; }
 [data-shown] { opacity: 1 !important; visibility: visible !important; }
 </style><style>${css}</style></head><body class="m3-body-medium">
-${SPECIMENS.join('\n')}
+${SPECIMENS.filter((s) => !build || buildFor(s) === build).join('\n')}
 </body></html>`;
 
 // Runs in the page: every way text is lost.
@@ -273,7 +278,7 @@ async function check(browser, theme, port, shots) {
           const found = await page.evaluate(`(${inspect})(${JSON.stringify(theme.prefix)})`);
           for (const f of found) {
             if (KNOWN.some((k) => k.theme === theme.name && k.condition === c.name && f.startsWith(`${k.specimen}: `) && f.includes(k.finding))) continue;
-            failures.push(`${theme.name} ${c.name} ${c.width}px ${scheme} ${dir}: ${f}`);
+            failures.push(`${theme.label} ${c.name} ${c.width}px ${scheme} ${dir}: ${f}`);
           }
           if (shots) await page.screenshot({ path: path.join(shots, `${theme.name}-${c.name}-${scheme}-${dir}.png`), fullPage: true });
         }
@@ -418,20 +423,22 @@ async function whole(browser, theme) {
 }
 
 async function run(names = [], shots) {
-  const list = themes.built().filter((t) => !names.length || names.includes(t.name));
+  const list = themes.BUILDS.flatMap((b) => themes.built(b)).filter((t) => !names.length || names.includes(t.name));
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const browser = await launch();
   const failures = [];
   try {
     for (const theme of list) {
       const memory = { '/theme.css': themes.css(theme) };
-      for (const c of CONDITIONS) memory[`/${c.name}.html`] = themes.adapt(PAGE(c.css), theme);
+      for (const c of CONDITIONS) memory[`/${c.name}.html`] = themes.adapt(PAGE(c.css, theme.build), theme);
       const server = await serve(ROOT, memory);
       try {
         const found = await check(browser, theme, server.port, shots);
-        found.push(...(await whole(browser, theme)).map((f) => `${theme.name}: ${f}`));
+        // The squeezed rows and tables are Bootstrap's own markup.
+        const bootstrap = theme.build === 'bootstrap';
+        if (bootstrap) found.push(...(await whole(browser, theme)).map((f) => `${theme.name}: ${f}`));
         failures.push(...found);
-        console.log(`[text] ${theme.name}: ${found.length ? `${found.length} finding(s)` : `${SPECIMENS.length} specimens keep their text under ${CONDITIONS.map((c) => c.name).join(', ')}, light and dark, ltr and rtl, and ${Object.keys(SHORT).length} components keep a short word whole`}`);
+        console.log(`[text] ${theme.label}: ${found.length ? `${found.length} finding(s)` : `${SPECIMENS.filter((s) => buildFor(s) === theme.build).length} specimens keep their text under ${CONDITIONS.map((c) => c.name).join(', ')}, light and dark, ltr and rtl${bootstrap ? `, and ${Object.keys(SHORT).length} components keep a short word whole` : ''}`}`);
       } finally {
         server.close();
       }

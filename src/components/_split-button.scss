@@ -189,7 +189,7 @@ $tokens: (
     border-start-end-radius: #{v("split-button-inner-shape-active")};
     border-end-end-radius: #{v("split-button-inner-shape-active")};
   }
-  &:active {
+  @include m.pressed {
     border-start-end-radius: #{v("split-button-inner-shape-active")};
     border-end-end-radius: #{v("split-button-inner-shape-active")};
   }
@@ -212,7 +212,7 @@ $tokens: (
     border-start-start-radius: #{v("split-button-inner-shape-active")};
     border-end-start-radius: #{v("split-button-inner-shape-active")};
   }
-  &:active {
+  @include m.pressed {
     border-start-start-radius: #{v("split-button-inner-shape-active")};
     border-end-start-radius: #{v("split-button-inner-shape-active")};
   }
@@ -297,8 +297,7 @@ $tokens: (
     border: #{button.v("btn-outline-width")} solid
       #{button.v("btn-outlined-outline-color")};
 
-    &:disabled,
-    &.disabled {
+    @include m.when-disabled {
       @include m.disabled-bare;
       border-color: color-mix(
         in srgb,
@@ -322,8 +321,7 @@ $tokens: (
       @include m.elevation(2);
     }
 
-    &:disabled,
-    &.disabled {
+    @include m.when-disabled {
       @include m.disabled;
     }
   }

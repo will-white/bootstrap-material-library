@@ -1,25 +1,24 @@
 # m3x
 
 **Material 3 (Material You) as a pure CSS/Sass design system, built on modern CSS
-primitives, with a complete Bootstrap 5.3 interop surface.** Material is the
-default of six build-time [themes](#themes); Neutral, Apple, Fluent 2,
-Bootstrap and Carbon build from the same components.
+primitives.** Material is the default of six build-time [themes](#themes);
+Neutral, Apple, Fluent 2, Bootstrap and Carbon build from the same components.
+A separate build adds Bootstrap 5.3's classes, for a codebase that is leaving
+them.
 
-- One implementation, two vocabularies: every component is authored once as Sass
-  mixins; `.m3-*` classes and Bootstrap's class names are emitted from the *same*
-  mixins. `.btn.btn-primary` and `.m3-btn.m3-btn--filled` render identically.
+- Made to be composed. Components take a [tone or sit on a surface](docs/utilities.md),
+  stacks and clusters lay them out, and every one of those classes is also a
+  Sass mixin, so a class list you keep repeating becomes a component of yours.
 - Zero runtime JavaScript. Theming, dark mode, states, and every component are
   pure CSS on semantic HTML (`<button>`, `<input>`, `<dialog>`, `<label>`).
-  Your existing `bootstrap.bundle.js` keeps working through the state-class
-  contract (`.show`, `.collapsing`, `.active`, ...).
 - Everything is a custom property. Colors, lengths, radii, borders, focus rings,
   spacing, durations, easings, z-indices, and opacities all resolve through a
   four-tier token chain -- retheme anything at `:root`, per region, or per
   instance without touching a selector.
-- Self-sufficient for Bootstrap apps. Components, the grid, the full utility
-  API, helpers, and reboot-level element defaults all ship from m3x, so a
-  Bootstrap 5.3 codebase needs **nothing from `bootstrap.css`** -- only its
-  JS, if you still want Bootstrap-driven behavior.
+- A way out of Bootstrap. The opt-in `dist/<theme>.compat.css` build draws Bootstrap 5.3's
+  components, grid, utilities and helpers in the theme, from the same mixins,
+  so a Bootstrap codebase needs nothing from `bootstrap.css` while it moves
+  ([Bootstrap interop](#bootstrap-interop)).
 - Modern CSS with a fallback for every feature. Scheme variants, contrast
   levels, spring easings, scroll-driven app bars, customizable selects,
   animated disclosures and adaptive layouts each tier up behind `@supports`
@@ -32,7 +31,7 @@ Bootstrap and Carbon build from the same components.
 
 - [Quick start](#quick-start)
 - [Themes](#themes) and their sizes
-- [Components](#components): [Actions](#actions) · [Communication](#communication) · [Containment](#containment) · [Navigation](#navigation) · [Selection](#selection) · [Text inputs](#text-inputs) · [Icon and disclosure](#icon-and-disclosure) · [Utility classes](#utility-classes)
+- [Components](#components): [Actions](#actions) · [Communication](#communication) · [Containment](#containment) · [Navigation](#navigation) · [Selection](#selection) · [Text inputs](#text-inputs) · [Icon and disclosure](#icon-and-disclosure) · [Data](#data) · [Utility classes](#utility-classes)
 - [How to override](#how-to-override-in-recommended-order)
 - [Bootstrap interop](#bootstrap-interop)
 - [Browser support](#browser-support)
@@ -55,21 +54,21 @@ the repository: `npm install m3x` gets them, and in a clone `npm install`
 builds them (the `prepare` script; `npm run build` rebuilds, `npm test`
 rebuilds whatever is out of date before testing).
 
-**2. Load one theme.** Each theme is one stylesheet. Material keeps M3's own
-class and token names; the other five share the `ui` prefix.
+**2. Load one theme.** Each theme is one stylesheet: the library's own classes
+and nothing else. Material keeps M3's token names; the
+other five share the `ui` prefix.
 
 | Theme | Stylesheet | Classes | Sass entry |
 |---|---|---|---|
-| Material 3 | `m3x/m3x.css` | `.m3-*`, `--md-*`, `--m3-*` | `pkg:m3x` |
+| Material 3 | `m3x/m3x.css` | `.m3-*`, `--md-*`, `--m3-*` | `pkg:m3x/themes/material` |
 | Neutral | `m3x/neutral.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/neutral` |
 | Apple | `m3x/apple.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/apple` |
 | Fluent 2 | `m3x/fluent.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/fluent` |
 | Bootstrap | `m3x/bootstrap.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/bootstrap` |
 | Carbon | `m3x/carbon.css` | `.ui-*`, `--ui-*` | `pkg:m3x/themes/carbon` |
 
-Each also comes minified (`m3x/carbon.min.css`) and as a smaller core build
-without the Bootstrap layer (`m3x/carbon.core.css`; see [Themes](#themes)).
-With a bundler, import it; without one, link the file:
+Each also comes minified (`m3x/carbon.min.css`). With a bundler, import
+it; without one, link the file:
 
 ```css
 @import url("m3x/m3x.css");
@@ -78,6 +77,15 @@ With a bundler, import it; without one, link the file:
 ```html
 <link rel="stylesheet" href="node_modules/m3x/dist/m3x.css">
 ```
+
+**Coming from Bootstrap?** `.btn`, `.form-control`, the grid and Bootstrap's
+utilities are **not** in these files. Load the build with the Bootstrap layer
+instead (`m3x/m3x.compat.css`, `m3x/carbon.compat.css`;
+`pkg:m3x/themes/carbon/compat` in Sass): the same theme, and Bootstrap 5.3
+markup works in it as it is. It is a way over, not a second set of components:
+it is about twice the size and gets no features of its own. Move a page to
+the library's classes ([how](docs/migrating-from-bootstrap.md)), then load
+the plain file.
 
 **3. Write markup.** Components are classes on semantic HTML, and nothing
 needs JavaScript:
@@ -102,10 +110,7 @@ needs JavaScript:
 ```
 
 In the other themes the same page is `.ui-headline-medium`, `.ui-field`,
-`.ui-switch`, `.ui-btn` and so on: replace `m3-` with `ui-`. Bootstrap 5.3
-markup works in every theme's full build as it is (`.btn.btn-primary`,
-`.form-control`, `.form-check-input`, the grid and the utilities; see
-[Bootstrap interop](#bootstrap-interop)).
+`.ui-switch`, `.ui-btn` and so on: replace `m3-` with `ui-`.
 
 **4. Scheme, contrast and density** are attributes and one property, the
 same in every theme, on the root or on any element:
@@ -123,7 +128,7 @@ importer (`--pkg-importer=node` on the command line,
 `new NodePackageImporter()` in the API):
 
 ```scss
-@use "pkg:m3x" with ($seed: #00695c);  // Material from your own brand colour
+@use "pkg:m3x/themes/material" with ($seed: #00695c);  // Material from your own brand colour
 ```
 
 ```scss
@@ -170,44 +175,44 @@ npm run build              # all six
 npm run build -- carbon    # one
 ```
 
-Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`);
-Bootstrap class names work in every theme. Scheme (`[data-theme]`),
+Non-Material themes use the `ui` prefix (`.ui-btn`, `--ui-color-accent`).
+Scheme (`[data-theme]`),
 contrast (`[data-contrast]`) and density are settings that work the same in
 all six.
 
-Every theme also ships a **core** build without the Bootstrap layer
-(`dist/<name>.core.css`, `m3x/themes/<name>/core`), for projects that use only
-the library's own classes ([Core builds](docs/sass-api.md#core-builds)). The
+`dist/<name>.compat.css` is the same theme with the Bootstrap layer, for a
+project that has Bootstrap markup
+([Builds with the Bootstrap layer](docs/sass-api.md#builds-with-the-bootstrap-layer)). The
 files in `dist/` have been through an optimizer that regroups Sass's output
 without changing what it does ([The optimizer](docs/artifacts.md#the-optimizer)).
 Sizes, minified and gzipped:
 
-| Theme | `.min.css` | gzip | `.core.min.css` | gzip |
+| Theme | Default, minified | gzip | With Bootstrap, minified | gzip |
 |---|---|---|---|---|
-| Material | 946 KB | 109 KB | 553 KB | 64 KB |
-| Neutral | 778 KB | 88 KB | 403 KB | 45 KB |
-| Apple | 796 KB | 90 KB | 420 KB | 46 KB |
-| Fluent 2 | 782 KB | 88 KB | 406 KB | 45 KB |
-| Bootstrap | 785 KB | 88 KB | 413 KB | 45 KB |
-| Carbon | 787 KB | 88 KB | 409 KB | 45 KB |
+| Material | 582 KB | 68 KB | 981 KB | 114 KB |
+| Neutral | 433 KB | 49 KB | 813 KB | 93 KB |
+| Apple | 449 KB | 50 KB | 831 KB | 95 KB |
+| Fluent 2 | 437 KB | 49 KB | 817 KB | 93 KB |
+| Bootstrap | 443 KB | 49 KB | 819 KB | 93 KB |
+| Carbon | 439 KB | 49 KB | 822 KB | 93 KB |
 
 `$components` builds only the components you name and what they depend on
 ([how](docs/sass-api.md#building-only-the-components-you-use)). A button-only
 build, minified and gzipped as Sass compiles it in your own build (without the
 optimizer):
 
-| Theme | `$components: ("button")` | gzip | core | gzip |
+| Theme | `$components: ("button")` | gzip | with the Bootstrap layer | gzip |
 |---|---|---|---|---|
-| Material | 388 KB | 51 KB | 189 KB | 28 KB |
-| Neutral | 251 KB | 31 KB | 63 KB | 9 KB |
-| Apple | 252 KB | 32 KB | 65 KB | 9 KB |
-| Fluent 2 | 252 KB | 31 KB | 65 KB | 9 KB |
-| Bootstrap | 260 KB | 32 KB | 74 KB | 10 KB |
-| Carbon | 254 KB | 31 KB | 65 KB | 9 KB |
+| Material | 192 KB | 29 KB | 394 KB | 52 KB |
+| Neutral | 67 KB | 10 KB | 257 KB | 33 KB |
+| Apple | 69 KB | 10 KB | 259 KB | 33 KB |
+| Fluent 2 | 71 KB | 10 KB | 262 KB | 33 KB |
+| Bootstrap | 77 KB | 10 KB | 266 KB | 33 KB |
+| Carbon | 69 KB | 10 KB | 261 KB | 33 KB |
 
 Material's floor is its token tiers -- tonal palettes, three contrast levels,
 the type, shape and motion scales -- plus the shape library;
-`$enable-shape-library: false` takes its core button build to 161 KB. See
+`$enable-shape-library: false` takes its button-only build to 161 KB. See
 [docs/theming.md](docs/theming.md#building-only-some-components).
 
 [docs/theming.md](docs/theming.md) covers the structure (base, theme,
@@ -255,6 +260,7 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 - <a id="progress"></a>[Progress](docs/components/progress.md): linear and circular, determinate, indeterminate or wavy, and a spinner
 - <a id="loading-indicator"></a>[Loading indicator](docs/components/loading-indicator.md): the morphing shape for short waits
 - <a id="snackbar"></a>[Snackbar](docs/components/snackbar.md): a brief message with an optional action
+- <a id="alert"></a>[Alert](docs/components/alert.md): an inline message that stays in the page (m3x extension)
 - <a id="tooltip"></a>[Tooltip](docs/components/tooltip.md): plain and rich, on hover and focus
 
 ### Containment
@@ -272,6 +278,8 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 - <a id="navigation-rail"></a>[Navigation rail](docs/components/navigation-rail.md): destinations down the side, collapsed, expanded or modal
 - <a id="navigation-drawer"></a>[Navigation drawer](docs/components/navigation-drawer.md): labelled destinations, standard or modal
 - <a id="adaptive-layout"></a>[Adaptive layout](docs/components/layout.md): bar, rail or drawer by window size, and pane layouts
+- <a id="breadcrumb"></a>[Breadcrumb](docs/components/breadcrumb.md): the path to the current page (m3x extension)
+- <a id="pagination"></a>[Pagination](docs/components/pagination.md): the pages of a long list (m3x extension)
 - <a id="tabs"></a>[Tabs](docs/components/tabs.md): primary and secondary, by buttons or by radios
 - <a id="top-app-bar"></a>[Top app bar](docs/components/top-app-bar.md): four sizes; tints and collapses on scroll
 - <a id="bottom-app-bar"></a>[Bottom app bar](docs/components/bottom-app-bar.md): actions and a FAB along the bottom
@@ -299,13 +307,18 @@ reproduces the button's. `demo/catalog.html` shows every class live.
 - <a id="icon"></a>[Icon](docs/components/icon.md): the contract for a Material Symbols font you load
 - <a id="disclosure"></a>[Disclosure](docs/components/disclosure.md): an animated `<details>` (m3x extension)
 
+### Data
+
+- <a id="table"></a>[Table](docs/components/table.md): a native `<table>` with sortable, sticky, striped and selectable forms (m3x extension)
+- <a id="skeleton"></a>[Skeleton](docs/components/skeleton.md): the shape of content still loading (m3x extension)
+
 ### Charts
 
 - <a id="chart"></a>[Chart](docs/components/chart.md): the theme's colours and sizes as values a canvas chart library can read (m3x extension)
 
 ### Utility classes
 
-Typescale, colour, elevation, shape, token islands and motion patterns, in
+Surfaces, tones, layout, typescale, elevation, shape and motion patterns, in
 every build: [docs/utilities.md](docs/utilities.md).
 
 ---
@@ -326,7 +339,7 @@ with no configuration. The whole list, with build-time control and
 
 ## Bootstrap interop
 
-On by default. Every Bootstrap 5.3 component, the grid, the utility API and the
+In the `dist/<theme>.compat.css` builds, and only there. Every Bootstrap 5.3 component, the grid, the utility API and the
 helpers render from the same mixins as the `.m3-*` classes, and
 `var(--bs-primary)` and the rest resolve to the theme's tokens, so you need
 nothing from `bootstrap.css`; Bootstrap's own JavaScript still drives
@@ -351,8 +364,7 @@ Dart Sass 1.79 or newer, `@use` only. The options you are most likely to want:
   $seed: #00695c,                          // the scheme's seed colour
   $scheme: "vibrant",                      // one of M3's nine scheme variants
   $prefix: "acme",                         // class and token prefix
-  $components: ("button", "text-field"),   // only these, and what they need
-  $enable-bootstrap-compat: false          // no Bootstrap layer
+  $components: ("button", "text-field")    // only these, and what they need
 );
 ```
 

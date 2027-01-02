@@ -4,9 +4,9 @@
 //   material  src/index.scss                -> dist/m3x.css (+ dist/material.css)
 //   <name>    src/themes/<name>/index.scss  -> dist/<name>.css
 //
-// and, from src/themes/<name>/core.scss, a core build without the Bootstrap
-// layer: dist/<name>.core.css (Material's as dist/m3x.core.css and
-// dist/material.core.css).
+// and, from src/themes/<name>/compat.scss, the same with the Bootstrap layer:
+// dist/<name>.compat.css (Material's as dist/m3x.compat.css and
+// dist/material.compat.css).
 //
 // Each theme gets an expanded and a minified file, both with source maps
 // and both passed through scripts/optimize.js (which regroups Sass's output
@@ -20,17 +20,18 @@ const os = require('os');
 const { execFileSync, spawn } = require('child_process');
 const sass = require('sass');
 const { optimize } = require('./optimize');
+const { BUILDS, file } = require('./builds');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 
 const THEMES = {
-  material: { entry: 'src/index.scss', out: ['m3x', 'material'] },
-  neutral: { entry: 'src/themes/neutral/index.scss', out: ['neutral'] },
-  apple: { entry: 'src/themes/apple/index.scss', out: ['apple'] },
-  bootstrap: { entry: 'src/themes/bootstrap/index.scss', out: ['bootstrap'] },
-  carbon: { entry: 'src/themes/carbon/index.scss', out: ['carbon'] },
-  fluent: { entry: 'src/themes/fluent/index.scss', out: ['fluent'] },
+  material: { out: ['m3x', 'material'] },
+  neutral: { out: ['neutral'] },
+  apple: { out: ['apple'] },
+  bootstrap: { out: ['bootstrap'] },
+  carbon: { out: ['carbon'] },
+  fluent: { out: ['fluent'] },
 };
 
 function compile(entry, style) {
@@ -53,12 +54,11 @@ function finish(expanded, compressed, maps = false) {
   return { css: out.expanded.css, min: out.min.css, maps: [out.expanded.map, out.min.map], stats: out.stats };
 }
 
-function write(name, css, map, min) {
-  const file = `${name}${min ? '.min' : ''}.css`;
+function write(name, css, map) {
   map.sources = map.sources.map((s) => path.relative(DIST, s.startsWith('file://') ? new URL(s).pathname : path.resolve(DIST, s)));
-  map.file = file;
-  fs.writeFileSync(path.join(DIST, file), `${css}\n\n/*# sourceMappingURL=${file}.map */\n`);
-  fs.writeFileSync(path.join(DIST, `${file}.map`), JSON.stringify(map));
+  map.file = name;
+  fs.writeFileSync(path.join(DIST, name), `${css}\n\n/*# sourceMappingURL=${name}.map */\n`);
+  fs.writeFileSync(path.join(DIST, `${name}.map`), JSON.stringify(map));
 }
 
 // A theme's unoptimized outputs (npm run watch) leave this marker, so that
@@ -73,23 +73,23 @@ function build(name, { fast = false } = {}) {
   if (name === 'material') execFileSync('node', [path.join(__dirname, 'shapes.js')], { stdio: 'inherit' });
   const t0 = Date.now();
   const kb = (n) => `${Math.round(n / 1024)} KB`;
-  const sizes = [];
+  const sizes = {};
   if (fast) fs.writeFileSync(fastMarker(name), '');
-  for (const [entry, suffix] of [[theme.entry, ''], [`src/themes/${name}/core.scss`, '.core']]) {
-    const expanded = compile(entry, 'expanded');
-    const compressed = compile(entry, 'compressed');
+  for (const [kind, { entry }] of Object.entries(BUILDS)) {
+    const expanded = compile(entry(name), 'expanded');
+    const compressed = compile(entry(name), 'compressed');
     const built = fast
       ? { css: expanded.css, min: compressed.css, maps: [expanded.sourceMap, compressed.sourceMap] }
       : finish(expanded, compressed, true);
     for (const out of theme.out) {
-      write(`${out}${suffix}`, built.css, structuredClone(built.maps[0]), false);
-      write(`${out}${suffix}`, built.min, structuredClone(built.maps[1]), true);
+      write(file(out, kind), built.css, structuredClone(built.maps[0]));
+      write(file(out, kind, true), built.min, structuredClone(built.maps[1]));
     }
-    sizes.push(kb(built.min.length));
+    sizes[kind] = kb(built.min.length);
   }
   execFileSync('node', [path.join(__dirname, 'tokens.js'), name], { stdio: 'inherit' });
   if (!fast) fs.rmSync(fastMarker(name), { force: true });
-  console.log(`${name}: ${fast ? 'unoptimized ' : ''}${theme.out.map((o) => `dist/${o}.css`).join(', ')} (${sizes[0]} min; core ${sizes[1]}) in ${Date.now() - t0}ms`);
+  console.log(`${name}: ${fast ? 'unoptimized ' : ''}${theme.out.map((o) => `dist/${o}`).join(', ')} (core ${sizes.core} min, with Bootstrap ${sizes.bootstrap}) in ${Date.now() - t0}ms`);
 }
 
 // Builds several themes, each in a process of its own, as many at a time as
@@ -119,7 +119,7 @@ function newestInput() {
     if (st.isDirectory()) for (const f of fs.readdirSync(p)) walk(path.join(p, f));
     else if (!p.endsWith('_shape-library.scss')) newest = Math.max(newest, st.mtimeMs);
   };
-  for (const p of ['src', 'scripts/build.js', 'scripts/optimize.js', 'scripts/tokens.js', 'scripts/shapes.js', 'package.json']) walk(path.join(ROOT, p));
+  for (const p of ['src', 'scripts/build.js', 'scripts/builds.js', 'scripts/optimize.js', 'scripts/tokens.js', 'scripts/shapes.js', 'package.json']) walk(path.join(ROOT, p));
   return newest;
 }
 
@@ -128,7 +128,7 @@ function newestInput() {
 function stale(name) {
   if (fs.existsSync(fastMarker(name))) return true;
   const outs = [];
-  for (const out of THEMES[name].out) for (const s of ['', '.min', '.core', '.core.min']) outs.push(`${out}${s}.css`);
+  for (const out of THEMES[name].out) for (const kind of Object.keys(BUILDS)) outs.push(file(out, kind), file(out, kind, true));
   outs.push(`${name === 'material' ? 'm3x' : name}.tokens.json`);
   const input = newestInput();
   return outs.some((f) => {

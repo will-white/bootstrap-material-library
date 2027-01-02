@@ -33,7 +33,10 @@
 
 $tokens: (
   // Buttons: rounded rectangles; the large ("prominent") size is 50pt.
+  "surface-accent-shade": 12%, // the accent is 4.34:1 on systemGray5 while hovered
+  "btn-selected-accent-shade": 40%, // the accent on its own tint is under 4.5:1 on a gray surface
   "btn-shape": -r("radius-md"),
+  "btn-min-width": fn.rem(44), // [HIG-layout] 44pt default control size
   "btn-shape-square": -r("radius-md"),
   "btn-shape-square-medium": -r("radius-lg-increased"),
   "btn-shape-square-large": -r("radius-xl"),
@@ -101,6 +104,14 @@ $tokens: (
   "field-shape": -r("radius-md"),
   "list-item-height": fn.rem(44), // [HIG-layout] 44pt default control size
   "list-item-height-two-line": fn.rem(60),
+  // ~ HIG Lists and tables gives no heights for iOS: rows and the header's
+  // sort buttons take the 44pt default control size [HIG-layout], and the
+  // 16pt inset of this theme's list rows. Apple publishes no
+  // skeleton values: the base's tint of the text colour.
+  "table-header-height": fn.rem(44),
+  "table-row-height": fn.rem(44),
+  "table-cell-padding-inline": -r("space-4"),
+  "skeleton-circle-size": fn.rem(40), // as list-item-avatar-size
   "list-item-avatar-size": fn.rem(40),
   "list-container-color": -r("color-surface-bright"),
   "list-subheader-height": fn.rem(38),
@@ -113,6 +124,9 @@ $tokens: (
 
   // Bars: 44pt navigation bar [HIG-layout], 49pt tab bar (~) tinted with
   // the accent, no indicator pill.
+  "drawer-item-height": fn.rem(44), // [HIG-layout]
+  "rail-expanded-item-height": fn.rem(44), // [HIG-layout]
+  "split-button-toggle-width": fn.rem(44), // [HIG-layout]
   "top-app-bar-height": fn.rem(44),
   "top-app-bar-height-medium": fn.rem(96),
   "top-app-bar-height-large": fn.rem(96), // ~ large-title bar: the 44pt bar plus a 52pt title row (the scroll range below)
@@ -126,6 +140,10 @@ $tokens: (
   "nav-bar-active-icon-color": -r("color-accent"),
   "tabs-height": fn.rem(44),
   "toolbar-height": fn.rem(44),
+  "toolbar-dense-split-toggle-width": fn.rem(28), // 28pt minimum [HIG-layout]
+  "pagination-size": fn.rem(44), // [HIG-layout]
+  "tabs-tab-min-width": fn.rem(44), // [HIG-layout]
+  "toolbar-gap": fn.rem(10), // 34pt buttons, 44pt apart [HIG-layout]
   "bottom-app-bar-height": fn.rem(49), // ~ as the tab bar
 
   // Alerts and sheets.
@@ -137,6 +155,16 @@ $tokens: (
   // systemGray5).
   "date-picker-container-color": -r("color-surface-bright"),
   "time-picker-container-color": -r("color-surface-bright"),
+  // A day is a 36pt circle in a 44pt cell, which is its target; the period's
+  // two halves are 44pt each [HIG-layout].
+  "date-picker-width": fn.rem(344),
+  "date-picker-modal-width": fn.rem(356),
+  "date-picker-cell-size": fn.rem(44),
+  "date-picker-docked-width": fn.rem(344),
+  "date-picker-docked-cell-size": fn.rem(44),
+  "date-picker-modal-cell-size": fn.rem(44),
+  "date-picker-arrow-gap": fn.rem(10),
+  "time-picker-field-height": fn.rem(92),
   "sheet-shape": fn.rem(10),
   "sheet-handle-width": fn.rem(36),
 

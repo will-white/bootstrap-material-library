@@ -14,6 +14,9 @@
 //   patterns  the components with keys of their own: choices, menus, modals,
 //             disclosures, sliders, selects, tooltips, scrollers.
 //
+// Each example and pattern is shown under the build that draws it: the core
+// build, or the one with the Bootstrap layer when it names a Bootstrap class.
+//
 // How focus looks is test/a11y.js; Bootstrap's own scripted components are
 // test/bootstrap-js.js. Left out, since they need a script (docs/, "Yours"):
 // arrow keys between role="tab" buttons and among a calendar's days.
@@ -21,6 +24,7 @@
 //   node test/keyboard.js [theme ...]
 const { launch } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 const { examples } = require('./aria');
 
 const VIEWPORT = { width: 1000, height: 800 };
@@ -32,7 +36,7 @@ const ORDER = [];
 const LETTERS = ['a', 'b', 'c'];
 const choice = {
   segmented: (type, checked) => `<fieldset class="m3-segmented" aria-label="View">${LETTERS.map((k) => `<label class="m3-segmented__segment" data-face="${k}"><input class="m3-segmented__input" type="${type}" name="g" id="${k}"${checked === k ? ' checked' : ''}><span class="m3-segmented__label">${k}</span></label>`).join('')}</fieldset>`,
-  connected: (type, checked) => `<fieldset class="m3-button-group m3-button-group--connected" aria-label="View">${LETTERS.map((k) => `<input class="m3-btn-check" type="${type}" name="g" id="${k}"${checked === k ? ' checked' : ''}><label class="m3-btn m3-btn--outlined" for="${k}" data-face="${k}">${k}</label>`).join('')}</fieldset>`,
+  connected: (type, checked) => `<fieldset class="m3-button-group m3-button-group--connected" aria-label="View">${LETTERS.map((k) => `<input class="m3-toggle-input" type="${type}" name="g" id="${k}"${checked === k ? ' checked' : ''}><label class="m3-btn m3-btn--outlined" for="${k}" data-face="${k}">${k}</label>`).join('')}</fieldset>`,
   tabs: (type, checked) => `<div class="m3-tabs">${LETTERS.map((k) => `<input class="m3-tabs__input" type="${type}" name="g" id="${k}"${checked === k ? ' checked' : ''}><label class="m3-tabs__tab" for="${k}" data-face="${k}">${k}</label>`).join('')}</div>`,
   dial: (type, checked) => `<div class="m3-time-picker"><div class="m3-time-picker__dial" role="radiogroup" aria-label="Hour"><span class="m3-time-picker__dial-hand"></span>${Array.from({ length: 12 }, (_, i) => `<label class="m3-time-picker__dial-number" data-face="${LETTERS[i] || i}"><input type="${type}" name="g" id="${LETTERS[i] || `n${i}`}"${checked === LETTERS[i] ? ' checked' : ''}><span>${i + 1}</span></label>`).join('')}</div></div>`,
   period: (type, checked) => `<div class="m3-time-picker"><fieldset class="m3-time-picker__period" aria-label="Period">${LETTERS.slice(0, 2).map((k) => `<label class="m3-time-picker__period-option" data-face="${k}"><input class="m3-time-picker__period-input" type="${type}" name="g" id="${k}"${checked === k ? ' checked' : ''}><span class="m3-time-picker__period-label">${k}</span></label>`).join('')}</fieldset></div>`,
@@ -353,7 +357,8 @@ async function run(opts = {}) {
   const failures = [];
   const used = new Set();
   const list = examples();
-  let walked = 0;
+  const drawn = { core: list.filter((e) => buildFor(e.html) === 'core'), bootstrap: list.filter((e) => buildFor(e.html) === 'bootstrap') };
+  const walked = { core: Infinity, bootstrap: Infinity };
   const browser = await launch();
   const check = async (theme) => {
     const context = await browser.newContext({ viewport: VIEWPORT, reducedMotion: 'reduce', locale: 'en-US' });
@@ -370,7 +375,7 @@ async function run(opts = {}) {
       await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); });
     };
     let n = 0;
-    for (const e of list) {
+    for (const e of drawn[theme.build]) {
       await show(`<div style="padding:24px">${e.html}</div>`);
       const wrong = await walk(page, e.id);
       if (!wrong) continue;
@@ -378,26 +383,28 @@ async function run(opts = {}) {
       for (const w of wrong) {
         const k = ORDER.findIndex((o) => w.includes('goes back') && w.startsWith(o.where));
         if (k >= 0) used.add(k);
-        else failures.push(`${theme.name}: ${w}`);
+        else failures.push(`${theme.label}: ${w}`);
       }
     }
-    walked = Math.max(walked, n);
+    walked[theme.build] = Math.min(walked[theme.build], n);
     for (const s of SCENARIOS) {
+      if (buildFor(s.html) !== theme.build) continue;
       const found = [];
       await show(s.html);
       await s.go(user(page, found));
-      for (const f of found) failures.push(`${theme.name}: ${s.name}: ${f}`);
+      for (const f of found) failures.push(`${theme.label}: ${s.name}: ${f}`);
     }
     await context.close();
   };
   try {
-    const queue = [...built];
+    const queue = [...built, ...themes.built('bootstrap').filter((t) => !wanted.length || wanted.includes(t.name))];
     await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) await check(queue.shift()); }));
   } finally {
     await browser.close();
   }
   if (!wanted.length) ORDER.forEach((o, i) => { if (!used.has(i)) failures.push(`ORDER entry ${o.where} matched nothing: remove it`); });
-  if (!failures.length) console.log(`[keyboard] ${built.length} themes: Tab walks ${walked} documented examples in order, ${SCENARIOS.length} keyboard patterns work`);
+  if (walked.core < 40) failures.push(`only ${walked.core} native examples walked`);
+  if (!failures.length) console.log(`[keyboard] ${built.length} themes: Tab walks ${walked.core} native documented examples in order, and ${walked.bootstrap} of Bootstrap's, ${SCENARIOS.length} keyboard patterns work`);
   return failures;
 }
 

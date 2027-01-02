@@ -38,14 +38,16 @@ In a clone, `npm install`, serve the repository root statically and open:
 #   demo/catalog.html   every component, every foundation, every modern-CSS
 #                       gate -- with live @supports badges reporting what your
 #                       browser does with each one
-#   demo/index.html     the same library as a working settings app, in both
-#                       vocabularies side by side
+#   demo/index.html     a settings app that mixes the library's classes with
+#                       Bootstrap's, on the build with the Bootstrap layer
 #   demo/adaptive.html  the navigation bar / rail / drawer switch, the
 #                       collapsing large app bar, and a list-detail layout
 #   demo/themes.html    every component in each of the six themes, with
 #                       scheme, contrast and density switches
-#   demo/examples/      whole pages in Bootstrap's markup and JavaScript: a
-#                       dashboard, a checkout, a sign-in and a landing page
+#   demo/examples/      whole pages in the library's own classes: a dashboard,
+#                       a checkout, a landing page and a sign-in
+#   demo/bootstrap/     the same four in Bootstrap's markup and JavaScript, on
+#                       the build with the Bootstrap layer
 ```
 
 ## Token export

@@ -2,8 +2,12 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-Enabled by default (`$enable-bootstrap-compat`, `$enable-bootstrap-reskin`).
-Three pieces:
+The Bootstrap layer is a way out of Bootstrap 5.3, and is **not in the default
+build**. A page with Bootstrap markup loads `dist/<name>.compat.css`
+(`m3x/m3x.compat.css` for Material), or in Sass `pkg:m3x/themes/<name>/compat`,
+which turns on `$enable-bootstrap-compat`. New pages need none of it:
+[Migrating from Bootstrap](migrating-from-bootstrap.md) says what to write
+instead. Its pieces:
 
 - **Variable remap (9a).** `var(--bs-primary)`, `--bs-body-bg`,
   `--bs-border-radius`, `--bs-box-shadow`, the `-bg-subtle`/`-border-subtle`/
@@ -28,13 +32,13 @@ Three pieces:
   visuals from the same mixins as the `.m3-*` classes (see the table below).
   The re-skin styles Bootstrap's existing class + state contract and never
   alters markup expectations.
-- **Grid (on by default, `$enable-bootstrap-grid`).** Containers
+- **Grid (`$enable-bootstrap-grid`).** Containers
   (`.container`, `-fluid`, `-{sm..xxl}`), the `.row`/`.col-*` flex grid with
   the `--bs-gutter-x/y` contract, `.row-cols-*`, offsets, orders, `.g-*`
   gutters, and the CSS-grid opt-in (`.grid`, `.g-col-*`, `.g-start-*`), all
   responsive across `$grid-breakpoints` (576/768/992/1200/1400px) and driven
   by the spacing scale. Emitted in the `bootstrap-compat` layer.
-- **Utility API (on by default, `$enable-bootstrap-utilities`).** The full
+- **Utility API (`$enable-bootstrap-utilities`).** The full
   Bootstrap 5.3 utility set generated from tokens: spacing, gap, display
   (incl. print), flex, float, object-fit, order, and text-alignment with
   responsive variants; plus align, opacity, overflow, shadow, focus-ring,
@@ -46,7 +50,7 @@ Three pieces:
   and the `--bs-text-opacity`/`--bs-bg-opacity`/`--bs-border-opacity`/
   `--bs-link-opacity` contracts are honored through `color-mix()` instead of
   `rgba(var(--bs-*-rgb))`.
-- **Helpers + content classes (on by default, `$enable-bootstrap-helpers`).**
+- **Helpers + content classes (`$enable-bootstrap-helpers`).**
   `.visually-hidden(-focusable)`, `.stretched-link`, `.ratio-*`,
   `.fixed-*`/`.sticky-*`, `.vstack`/`.hstack`, `.vr`, `.clearfix`,
   `.icon-link`, and the type/content classes (`.lead`, `.display-*`,
@@ -59,8 +63,7 @@ Three pieces:
 Together these cover what a typical Bootstrap app consumes from
 `bootstrap.css`; the components table below lists what still needs
 Bootstrap's *JavaScript*. Sizes are in the [Themes](../README.md#themes) table: turn off the
-grid, utilities, or helpers flags to trim a build, or use a theme's core
-build (`dist/<name>.core.css`), which leaves the whole Bootstrap layer out.
+grid, utilities, or helpers flags to trim a build.
 
 ## Component variables
 
@@ -107,7 +110,7 @@ reserved layer so every m3x layer beats it:
 ```css
 @layer reset, bootstrap, tokens, bootstrap-compat, base, components, utilities, overrides;
 @import url("bootstrap.min.css") layer(bootstrap);
-@import url("m3x.css");
+@import url("m3x.compat.css");
 ```
 
 Everything m3x defines beats the `bootstrap` layer, and because every
@@ -121,7 +124,7 @@ with literal values (`.text-bg-*` forces `#fff`/`#000` text, `.link-*:hover`
 a shaded hex), and the colour utilities stock drives through
 `RGBA(var(--bs-*-rgb))` -- a raw channel list cannot be a `var()` reference,
 so those triplets are build-time literals that stay on the page palette inside
-a token island or a `[data-contrast]` subtree, where `--bs-primary` itself
+a coloured surface or a `[data-contrast]` subtree, where `--bs-primary` itself
 re-resolves and m3x's own utilities follow:
 
 ```scss
@@ -139,7 +142,7 @@ With the flag on, the parity audit -- every component, re-skinned class,
 utility and helper in the audit page, light and dark scheme -- computes
 identically with and without `bootstrap.css` in the reserved layer: 0
 differing declarations. Off, the differences are the `.text-bg-*` text colors
-and, inside an island or a forced-contrast subtree, stock's triplet-driven
+and, on a coloured surface or a forced-contrast subtree, stock's triplet-driven
 colour utilities. (Bootstrap's `--bs-*-rgb` triplets are build-time sRGB
 renderings of the OKLCH tokens; where a stock important utility reads one on
 an unre-pointed page, the color can differ from the token by up to 5/255 per
@@ -194,7 +197,7 @@ have an M3 counterpart that needs no JS at all.
 | `.badge` | `.m3-badge` | No | `.text-bg-*` re-points the badge tokens |
 | `.breadcrumb` | -- (styled natively) | No | `--bs-breadcrumb-divider` still respected |
 | `.btn`, `.btn-*`, `.btn-outline-*` | `.m3-btn` + variants | No | `primary`->filled, `secondary`->tonal, others re-point filled |
-| `.btn-group`, `.btn-check` | `.m3-button-group--connected`, `.m3-btn-check` | No | horizontal groups render as connected button groups (checked member = primary); `.btn-group-vertical` stacks |
+| `.btn-group`, `.btn-check` | `.m3-button-group--connected`, `.m3-toggle-input` | No | horizontal groups render as connected button groups (checked member = primary); `.btn-group-vertical` stacks |
 | `.btn-close` | `.m3-icon-btn` (CSS-drawn cross) | No | |
 | `.card` + parts | `.m3-card--outlined` + parts | No | `.card-body` acts as the donut slot |
 | `.carousel` | `.m3-carousel` (scroll-snap) | Yes (autoplay/controls) | M3 counterpart needs no JS at all. `.carousel-dark` (dark controls, for light slides) puts the carousel in the light scheme |
@@ -206,20 +209,20 @@ have an M3 counterpart that needs no JS at all.
 | `.nav-tabs` / `.nav-pills` | `.m3-tabs` / pills | Yes (pane switching) | M3 tabs also work on real radio inputs, no JS |
 | `.offcanvas` | `.m3-sheet--bottom/--side` on `<dialog>` | Yes | native dialog variant needs no JS |
 | `.pagination` (+ `-sm` / `-lg`) | -- (state-layered page links) | No | sizes in `--bs-pagination-size`, `-size-sm` and `-size-lg` |
-| `.placeholder` (+ glow/wave) | -- (styled natively) | No | sizes (`.placeholder-lg` etc.) intentionally not shipped |
+| `.placeholder` (+ glow/wave) | `.m3-skeleton` (does not move) | No | sizes (`.placeholder-lg` etc.) intentionally not shipped |
 | `.popover` | `.m3-tooltip--rich` | Yes (trigger/position) | arrows are dropped (M3 has none) |
 | `.tooltip` | `.m3-tooltip` | Yes (trigger/position) | CSS-only anchor pattern available |
 | `.progress`/`.progress-bar` | `.m3-progress` | No | not the same box: `.progress` keeps Bootstrap's 1rem bar and its centred label (`--m3-progress-bootstrap-*`), `.m3-progress` is M3's 4px indicator with the stop dot and gap. Colour and shape are M3's in both. Inline `width` and `--m3-progress-value` both work |
 | `.spinner-border`/`.spinner-grow` | `.m3-spinner` | No | |
 | `.toast` | `.m3-snackbar` | Yes (show/hide timing) | |
-| `.table` + variants | -- (styled natively) | No | striped/hover ride the state-layer opacities |
+| `.table` + variants | `.m3-table` | No | striped/hover ride the state-layer opacities |
 | `.form-control` | `.m3-field` (filled) | No | |
 | `.form-select` | `.m3-select` | No | |
 | `.form-check` / `.form-switch` | `.m3-checkbox`/`.m3-radio`/`.m3-switch` | No | |
 | `.form-range` | `.m3-slider` | No | |
 | `.input-group` (+ `-sm` / `-lg`) | -- (field-aware joining) | No | the field sets the height; a button stretches to it |
 | `.form-floating` | `.m3-field` floating label | No | identical markup shape (input then label); the anatomy slots are m3x-only |
-| validation (`.is-invalid`/`.was-validated`) | `:user-invalid` | No | **pixel-identical error treatment by construction** |
+| validation (`.is-invalid`/`.was-validated`) | `:user-invalid`, `aria-invalid="true"` | No | **pixel-identical error treatment by construction** |
 | grid (`.container`, `.row`, `.col-*`, `.g-*`, `.grid`) | -- (token-driven, same contract) | No | responsive across `$grid-breakpoints` |
 | utilities (`.d-*`, `.m-*`, `.text-*`, `.bg-*`, `.rounded-*`, ...) | -- (generated from tokens) | No | no `!important`; opacity contracts via `color-mix()` |
 | helpers (`.visually-hidden`, `.stretched-link`, `.ratio`, `.sticky-top`, ...) | -- | No | in the `utilities` layer |
@@ -232,15 +235,24 @@ breadcrumb or carousel indicator is drawn for `aria-current="page"` or
 `"true"` and `aria-selected="true"` as it is for `.active`, so what is
 announced is what is shown. Bootstrap's own JavaScript sets both.
 
+**State classes** (`.active`, `.disabled`, `.is-valid`, `.is-invalid`,
+`.was-validated`) are read on Bootstrap's own classes only. When you move an
+element to a library class, move its state too: `aria-current`,
+`aria-selected` or `aria-pressed` for `.active`; `disabled` or
+`aria-disabled="true"` for `.disabled`; `aria-invalid="true"` for
+`.is-invalid`; `.m3-field--valid`, on the field, for `.is-valid`. Nothing
+replaces `.was-validated`: `:user-invalid` waits for the user by itself.
+
 **Additive M3 components with no Bootstrap ancestor:** icon buttons, FABs,
 segmented buttons, chips, navigation bar / rail / drawer, bottom app bar,
 search bar, sliders beyond `form-range` styling, snackbar (as a class), date/
 time fields, dividers.
 
-**m3x extensions, in neither Bootstrap nor M3:** token islands
-(`.m3-island--*`), the colour palette popover (`.m3-color-palette`), the
-disclosure (`details.m3-disclosure`), the dense editor toolbar
-(`.m3-toolbar--dense`), the emphasis channel (`--m3-sys-emphasis-*`), and the
+**m3x extensions, in neither Bootstrap nor M3:** surfaces and
+tones (`.m3-surface-*`, `.m3-tone-*`), the colour palette popover (`.m3-color-palette`), the
+disclosure (`details.m3-disclosure`), the alert, breadcrumb and pagination
+(`.m3-alert`, `.m3-breadcrumb`, `.m3-pagination`), the dense editor toolbar
+(`.m3-toolbar--dense`), the table (`.m3-table`) and skeleton (`.m3-skeleton`), the emphasis channel (`--m3-sys-emphasis-*`), and the
 library globals M3 publishes no token set for -- spacing, density, stroke
 widths, z-index. All are built from M3's tokens and follow its state and
 shape system; none is an M3 component.

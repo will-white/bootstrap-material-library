@@ -28,10 +28,11 @@ theme:
   printed page, CSS 2.1 section 9.6.1). An open modal dialog, sheet, drawer
   or rail prints once, on the first page, with no scrim.
 - **Cards and list items** (`.card` and `.list-group-item` included) move
-  whole to the next page rather than split (`break-inside: avoid`).
+  whole to the next page rather than split (`break-inside: avoid`), and so
+  do the rows of a `.m3-table`. A table in a `.m3-table-scroll` prints whole.
 
 What to print is the site's choice: hide navigation or show link URLs with
 your own `@media print` rules, or Bootstrap's `.d-print-*` utilities. Filled
-buttons, badges, snackbars and inverse islands print their label without
+buttons, badges, snackbars and coloured surfaces print their label without
 their fill, as the browser's economy mode decides. `test/print.js` prints
 every theme to PDF and checks the above.

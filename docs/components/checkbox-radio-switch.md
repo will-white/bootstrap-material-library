@@ -15,3 +15,16 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 <label><input type="radio" class="m3-radio" name="plan" checked> Monthly</label>
 <label><input type="checkbox" role="switch" class="m3-switch" checked> Wi-Fi</label>
 ```
+
+**An error** on a checkbox is `:user-invalid` (a `required` one left
+unchecked when the form is submitted) or `aria-invalid="true"`. A radio's
+error belongs to its group: `:user-invalid`, or `aria-invalid="true"` on the
+`role="radiogroup"` around it, since ARIA does not define it on a radio. The
+colours are `--m3-checkbox-error-color`, `--m3-checkbox-error-mark-color` and
+`--m3-radio-error-color`. Say what is wrong in text beside the control.
+
+```html
+<label><input type="checkbox" class="m3-checkbox" required aria-invalid="true"
+              aria-describedby="terms-error"> I accept the terms</label>
+<p id="terms-error">Accept the terms to continue</p>
+```

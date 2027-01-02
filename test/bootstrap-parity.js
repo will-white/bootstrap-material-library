@@ -190,7 +190,7 @@ async function run() {
   await Promise.all(engines.map(async ([engine, open]) => {
     const browser = await open();
     try {
-      const built = themes.built().filter((t) => engine === 'chromium' || t.name === 'material' || t.name === 'bootstrap');
+      const built = themes.built('bootstrap').filter((t) => engine === 'chromium' || t.name === 'material' || t.name === 'bootstrap');
       const reference = await trace(browser, STOCK);
       // Stock itself must work here, or the comparison means nothing.
       for (const [name, r] of reference.steps) if (r.error || r.fired === false) failures.push(`${engine}: under stock Bootstrap "${name}" did not run (${r.error || 'its event never fired'}): the test page is broken`);

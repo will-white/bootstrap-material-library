@@ -1,0 +1,489 @@
+// ============================================================================
+// m3x table: a native <table>. Neither M3 nor its web components publish a
+// table (Material 2 did), so in the Material build this is a library
+// extension drawn from M3's roles.
+//
+// PUBLIC VARIABLE API (tier-3 tokens)
+//   --m3-table-container-color               surface; set it to the surface
+//                                            the table sits on (a card's)
+//   --m3-table-content-color                 on-surface
+//   --m3-table-caption-color                 on-surface
+//   --m3-table-header-container-color        the table's container; opaque, so
+//                                            rows pass under a sticky header
+//   --m3-table-header-content-color          on-surface-variant
+//   --m3-table-header-height                 56px; participates in density
+//   --m3-table-row-height                    52px; participates in density.
+//                                            A row with more in it grows
+//   --m3-table-cell-padding-inline           space-4
+//   --m3-table-cell-padding-block            space-2; shrinks with density,
+//                                            to no less than space-1
+//   --m3-table-divider-color                 outline-variant
+//   --m3-table-divider-thickness             1px (hairline token)
+//   --m3-table-stripe-color                  surface-container-low (--striped)
+//   --m3-table-row-hover-opacity             the hover state layer (--row-hover)
+//   --m3-table-row-selected-container-color  secondary-container
+//   --m3-table-row-selected-content-color    on-secondary-container
+//   --m3-table-sort-indicator-size           the chevron size
+//   --m3-table-sticky-offset                 0: how far from the top of its
+//                                            scroller a sticky header stops
+//   --m3-table-scroll-max-height             none (.m3-table-scroll)
+//
+// Markup:
+//   <div class="m3-table-scroll" role="region" aria-labelledby="t" tabindex="0">
+//     <table class="m3-table m3-table--row-hover">
+//       <caption id="t">Invoices</caption>
+//       <thead><tr>
+//         <td class="m3-table__control"></td>
+//         <th scope="col" aria-sort="ascending">
+//           <button class="m3-table__sort" type="button">Customer</button></th>
+//         <th class="m3-table__numeric" scope="col">Total</th>
+//       </tr></thead>
+//       <tbody>
+//         <tr aria-selected="true">
+//           <td class="m3-table__control"><input class="m3-checkbox" type="checkbox"
+//                aria-label="Select Aurora" checked></td>
+//           <th scope="row">Aurora</th><td class="m3-table__numeric">120</td></tr>
+//       </tbody>
+//       <tfoot>...</tfoot>
+//     </table>
+//   </div>
+//
+// Rows and cells take no class: they are reached through child combinators,
+// so a table nested in a cell keeps its own look.
+// ============================================================================
+
+@use "sass:map";
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+
+// Token defaults, emitted as the fallback where each token is read (see
+// mixins.scss "component token defaults").
+$tokens: (
+  "table-container-color": #{t.ref("color-surface")},
+  "table-content-color": #{t.ref("color-text")},
+  "table-caption-color": #{t.ref("color-text")},
+  "table-header-content-color": #{t.ref("color-text-muted")},
+  "table-header-height": null,
+  "table-row-height": null,
+  "table-cell-padding-inline": #{t.ref("space-4")},
+  "table-cell-padding-block": #{t.ref("space-2")},
+  "table-divider-color": #{t.ref("color-border-subtle")},
+  "table-divider-thickness": #{t.ref("stroke-hairline")},
+  "table-stripe-color": #{t.ref("color-surface-low")},
+  "table-row-hover-opacity": #{t.ref("state-hover-opacity")},
+  "table-row-selected-container-color": #{t.ref("color-secondary-container")},
+  "table-row-selected-content-color": #{t.ref("color-on-secondary-container")},
+  "table-sort-indicator-size": #{t.ref("chevron-size")},
+  "table-sticky-offset": #{t.ref("space-none")},
+  "table-scroll-max-height": none,
+);
+
+// Built on another token in this map, so that token's own default travels
+// with it.
+$tokens: map.set($tokens, "table-header-container-color", m.token($tokens, "table-container-color"));
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
+
+// A height token less its density steps.
+@function -dense($height) {
+  @return calc(#{$height} + #{t.role("density")} * #{t.role("density-step")});
+}
+
+// The room above and below a cell's content. A cell's height is its row's
+// token, so this only shows once the content is taller than that; half a
+// density step comes off each side, and it never closes up entirely.
+$-padding-block: "max(#{t.role("space-1")}, calc(#{v("table-cell-padding-block")} + #{t.role("density")} * #{t.role("density-step")} / 2))";
+
+@mixin table {
+  @include m.own-box;
+  display: table;
+  inline-size: 100%;
+  // Separate borders, no gaps: under `collapse` a cell's border belongs to
+  // the table, and a sticky header scrolls away from its own rule.
+  border-collapse: separate;
+  border-spacing: 0;
+  caption-side: top;
+  color: #{v("table-content-color")};
+  background-color: #{v("table-container-color")};
+  @include m.typescale(m.choice("table-typescale") or "body-medium");
+}
+
+// The table's name, above it.
+@mixin caption {
+  @include m.own-box;
+  display: table-caption;
+  padding-block: #{t.role("space-2")};
+  padding-inline: #{v("table-cell-padding-inline")};
+  color: #{v("table-caption-color")};
+  @include m.typescale("title-medium");
+}
+
+// <thead>, <tbody>, <tfoot>.
+@mixin group($display) {
+  @include m.own-region;
+  display: $display;
+}
+
+// A row paints itself in one layer: its own fill (a stripe, a selection),
+// with the hover tint over it.
+@mixin row {
+  @include m.own-region;
+  --_row: transparent;
+  --_content: #{v("table-content-color")};
+  --_row-tint: 0%;
+  display: table-row;
+  color: var(--_content);
+  background-color: color-mix(
+    in srgb,
+    #{m.choice("state-layer-color") or var(--_content)} var(--_row-tint),
+    var(--_row)
+  );
+  @include m.print-unbroken;
+}
+
+@mixin cell {
+  @include m.own-box;
+  @include m.typescale(m.choice("table-typescale") or "body-medium");
+  display: table-cell;
+  height: #{-dense(v("table-row-height"))};
+  padding-inline: #{v("table-cell-padding-inline")};
+  padding-block: #{$-padding-block};
+  border-block-end: #{v("table-divider-thickness")} solid #{v("table-divider-color")};
+  vertical-align: middle;
+  // A column is never narrower than its longest word: the table scrolls
+  // before it breaks one (the library's `anywhere` would let every column
+  // shrink to a letter).
+  overflow-wrap: break-word;
+}
+
+@mixin header-cell {
+  height: #{-dense(v("table-header-height"))};
+  color: #{v("table-header-content-color")};
+  background-color: #{v("table-header-container-color")};
+  @include m.typescale(m.choice("table-header-typescale") or "title-small");
+  @if m.choice("table-header-weight") {
+    font-weight: #{m.choice("table-header-weight")};
+  }
+}
+
+// Totals: the header's type in the body's colour.
+@mixin footer-cell {
+  @include m.typescale(m.choice("table-header-typescale") or "title-small");
+  @if m.choice("table-header-weight") {
+    font-weight: #{m.choice("table-header-weight")};
+  }
+}
+
+// Figures line up on their last digit.
+@mixin numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// A column of checkboxes or row actions: as narrow as they are, the rest of
+// the width going to the data.
+@mixin control-cell {
+  inline-size: 0;
+  white-space: nowrap;
+}
+
+// A theme whose accent misses 4.5:1 on its furthest surface steps
+// (surface-accent-step) has it on a stripe too, which is one of them.
+@mixin row-striped {
+  --_row: #{v("table-stripe-color")};
+
+  // Not on a coloured surface, where the accent has nowhere further to go.
+  @if m.choice("surface-accent-step") {
+    $keep: var(--_painted, 0%);
+    --_stripe-accent: color-mix(in srgb, #{t.role("color-accent")} #{$keep}, #{t.role("accent-hover-color")});
+    --_stripe-accent-hover: color-mix(in srgb, #{t.role("accent-hover-color")} #{$keep}, #{t.role("accent-pressed-color")});
+
+    > * {
+      #{t.prop("color-accent")}: var(--_stripe-accent);
+      #{t.prop("accent-hover-color")}: var(--_stripe-accent-hover);
+    }
+  }
+}
+
+// For reading across a wide row, so it is the table's choice, not every
+// table's: a row that answers the pointer otherwise looks clickable.
+@mixin row-hover {
+  --_row-tint: #{v("table-row-hover-opacity")};
+}
+
+@mixin row-selected {
+  --_row: #{v("table-row-selected-container-color")};
+  --_content: #{v("table-row-selected-content-color")};
+  // The checkbox in it draws its ring on this fill, not on the page.
+  @include m.surface-focus-ring(v("table-row-selected-content-color"), v("table-row-selected-container-color"));
+  // Its links, buttons and checkbox: the accent, a little nearer the row's
+  // text, which is the colour known to read on this fill.
+  $opaque: not m.choice("table-row-selected-translucent");
+  $shade: 30%;
+  $swap: 0%;
+  @if m.choice("table-row-selected-inverts") {
+    $shade: var(--_row-inverted, 30%);
+    $swap: var(--_row-inverted, 0%);
+  }
+  @include m.island(if($opaque, v("table-row-selected-container-color"), null), v("table-row-selected-content-color"), $shade, $swap);
+
+  > * {
+    @include m.island-children($opaque);
+  }
+
+  // Its state is a fill: kept in economy printing (m.print-exact).
+  @include m.print-exact;
+
+  // Forced colours repaint fills to Canvas.
+  @media (forced-colors: active) {
+    outline: #{t.role("stroke-thick")} solid Highlight;
+    outline-offset: calc(-1 * #{t.role("stroke-thick")});
+  }
+}
+
+// The header stays at the top of whatever scrolls: the .m3-table-scroll
+// around it once that has a height (--m3-table-scroll-max-height), or the
+// page.
+@mixin sticky-header {
+  position: sticky;
+  inset-block-start: #{v("table-sticky-offset")};
+  z-index: #{t.role("z-raised")};
+
+  // On paper <thead> repeats at the top of each page by itself.
+  @media print {
+    position: static;
+  }
+}
+
+// The button that sorts a column. It fills its header cell, padding
+// included, so the whole cell is the target. The order is the cell's
+// aria-sort; two chevrons draw it, both while the column can be sorted and
+// is not, one for the order it is in. They are borders, so they print and
+// survive forced colours.
+@mixin sort {
+  @include m.own-box;
+  --_container: transparent;
+  --_content: #{v("table-header-content-color")};
+  $size: v("table-sort-indicator-size");
+  $gap: t.role("space-2");
+
+  display: flex;
+  align-items: center;
+  gap: #{$gap};
+  inline-size: calc(100% + 2 * #{v("table-cell-padding-inline")});
+  min-height: calc(#{-dense(v("table-header-height"))} - #{v("table-divider-thickness")});
+  margin-inline: calc(-1 * #{v("table-cell-padding-inline")});
+  margin-block: calc(-1 * #{$-padding-block});
+  padding-inline: #{v("table-cell-padding-inline")};
+  padding-block: #{$-padding-block};
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+  @include m.typescale(m.choice("table-header-typescale") or "title-small");
+  @if m.choice("table-header-weight") {
+    font-weight: #{m.choice("table-header-weight")};
+  }
+  @include m.state-layer;
+
+  // Inside its edge: the scroller, and the cells beside it, would cut or
+  // cover a ring outside.
+  &:focus-visible {
+    outline: #{t.role("focus-ring-width")} solid #{m.focus-ring-color()};
+    outline-offset: calc(-1 * #{t.role("focus-ring-width")});
+    @include m.focus-ring-inner;
+  }
+
+  &::before,
+  &::after {
+    @include m.own-pseudo;
+    content: "";
+    display: block;
+    flex: none;
+    order: 1;
+    @include m.chevron-icon($size);
+  }
+
+  &::before {
+    rotate: 225deg;
+    translate: 0 -25%;
+  }
+
+  // Over the first, so a change of order moves nothing beside it.
+  &::after {
+    translate: 0 25%;
+    margin-inline-start: calc(-1 * (#{$size} + #{$gap}));
+  }
+}
+
+// One chevron, in the middle: up for ascending, down for descending.
+@mixin sort-ascending {
+  &::before {
+    translate: 0 25%;
+  }
+  &::after {
+    visibility: hidden;
+  }
+}
+
+@mixin sort-descending {
+  &::before {
+    visibility: hidden;
+  }
+  &::after {
+    translate: 0 -25%;
+  }
+}
+
+// Over figures the label ends where they do, the chevrons before it.
+@mixin sort-numeric {
+  justify-content: flex-end;
+
+  &::before,
+  &::after {
+    order: -1;
+  }
+}
+
+// A box a wide table scrolls in. tabindex="0" lets the arrow keys scroll it;
+// a role and a name say what was reached.
+@mixin scroll {
+  @include m.own-region;
+  display: block;
+  // Aligned to the start of a grid or flex parent it would otherwise be as
+  // wide as the table's narrowest.
+  max-inline-size: 100%;
+  max-block-size: #{v("table-scroll-max-height")};
+  overflow: auto;
+  // Focus moved into a row stops below a sticky header, not under it. The
+  // height before density: a dense header is no taller, but may stop
+  // shrinking at its line of text.
+  scroll-padding-block-start: #{v("table-header-height")};
+  @include m.focus-ring;
+
+  // Paper does not scroll.
+  @media print {
+    max-block-size: none;
+    overflow: visible;
+  }
+}
+
+// A theme whose selected fill turns from pale to deep above the standard
+// contrast level (Material's secondary container): its accent is the page's
+// and turns the other way, so the row's controls take the row's text colour
+// there. The nearest level wins, so it is inherited and set at each.
+@mixin -inverted-levels {
+  @if c.$contrast != "standard" {
+    :root {
+      --_row-inverted: 100%;
+    }
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --_row-inverted: 100%;
+    }
+  }
+  [data-contrast="standard"] {
+    --_row-inverted: initial;
+  }
+  [data-contrast="medium"],
+  [data-contrast="high"] {
+    --_row-inverted: 100%;
+  }
+}
+
+@mixin classes {
+  $p: c.$prefix;
+  $t: ".#{$p}-table";
+
+  @if m.choice("table-row-selected-inverts") {
+    @include -inverted-levels;
+  }
+
+  #{$t} {
+    @include table;
+  }
+
+  #{$t} > caption {
+    @include caption;
+  }
+
+  #{$t} > thead {
+    @include group(table-header-group);
+  }
+
+  #{$t} > tbody {
+    @include group(table-row-group);
+  }
+
+  #{$t} > tfoot {
+    @include group(table-footer-group);
+  }
+
+  #{$t} > * > tr {
+    @include row;
+  }
+
+  #{$t} > * > tr > :is(th, td) {
+    @include cell;
+  }
+
+  #{$t} > thead > tr > :is(th, td) {
+    @include header-cell;
+  }
+
+  #{$t} > tfoot > tr > :is(th, td) {
+    @include footer-cell;
+  }
+
+  #{$t} > * > tr > .#{$p}-table__numeric {
+    @include numeric;
+  }
+
+  #{$t} > * > tr > .#{$p}-table__control {
+    @include control-cell;
+  }
+
+  // The even rows, so a header is followed by a plain one; a theme whose
+  // design system stripes the odd ones says so.
+  #{$t}--striped > tbody > tr:nth-child(#{m.choice("table-stripe-order") or even}) {
+    @include row-striped;
+  }
+
+  // After the stripe, at its specificity: a selected row shows on either.
+  #{$t} > tbody > tr[aria-selected="true"] {
+    @include row-selected;
+  }
+
+  @include m.hover-selector("#{$t}--row-hover > tbody > tr:hover") {
+    @include row-hover;
+  }
+
+  #{$t}--sticky-header > thead {
+    @include sticky-header;
+  }
+
+  .#{$p}-table__sort {
+    @include sort;
+  }
+
+  [aria-sort="ascending"] > .#{$p}-table__sort {
+    @include sort-ascending;
+  }
+
+  [aria-sort="descending"] > .#{$p}-table__sort {
+    @include sort-descending;
+  }
+
+  .#{$p}-table__numeric > .#{$p}-table__sort {
+    @include sort-numeric;
+  }
+
+  .#{$p}-table-scroll {
+    @include scroll;
+  }
+}

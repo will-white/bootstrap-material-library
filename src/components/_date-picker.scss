@@ -216,7 +216,9 @@ $tokens: (
 @mixin modal {
   --#{c.$prefix}-date-picker-width: #{v("date-picker-modal-width")};
   --#{c.$prefix}-date-picker-padding: #{t.role("space-5")};
-  --#{c.$prefix}-date-picker-cell-size: #{v("date-picker-day-size")};
+  // A theme's choice: a taller row than its circle, where the design system
+  // asks a bigger target than that (Apple).
+  --#{c.$prefix}-date-picker-cell-size: #{m.choice("date-picker-modal-cell-size") or v("date-picker-day-size")};
   background-color: transparent;
   border: none;
   border-radius: #{t.role("radius-none")};
@@ -303,6 +305,7 @@ $tokens: (
   @include m.own-box;
   display: inline-flex;
   align-items: center;
+  gap: #{m.choice("date-picker-arrow-gap") or t.role("space-none")};
   flex: none;
 }
 
@@ -669,8 +672,10 @@ $tokens: (
   }
 
   // Last so it wins over selected/today at equal specificity.
-  #{$day}:disabled {
-    @include day-disabled;
+  #{$day} {
+    @include m.when-disabled {
+      @include day-disabled;
+    }
   }
 
   .#{$p}-date-picker__input {

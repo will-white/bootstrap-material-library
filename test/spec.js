@@ -6,9 +6,10 @@ const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
-const CSS_TEXT = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+const CSS_TEXT = themes.css(themes.theme('material'));
 const ICON = '<span class="m3-icon">home</span>';
 
 // M3 Expressive size ramp shared by .m3-btn, .m3-icon-btn and .m3-split-button:
@@ -111,7 +112,7 @@ ${Object.keys(BUTTON_RAMP).map((s) => `<div class="${mod('m3-split-button', s)}"
   <div class="m3-rail__header" id="rail-header-slot"><button class="m3-icon-btn" type="button" aria-label="M">${ICON}</button></div>
   <a class="m3-rail__item" href="#" id="rail-header-item"><span class="m3-rail__icon">${ICON}</span>A</a></aside>
 <aside class="m3-rail" id="rail-rhythm">
-  <a class="m3-rail__item active" href="#" id="rail-item-1"><span class="m3-rail__icon">${ICON}</span>A</a>
+  <a class="m3-rail__item" aria-current="page" href="#" id="rail-item-1"><span class="m3-rail__icon">${ICON}</span>A</a>
   <a class="m3-rail__item" href="#" id="rail-item-2"><span class="m3-rail__icon">${ICON}</span>B</a></aside>
 <aside class="m3-rail m3-rail--expanded" id="rail-expanded">
   <a class="m3-rail__item" href="#" id="rail-exp-item"><span class="m3-rail__icon" id="rail-exp-icon">${ICON}</span>A</a></aside>
@@ -194,7 +195,7 @@ const TOKENS = {
 
 async function run() {
   const server = await serve(ROOT, {
-    '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'),
+    '/m3x.css': themes.css(themes.theme('material')),
     '/spec.html': PAGE,
   });
   const browser = await launch();

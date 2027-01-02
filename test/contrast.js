@@ -7,16 +7,18 @@
 // 2. What a browser actually paints on the one-of-everything fixture: every
 //    element carrying its own text, against the nearest opaque background
 //    behind it. Pass 1 asserts that the pairs M3 names are sound; it cannot
-//    see a component that reaches for the WRONG pair. .m3-island--inverse
+//    see a component that reaches for the WRONG pair. .m3-surface-inverse
 //    re-pointed --md-sys-color-primary to inverse-primary and left
 //    --md-sys-color-on-primary alone, so a filled button inside one painted
 //    a near-white label on a light purple container -- 1.6:1, and every role
-//    pair involved was individually fine.
+//    pair involved was individually fine. The core build's native markup,
+//    and the whole fixture with the Bootstrap layer.
 const fs = require('fs');
 const { settle } = require('./lib/settle');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { fixtures } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -105,7 +107,11 @@ function rendered(SKIP) {
     const r = el.getBoundingClientRect();
     for (let n = el; n; n = n.parentElement) {
       const b = getComputedStyle(n, '::before');
-      if (b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6) {
+      const own = getComputedStyle(n);
+      // With a negative z-index it lies under n's own background, unless n
+      // holds it in a stacking context.
+      const under = parseInt(b.zIndex, 10) < 0 && own.isolation !== 'isolate' && own.zIndex === 'auto' && own.transform === 'none' && own.opacity === '1' && px(own.backgroundColor)[3] > 0.9;
+      if (!under && b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6) {
         const c = px(b.backgroundColor);
         if (c[3] > 0.9 && parseFloat(b.opacity) > 0.9) return c;
       }
@@ -138,16 +144,16 @@ function rendered(SKIP) {
 // Every built theme, light and dark, at standard and high contrast
 // ([data-contrast="high"] on the root). WCAG 2.2 AA minimums throughout.
 async function renderedPass() {
-  const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
   const browser = await launch();
   const failures = [];
   let checked = 0;
   const done = [];
   try {
-    for (const theme of themes.built()) {
+    const fixture = await fixtures(browser);
+    for (const theme of themes.BUILDS.flatMap((b) => themes.built(b))) {
       const server = await serve(ROOT, {
         '/theme.css': themes.css(theme),
-        '/page.html': themes.adapt(fixture, theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
+        '/page.html': themes.adapt(fixture[theme.build], theme).replace('<!--HEAD-->', '<style>@import url("/theme.css");</style>'),
       });
       try {
         for (const contrast of ['standard', 'high']) {
@@ -159,11 +165,11 @@ async function renderedPass() {
             await settle(page);
             const bad = await page.evaluate(rendered, themes.adapt(RENDERED_SKIP, theme));
             checked += await page.evaluate(() => document.querySelectorAll('#sink *').length);
-            for (const b of bad) failures.push(`${theme.name} ${contrast} ${colorScheme}: ${b}`);
+            for (const b of bad) failures.push(`${theme.label} ${contrast} ${colorScheme}: ${b}`);
             await page.close();
           }
         }
-        done.push(theme.name);
+        done.push(theme.label);
       } finally {
         server.close();
       }
@@ -175,18 +181,18 @@ async function renderedPass() {
 }
 
 // 3. Bootstrap's faintest text, .text-body-tertiary, on the page and in each
-//    token island, in every theme. Stock's is 3.1:1, so 3:1 is the floor, and 4.5:1 at high contrast,
+//    coloured surface, in every theme. Stock's is 3.1:1, so 3:1 is the floor, and 4.5:1 at high contrast,
 //    where a theme has one. A theme whose border colour stood in for it had
 //    text at 1.5:1, and no fixture used the class.
 async function faintest() {
   const failures = [];
-  const built = themes.built();
+  const built = themes.built('bootstrap');
   const browser = await launch();
   let checked = 0;
   try {
     for (const t of built) {
       const page = await browser.newPage();
-      await page.setContent(`<!doctype html><html><head><style>${themes.css(t)}</style></head><body>${['page', 'island--inverse', 'island--primary', 'island--tertiary'].map((i) => `<div class="m3-${i} ui-${i}" data-on="${i}"><p class="text-body-tertiary">Text</p></div>`).join('')}</body></html>`);
+      await page.setContent(`<!doctype html><html><head><style>${themes.css(t)}</style></head><body>${['page', 'surface-inverse', 'surface-accent', 'surface-tertiary'].map((i) => `<div class="m3-${i} ui-${i}" data-on="${i}"><p class="text-body-tertiary">Text</p></div>`).join('')}</body></html>`);
       const got = await page.evaluate(() => {
         const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
         const out = [];
@@ -219,12 +225,12 @@ async function faintest() {
     await browser.close();
   }
   if (checked < built.length * 24) failures.push(`.text-body-tertiary: only ${checked} checked`);
-  if (!failures.length) console.log(`[contrast] .text-body-tertiary on the page and in islands, ${built.length} themes, no scheme set, light and dark, standard and high contrast: ok`);
+  if (!failures.length) console.log(`[contrast] .text-body-tertiary on the page and on surfaces, ${built.length} themes, no scheme set, light and dark, standard and high contrast: ok`);
   return failures;
 }
 
 async function run() {
-  const css = fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8');
+  const css = themes.css(themes.theme('material'));
   const { hex, base, high } = parse(css);
   const failures = [
     ...check(base, hex, 'standard', { onAccent: 4.5, onContainer: 4.5, accent: 4.5, onSurface: 4.5, onSurfaceVariant: 4.5, outline: 3 }),
@@ -234,7 +240,7 @@ async function run() {
   for (const f of failures) console.log('  ' + f);
 
   const r = await renderedPass();
-  console.log(`[contrast rendered] ${r.checked} elements in ${r.done.join(', ')}, light and dark, standard and high contrast (islands and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
+  console.log(`[contrast rendered] ${r.checked} elements in ${r.done.join(', ')}, light and dark, standard and high contrast (surfaces and forced-contrast subtrees included): ${r.failures.length ? r.failures.length + ' failures' : 'ok'}`);
   for (const f of r.failures) console.log('  ' + f);
   const faint = await faintest();
   for (const f of faint) console.log('  ' + f);

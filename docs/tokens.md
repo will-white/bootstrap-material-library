@@ -59,18 +59,19 @@ unset. Precedence, nearest first:
 :root    { --md-seed: teal; }                 /* 3. then the seed            */
 ```
 
-This is what makes `.m3-island--*`, a `[data-contrast]` subtree and a plain
+This is what makes `.m3-surface-*`, `.m3-tone-*`, a `[data-contrast]` subtree and a plain
 `--md-sys-color-*` re-point on any wrapper reach the components inside them
-rather than only the inherited text. `test/cascade.js` holds it. (Token
-islands are an **m3x extension**, not an M3 component: M3 describes theming a
-region, and the islands are a set of ready-made ones.)
+rather than only the inherited text. `test/cascade.js` holds it. (Surfaces
+and tones are an **m3x extension**, not an M3 component: M3 describes theming
+a region, and these are a set of ready-made ones; see
+[Utility classes](utilities.md).)
 
 The same rule applies one tier out. The `--bs-*` colour aliases are re-emitted
-on every context that re-points a role -- the islands and `[data-contrast]` --
-so Bootstrap's colour utilities follow an island exactly as the M3 vocabulary
+on every context that re-points a role -- the surfaces, the tones and `[data-contrast]` --
+so Bootstrap's colour utilities follow a surface exactly as the M3 vocabulary
 does; only the `--bs-*-rgb` triplets cannot, since a raw channel list is not a
-`var()` reference. And an island that re-points an accent role re-points that
-role's `on-` partner in the same breath: `.m3-island--inverse` moves
+`var()` reference. And a surface that re-points an accent role re-points that
+role's `on-` partner in the same breath: `.m3-surface-inverse` moves
 `--md-sys-color-primary` to `inverse-primary`, so it moves
 `--md-sys-color-on-primary` too, or a filled control inside it keeps a label
 mixed for an accent it no longer has.

@@ -21,7 +21,7 @@ and no JavaScript, here or anywhere else. What the script relies on is held by
 | The theme's `color` array reads `--_chart-series-1` to `-8` | Which family fills them is CSS: `.m3-chart--ordinal`, `.m3-chart--sequential`, `.m3-chart--diverging`, or a token. The script never changes |
 | Categorical colours are fixed, not derived from a seed | Colour-vision safety belongs to absolute hues (section 7). A brand shows in the ramps, which run on `--m3-chart-accent-color` |
 | Every colour goes through the canvas | A computed colour may read `oklch(...)` or `color(srgb ...)`, which zrender does not parse. Painting one pixel and reading it back gives 8-bit sRGB whatever the notation |
-| One theme object per host, given to `echarts.init(el, theme)` | A chart in an island or a `[data-contrast]` subtree has values of its own |
+| One theme object per host, given to `echarts.init(el, theme)` | A chart on a coloured surface or a `[data-contrast]` subtree has values of its own |
 | A retheme disposes and initialises again | The script keeps the consumer's option and applies it to the new instance |
 
 ## 2. From readouts to theme keys
@@ -162,7 +162,7 @@ Measured in Chromium 158; `test/chart.js` holds the first five in every theme.
 | A registered `<length>` computes to `px`, also from a `rem` token | `parseFloat()` is enough |
 | `@property` with a `<length>` whose initial value is in `rem` is invalid and registers nothing; the readout then stays text (`1rem`) | The initial values are in `px`, worked out from `$root-font-size` at build time |
 | `transitionend` fires on a readout with a 1ms transition when `data-theme` changes on the page | Section 5 |
-| `data-theme`, `data-contrast` and an island on any ancestor reach the readouts of the chart inside it | Read on the host |
+| `data-theme`, `data-contrast` and a surface on any ancestor reach the readouts of the chart inside it | Read on the host |
 | An unregistered custom property keeps `light-dark(...)` as text, which the canvas rejects | Why the readouts are registered |
 
 ## 7. Why the categorical palette is fixed
@@ -188,7 +188,7 @@ lists the misses.
 - An optional ES module with `echarts` as a peer dependency. The stylesheet
   stays free of JavaScript.
 - Tests mount a bar, a line, a pie and a heat map on `.m3-chart` hosts in
-  both schemes, an island and forced contrast, and compare
+  both schemes, a coloured surface and forced contrast, and compare
   `chart.getOption().color` with the readouts.
 - Open: whether series under 3:1 get direct labels by default, and how a
   server without `getComputedStyle()` themes a chart. The token export

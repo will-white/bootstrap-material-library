@@ -62,7 +62,6 @@ ancestor reaches every component inside it, in every theme
 | `color-value` | optional function `(role, scheme) -> colour` for build-time colours (Bootstrap's `--bs-*-rgb` triplets); without it the value comes from `values` |
 | `emit` | optional mixins the build includes: `utilities` (Material: the shape library) |
 | `lists` | `type-scales`, `status-colors`: what the utilities generate |
-| `class-names` | Material only: M3's names for the neutral utilities (`bg-primary` for `bg-accent`) |
 | `features` | build-time capabilities that are not one value (`motion-patterns`) |
 
 ### Component defaults
@@ -91,21 +90,36 @@ makes no choice gets the base's own rule, and ships nothing extra:
 | Choice | Effect | Used by |
 |---|---|---|
 | `btn-label-align` | the button's label alignment (`start`), instead of centred | Carbon |
-| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`) and, in the compact window class, a button next to a field or another button in the markup pad both ends alike | Carbon (64px) |
+| `btn-padding-inline-end` | room kept at a label button's end for a trailing icon; a group member (`.<p>-button-group`, `.btn-group`) and, in the compact window class, a button next to a field or another button in the markup pad both ends alike | Carbon (64px) |
 | `btn-text-padding-inline` | the text button's inline padding, instead of `space-3` | Carbon |
-| `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.<p>-btn-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
+| `btn-min-inline-size`, `btn-min-inline-size-<size>` | a minimum width for label buttons (`.<p>-btn`, a size rung, Bootstrap's `.btn`; `-xs` also `.btn-sm`), the label centred in it, instead of none. Icon buttons, FABs, segmented buttons, group members (`.<p>-button-group`, `.btn-group`), a split button's halves and a dense toolbar's buttons keep their own width | Fluent 2 (96px; `-xs` 64px) |
 | `btn-selected-container-color`, `btn-selected-label-color` | the fill and label a selected button or icon button takes, whatever its variant, instead of the theme's shape morph or selection tint alone. A theme with neither must name them, or a toggle looks the same on and off (`test/variants.js`) | Carbon (`$layer-selected-inverse`), Fluent 2 (`$colorBrandBackgroundSelected`) |
 | `btn-shape-<size>` | a size rung's corner (`xs`, `small`, `medium`, `large`, `xl`), instead of `btn-shape` | Fluent 2 (`-xs` `radius-xs`, `-medium` `radius-lg`) |
 | `btn-label-typescale-<size>` | a size rung's label type scale, instead of `label-large` (`xs`, `small`) or the rung's own (`medium` `title-medium`, `large` `headline-small`, `xl` `headline-large`) | Fluent 2 (`-xs` `label-medium`) |
 | `badge-label-typescale` | the numbered badge's type scale, on its own line height, instead of `label-small` on a line of 1 | Fluent 2 (`label-medium`) |
 | `badge-label-weight` | the numbered badge label's weight, instead of its type scale's | Fluent 2 (600) |
 | `menu-shortcut-active-color` | a menu item's shortcut text while the item is hovered or pressed | Fluent 2 (`$colorNeutralForeground3Hover`) |
+| `alert-typescale`, `alert-title-typescale` | an alert's text and title type scales, instead of `body-medium` and `title-small` | Carbon (`body-large`); Bootstrap (title `title-medium`) |
+| `alert-keeps-accent` | links and buttons in a status alert keep the page's accent, instead of taking the status's content colour. For a theme whose accent reads on every `alert-<status>-container-color` | Carbon, Fluent 2 |
+| `breadcrumb-typescale`, `breadcrumb-current-weight` | a breadcrumb's type scale, instead of `label-large`, and its current level's weight | Fluent 2 (`body-medium`, 600) |
+| `pagination-current-weight` | the current page's weight, instead of `label-large`'s | Carbon (600) |
 | `state-layer-color` | the colour a hover or press tints a control with, instead of its content colour | Carbon (gray 50), Fluent 2 (text) |
 | `checkbox-outline-width`, `radio-outline-width`, `switch-outline-width` | the control's outline (the switch's track border), instead of `stroke-thick` | Fluent 2 (`stroke-hairline`) |
 | `chip-outline-width` | the chip's outline, instead of a hairline (`0px` draws a tag) | Carbon |
 | `chip-container-color` | a resting fill for assist and filter chips, instead of none | Carbon |
 | `chip-label-typescale` | the chip label's type scale, instead of `label-large` | Carbon (`label-medium`) |
+| `surface-accent-step` | `true` where accent text misses 4.5:1 on the two furthest surface steps: `.<p>-surface-high` and `-highest` then start from the accent's hover colour, and so does a striped row | Carbon, Fluent 2 |
+| `tabs-tab-min-width`, `date-picker-modal-cell-size`, `date-picker-arrow-gap` | a minimum width for a tab, a larger day cell in a modal date picker, and a gap between its arrows | Apple (44pt targets; 10px) |
+| `surface-accent-shade` | how much of the text colour the accent takes on those two steps, for a theme whose accent has no hover colour of its own to start from | Apple (12%) |
+| `btn-selected-accent-shade` | how much of the text colour the label of a selected outlined or text button takes, where the accent on its own tint misses 4.5:1 | Apple (40%), Bootstrap (45%) |
+| `table-row-selected-translucent` | `true` where the selected row's fill lets the surface under it show, so what it holds keeps that surface's colours | Bootstrap |
+| `table-row-selected-inverts` | `true` where the selected row's fill turns from pale to deep above the standard contrast level; links and controls in it then take the row's text colour | Material |
+| `alert-<status>-on-surface-step` | `true` where a status alert's container is a surface step, so a coloured surface re-points it | Fluent 2 (`info`) |
+| `scheme-restates-colors` | `true` where a `[data-theme]` element states every colour again, and so leaves a coloured surface around it | Material |
 | `<slot>-elevation` | the level (0-5) a surface takes on the theme's ramp, instead of the base's: `card`, `card-hover`, `menu` (menus, the select's picker, `.dropdown-menu`), `tooltip-rich` (`.popover`), `snackbar`, `dialog` (`.modal-content`), `sheet`, `drawer-modal`, `rail-modal`, `search-panel`, `color-palette`, `date-picker`, `time-picker` | Fluent 2 (cards 2, hovered 3, menus and popovers 4, dialogs and overlays 5); Carbon (`dialog` and `card-hover` 0) |
+| `table-typescale`, `table-header-typescale` | a table's type scale (`.<p>-table`), and its header's and footer's, instead of `body-medium` and `title-small` | Carbon (`label-large`, its body-compact-01), Fluent 2 and Bootstrap (header `body-medium`) |
+| `table-header-weight` | the table header's and footer's weight, instead of its type scale's | Bootstrap (700) |
+| `table-stripe-order` | which rows `.<p>-table--striped` fills, instead of the even ones | Bootstrap (`odd`, `$table-striped-order`) |
 | `surface-outline-color` | floating surfaces (menus, dialogs, rich tooltips, pickers, sheets, modal drawers and rails) draw a hairline of this colour at rest, instead of none; under forced colours every raised surface draws one in `CanvasText` whatever the theme | Bootstrap (`$border-color-translucent`, as `color-border-subtle`) |
 
 ### Charts
@@ -203,8 +217,8 @@ that leaves it out ships none of its CSS (`t.has-role`):
 | `inverse-accent-hover-color`, `inverse-accent-pressed-color` | the same for `color-inverse-accent` (a snackbar's action), with the accent states | the same |
 
 The ring is `focus-ring-color` on the page. A component or scope whose
-surface is not the page's -- an inverse snackbar, a vibrant toolbar, an
-island, a tinted Bootstrap alert -- re-points it for what it holds with
+surface is not the page's -- an inverse snackbar, a vibrant toolbar, a
+coloured surface, a tinted Bootstrap alert -- re-points it for what it holds with
 `m.surface-focus-ring($content, $container)`: the ring takes the surface's
 content colour and the inner line its container colour, so a ring never
 sits in the colour it is drawn on. A component that draws its own ring
@@ -236,7 +250,7 @@ icon buttons, a selected button-group member, a selected date) takes the
 step as its colour with no tint on top -- the published hover and pressed
 fills where the design system has them (Carbon `$button-primary-hover` /
 `-active`, Fluent 2 `colorBrandBackgroundHover` / `Pressed`, Bootstrap's
-`button-variant` 15% / 20% shade). Islands that re-point the accent derive
+`button-variant` 15% / 20% shade). Surfaces and tones that re-point the accent derive
 their steps with `m.accent-state-roles($accent, $toward)`. The Material
 build defines neither role and ships the CSS it shipped before.
 
@@ -244,7 +258,7 @@ Deviations, where a theme's own specification asks for less:
 
 | Theme | What | Contrast | Source |
 |---|---|---|---|
-| Material | accent labels on islands, a tonal button in medium contrast, a filled button on the inverse island, while hovered or pressed | from 4.3:1 (at least 3:1, `stateFloor` in `test/lib/themes.js`) | M3 state layers: content colour at 8% hover, 10% press over the container (m3.material.io/foundations/interaction/states/state-layers); M3 holds its role pairs to 4.5:1 at rest only |
+| Material | accent labels on coloured surfaces, a tonal button in medium contrast, a filled button on the inverse surface, while hovered or pressed | from 4.3:1 (at least 3:1, `stateFloor` in `test/lib/themes.js`) | M3 state layers: content colour at 8% hover, 10% press over the container (m3.material.io/foundations/interaction/states/state-layers); M3 holds its role pairs to 4.5:1 at rest only |
 | Bootstrap | the off switch's knob on its track | 1.8:1 light, 2.3:1 dark (the border 1.3:1 / 1.9:1 on the page) | `$form-switch-color` rgba($black, .25) / `$form-switch-color-dark` rgba($white, .25) on `$form-check-input-bg`, inside `$form-check-input-border` (Bootstrap 5.3 `_variables.scss`, `_variables-dark.scss`) |
 | Apple | the off switch's white thumb on its track (light) | 1.3:1 (the AA outline keeps the track 3.3:1 on the page) | WebKit RenderThemeCocoa.mm: a white thumb on a light grey off track (systemGray5 here, `src/themes/apple/_components.scss`), the thumb's edge drawn by its shadow |
 
@@ -272,6 +286,8 @@ variant name fails the build.
 | `dialog` | `standard`, `alert` | basic dialogs | Apple `alert` |
 | `segmented` | `outlined`, `track` | segmented buttons | Apple `track` |
 | `list` | `standard`, `inset-grouped` | lists | Apple `inset-grouped` |
+| `breadcrumb-separator` | `chevron`, `slash` | the mark between two levels | Bootstrap, Carbon `slash` |
+| `pagination` | `spaced`, `joined` | separate pages, or outlined ones sharing their borders | Bootstrap `joined` |
 
 - **`filled`**: a container fill with a bottom indicator; the label floats
   inside the top of a taller field (`field-filled-height`). Carbon draws
@@ -412,13 +428,13 @@ output (merged rules and conditional blocks, shared declarations in one
 rule) only where the cascade cannot tell, and keeps the expanded and the
 minified file the same stylesheet rule for rule.
 
-Each theme also has a core entry, `src/themes/<name>/core.scss`, which
-forwards `index.scss` with `$enable-bootstrap-compat: false`. It builds to
-`dist/<name>.core.css` (Material: `dist/m3x.core.css`): the same theme
-without the `bootstrap-compat` layer, the `--bs-*` variables, the Bootstrap
-utility API or helpers. `test/core.js` checks that a core build paints the
-library's own components exactly as the full build does. A new theme needs
-the same two-line `core.scss`.
+Each theme also has an entry with the Bootstrap layer,
+`src/themes/<name>/compat.scss`, which forwards `index.scss` with
+`$enable-bootstrap-compat: true`. It builds to `dist/<name>.compat.css`
+(Material: `dist/m3x.compat.css`): the same theme plus the
+`bootstrap-compat` layer, the `--bs-*` variables, the Bootstrap utility API
+and the helpers. `test/core.js` checks that the library's own components
+paint the same in both. A new theme needs the same two-line `compat.scss`.
 
 ### Visual baselines
 
@@ -447,11 +463,11 @@ reports the version mismatch instead of pixel differences.
 ## Building only some components
 
 Every entry -- `m3x/src` (`pkg:m3x`), each theme's `index.scss` and its
-`core.scss` -- takes `$components`, the components to build:
+`compat.scss` -- takes `$components`, the components to build:
 
 ```scss
 @use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field", "checkbox"));
-@use "pkg:m3x/themes/neutral/core" with ($components: ("button"));
+@use "pkg:m3x/themes/neutral/compat" with ($components: ("button"));
 @use "pkg:m3x" with ($components: ("dialog", "card"));
 ```
 
@@ -475,12 +491,13 @@ theirs:
 | `bottom-app-bar` | `icon-button`, `fab` |
 | `toolbar` | `button`, `icon-button`, `menu` |
 | `button-group` | `button`, `icon-button` |
+| `alert` | `icon`, `icon-button` |
 | `split-button` | `button`, `menu` |
 | `fab-menu` | `fab` |
 | `date-picker` | `button`, `icon-button`, `dialog`, `text-field` |
 | `time-picker` | `button`, `dialog` |
 | `layout` | `navigation-bar`, `navigation-rail`, `navigation-drawer` |
-| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `chart` | nothing |
+| `badge`, `progress`, `snackbar`, `tooltip`, `card`, `carousel`, `divider`, `list`, `sheet`, `checkbox`, `radio`, `switch`, `menu`, `slider`, `datetime`, `select`, `loading-indicator`, `color-palette`, `icon`, `disclosure`, `breadcrumb`, `pagination`, `chart`, `table`, `skeleton` | nothing |
 
 Content a component can hold is not a dependency: a badge on an icon button,
 the button a tooltip or menu is anchored to, a FAB, split button, color
@@ -488,12 +505,12 @@ palette or select in a toolbar, an icon button in a text field's trailing
 slot, a switch in a list item. Name those yourself. Components that reuse another's
 *mixins* (a select drawn with the text field's and the menu's rules) need
 nothing: the mixins are included into their own selectors. The hidden
-input of a toggle, `.<prefix>-btn-check` before a `label.<prefix>-btn` or
+input of a toggle, `.<prefix>-toggle-input` before a `label.<prefix>-btn` or
 `label.<prefix>-icon-btn`, comes with `button`, `icon-button` and
 `button-group`.
 
 `test/components.js` proves the table. For every component in every theme
-it builds that component alone (the core entry, and in Neutral with the
+it builds that component alone (and in Neutral with the
 Bootstrap layer too) and paints the component's own markup -- every
 specimen of it in `test/fixtures/sink.html` and `demo/catalog.html` -- in
 Chromium, light and dark, checking each element's computed styles, its
@@ -521,7 +538,7 @@ component includes into its own rules, so they come with the component.
 radius to a shared role. A theme that wants another role for one names it in
 its `components` map under `bs-<variable>`: `"bs-emphasis-color":
 "color-emphasis"`, `"bs-border-radius": "radius-md"`. The value is a role
-name, since the `-rgb` triplets need its build-time colour. Token islands keep
+name, since the `-rgb` triplets need its build-time colour. Surfaces and tones keep
 the shared roles, the only ones they re-point.
 
 **The Bootstrap layer.** With `$enable-bootstrap-compat` on, the re-skin
@@ -578,8 +595,7 @@ use it), the Bootstrap-only components (alerts, breadcrumb, accordion,
 pagination, placeholders, tables with their variants, `.table-active` and
 `.caption-top`), `.text-bg-*`, `.form-label`, `.form-text`, validation
 feedback and tooltips, the grid, the utility API and the helpers. A small
-build that needs no Bootstrap markup should use the core entry with
-`$components`; `$enable-bootstrap-grid`, `-utilities` and `-helpers` trim a
+build leaves the layer out; `$enable-bootstrap-grid`, `-utilities` and `-helpers` trim a
 build that keeps it.
 
 **Adding a component** means an entry in `src/_catalog.scss` (with its
@@ -595,8 +611,13 @@ build.
 
 ## Migration
 
-**From m3x before the split.** Nothing changes. `@use "m3x/src"`,
-`dist/m3x.css`, the `.m3-*` and Bootstrap class names, every `--md-*` and
+**From m3x 1.x.** `dist/<name>.css` and `@use "m3x/src"` no longer carry the
+Bootstrap layer: a page with Bootstrap markup loads `dist/<name>.compat.css`,
+or `themes/<name>/compat` in Sass. The `.core` files and entries are gone,
+since that is what the plain names now are. The renamed and removed classes
+are in the [changelog](../CHANGELOG.md).
+
+**From m3x before the split.** The `.m3-*` class names, every `--md-*` and
 `--m3-*` token, the Sass config (`$prefix`, `$enable-*`, `$seed`, ...) and the
 public mixins are where they were, and the Material build's computed styles
 match the pre-split baseline (`test/equivalence.js`) apart from the recorded
@@ -612,8 +633,9 @@ package: M3's token modules and shape library now live in
    "m3x/src/themes/<name>"` instead of `dist/m3x.css` / `m3x/src`.
 2. Rename the class prefix: `.m3-btn` becomes `.ui-btn` (or configure
    `$prefix: "m3"` on the theme's module to keep your markup:
-   `@use "m3x/src/themes/neutral" with ($prefix: "m3")`). Bootstrap's class
-   names (`.btn`, `.form-control`, ...) are the same in every theme.
+   `@use "m3x/src/themes/neutral" with ($prefix: "m3")`). In the builds with
+   the Bootstrap layer its class names (`.btn`, `.form-control`, ...) are the
+   same in every theme.
 3. Component tokens keep their names under the prefix:
    `--m3-btn-height` becomes `--ui-btn-height`.
 4. Material's system tokens do not exist outside Material. Re-point the
@@ -633,7 +655,7 @@ node scripts/new-theme.js acme "Acme"
 ```
 
 This writes `src/themes/acme/` (`_theme.scss`, `_components.scss`,
-`_select.scss`, `index.scss`, `core.scss`), a theme built on Neutral that
+`_select.scss`, `index.scss`, `compat.scss`), a theme built on Neutral that
 compiles at once with a copy of Neutral's values, and registers it in
 `scripts/build.js` and `test/lib/themes.js` (add `unofficial: true` there
 for an interpretation of someone else's design system). Then set every role

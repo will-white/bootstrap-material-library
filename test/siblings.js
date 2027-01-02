@@ -48,6 +48,9 @@ const CHOICES = [
   ['apple', /\.ui-segmented__label::before/, { display: 'none' }, 'the thumb marks the selected one, no check does'],
   ['apple', /\.ui-dialog__(title|content)(?![\w-])/, { 'text-align': 'center' }, 'an alert is centred'],
   ['apple', /\.ui-dialog__actions(?![\w-])/, { display: 'grid', 'grid-auto-flow': 'column' }, 'an alert\'s actions share the row'],
+  ['bootstrap', /\.ui-breadcrumb__link(?![\w-])/, { 'text-decoration-line': 'underline' }, 'Bootstrap underlines the links of a trail'],
+  ['bootstrap', /\.ui-pagination__page(?![\w-])/, { 'z-index': '1' }, 'joined pages share an edge, and the current one\'s lies on top'],
+  ['carbon', /\.ui-pagination__page::before/, { content: 'drawn' }, 'the bar under the current page'],
   ['fluent', /\.(ui-)?btn(?![\w-])/, { 'overflow-wrap': 'anywhere' }, 'a button has a minimum width, and a longer word breaks at it'],
 ];
 
@@ -91,8 +94,8 @@ async function capture(browser, theme, pages) {
 }
 
 async function run() {
-  const material = themes.THEMES.find((t) => t.material);
-  const others = themes.built().filter((t) => !t.material);
+  const material = themes.theme('material', 'bootstrap');
+  const others = themes.built('bootstrap').filter((t) => !t.material);
   if (!others.length) return [];
   const fixture = (f) => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8').replace(/^[\s\S]*?<body[^>]*>|<\/body>[\s\S]*$/g, '');
   const names = [...new Set([material, ...others].flatMap(classes))].sort();

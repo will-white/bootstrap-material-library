@@ -1,0 +1,249 @@
+// ============================================================================
+// m3x alert: an inline message that stays in the page (m3x extension)
+// M3 publishes no such component; this one is built from M3 roles. The
+// snackbar is the transient message, over the page.
+//
+// PUBLIC VARIABLE API (tier-3 tokens)
+//   --m3-alert-container-color    surface-container    neutral container
+//   --m3-alert-content-color      on-surface           title and text
+//   --m3-alert-icon-color         on-surface-variant   icon (and the edge bar)
+//   --m3-alert-outline-color      outline-variant      container outline
+//   --m3-alert-<status>-container-color   <status>-container
+//   --m3-alert-<status>-content-color     on-<status>-container  text, muted
+//                                         text, links, buttons, focus ring
+//   --m3-alert-<status>-icon-color        on-<status>-container
+//   --m3-alert-<status>-outline-color     25% of the content over the container
+//                                 <status>: info, success, warning, danger
+//   --m3-alert-shape              corner-medium        container radius
+//   --m3-alert-outline-width      1px (hairline token)
+//   --m3-alert-edge-width         --                   a heavier start edge in
+//                                                      the icon's colour (off)
+//   --m3-alert-padding-block      space-3
+//   --m3-alert-padding-inline     space-4
+//   --m3-alert-gap                space-3              icon to text
+//   --m3-alert-close-size         32px                 close button; density
+//
+// Markup (the icon, or a title that names the status, carries the meaning:
+// colour alone does not):
+//   <div class="m3-alert m3-alert--success">
+//     <span class="m3-icon m3-alert__icon" aria-hidden="true">check_circle</span>
+//     <div class="m3-alert__body">
+//       <p class="m3-alert__title">Saved</p>
+//       Your changes are live. <a href="/history">See the history</a>
+//     </div>
+//     <div class="m3-alert__actions">
+//       <button class="m3-btn m3-btn--text" type="button">Undo</button>
+//     </div>
+//     <button class="m3-icon-btn m3-alert__close" type="button" aria-label="Dismiss"></button>
+//   </div>
+//
+// The status modifiers re-point the text and accent roles for what the
+// alert holds, so links, buttons, muted text and focus rings inside it read
+// on its container.
+// ============================================================================
+
+@use "sass:map";
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+
+$statuses: ("info", "success", "warning", "danger");
+
+// Token defaults, emitted as the fallback where each token is read (see
+// mixins.scss "component token defaults").
+$tokens: (
+  "alert-container-color": #{t.ref("color-surface-container")},
+  "alert-content-color": #{t.ref("color-text")},
+  "alert-icon-color": #{t.ref("color-text-muted")},
+  "alert-outline-color": #{t.ref("color-border-subtle")},
+  "alert-shape": #{t.ref("radius-md")},
+  "alert-outline-width": #{t.ref("stroke-hairline")},
+  "alert-edge-width": null,
+  "alert-padding-block": #{t.ref("space-3")},
+  "alert-padding-inline": #{t.ref("space-4")},
+  "alert-gap": #{t.ref("space-3")},
+  "alert-close-size": null,
+);
+@each $status in $statuses {
+  $container: t.ref("color-#{$status}-container");
+  $content: t.ref("color-on-#{$status}-container");
+  $tokens: map.merge($tokens, (
+    "alert-#{$status}-container-color": #{$container},
+    "alert-#{$status}-content-color": #{$content},
+    "alert-#{$status}-icon-color": #{$content},
+    "alert-#{$status}-outline-color": color-mix(in srgb, #{$content} 25%, #{$container}),
+  ));
+}
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
+
+// The body's type scale, a theme choice; its line is what the icon and the
+// close button centre on.
+@function -scale() {
+  @return m.choice("alert-typescale") or "body-medium";
+}
+
+// The container: icon, body and close button on one row, the actions on the
+// next, under the body. --_alert-* are computed here and read by the
+// children, which re-point the roles: a role re-pointed on the element whose
+// own value reads it would be a cycle.
+@mixin container {
+  @include m.own-box;
+  --_alert-container: #{v("alert-container-color")};
+  --_alert-content: #{v("alert-content-color")};
+  --_alert-muted: #{t.role("color-text-muted")};
+  --_alert-icon: #{v("alert-icon-color")};
+  --_alert-outline: #{v("alert-outline-color")};
+
+  display: grid;
+  grid-template-columns: auto minmax(#{t.role("space-none")}, 1fr) auto;
+  align-items: start;
+  padding-block: #{v("alert-padding-block")};
+  padding-inline: #{v("alert-padding-inline")};
+  border: #{v("alert-outline-width")} solid var(--_alert-outline);
+  @if m.provided($tokens, "alert-edge-width") {
+    border-inline-start: #{v("alert-edge-width")} solid var(--_alert-icon);
+  }
+  border-radius: #{v("alert-shape")};
+  background-color: var(--_alert-container);
+  #{t.prop("container-color")}: var(--_alert-container);
+  color: var(--_alert-content);
+  @include m.typescale(-scale());
+  @include m.surface-focus-ring(var(--_alert-content), var(--_alert-container));
+  @include m.print-unbroken;
+
+  > * {
+    #{t.prop("color-text")}: var(--_alert-content);
+    #{t.prop("color-text-muted")}: var(--_alert-muted);
+  }
+}
+
+// One status: its colours, and the accent for the controls it holds. A theme
+// whose own accent reads on every status container keeps it (the
+// `alert-keeps-accent` choice).
+@mixin status($name) {
+  --_alert-container: #{v("alert-#{$name}-container-color")};
+  --_alert-content: #{v("alert-#{$name}-content-color")};
+  --_alert-muted: var(--_alert-content);
+  --_alert-icon: #{v("alert-#{$name}-icon-color")};
+  --_alert-outline: #{v("alert-#{$name}-outline-color")};
+
+  @if m.choice("alert-keeps-accent") {
+    // A container that is a surface step has the surface's own there.
+    $own: not m.choice("alert-#{$name}-on-surface-step");
+    @include m.island(if($own, var(--_alert-container), null), var(--_alert-content));
+
+    > * {
+      @include m.island-children($own);
+    }
+  } @else {
+    // The page's text colour: a hovered or pressed accent steps toward it,
+    // away from its label and from the container.
+    --_alert-toward: #{m.page-text()};
+    --_code-color: var(--_alert-content);
+    --_surface-tint: initial;
+
+    > * {
+      #{t.prop("color-accent")}: var(--_alert-content);
+      #{t.prop("color-on-accent")}: var(--_alert-container);
+      @include m.accent-state-roles(var(--_alert-content), var(--_alert-toward));
+    }
+  }
+}
+
+// An .m3-icon or an inline <svg>, centred on the first line of the text.
+@mixin icon {
+  @include m.own-box;
+  $size: t.role("icon-size");
+  display: inline-block;
+  grid-area: 1 / 1;
+  inline-size: #{$size};
+  block-size: #{$size};
+  margin-block: calc((#{t.role("type-#{-scale()}-line-height")} - #{$size}) / 2);
+  margin-inline-end: #{v("alert-gap")};
+  color: var(--_alert-icon);
+}
+
+@mixin body {
+  @include m.own-region;
+  display: block;
+  grid-area: 1 / 2;
+  min-inline-size: #{t.role("space-none")};
+
+  // The container's padding is the space around the text.
+  > :first-child {
+    margin-block-start: #{t.role("space-none")};
+  }
+
+  > :last-child {
+    margin-block-end: #{t.role("space-none")};
+  }
+}
+
+@mixin title {
+  @include m.own-box;
+  display: block;
+  @include m.typescale(m.choice("alert-title-typescale") or "title-small");
+  color: inherit;
+}
+
+@mixin actions {
+  @include m.own-region;
+  display: flex;
+  flex-wrap: wrap;
+  gap: #{t.role("space-2")};
+  grid-area: 2 / 2 / auto / -1;
+  margin-block-start: #{t.role("space-3")};
+}
+
+// On an icon button: its size, a CSS-drawn cross, and its place, centred on
+// the first line without making the alert taller.
+@mixin close {
+  --#{c.$prefix}-icon-btn-size: #{v("alert-close-size")};
+  grid-area: 1 / 3;
+  $line: t.role("type-#{-scale()}-line-height");
+  $size: "#{v("alert-close-size")} + #{t.role("density")} * #{t.role("density-step")}";
+  margin-block: calc((#{$line} - (#{$size})) / 2);
+  margin-inline-start: #{t.role("space-2")};
+  margin-inline-end: max(
+    -1 * #{v("alert-padding-inline")},
+    (#{$line} - (#{$size})) / 2
+  );
+  @include m.cross-icon(#{t.role("icon-size-small")}, #{t.role("stroke-thick")});
+}
+
+@mixin classes {
+  $p: c.$prefix;
+
+  .#{$p}-alert {
+    @include container;
+  }
+
+  @each $status in $statuses {
+    .#{$p}-alert--#{$status} {
+      @include status($status);
+    }
+  }
+
+  .#{$p}-alert__icon {
+    @include icon;
+  }
+
+  .#{$p}-alert__body {
+    @include body;
+  }
+
+  .#{$p}-alert__title {
+    @include title;
+  }
+
+  .#{$p}-alert__actions {
+    @include actions;
+  }
+
+  .#{$p}-alert__close {
+    @include close;
+  }
+}

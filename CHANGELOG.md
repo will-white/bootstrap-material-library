@@ -4,10 +4,75 @@ All notable changes to m3x. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 2.0.0
+
+**The Bootstrap layer is no longer in the default build.** `dist/<theme>.css`,
+`m3x/src` and `themes/<name>` hold the library's own classes alone, 41 to 47%
+smaller. A page with Bootstrap markup loads `dist/<theme>.compat.css`, or
+`themes/<name>/compat` in Sass, and looks as it did.
+
+### Added
+
+- Classes for composing, in every theme and as Sass mixins
+  ([Utility classes](docs/utilities.md)):
+  - **layout** `stack`, `cluster`, `split`, `auto-grid`, `content-width`,
+    `grow`, `gap-*`, `pad-*`, `pad-inline-*`, `pad-block-*`, `align-*`,
+    `justify-*`;
+  - **surfaces** `surface-*` (the neutral steps, each accent and status, and a
+    `-strong` of each), which set background, text, muted text, borders, accent
+    and focus ring together;
+  - **tones** `tone-*`, which colour a component by meaning and keep its hover
+    and press;
+  - `visually-hidden`, `visually-hidden-focusable`, and `radius-*` in every
+    theme.
+- Native components: table, skeleton, alert, breadcrumb and pagination.
+- `aria-disabled="true"` looks as `disabled` does on buttons, chips, items,
+  tabs, pages and navigation ([the list](docs/states.md#disabled)), so a link
+  drawn as a button can be. Checkbox, radio and the time picker's input have an error look
+  (`aria-invalid="true"`), and `field--valid`, `select--valid` and
+  `datetime--valid` mark a value a script has accepted.
+- [Migrating from Bootstrap's utilities](docs/migrating-from-bootstrap.md).
+- Mixins `when-disabled()` and `pressed()`.
+
+### Changed
+
+- `$enable-bootstrap-compat` is `false` by default.
+- `btn-check` is `toggle-input`, and `btn-group` is
+  `button-group--connected`.
+- Fluent's dark tertiary colour is `$colorPaletteBerryForeground2`, and
+  Carbon's accent on its two highest light surfaces starts from its hover
+  colour. Both were under 4.5:1 there.
+
+### Removed
+
+- The `.core.css` files and `themes/<name>/core`: use the plain names.
+- `bg-*`, the token islands (`island--*`) and `text-*-container`: use
+  `surface-*`. Muted text on a strong `bg-*` fell as low as 1.0:1, a `bg-*` on
+  a control took away its hover, and `text-*-container` was the background's
+  colour used as text.
+- Material's `m3-text-{primary,error,on-surface,on-surface-variant,outline,inverse-primary}`
+  and `m3-shape-{small,medium,...}`: use the names the other themes have,
+  `text-accent`, `text-danger`, `text-muted`, `radius-*`. The shape library
+  (`m3-shape-heart`) stays.
+- `.active`, `.disabled`, `.is-valid`, `.is-invalid`, `.was-validated` and
+  `[data-bs-theme]` on the library's own components: they read `aria-current`,
+  `aria-selected`, `:disabled`, `aria-disabled`, `aria-invalid`,
+  `:user-invalid` and `[data-theme]`. The Bootstrap layer still answers to all
+  of them.
+- The `btn-bootstrap-*` and `progress-bootstrap-*` tokens moved to the
+  Bootstrap layer.
 
 ### Fixed
 
+- Small targets: a chip's cross, a carousel's dots and a dense toolbar's split
+  toggle take a tap at least 24px wide (WCAG 2.5.8). In Apple, day cells, rail
+  and drawer items, tabs, page buttons and split toggles are 44pt.
+- A checkbox stays where it is when it is ticked. Beside text, and in a table
+  row, it moved up by 3 to 6px.
+- A link with a class of your own has the page's link colour. In a build
+  without the Bootstrap layer it had the browser's.
+- Neutral: the switch's track has its colour. A helper missing from the
+  theme's file left the declaration invalid.
 - `.list-group-item-action` has the list's border, in every theme. Only the
   line above it was drawn.
 - `.list-group-flush` and `.accordion-flush` draw only the lines between their

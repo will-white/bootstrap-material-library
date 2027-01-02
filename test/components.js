@@ -3,7 +3,7 @@
 //
 //   default      the build with no $components, through the build's
 //                optimizer (scripts/build.js finish()), is byte-identical
-//                to dist/<file> (and its core build to dist/<file>.core.css);
+//                to its file in dist/, with the Bootstrap layer and without;
 //   button only  ($components: ("button")) is much smaller than the full
 //                build, carries the button's classes (and Bootstrap's .btn)
 //                but no unrelated component's, opens with the same @layer
@@ -20,7 +20,7 @@
 //                test/lib/specimens.js) computes the same styles, ::before
 //                and ::after included, in light and dark, under the build of
 //                that component alone as under the full build: the core
-//                build against dist/<file>.core.css in every theme, and the
+//                build in every theme, and the
 //                build with the Bootstrap layer against dist/<file> in
 //                COMPAT_THEMES, where the specimens also hold the Bootstrap
 //                markup the component's selection re-skins. This is the
@@ -48,6 +48,7 @@ const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const { finishAll } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { BUILDS } = require('../scripts/builds');
 const { catalog, resolve } = require('./lib/catalog');
 const { pool } = require('./lib/sass-pool');
 const { OWN, HOLDS, extract } = require('./lib/specimens');
@@ -65,9 +66,7 @@ const COMPAT_THEMES = ['neutral'];
 // so there are twice as many as cores.
 const TABS = Math.max(4, Math.min(8, 2 * os.cpus().length));
 
-const entry = (theme, core) => (theme.name === 'material'
-  ? (core ? 'src/themes/material/core' : 'src/index')
-  : `src/themes/${theme.name}/${core ? 'core' : 'index'}`);
+const entry = (theme, core) => BUILDS[core ? 'core' : 'bootstrap'].entry(theme.name).replace(/\.scss$/, '');
 
 const source = (theme, { components, core = false } = {}) => {
   const config = components ? ` with ($components: (${components.map((c) => `"${c}"`).join(', ')}${components.length === 1 ? ',' : ''}))` : '';
@@ -196,7 +195,7 @@ async function tabs(browser, count) {
 async function run() {
   const started = Date.now();
   const failures = [];
-  const list = themes.built();
+  const list = themes.built('bootstrap');
   if (!list.length) return ['no theme in dist/: run npm run build'];
 
   // The catalog: one entry per component partial, every dependency known,
@@ -227,7 +226,7 @@ async function run() {
   };
   const jobs = new Map();
   for (const theme of list) {
-    const hasCore = fs.existsSync(path.join(DIST, theme.file.replace(/\.css$/, '.core.css')));
+    const hasCore = fs.existsSync(path.join(DIST, themes.theme(theme.name).file));
     const modes = COMPAT_THEMES.includes(theme.name) ? ['core', 'compat'] : ['core'];
     jobs.set(theme.name, {
       full: built(theme),
@@ -239,6 +238,11 @@ async function run() {
       unknown: compile(theme, { components: ['button', 'no-such-component'], core: true }),
     });
   }
+
+  // The optimizer runs in this process and holds it for seconds at a time:
+  // every full build is done before the first page asks this process for
+  // anything.
+  await Promise.allSettled([...jobs.values()].flatMap((job) => [job.full, job.core]));
 
   const browser = await launch();
   const memory = {};
@@ -286,10 +290,17 @@ async function run() {
       }
     };
 
+    // The pages are served by this process, which also parses every build.
+    // Builds that finish together would be parsed in one go, for seconds on
+    // a slow machine, and a page asking for its stylesheet would time out. So
+    // they take turns, with the server answering in between.
+    let line = Promise.resolve();
+    const turn = () => (line = line.then(() => new Promise((r) => setImmediate(r))));
+
     const perTheme = list.map(async (theme) => {
       const p = theme.prefix;
       const job = jobs.get(theme.name);
-      const coreFile = theme.file.replace(/\.css$/, '.core.css');
+      const coreFile = themes.theme(theme.name).file;
       const full = dist(theme.file);
       const fullCore = job.core ? dist(coreFile) : null;
       const layers = order(full);
@@ -298,7 +309,7 @@ async function run() {
 
       // 1. Default selection: byte-identical to dist.
       checks.push((async () => {
-        if (await job.full !== full) out.push(`${theme.name}: the default build differs from dist/${theme.file} (run npm run build if src changed)`);
+        if (await job.full !== full) out.push(`${theme.name}: the build with the Bootstrap layer differs from dist/${theme.file} (run npm run build if src changed)`);
         if (job.core && await job.core !== fullCore) out.push(`${theme.name}: the default core build differs from dist/${coreFile}`);
       })());
 
@@ -307,7 +318,7 @@ async function run() {
       checks.push((async () => {
         const small = await job.button;
         const smallMin = small.length;
-        const fullMin = fs.statSync(path.join(DIST, theme.file.replace(/\.css$/, '.min.css'))).size;
+        const fullMin = fs.statSync(themes.minified(theme)).size;
         if (smallMin > fullMin * 0.6) out.push(`${theme.name}: the button-only build is ${smallMin} bytes minified, not much smaller than ${theme.file}'s ${fullMin}`);
         if (order(small) !== layers) out.push(`${theme.name}: the button-only build's layer statement "${order(small)}" differs from "${layers}"`);
         const classes = classNames(small);
@@ -337,6 +348,7 @@ async function run() {
               out.push(`${label}: ${e.message.split('\n')[0]}`);
               return;
             }
+            await turn();
             counts.alone++;
             if (mode === 'core') singles[name] = css;
             if (order(css) !== layers) out.push(`${label}: layer statement "${order(css)}" differs from "${layers}"`);
@@ -372,7 +384,11 @@ async function run() {
       //    class the build draws is a component's or a foundation (drawn by
       //    every single-component build).
       if (Object.keys(singles).length === names.length) {
-        const drawn = Object.fromEntries(Object.entries(singles).map(([n, css]) => [n, new Set([...classNames(css)].filter((c) => c.startsWith(`${p}-`)))]));
+        const drawn = {};
+        for (const [n, css] of Object.entries(singles)) {
+          await turn();
+          drawn[n] = new Set([...classNames(css)].filter((c) => c.startsWith(`${p}-`)));
+        }
         const inBlock = (c, b) => c === `${p}-${b}` || c.startsWith(`${p}-${b}__`) || c.startsWith(`${p}-${b}--`);
         const owned = (c) => Object.values(OWN).some((blocks) => blocks.some((b) => inBlock(c, b)));
         const foundation = new Set([...drawn[names[0]]].filter((c) => names.every((n) => drawn[n].has(c))));

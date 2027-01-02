@@ -23,7 +23,7 @@ no `@import`).
   $prefix: "m3",                   // class prefix + the library's own token tiers (--m3-sys-*, --m3-<component>-*)
   $sys-prefix: "md",               // the M3 tier: --md-ref-*, --md-sys-*, --md-extended-*, --md-seed
   $legacy-global-aliases: true,    // also emit the pre-1.0 global names (--m3-space-4 beside --m3-sys-space-4)
-  $enable-bootstrap-compat: true,  // --bs-* remap (9a)
+  $enable-bootstrap-compat: false, // the Bootstrap layer, and its --bs-* remap (9a); themes/<name>/compat turns it on
   $enable-bootstrap-reskin: true,  // component re-skin (9b)
   $enable-bootstrap-grid: true,    // containers + .row/.col grid
   $enable-bootstrap-utilities: true, // full utility API (9c)
@@ -52,7 +52,13 @@ Functions and mixins are forwarded for building your own components:
 `state-layer()`, `typescale()`, `focus-ring()`, `elevation()`,
 `surface-tint()`, `material-shape()`, `transition()`
 (with `$spring-properties`), `spring-transition()`, `hover()`, `touch-target()`,
-the ownership mixins `own-box()` / `own-region()` / `own-pseudo()`, the
+the class families of [Utility classes](utilities.md) (`surface("danger")`,
+`tone("danger")`, `stack()`, `cluster()`, `split()`, `auto-grid()`,
+`content-width()`, `gap()`, `pad()`, `align()`, `justify()`, `grow()`,
+`visually-hidden()`, `visually-hidden-focusable()`), `when-disabled()`
+(`:disabled` and `aria-disabled="true"`), `pressed()` (a press that a disabled
+control does not show), the ownership mixins `own-box()` / `own-region()` /
+`own-pseudo()`, the
 layout helpers `layout-at("medium")` / `layout-only("compact")`, and every
 component's rules mixins under prefixed names (`btn-filled`, `card-container`,
 `field-input-filled`, ...):
@@ -61,6 +67,28 @@ component's rules mixins under prefixed names (`btn-filled`, `card-container`,
 @use "m3x/src" as m3;
 .my-cta { @include m3.btn-base; @include m3.btn-filled; }
 ```
+
+A class list you keep repeating becomes a component of your own:
+
+```scss
+@use "m3x/src" as m3;
+// class="m3-surface-raised m3-stack m3-gap-3 m3-pad-5 m3-radius-lg"
+.callout {
+  @include m3.surface("raised");
+  @include m3.stack(3);        // the gap, a step; 4 when left out
+  @include m3.pad(5);          // pad(5, "inline") and pad(5, "block") for one axis
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.section { @include m3.auto-grid(12rem); }
+.my-cta { @include m3.btn-base; @include m3.btn-filled; @include m3.tone("danger"); }
+```
+
+`tone()` and `surface("accent-strong")` write part of their rules into the
+library's `base` layer, so the hover and press of the components involved
+still win. Include them outside any `@layer` of your own: inside one, `base`
+would be a layer of yours. The surface, tone and layout mixins are forwarded
+by every theme's entry point (`@use "pkg:m3x/themes/carbon" as ui`, then
+`ui.surface("danger")`); the rest by Material's.
 
 Standalone includes emit their box-ownership declarations inline
 (`$ownership: "inline"`, the default outside the entry point), so a component
@@ -88,13 +116,14 @@ the API):
 theme's Sass entry under the `sass` condition. Token exports are at
 `m3x/<name>.tokens.json` (Material's is `m3x/m3x.tokens.json`).
 
-## Core builds
+## Builds with the Bootstrap layer
 
-Every theme also ships a **core** build without the Bootstrap layer --
-no `--bs-*` variables, no `.btn`/`.form-control`, grid, utility API or
-helpers -- for projects that use only the library's own classes:
-`dist/<name>.core.css` (`dist/m3x.core.css` for Material), from
-`src/themes/<name>/core.scss`, also reachable as `m3x/themes/<name>/core`.
+A theme's own build holds the library's classes alone. Each theme also has
+one with the Bootstrap layer -- the `--bs-*` variables, `.btn` and
+`.form-control`, the grid, the utility API and the helpers -- for a project
+that has Bootstrap 5.3 markup ([Bootstrap interop](bootstrap-interop.md)):
+`dist/<name>.compat.css` (`dist/m3x.compat.css` for Material), from
+`src/themes/<name>/compat.scss`, also reachable as `m3x/themes/<name>/compat`.
 Everything else, settings and Sass configuration included, is the same.
 
 ## Building only the components you use
@@ -106,7 +135,7 @@ statement, the theme's tokens, the element base and the utility classes:
 
 ```scss
 @use "pkg:m3x/themes/carbon" with ($prefix: "acme", $components: ("button", "text-field", "checkbox"));
-@use "pkg:m3x/themes/carbon/core" with ($components: ("button"));  // smallest: no Bootstrap layer
+@use "pkg:m3x/themes/carbon/compat" with ($components: ("button")); // with .btn and the rest of the Bootstrap layer
 @use "pkg:m3x" with ($components: ("button", "card"));             // Material
 ```
 
@@ -118,5 +147,5 @@ they render through one of the library's (`.btn` with `"button"`, `.modal`
 with `"dialog"`, `.form-check-input[type="radio"]` with `"radio"`); the
 `--bs-*` variables, grid, utility API, helpers and the Bootstrap-only
 components (alerts, tables, pagination, ...) emit in full, so the smallest
-builds use the core entry. The README sizes a button-only build of each
+builds leave the layer out. The README sizes a button-only build of each
 theme, under [Themes](../README.md#themes).

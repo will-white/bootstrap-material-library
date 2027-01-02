@@ -2,13 +2,26 @@
 
 [m3x](../README.md) / [Documentation](README.md)
 
-`npm test` runs forty-five suites against the built CSS, rebuilding `dist/`
+`npm test` runs fifty suites against the built CSS, rebuilding `dist/`
 first if any source is newer. The suites run in parallel, each in its own
 process (four at a time, the longest first, or `node test/run.js --jobs 2`;
 checklist, package, motion and bootstrap-js run alone first). Name suites to run only
 those, for example `node test/run.js a11y motion`. The full run takes about
-ten minutes on four cores. The ones below check Material;
-the last group runs on every theme:
+ten minutes on four cores.
+
+Each theme has two builds, and a suite says which it means
+(`test/lib/themes.js`): `built()` is the core build (the default, `dist/<name>.css`), the
+library's own classes
+alone, and is what a native suite tests; `built('bootstrap')` adds the
+Bootstrap layer (`dist/<name>.compat.css`). `scripts/builds.js` is the one place that names their files.
+A fixture with both kinds of markup is split (`test/lib/native.js`): the native
+part under core, Bootstrap's under the other. The suites that keep their
+fixture whole (browsers, equivalence, motion, optimize, print, states and
+visual) use the build with the layer, and `core` proves that what they find
+about native markup holds without it. A demo page is tested on the build it
+links.
+
+The ones below check Material; the last group runs on every theme:
 
 - **contrast** (`test/contrast.js`), in two passes. The first reads the static
   sRGB tier out of the built CSS and asserts M3's minimum ratios for every
@@ -16,10 +29,10 @@ the last group runs on every theme:
   and inverse pair in light and dark, at the configured level and at high
   contrast. The second renders the fixture in headless Chromium and measures
   what a browser actually paints: every element carrying its own text against
-  the nearest opaque background behind it, in both schemes, islands and
+  the nearest opaque background behind it, in both schemes, surfaces and
   forced-contrast subtrees included. Pass one proves the pairs M3 names are
   sound; only pass two catches a component reaching for the *wrong* pair --
-  which is how a filled button inside `.m3-island--inverse` was found painting
+  which is how a filled button inside `.m3-surface-inverse` was found painting
   a 1.6:1 label while every role pair involved was individually fine.
 - **feedback** (`test/feedback.js`): what contrast's second pass measures at
   rest, measured while hovered and while pressed. Every control in the
@@ -75,7 +88,7 @@ the last group runs on every theme:
 - **cascade** (`test/cascade.js`): re-pointing a system role, a surface role,
   a shape token or a library global on a plain ancestor reaches the components
   below it; a component token set on an ancestor still beats all of them; and
-  the island utilities and a forced `[data-contrast]` subtree re-tint real
+  the surface classes and a forced `[data-contrast]` subtree re-tint real
   components, not just inherited text.
 - **shape** (`test/shape.js`): M3's shape model, both axes, plus the shape
   library. Every slot of the
@@ -149,7 +162,8 @@ Across the themes:
   its commented `ALLOW` list.
 - **static** (`test/static.js`, no browser): the base names no design
   system's tokens or values and branches on no theme name, and every custom
-  property a built stylesheet uses without a fallback is declared somewhere.
+  property a built stylesheet uses without a fallback is declared somewhere,
+  and every function in one is CSS's own (Sass writes an unknown one out as text).
 - **motion** (`test/motion.js`): the animation rules in `CLAUDE.md` on every
   built theme; each finding must be fixed or listed as an exception in
   `docs/motion.md`.
@@ -175,10 +189,12 @@ Across the themes:
   a control's name, a snackbar is a live region, a progress bar announces
   the value it draws, a group or toolbar is named, a rail or drawer is a
   `<nav>`, and a switch is `role="switch"`. State
-  parity: a text field with `aria-invalid="true"` is drawn as one with
-  `.is-invalid`, and a Bootstrap component's current item with `aria-current`
-  or `aria-selected` as one with `.active`, every computed style. Exceptions are in its commented
-  `ALLOW` list, and an entry that matches nothing fails.
+  parity, over every computed style: `aria-invalid="true"` is drawn as
+  `:user-invalid`, `aria-disabled="true"` as `:disabled`, each ARIA form of a
+  current or selected item as the others, and in Bootstrap's markup the ARIA
+  form as the state class. An `aria-disabled` control keeps its focus ring
+  and does not answer Space. Exceptions are in its commented `ALLOW` list,
+  and an entry that matches nothing fails.
 - **anatomy** (`test/anatomy.js`): the geometry an anatomy variant adds lines
   up with the markup it decorates: a sliding segmented thumb sits under the
   checked segment (ltr and rtl, 2 to 5 segments), alert dialog actions span
@@ -254,14 +270,28 @@ Across the themes:
   surface renders is the one its system's package publishes
   (`@fluentui/tokens`, `@carbon/styles` over `@carbon/themes`, Bootstrap's
   `_variables.scss`), with Bootstrap's border on its floating surfaces.
-- **package** (`test/package.js`): every theme and its core build resolve
+- **package** (`test/package.js`): every theme and its build with the Bootstrap layer resolve
   through the package `exports` from a simulated install, every export
   target and every documentation page is in the tarball, and `@use "pkg:m3x/themes/<name>" with (...)`
   configures a theme.
-- **core** (`test/core.js`): each core build carries no `--bs-*` property and
-  no class name stock Bootstrap defines (bar the state classes components
-  read), keeps the layer order, and paints every library element of the
-  fixture exactly as the full build does, in light and dark.
+- **core** (`test/core.js`): each core build against the same theme with the
+  Bootstrap layer: smaller, in the same layer order, and drawing native markup
+  alike. The fixture without its Bootstrap markup computes every CSS longhand
+  the same in both, pseudo-elements included, light and dark and with every
+  hover, focus and press rule made to match; and beside Bootstrap's markup
+  every library element is painted the same.
+- **independence** (`test/independence.js`, no browser): native never depends
+  on the Bootstrap layer. No partial in `src/components/`, `src/utilities/` or
+  `src/base/`, nor a shared one, loads anything from `src/compat/` or names a
+  `--bs-*` property, and no core build has one. Names of
+  Bootstrap's in native source, and unprefixed classes in core, would be in
+  `test/ledger/independence.json` with the native equivalent of each.
+- **native-gaps** (`test/native-gaps.js`, no browser): every class the
+  Bootstrap layer adds belongs to a family, and each family names the native
+  class that does its job. One that is not in the core builds is a gap in
+  `test/ledger/native-gaps.json`; a class in no family fails, and so does a
+  listed gap that has been closed. `node test/native-gaps.js --list` prints the
+  table.
 - **components** (`test/components.js`): `$components` in every theme. The
   default selection, through the build's optimizer, builds byte-identical to
   `dist/`; a button-only build is
@@ -276,7 +306,7 @@ Across the themes:
   compiler (a devDependency, used when its version is sass's), or else on a
   pool of worker threads.
 - **checklist** (`test/checklist.js`, no browser): every directory in
-  `src/themes` is built and tested, and each theme has its core entry, its
+  `src/themes` is built and tested, and each theme has both entries, its
   `dist/` files, a Sources header (and an UNOFFICIAL notice where it is
   one), a demo option and entry, README and `docs/motion.md` mentions and
   light and dark screenshots. It also compiles a theme from
@@ -308,10 +338,19 @@ Across the themes:
   `node test/visual.js --record <theme>` (`npm run visual:record` for all).
 - **chart** (`test/chart.js`): the chart tokens in every theme. Every
   `--_chart-*` readout computes to an absolute colour, a length in `px` or a
-  number, light, dark, in an island, under forced contrast and under
+  number, light, dark, on a coloured surface, under forced contrast and under
   overrides, and the build-time initial values match; the palettes hold
   colour-vision, lightness, chroma and contrast gates, with each miss of a
   design system's published palette listed with its source.
+- **table** (`test/table.js`): a table's rows, header and sort buttons at
+  their token heights and with density; figures and their header's label
+  ending together; each sort order told apart; a row answering the pointer
+  only in a `.m3-table--row-hover`; stripes and selection, and neither reaching
+  a nested table; the scroller scrolling, by keyboard too, before a word
+  breaks or the page widens; a sticky header opaque, on top and clear of
+  what has focus; print and forced colours. And a skeleton's line taking the
+  room of a line of text, every form showing on the page and on a card, and
+  nothing moving.
 - **interop** (`test/interop.js`, no browser): every class Bootstrap 5.3's
   own stylesheet defines is styled in every theme, apart from two lists in
   the suite: what is left out on purpose (arrow placement, placeholder
@@ -327,6 +366,13 @@ Across the themes:
   what should be gone is, nothing is left behind, and Bootstrap does not
   call a transition over while it is still running. Stock `bootstrap.css`
   runs the same scenarios as the control.
+- **alert-nav** (`test/alert-nav.js`): in light and dark, the text, muted
+  text, links, button labels, icon, close button and focus rings in an alert
+  of every status keep their contrast, and its icon and close button centre
+  on the first line, ltr and rtl. Breadcrumb separators and pagination
+  chevrons turn round in rtl and hold no text; both lists wrap on a narrow
+  screen; the pages' touch targets are the theme's own size and never overlap,
+  at any density; the current and disabled pages look it.
 - **variants** (`test/variants.js`): the cases a component is used in, asked
   as questions rather than photographed: on, off, mixed, disabled and
   invalid are drawn apart in light and dark, and a change of state does not
@@ -355,13 +401,16 @@ Across the themes:
   and nothing hidden is. Then the keys the browser gives the library's own
   components, without JavaScript: arrows in a choice, Escape in a menu and a
   dialog, Space on a disclosure, a slider, a select.
-- **examples** (`test/examples.js`): the pages in `demo/examples/`, whole:
-  nothing overflows from 320px up, axe-core's full rule set passes light and
-  dark, Tab walks through them, each menu, drawer, modal, tab and panel opens
-  uncovered and on screen, and the sticky bar stays on top. What the markup
-  asks for (hidden feedback, centred text, a check level with its label) is
-  as in stock `bootstrap.css`, which is also the control. What a design
-  system means to do otherwise is listed in the suite.
+- **examples** (`test/examples.js`): four whole pages, twice: in the library's
+  own classes on the core build (`demo/examples/`), and in Bootstrap's markup
+  on the build with the layer (`demo/bootstrap/`). Nothing overflows from
+  320px up, axe-core's full rule set passes light and dark, Tab walks through
+  them, each menu, drawer, modal, tab and panel opens uncovered and on screen,
+  and the sticky bar stays on top. A native page uses no class the core
+  stylesheet lacks. On Bootstrap's, what the markup asks for (hidden
+  feedback, centred text, a check level with its label) is as in stock
+  `bootstrap.css`, which is also the control. What a design system means to
+  do otherwise is listed in the suite.
 
 Against sources outside the repository. Their known differences are listed in
 `test/ledger/`, which only shrinks: a new difference, a known one that
@@ -401,6 +450,17 @@ changes, and an entry that is no longer true all fail
   theme, and at every step the same events fire, the same things are
   visible, on the same side or edge, with the same focus and ARIA state. In
   Chromium, and for Material and Bootstrap also Firefox and WebKit.
+- **composition** (`test/composition.js`): the composable classes
+  ([Utility classes](utilities.md)) in the core build of every theme, light
+  and dark, at standard and high contrast. On every surface the stylesheet
+  draws, and on cards and other surfaces inside it, text, muted text, code
+  and button labels hold 4.5:1 and the focus ring 3:1, and while
+  hovered or pressed labels keep 4.5:1 on a pale coloured surface, 3:1 on
+  the others. Every tone paints a control the same from the
+  control itself and from an ancestor, the nearest of two wins, and hover and
+  press still change what they change untoned. The layout classes compute
+  what they claim on plain elements and on component roots, and a gap stays
+  on the box it is set on.
 - **api** (`test/api.js`, no browser): every class, custom property and Sass
   option, function and mixin of the last release still exists, unless the
   major version moved. A release commit runs `npm run api:record`.

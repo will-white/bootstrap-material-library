@@ -23,10 +23,14 @@
 // <section> per page, so each hover restyles a small document. Clicks are
 // cancelled, so no checkbox toggles and no link navigates, and a press does
 // not move focus.
-const fs = require('fs');
+//
+// The core build is asked about the fixture's native markup, and the build with
+// the Bootstrap layer about Bootstrap's and what stands beside it: test/core.js
+// proves every other control is styled alike in both, hovered and pressed too.
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
 const themes = require('./lib/themes');
+const { fixtures } = require('./lib/native');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -62,21 +66,26 @@ function install([sel, skip, glyph]) {
   const over = (top, a, under) => under.map((u, k) => (k < 3 ? top[k] * a + u * (1 - a) : 1));
   // What is painted behind el: its own and its ancestors' backgrounds, and
   // the ::before / ::after that cover it, composited up from the first
-  // opaque layer.
+  // opaque layer. One with a negative z-index lies under the element's own
+  // background, unless the element holds it in a stacking context.
   const behind = (el) => {
     const r = el.getBoundingClientRect();
     const layers = [];
     for (let n = el; n; n = n.parentElement) {
+      const own = getComputedStyle(n);
+      const holds = own.isolation === 'isolate' || own.zIndex !== 'auto' || own.transform !== 'none' || own.opacity !== '1';
+      const under = [];
       for (const p of ['::after', '::before']) {
         const b = getComputedStyle(n, p);
         if (b.content === 'none' || b.display === 'none' || b.visibility === 'hidden') continue;
         if (!(parseFloat(b.width) >= r.width * 0.6 && parseFloat(b.height) >= r.height * 0.6)) continue;
         const c = px(b.backgroundColor);
         const a = c[3] * parseFloat(b.opacity);
-        if (a > 0.01) layers.push([c, a]);
+        if (a > 0.01) (parseInt(b.zIndex, 10) < 0 && !holds ? under : layers).push([c, a]);
       }
-      const c = px(getComputedStyle(n).backgroundColor);
+      const c = px(own.backgroundColor);
       if (c[3] > 0.01) layers.push([c, c[3]]);
+      layers.push(...under);
       if (c[3] > 0.99) break;
     }
     let out = [255, 255, 255, 1];
@@ -121,10 +130,10 @@ function install([sel, skip, glyph]) {
   };
 
   const name = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
-  // Where a control sits, when that changes its colours: an island, a
+  // Where a control sits, when that changes its colours: a surface, a
   // contrast or scheme scope, or the component that holds it.
   const where = (el) => {
-    const scope = el.parentElement && el.parentElement.closest('[class*="island"], [data-contrast], [data-theme], [class*="snackbar"], [class*="dialog"], [class*="card"], [class*="toolbar"], [class*="picker"], [class*="menu"], [class*="group"]');
+    const scope = el.parentElement && el.parentElement.closest('[class*="-surface-"], [data-contrast], [data-theme], [class*="snackbar"], [class*="dialog"], [class*="card"], [class*="toolbar"], [class*="picker"], [class*="menu"], [class*="group"]');
     return scope ? ` in ${name(scope)}${scope.dataset.contrast ? `[data-contrast=${scope.dataset.contrast}]` : ''}` : '';
   };
 
@@ -182,7 +191,7 @@ async function tab(browser, tabs, colorScheme) {
 
 async function pass(page, theme, server, colorScheme, url) {
   await page.goto(`http://127.0.0.1:${server.port}${url}`, { waitUntil: 'load' });
-  const n = await page.evaluate(install, [themes.adapt(CONTROLS, theme), themes.adapt(SKIP, theme), themes.adapt(GLYPH, theme)]);
+  const n = await page.evaluate(install, [themes.adapt(theme.build === 'core' ? CONTROLS : `:is(${CONTROLS})[data-near]`, theme), themes.adapt(SKIP, theme), themes.adapt(GLYPH, theme)]);
   const failures = [];
   let measured = 0;
   const unreachable = [];
@@ -201,7 +210,7 @@ async function pass(page, theme, server, colorScheme, url) {
       out.forEach((o, k) => {
         if (o.ratio >= Math.min(o.min, theme.stateFloor || Infinity)) return;
         const was = at.rest[k] && at.rest[k].text === o.text ? ` (${r2(at.rest[k].ratio)}:1 at rest)` : '';
-        failures.push(`${theme.name} ${colorScheme} ${state}: ${at.id} "${o.text}": ${r2(o.ratio)}:1${was}, needs ${o.min}:1`);
+        failures.push(`${theme.label} ${colorScheme} ${state}: ${at.id} "${o.text}": ${r2(o.ratio)}:1${was}, needs ${o.min}:1`);
       });
     }
   }
@@ -209,7 +218,7 @@ async function pass(page, theme, server, colorScheme, url) {
 }
 
 // The fixture, one page per <section>: a control is styled and measured in
-// its own section (an island, a contrast scope, a dialog), and a small page
+// its own section (a surface, a contrast scope, a dialog), and a small page
 // restyles in a fraction of the time the whole fixture takes on every
 // hover and press.
 function sections(fixture) {
@@ -221,25 +230,25 @@ function sections(fixture) {
 }
 
 async function run() {
-  const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
   const still = '<style>*, *::before, *::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto !important; } #sink :not([data-state-c]) { pointer-events: none !important; } #sink [data-state-c] { pointer-events: auto !important; }</style>';
-  const pages = sections(fixture);
   const browser = await launch();
+  const fixture = await fixtures(browser);
+  const pages = { core: sections(fixture.core), bootstrap: sections(fixture.bootstrap).filter((p) => p.includes(' data-near')) };
   const servers = [];
   const failures = [];
   const counts = [];
   const covered = new Set();
   try {
     const jobs = [];
-    for (const theme of themes.built()) {
+    for (const theme of themes.BUILDS.flatMap((b) => themes.built(b))) {
       const files = { '/theme.css': themes.css(theme) };
-      pages.forEach((page, k) => {
+      pages[theme.build].forEach((page, k) => {
         files[`/s${k}.html`] = themes.adapt(page, theme).replace('<!--HEAD-->', `<style>@import url("/theme.css");</style>${still}`);
       });
       const server = await serve(ROOT, files);
       servers.push(server);
       for (const colorScheme of ['light', 'dark']) {
-        pages.forEach((_, k) => jobs.push({ theme, server, colorScheme, url: `/s${k}.html` }));
+        pages[theme.build].forEach((_, k) => jobs.push({ theme, server, colorScheme, url: `/s${k}.html` }));
       }
     }
     // Six pages at once: each pass waits on input events about half the
@@ -263,10 +272,13 @@ async function run() {
     results.forEach((r, k) => {
       failures.push(...r.failures);
       for (const u of r.unreachable) covered.add(u);
-      const key = `${jobs[k].theme.name} ${jobs[k].colorScheme}`;
+      const key = `${jobs[k].theme.label} ${jobs[k].colorScheme}`;
       tally.set(key, (tally.get(key) || 0) + r.measured);
     });
-    for (const [key, n] of tally) counts.push(`${key} ${n}`);
+    for (const [key, n] of tally) {
+      counts.push(`${key} ${n}`);
+      if (n < 100) failures.push(`${key}: only ${n} controls hovered; the page may not have rendered`);
+    }
   } finally {
     await browser.close();
     for (const s of servers) s.close();

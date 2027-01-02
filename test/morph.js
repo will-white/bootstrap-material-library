@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { launch, serve } = require('./lib/browser');
+const themes = require('./lib/themes');
 
 const ROOT = path.resolve(__dirname, '..');
 const ICON = '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="8"/></svg>';
@@ -71,7 +72,7 @@ const CASES = [
 ];
 
 async function run() {
-  const server = await serve(ROOT, { '/m3x.css': fs.readFileSync(path.join(ROOT, 'dist/m3x.css'), 'utf8'), '/morph.html': PAGE });
+  const server = await serve(ROOT, { '/m3x.css': themes.css(themes.theme('material')), '/morph.html': PAGE });
   const browser = await launch();
   const r = {};
   const patterns = {};

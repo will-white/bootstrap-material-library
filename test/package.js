@@ -2,8 +2,8 @@
 // simulated install (a temporary node_modules/m3x linked to this checkout).
 //
 //   - every built theme resolves as m3x/<name>.css, m3x/<name>.min.css,
-//     m3x/themes/<name> and their core builds (m3x/<name>.core.css,
-//     m3x/themes/<name>/core), to a file that exists;
+//     m3x/themes/<name> and their builds with the Bootstrap layer
+//     (m3x/<name>.compat.css, m3x/themes/<name>/compat), to a file that exists;
 //   - every file an export points at is in the published tarball (`files`);
 //   - every documentation page (README.md, docs/*.md, docs/components/) is in
 //     the tarball, so the README's links work inside node_modules;
@@ -16,6 +16,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const sass = require('sass');
 const { THEMES } = require('../scripts/build');
+const { BUILDS, file } = require('../scripts/builds');
 const { docFiles } = require('./lib/docs-files');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -55,19 +56,16 @@ async function run() {
 
     check('m3x');
     for (const [name, theme] of Object.entries(THEMES)) {
-      if (!fs.existsSync(path.join(ROOT, 'dist', `${theme.out[0]}.css`))) continue;
+      if (!fs.existsSync(path.join(ROOT, 'dist', file(theme.out[0], 'core')))) continue;
       for (const out of theme.out) {
-        check(`m3x/${out}.css`);
-        check(`m3x/${out}.min.css`);
-        check(`m3x/${out}.core.css`);
-        check(`m3x/${out}.core.min.css`);
+        for (const build of Object.keys(BUILDS)) for (const min of [false, true]) check(`m3x/${file(out, build, min)}`);
       }
       check(`m3x/themes/${name}`, `src/themes/${name}/index.scss`);
-      check(`m3x/themes/${name}/core`, `src/themes/${name}/core.scss`);
-      // "./themes/*/core" must win over "./themes/*" (which would read it as
-      // a theme called "<name>/core").
-      const coreFiles = theme.out.map((o) => path.join(ROOT, 'dist', `${o}.core.css`));
-      if (!coreFiles.includes(fs.realpathSync(resolve(`m3x/themes/${name}/core`)))) failures.push(`m3x/themes/${name}/core does not resolve to dist/${theme.out[0]}.core.css`);
+      check(`m3x/themes/${name}/compat`, `src/themes/${name}/compat.scss`);
+      // "./themes/*/compat" must win over "./themes/*" (which would read it as
+      // a theme called "<name>/compat").
+      const compatFiles = theme.out.map((o) => path.join(ROOT, 'dist', file(o, 'bootstrap')));
+      if (!compatFiles.includes(fs.realpathSync(resolve(`m3x/themes/${name}/compat`)))) failures.push(`m3x/themes/${name}/compat does not resolve to dist/${file(theme.out[0], 'bootstrap')}`);
       if (name !== 'material') {
         check(`m3x/${name}.tokens.json`);
         const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', `${name}.tokens.json`), 'utf8'));
@@ -82,8 +80,9 @@ async function run() {
       const out = sass.compileString('@use "pkg:m3x/themes/carbon" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
       if (!/\.acme-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") emits no .acme-btn');
       if (/\.ui-btn\b/.test(out)) failures.push('pkg:m3x/themes/carbon with ($prefix: "acme") still emits .ui-btn');
-      const core = sass.compileString('@use "pkg:m3x/themes/carbon/core" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
-      if (!/\.acme-btn\b/.test(core) || /--bs-|\.form-control\b/.test(core)) failures.push('pkg:m3x/themes/carbon/core with ($prefix: "acme") is not a configured core build');
+      if (/--bs-|\.form-control\b/.test(out)) failures.push('pkg:m3x/themes/carbon carries the Bootstrap layer, which is /compat\'s');
+      const compat = sass.compileString('@use "pkg:m3x/themes/carbon/compat" with ($prefix: "acme");', { importers: [importer], silenceDeprecations: ['if-function'] }).css;
+      if (!/\.acme-btn\b/.test(compat) || !/--bs-/.test(compat) || !/\.form-control\b/.test(compat)) failures.push('pkg:m3x/themes/carbon/compat with ($prefix: "acme") is not a configured build with the Bootstrap layer');
       // Building only some components through the package (test/components.js
       // checks the selection itself).
       const button = sass.compileString('@use "pkg:m3x/themes/carbon" with ($components: ("button"));', { importers: [importer], silenceDeprecations: ['if-function'] }).css;

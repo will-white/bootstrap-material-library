@@ -27,6 +27,9 @@ $tokens: (
   // with its label colour; accent fills take $button-primary-hover / -active
   // instead (_theme.scss).
   "state-layer-color": #8d8d8d,
+  // $interactive is 4.1:1 on $layer-hover-01 and 3.8:1 on $layer-accent-01
+  // (AA): on those two surfaces it starts from $button-primary-hover.
+  "surface-accent-step": true,
   "btn-height": fn.rem(48),
   "btn-padding-inline": -r("space-4"),
   "btn-padding-inline-end": fn.rem(64),
@@ -39,7 +42,7 @@ $tokens: (
   "btn-outlined-outline-color": -r("color-accent"),
   // Selected: the content switcher's $layer-selected-inverse and
   // $text-inverse, Carbon's one filled selected button.
-  "btn-selected-container-color": -r("color-text"),
+  "btn-selected-container-color": -r("color-on-background"),
   "btn-selected-label-color": -r("color-on-inverse-surface"),
   "icon-btn-size": fn.rem(40), // icon-only button, md
   "icon-btn-shape": $-square,
@@ -106,6 +109,26 @@ $tokens: (
   "menu-item-padding-inline": -r("space-4"),
   "menu-min-width": fn.rem(160), // ~
   "tabs-height": fn.rem(40),
+  // Data table (data-table/_data-table.scss), size lg: 48px rows and header
+  // ($spacing-09), 16px cells ($spacing-05), $layer rows under a
+  // $layer-accent header in $text-primary heading-compact-01, cells in
+  // body-compact-01, even rows of the zebra form $layer-accent, selected
+  // rows $layer-selected. Hover is the state layer's gray-50 at 12%, which
+  // lands on $layer-hover.
+  "table-header-height": fn.rem(48),
+  "table-row-height": fn.rem(48),
+  "table-cell-padding-inline": -r("space-4"),
+  "table-typescale": "label-large",
+  "table-container-color": -r("color-surface-low"),
+  "table-header-container-color": -r("color-surface-highest"),
+  "table-header-content-color": -r("color-text"),
+  "table-stripe-color": -r("color-surface-highest"),
+  // Skeleton (utilities/_skeleton.scss): $skeleton-element, what Carbon
+  // draws under reduced motion; the placeholder is 100px tall
+  // (skeleton-styles/_skeleton-styles.scss). Circle ~ the 40px control.
+  "skeleton-color": -r("color-skeleton"),
+  "skeleton-circle-size": fn.rem(40),
+  "skeleton-block-height": fn.rem(100),
   "segmented-height": fn.rem(40),
   "segmented-shape": $-square,
   "toolbar-shape": $-square,
@@ -127,7 +150,7 @@ $tokens: (
   "chip-container-color": -r("color-secondary-container"),
   "chip-label-color": -r("color-on-secondary-container"), // $tag-color-gray, paired with its fill
   "chip-label-typescale": "label-medium",
-  "chip-selected-container-color": -r("color-text"),
+  "chip-selected-container-color": -r("color-on-background"),
   "chip-selected-label-color": -r("color-on-inverse-surface"),
 
   // Overlays: the modal is $layer-01 with $spacing-05 padding, 48rem wide
@@ -158,6 +181,66 @@ $tokens: (
   // body-compact-01 (14px) text; a floating label settles at that ratio.
   "field-label-float-scale": 0.8571,
   "field-label-float-tracking": calc(#{-r("type-body-small-tracking")} / 0.8571), // label-01's 0.32px
+
+  // Alert: the low-contrast inline notification (@carbon/styles
+  // components/notification/_inline-notification.scss, _mixins.scss): the
+  // $notification-background-* fill with $text-primary, a 3px start edge and
+  // the icon in the $support-* colour, that colour at 40% on the other three
+  // sides; 13px and 15px padding, $spacing-05 after the icon;
+  // heading-compact-01 over body-compact-01; a 48px close button filling the
+  // corner. Links and ghost actions keep $link-primary. The icon takes the
+  // text-capable status roles (AA, _theme.scss): $support-success and
+  // $support-warning are under 3:1 on their fills.
+  "alert-typescale": "body-large",
+  "alert-keeps-accent": true,
+  "alert-edge-width": fn.rem(3),
+  "alert-padding-block": fn.rem(15),
+  "alert-padding-inline": fn.rem(13),
+  "alert-gap": -r("space-4"),
+  "alert-close-size": fn.rem(48),
+  "alert-info-container-color": -r("color-info-notification"),
+  "alert-info-content-color": -r("color-on-background"),
+  "alert-info-icon-color": -r("color-info"), // $support-info
+  "alert-info-outline-color": color-mix(in srgb, #{-r("color-info")} 40%, #{-r("color-info-notification")}),
+  "alert-success-container-color": -r("color-success-notification"),
+  "alert-success-content-color": -r("color-on-background"),
+  "alert-success-icon-color": -r("color-success"), // $support-success, AA
+  "alert-success-outline-color": color-mix(in srgb, #{-r("color-success")} 40%, #{-r("color-success-notification")}),
+  "alert-warning-container-color": -r("color-warning-notification"),
+  "alert-warning-content-color": -r("color-on-background"),
+  "alert-warning-icon-color": -r("color-warning"), // $support-warning, AA
+  "alert-warning-outline-color": color-mix(in srgb, #{-r("color-warning")} 40%, #{-r("color-warning-notification")}),
+  "alert-danger-container-color": -r("color-danger-notification"),
+  "alert-danger-content-color": -r("color-on-background"),
+  "alert-danger-icon-color": -r("color-danger"), // $support-error
+  "alert-danger-outline-color": color-mix(in srgb, #{-r("color-danger")} 40%, #{-r("color-danger-notification")}),
+
+  // Breadcrumb (components/breadcrumb/_breadcrumb.scss): body-compact-01,
+  // $link-primary links underlined on hover, a $text-primary "/" with
+  // $spacing-03 either side and a $text-primary current page. The 8px is
+  // split between the gap and the level's own padding, for its focus ring;
+  // 24px high (~, WCAG 2.5.8; Carbon's is its 18px line).
+  "breadcrumb-link-color": -r("color-accent"),
+  "breadcrumb-separator-color": -r("color-text"),
+  "breadcrumb-separator-size": -r("type-label-large-size"),
+  "breadcrumb-height": fn.rem(24),
+  "breadcrumb-padding-inline": -r("space-1"),
+  "breadcrumb-link-hover-decoration": underline,
+
+  // Pagination nav (components/pagination-nav/_pagination-nav.scss,
+  // _mixins.scss): $size-large square pages with $spacing-02 padding and no
+  // gap, $text-primary; the current one semibold over a bar $spacing-05 wide
+  // and $spacing-02 high in $border-interactive.
+  "pagination-size": fn.rem(48),
+  "pagination-shape": $-square,
+  "pagination-gap": 0px,
+  "pagination-padding-inline": -r("space-1"),
+  "pagination-color": -r("color-text"),
+  "pagination-current-container-color": transparent,
+  "pagination-current-color": -r("color-text"),
+  "pagination-current-weight": 600,
+  "pagination-indicator-width": -r("space-4"),
+  "pagination-indicator-height": -r("space-1"),
 
   // Chart (@carbon/charts 1.27.28, scss/_color-palette.scss; the colours are
   // @carbon/colors'). Series: the first eight of the 14-colour palette, white

@@ -71,7 +71,7 @@ $colors: (
   // holds the tertiary to 3.3:1 (AA).
   "color-tertiary-container": -s(#e8daff, #31135e),
   // $tag-color-purple is purple-70, the tertiary itself; one grade darker
-  // (purple-80, ~) so focus inside a tertiary island stays visible.
+  // (purple-80, ~) so focus on a tertiary surface stays visible.
   "color-on-tertiary-container": -s(#491d8b, #e8daff),
   "color-danger": -hc(#da1e28, #ff8389, #a2191f, #ffb3b8), // $support-error / $text-error
   "color-on-danger": -s(#ffffff, #161616),
@@ -89,6 +89,12 @@ $colors: (
   "color-on-info": -s(#ffffff, #161616),
   "color-info-container": -s(#bae6ff, #00539a), // $tag-background-cyan
   "color-on-info-container": -s(#00539a, #bae6ff), // $tag-color-cyan
+  // An inline notification's low-contrast fill: $notification-background-info
+  // and so on, white / g100 (the alert, _components.scss).
+  "color-info-notification": -s(#edf5ff, #262626),
+  "color-success-notification": -s(#defbe6, #262626),
+  "color-warning-notification": -s(#fcf4d6, #262626),
+  "color-danger-notification": -s(#fff1f1, #262626),
   // Surfaces: $background, $layer-01, $layer-hover-01, $layer-accent-01
   // (white); $background, $layer-01, $layer-02, $layer-accent-01 (g100).
   "color-surface": -s(#ffffff, #161616),
@@ -105,6 +111,7 @@ $colors: (
   "color-text-muted": -hc(#525252, #c6c6c6, #393939, #e0e0e0), // $text-secondary
   "color-border": -hc(#8d8d8d, #6f6f6f, #525252, #a8a8a8), // $border-strong-01
   "color-border-subtle": -hc(#c6c6c6, #525252, #8d8d8d, #8d8d8d), // $border-subtle-01
+  "color-skeleton": -s(#c6c6c6, #393939), // $skeleton-element
   "color-inverse-surface": -s(#393939, #f4f4f4), // $background-inverse
   "color-on-inverse-surface": -s(#ffffff, #161616), // $text-inverse
   "color-inverse-accent": -s(#78a9ff, #0f62fe), // $link-inverse
@@ -291,6 +298,7 @@ $anatomy: (
   "control": "underlined",
   "control-outlined": "underlined",
   "control-filled": "underlined",
+  "breadcrumb-separator": "slash", // breadcrumb-item::after content: "/"
 );
 
 $theme: neutral.extend((

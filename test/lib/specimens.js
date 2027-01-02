@@ -9,7 +9,7 @@
 //
 //   OWN        the class blocks each library component draws: a class is
 //              <prefix>-<block>, or <prefix>-<block>__* or --* (BEM). A
-//              block can belong to more than one component (.m3-btn-check,
+//              block can belong to more than one component (.m3-toggle-input,
 //              the hidden input of a toggle, comes with button, icon-button
 //              and button-group).
 //   bootstrap  (with the Bootstrap layer only) Bootstrap 5.3's classes, each
@@ -20,7 +20,7 @@
 //
 // A component's specimens are its roots: each element it draws that no
 // ancestor of which it draws, with its subtree, wrapped in its ancestors up
-// to the nearest one any component draws (so contrast tiers, token islands
+// to the nearest one any component draws (so contrast tiers, surfaces
 // and fixed-width boxes keep their context). Specimens that differ only in
 // text, ids and labels count once.
 //
@@ -47,8 +47,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 
 const OWN = {
-  'button': ['btn', 'btn-check', 'btn-group'],
-  'icon-button': ['icon-btn', 'btn-check'],
+  'button': ['btn', 'toggle-input'],
+  'icon-button': ['icon-btn', 'toggle-input'],
   'fab': ['fab'],
   'segmented-button': ['segmented'],
   'badge': ['badge', 'badge-anchor'],
@@ -78,7 +78,7 @@ const OWN = {
   'search': ['search'],
   'select': ['select'],
   'toolbar': ['toolbar'],
-  'button-group': ['button-group', 'btn-check'],
+  'button-group': ['button-group', 'toggle-input'],
   'split-button': ['split-button'],
   'fab-menu': ['fab-menu'],
   'loading-indicator': ['loading-indicator'],
@@ -88,7 +88,12 @@ const OWN = {
   'layout': ['pane-layout', 'pane', 'adaptive-layout', 'adaptive-nav', ...['compact', 'medium', 'expanded', 'large', 'extra-large'].flatMap((s) => [`hide-${s}`, `only-${s}`])],
   'icon': ['icon'],
   'disclosure': ['disclosure'],
+  'alert': ['alert'],
+  'breadcrumb': ['breadcrumb'],
+  'pagination': ['pagination'],
   'chart': ['chart', 'chart-palette'],
+  'table': ['table', 'table-scroll'],
+  'skeleton': ['skeleton'],
 };
 
 // Content a component can hold that is not one of its parts (see the
@@ -104,6 +109,8 @@ const HOLDS = {
   // Body and action slots.
   'card': ['button'],
   'dialog': ['date-picker'],
+  // Its actions: buttons of any kind, or none.
+  'alert': ['button'],
   'sheet': ['button'],
   // Trailing actions; (Bootstrap) a navbar's .offcanvas and its search form
   // (.form-control beside a .btn, the navbar docs' colour-scheme markup).
@@ -115,6 +122,9 @@ const HOLDS = {
   'navigation-drawer': ['divider'],
   // Leading and trailing slots take an icon, an avatar, a control.
   'list': ['icon', 'switch'],
+  // A cell holds what the data is: a checkbox that selects its row, a
+  // skeleton while the row loads.
+  'table': ['checkbox', 'skeleton'],
   // The trailing slot takes a bare icon (a dependency) or an icon button; a
   // field can frame a select; (Bootstrap) an .input-group or .form-floating
   // holds a .form-control or a .form-select, and can hold a .btn.

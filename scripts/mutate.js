@@ -5,9 +5,10 @@
 //                          [--jobs 3] [--fast]
 //   node scripts/mutate.js --replay
 //
-// Each mutant is one small fault in dist/<theme>.css: a declaration dropped,
+// Each mutant is one small fault in a theme's stylesheet: a declaration dropped,
 // a number changed, a side or keyword swapped, a colour role re-pointed. It
-// is planted in a scratch copy of the repository (never in this checkout),
+// is planted in a scratch copy of the repository (never in this checkout), in
+// the build with the Bootstrap layer and, where that has the rule, in core,
 // and the suites run against it. A mutant every suite passes "survives": the
 // suites are blind there. Survivors are the output, in
 // test/.mutants/report.json and report.md, each with the source partial it
@@ -41,12 +42,13 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'test/.mutants');
 const themes = require('../test/lib/themes');
 const ledger = require('../test/lib/ledger');
+const { splitList } = require('./optimize');
 
 // Suites that read dist/. The rest build from src/ or read text, so they
 // either cannot see a fault planted in dist/ or fail on any (core,
 // components and optimize compare dist/ with a build of their own).
-const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'interop', 'api', 'siblings'];
-const SLOW = ['visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'bs-vars', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria', 'layout', 'keyboard', 'examples'];
+const FAST = ['equivalence', 'contract', 'spec', 'm3-tokens', 'shape', 'hit-areas', 'static', 'icon', 'chart', 'table', 'interop', 'api', 'siblings'];
+const SLOW = ['alert-nav', 'visual', 'likeness', 'elevation', 'text', 'anatomy', 'mobile', 'cascade', 'contrast', 'feedback', 'morph', 'bootstrap-parity', 'bs-vars', 'print', 'variants', 'overflow', 'audit', 'states', 'a11y', 'motion', 'bootstrap-js', 'aria', 'layout', 'keyboard', 'examples', 'composition'];
 // These run in real time, so with nothing beside them, as in test/run.js:
 // under load they would "catch" faults they never saw.
 const ALONE = new Set(['motion', 'bootstrap-js']);
@@ -89,8 +91,12 @@ const contextOf = (rule) => {
 };
 const key = (m) => `${m.theme} ${m.at ? `${m.at} / ` : ''}${m.selector} { ${m.prop}: ${m.from} -> ${m.to ?? 'dropped'} }`;
 
-function parse(theme) {
-  const file = path.join(ROOT, 'dist', theme.file);
+// Faults are drawn from the build with the Bootstrap layer, which holds every
+// rule of the core one.
+const sheet = (theme, build = 'bootstrap') => themes.of(theme, build).file;
+
+function parse(theme, build) {
+  const file = path.join(ROOT, 'dist', sheet(theme, build));
   return postcss.parse(fs.readFileSync(file, 'utf8'), { from: file });
 }
 
@@ -111,14 +117,17 @@ function every(theme) {
 }
 
 // The stylesheet with the mutants planted. A fault goes into every
-// declaration it names (a repeated rule is one fault).
-function plant(theme, mutants) {
-  const root = parse(theme);
+// declaration it names (a repeated rule is one fault). In core a rule may
+// have lost some of its selectors, the Bootstrap ones.
+function plant(theme, mutants, build) {
+  const root = parse(theme, build);
+  const lists = new Map(mutants.map((m) => [m, new Set(splitList(m.selector).map((s) => s.trim()))]));
+  const names = (m, selector) => selector === m.selector || (build === 'core' && splitList(selector).every((s) => lists.get(m).has(s.trim())));
   const left = new Set(mutants);
   root.walkDecls((d) => {
     if (d.parent.type !== 'rule') return;
     for (const m of mutants) {
-      if (d.prop !== m.prop || d.parent.selector.replace(/\s+/g, ' ') !== m.selector) continue;
+      if (d.prop !== m.prop || !names(m, d.parent.selector.replace(/\s+/g, ' '))) continue;
       if (m.at !== undefined && contextOf(d.parent) !== m.at) continue;
       if (m.from !== undefined && d.value.replace(/\s+/g, ' ') !== m.from) continue;
       left.delete(m);
@@ -201,8 +210,10 @@ function suite(dir, theme, name) {
 
 const write = (dir, theme, mutants) => {
   const { css, missing } = plant(theme, mutants);
-  if (missing.length) throw new Error(`no such declaration in dist/${theme.file}: ${key(missing[0])}`);
-  fs.writeFileSync(path.join(dir, 'dist', theme.file), css);
+  if (missing.length) throw new Error(`no such declaration in dist/${sheet(theme)}: ${key(missing[0])}`);
+  fs.writeFileSync(path.join(dir, 'dist', sheet(theme)), css);
+  // A rule of the Bootstrap layer is not in core: nothing to plant there.
+  fs.writeFileSync(path.join(dir, 'dist', sheet(theme, 'core')), plant(theme, mutants, 'core').css);
 };
 
 async function pool(items, workers, fn) {
@@ -302,7 +313,6 @@ async function replay(jobs) {
   const failures = [];
   await pool(list, workers, async (m, dir) => {
     const theme = themes.THEMES.find((t) => t.name === m.theme);
-    const clean = path.join(ROOT, 'dist', theme.file);
     let line;
     try {
       write(dir, theme, [m]);
@@ -311,7 +321,7 @@ async function replay(jobs) {
     } catch (e) {
       line = `${e.message}; if the rule moved, re-point the entry in test/fixtures/mutants.json at it`;
     }
-    fs.copyFileSync(clean, path.join(dir, 'dist', theme.file));
+    for (const b of themes.BUILDS) fs.copyFileSync(path.join(ROOT, 'dist', sheet(theme, b)), path.join(dir, 'dist', sheet(theme, b)));
     if (line) failures.push(line);
     else console.log(`  still caught by ${m.suite}: ${m.selector} { ${m.prop} -> ${m.to ?? 'dropped'} }`);
   });
@@ -340,7 +350,7 @@ async function main() {
   const all = every(theme);
   const mutants = sample(all, { count: +opt('count', 24), seed, partials });
   if (!mutants.length) throw new Error('no declaration matches: check --only');
-  console.log(`${mutants.length} of ${all.length} possible faults in dist/${theme.file}, seed ${seed}`);
+  console.log(`${mutants.length} of ${all.length} possible faults in dist/${sheet(theme)}, seed ${seed}`);
   const workers = Array.from({ length: jobs }, workspace);
   const { out, dropped } = await hunt(theme, mutants, workers, { fast: flag('fast') });
   report(mutants, { theme: theme.name, seed, date: new Date().toISOString().slice(0, 10), suites: out, dropped });

@@ -75,14 +75,17 @@ $tokens: (
     linear-gradient(135deg, #{$color} 50%, transparent 50%);
 }
 
+// What marks it valid: the field around it, or its own modifier.
+$-valid: "#{field.$valid}, .#{c.$prefix}-select--valid";
+
 // Single-line select: outlined field look plus a CSS-drawn chevron made of
 // two right-triangle gradients in currentColor (no images, no fonts).
-@mixin control {
+@mixin control($valid: $-valid) {
   @include m.own-box;
   // UA default for <select>: single line, whitespace preserved.
   white-space: pre;
   @include field.input-base;
-  @include field.input(field.variant("control-outlined"));
+  @include field.input(field.variant("control-outlined"), $valid);
   @if field.variant("control-outlined") == "outlined" or field.variant("control-outlined") == "layered" {
     @include field.centred-value("2 * #{field.v("field-outline-width")}");
   }
@@ -245,7 +248,7 @@ $tokens: (
 // Filled variant. The filled input only touches background-color (never the
 // background shorthand), so the chevron gradients from control survive.
 @mixin filled {
-  @include field.input(field.variant("control-filled"));
+  @include field.input(field.variant("control-filled"), $-valid);
 
   &:disabled {
     @include -disabled-indicator;

@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- An example page in Bootstrap's markup, styled by m3x alone. Any theme's
+     compat stylesheet can take the place of m3x.compat.css: the class names are
+     the same. The same pages in the library's own classes: demo/examples/.
+     test/examples.js uses it in every theme. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbour, a home for small shops</title>
+  <link rel="stylesheet" href="../../dist/m3x.compat.css">
+</head>
+<body id="top">
+<header>
+    <nav class="navbar navbar-expand-md fixed-top bg-body-tertiary border-bottom" aria-label="Main">
+      <div class="container">
+        <a class="navbar-brand" href="#top">Harbour</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="menu">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="#top">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#prices">Prices</a></li>
+            <li class="nav-item dropdown">
+              <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">More</button>
+              <ul class="dropdown-menu"><li><a class="dropdown-item" href="#about">About</a></li><li><a class="dropdown-item" href="#jobs">Jobs</a></li></ul>
+            </li>
+          </ul>
+          <button class="btn btn-primary" type="button">Sign up</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="pt-5 mt-4">
+    <section class="container text-center py-5">
+      <h1 class="display-4 fw-bold">Open a shop by the evening</h1>
+      <p class="lead col-lg-8 mx-auto">Stock, orders and payments in one place, with nothing to install.</p>
+      <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
+        <button class="btn btn-primary btn-lg" type="button">Start for free</button>
+        <button class="btn btn-outline-secondary btn-lg" type="button">See how it works</button>
+      </div>
+    </section>
+
+    <section class="container pb-5" aria-label="Shops">
+      <div id="shops" class="carousel slide" aria-roledescription="carousel" aria-label="Shops">
+        <div class="carousel-inner">
+          <div class="carousel-item active"><div class="bg-secondary-subtle" style="height: 20rem"></div><div class="carousel-caption"><h2 class="h4">The lamp shop</h2><p class="mb-0">Bergen, since spring.</p></div></div>
+          <div class="carousel-item"><div class="bg-primary-subtle" style="height: 20rem"></div><div class="carousel-caption"><h2 class="h4">Rope and sail</h2><p class="mb-0">Cork, for forty years.</p></div></div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#shops" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#shops" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Shop 1"></button>
+          <button type="button" data-bs-target="#shops" data-bs-slide-to="1" aria-label="Shop 2"></button>
+        </div>
+        <button class="carousel-control-next" type="button" data-bs-target="#shops" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+      </div>
+    </section>
+
+    <section class="container py-5" id="prices">
+      <h2 class="text-center mb-4">Prices</h2>
+      <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+          <div class="card h-100 text-center">
+            <div class="card-header"><h3 class="h5 my-0">Free</h3></div>
+            <div class="card-body d-flex flex-column">
+              <p class="card-title h2">£0<small class="text-body-secondary fw-light">/month</small></p>
+              <ul class="list-unstyled my-3"><li>10 people</li><li>2 GB of storage</li><li>Help by e-mail</li></ul>
+              <button type="button" class="btn btn-lg w-100 mt-auto btn-outline-primary">Start for free</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card h-100 text-center">
+            <div class="card-header"><h3 class="h5 my-0">Team</h3></div>
+            <div class="card-body d-flex flex-column">
+              <p class="card-title h2">£15<small class="text-body-secondary fw-light">/month</small></p>
+              <ul class="list-unstyled my-3"><li>20 people</li><li>10 GB of storage</li><li>Help within a day</li></ul>
+              <button type="button" class="btn btn-lg w-100 mt-auto btn-primary">Choose Team</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card h-100 text-center border-primary">
+            <div class="card-header"><h3 class="h5 my-0">Company</h3></div>
+            <div class="card-body d-flex flex-column">
+              <p class="card-title h2">£29<small class="text-body-secondary fw-light">/month</small></p>
+              <ul class="list-unstyled my-3"><li>50 people</li><li>30 GB of storage</li><li>Help by telephone</li></ul>
+              <button type="button" class="btn btn-lg w-100 mt-auto btn-primary">Talk to us</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-body-tertiary border-top py-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <span class="text-body-secondary">© 2026 Harbour</span>
+      <ul class="nav"><li class="nav-item"><a class="nav-link px-2" href="#terms">Terms</a></li><li class="nav-item"><a class="nav-link px-2" href="#privacy">Privacy</a></li></ul>
+    </div>
+  </footer>
+  <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

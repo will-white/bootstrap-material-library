@@ -19,7 +19,7 @@ handles, menu entry and the shape morphs ride them; build your own with
 
 **Shape morphs.** Buttons and icon buttons take a squarer shape while pressed
 (`--m3-btn-shape-pressed`, per size) and when selected (`aria-pressed="true"`
-or a checked `.m3-btn-check`: `--m3-btn-shape-selected`); square toggles go
+or a checked `.m3-toggle-input`: `--m3-btn-shape-selected`); square toggles go
 round instead. Connected button groups and the dense toolbar keep their own
 geometry. Icon-button tokens mirror these (`--m3-icon-btn-shape-*`). The pill
 itself is animatable: `corner-full` is 9999px, which renders as a pill but
@@ -232,13 +232,11 @@ slightly softer transition — visible under magnification, not at UI sizes.
 The alternative was leaving nine shapes out.
 
 The library is the largest single block of CSS m3x emits (~26KB minified,
-about 3% of the bundle). `$enable-shape-library: false` drops the lot.
+about 5% of the bundle). `$enable-shape-library: false` drops the lot.
 
-`.m3-shape-<name>` (the library, a `clip-path`) and `.m3-shape-<slot>` (the
-scale, a `border-radius`) share a prefix because M3 calls both of them shape.
-The slot names — `none`, `extra-small`, `small`, `medium`, `large`,
-`extra-large`, `full` — are all distinct from the 35 shape names, so nothing
-collides.
+`.m3-shape-<name>` draws one of these shapes, with a `clip-path`. A slot of
+the shape scale on a plain element is `.m3-radius-{none,xs,sm,md,lg,xl,full}`,
+a `border-radius`, named as in every theme.
 
 ### Corner family (`rounded` / `cut`)
 

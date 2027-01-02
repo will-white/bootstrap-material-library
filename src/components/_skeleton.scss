@@ -1,0 +1,102 @@
+// ============================================================================
+// m3x skeleton: a placeholder in the shape of content still loading. M3
+// publishes none, so in the Material build this is a library extension drawn
+// from M3's roles.
+//
+// PUBLIC VARIABLE API (tier-3 tokens)
+//   --m3-skeleton-color        on-surface at the disabled container's opacity
+//   --m3-skeleton-width        100%: a line's or a block's width
+//   --m3-skeleton-shape        corner-extra-small   a line's corners
+//   --m3-skeleton-circle-size  40px
+//   --m3-skeleton-block-height 128px
+//   --m3-skeleton-block-shape  corner-medium
+//
+// Markup:
+//   <section aria-busy="true" aria-labelledby="h">
+//     <h2 id="h">Orders</h2>
+//     <div aria-hidden="true">
+//       <span class="m3-skeleton m3-skeleton--circle"></span>
+//       <span class="m3-skeleton m3-skeleton--text"></span>
+//       <span class="m3-skeleton m3-skeleton--text" style="--m3-skeleton-width: 60%"></span>
+//       <span class="m3-skeleton m3-skeleton--block"></span>
+//     </div>
+//   </section>
+//
+// It does not move. A sweep or a pulse says nothing the shape does not, runs
+// for as long as the reader waits, and repeats in every placeholder on the
+// page; Carbon and Fluent 2, which animate theirs, both stop it under
+// reduced motion, and this is that still form.
+// ============================================================================
+
+@use "../config" as c;
+@use "../mixins" as m;
+@use "../base/theme" as t;
+
+// Token defaults, emitted as the fallback where each token is read (see
+// mixins.scss "component token defaults"). The colour is a tint, so it shows
+// on whatever surface the skeleton stands on.
+$tokens: (
+  "skeleton-color": color-mix(in srgb, #{t.ref("color-text")} #{t.ref("disabled-container-opacity")}, transparent),
+  "skeleton-width": 100%,
+  "skeleton-shape": #{t.ref("radius-xs")},
+  "skeleton-circle-size": null,
+  "skeleton-block-height": null,
+  "skeleton-block-shape": #{t.ref("radius-md")},
+);
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
+
+@mixin base {
+  @include m.own-box;
+  display: block;
+  inline-size: #{v("skeleton-width")};
+  max-inline-size: 100%;
+  background-color: #{v("skeleton-color")};
+
+  // Forced colours repaint the fill to Canvas; the outline keeps the shape.
+  @media (forced-colors: active) {
+    border: #{t.role("stroke-hairline")} solid GrayText;
+  }
+}
+
+// One line of the text around it: as tall as the letters, in the line's
+// full height, so the text that replaces it takes the same room.
+@mixin text {
+  block-size: 1em; // static-ok: the text's own size
+  margin-block: 0.25em; // static-ok: stands in for the line's leading without lh
+  margin-block: calc((1lh - 1em) / 2); // static-ok: the line's own leading
+  border-radius: #{v("skeleton-shape")};
+}
+
+@mixin circle {
+  @include m.always-round;
+  flex: none;
+  inline-size: #{v("skeleton-circle-size")};
+  block-size: #{v("skeleton-circle-size")};
+  border-radius: #{t.role("radius-pill")};
+}
+
+@mixin block {
+  block-size: #{v("skeleton-block-height")};
+  border-radius: #{v("skeleton-block-shape")};
+}
+
+@mixin classes {
+  .#{c.$prefix}-skeleton {
+    @include base;
+  }
+
+  .#{c.$prefix}-skeleton--text {
+    @include text;
+  }
+
+  .#{c.$prefix}-skeleton--circle {
+    @include circle;
+  }
+
+  .#{c.$prefix}-skeleton--block {
+    @include block;
+  }
+}

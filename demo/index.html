@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aurora Mail Settings - m3x demo</title>
-  <link rel="stylesheet" href="../dist/m3x.css">
+  <title>m3x with Bootstrap's markup: two vocabularies on one page</title>
+  <link rel="stylesheet" href="../dist/m3x.compat.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;icon_names=bookmark,favorite,home,notifications,push_pin,send&amp;display=block">
   <style>
-    /* Demo shell scaffolding only -- everything visual comes from m3x.css. */
+    /* Demo shell scaffolding only -- everything visual comes from m3x.compat.css. */
     .demo-shell { display: grid; grid-template-columns: auto 1fr; min-height: 100dvh; }
     .demo-main { padding: var(--m3-sys-space-5); max-width: 72rem; margin-inline: auto; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m3-sys-space-6); }
     .demo-grid { display: grid; gap: var(--m3-sys-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; }
@@ -22,7 +22,7 @@
     .demo-slot__tag { flex: 0 0 8rem; color: var(--md-sys-color-on-surface-variant); font-family: ui-monospace, monospace; }
     .demo-slot__card { inline-size: 8rem; }
     #slot-css, #family-css { font-family: ui-monospace, monospace; color: var(--md-sys-color-on-surface-variant); }
-    .demo-bar-label { display: inline-flex; align-items: center; gap: var(--m3-sys-space-2); }
+    .demo-bar-label { display: inline-flex; white-space: nowrap; align-items: center; gap: var(--m3-sys-space-2); }
     .demo-bar-select { --m3-field-height: 2.5rem; min-inline-size: 7rem; }
     @media (max-width: 48rem) { .demo-shell { grid-template-columns: minmax(0, 1fr); } .demo-shell > .m3-rail { display: none; } }
     /* Demo shell only: the app bar is one nowrap row by design, and this demo
@@ -67,7 +67,7 @@
 <div class="demo-shell">
 
   <nav class="m3-rail" aria-label="Primary">
-    <a class="m3-rail__item active" href="#account" aria-current="page">
+    <a class="m3-rail__item" href="#account" aria-current="page">
       <span class="m3-rail__icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6z"/></svg>
       </span>
@@ -94,6 +94,14 @@
   </nav>
 
   <main class="demo-main">
+
+    <section aria-labelledby="intro-h">
+      <h2 id="intro-h" class="m3-headline-small">Two vocabularies on one page</h2>
+      <p class="m3-body-large">This settings page mixes m3x's own classes (<code>.m3-btn</code>) with Bootstrap 5.3's
+        (<code>.btn</code>), for a site that is moving from one to the other. It needs the build with the Bootstrap
+        layer, <code>dist/m3x.compat.css</code>. New pages do not: the <a href="catalog.html">catalog</a> and the
+        <a href="examples/dashboard.html">example pages</a> use the library's own classes on the default build.</p>
+    </section>
 
     <!-- ================================================================ -->
     <section id="account" aria-labelledby="account-h">
@@ -297,7 +305,7 @@
           </div>
 
           <nav class="m3-tabs" aria-label="Mail folders">
-            <button class="m3-tabs__tab active" aria-current="page">Inbox</button>
+            <button class="m3-tabs__tab" aria-current="page">Inbox</button>
             <button class="m3-tabs__tab">Starred</button>
             <button class="m3-tabs__tab">Archive</button>
           </nav>
@@ -352,26 +360,26 @@
       </div>
 
       <div class="m3-carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Theme previews" style="margin-block-start: var(--m3-sys-space-4);">
-        <div class="m3-carousel__item m3-bg-primary-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-accent" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Primary container</span>
         </div>
-        <div class="m3-carousel__item m3-bg-secondary-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-secondary" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Secondary container</span>
         </div>
-        <div class="m3-carousel__item m3-bg-tertiary-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-tertiary" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Tertiary container</span>
         </div>
-        <div class="m3-carousel__item m3-bg-error-container" style="min-block-size: 8rem; display: grid; place-content: center;">
+        <div class="m3-carousel__item m3-surface-danger" style="min-block-size: 8rem; display: grid; place-content: center;">
           <span class="m3-title-large">Error container</span>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <section id="islands" aria-labelledby="islands-h">
-      <h2 id="islands-h" class="m3-headline-small">Nested token islands</h2>
-      <div class="m3-island--inverse" style="padding: var(--m3-sys-space-5); border-radius: var(--md-sys-shape-corner-extra-large); display: grid; gap: var(--m3-sys-space-4);">
-        <p class="m3-body-large" style="margin: 0;">An inverse hero region. Tokens are re-pointed on the nearest scope root, so everything inside adapts.</p>
+    <section id="surfaces" aria-labelledby="surfaces-h">
+      <h2 id="surfaces-h" class="m3-headline-small">Nested surfaces</h2>
+      <div class="m3-surface-inverse" style="padding: var(--m3-sys-space-5); border-radius: var(--md-sys-shape-corner-extra-large); display: grid; gap: var(--m3-sys-space-4);">
+        <p class="m3-body-large" style="margin: 0;">An inverse hero region. Tokens are re-pointed on the surface's own element, so everything inside adapts.</p>
         <div class="demo-row">
           <button class="m3-btn m3-btn--filled">Inverse-aware button</button>
           <button class="btn btn-outline-primary">Bootstrap button inside</button>
@@ -379,9 +387,9 @@
         <div class="m3-card m3-card--filled" style="max-inline-size: 32rem;">
           <div class="m3-card__slot">
             <h3>A normal card</h3>
-            <p>It reads the island's surface-container tokens by inheritance.</p>
-            <div class="m3-island--tertiary" style="padding: var(--m3-sys-space-4); border-radius: var(--md-sys-shape-corner-large);">
-              <p class="m3-body-medium" style="margin: 0;">And a tertiary island nested inside the card inside the inverse hero. Proximity wins.</p>
+            <p>It reads the surface's surface-container tokens by inheritance.</p>
+            <div class="m3-surface-tertiary" style="padding: var(--m3-sys-space-4); border-radius: var(--md-sys-shape-corner-large);">
+              <p class="m3-body-medium" style="margin: 0;">And a tertiary surface nested inside the card inside the inverse hero. Proximity wins.</p>
             </div>
           </div>
         </div>
@@ -435,7 +443,7 @@
               <dialog class="m3-dialog m3-dialog--static" open aria-label="Dialog" style="min-inline-size: 0; max-inline-size: 9rem;">
                 <div class="m3-dialog__content"><p style="margin: 0;">Dialog</p></div>
               </dialog>
-              <div class="m3-carousel__item m3-bg-secondary-container" style="inline-size: 6rem; min-block-size: 4rem; display: grid; place-content: center;"><span class="m3-label-medium">Carousel</span></div>
+              <div class="m3-carousel__item m3-surface-secondary" style="inline-size: 6rem; min-block-size: 4rem; display: grid; place-content: center;"><span class="m3-label-medium">Carousel</span></div>
             </div>
             <div class="demo-slot__row">
               <span class="m3-label-medium demo-slot__tag">full</span>
@@ -540,7 +548,7 @@
             <div class="invalid-feedback">Enter a valid address.</div>
           </div>
           <label class="m3-field m3-field--filled">
-            <input class="m3-field__input is-invalid" type="email" placeholder=" " value="not-an-email" aria-invalid="true" aria-labelledby="f-fwd" aria-describedby="f-fwd-help">
+            <input class="m3-field__input" type="email" placeholder=" " value="not-an-email" aria-invalid="true" aria-labelledby="f-fwd" aria-describedby="f-fwd-help">
             <span class="m3-field__label" id="f-fwd">Forwarding address</span>
             <span class="m3-field__supporting" id="f-fwd-help">Enter a valid address.</span>
           </label>
@@ -624,6 +632,13 @@
           <div class="progress" role="progressbar" aria-label="Import progress" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
             <div class="progress-bar" style="width: 70%;">70%</div>
           </div>
+          <div class="demo-row">
+            <span class="badge text-bg-primary">Primary</span>
+            <span class="badge text-bg-success">Synced</span>
+            <span class="badge text-bg-warning">Warning</span>
+            <span class="badge text-bg-danger">Error</span>
+            <span class="badge text-bg-dark">Dark</span>
+          </div>
         </div>
 
         <div class="demo-pair">
@@ -679,7 +694,7 @@
     <!-- ================================================================ -->
     <section id="expressive" aria-labelledby="expressive-h">
       <h2 id="expressive-h" class="m3-headline-small">Toolbars, button groups, split buttons</h2>
-      <p class="m3-body-medium">The M3 Expressive additions. Groups mark their selected member with <code>aria-pressed</code> or a hidden <code>.m3-btn-check</code>; the split button's toggle opens a native popover menu. Bootstrap <code>.btn-group</code> markup renders as a connected group. The dense bar below is the editor-toolbar shape (a slide or document editor's formatting row): one 40px row, 28px controls two pixels apart, hairlines between groups, compact native selects and popover menus, a stepper, and color swatches. Narrow the window and the low-priority groups fold away from the right while the overflow button appears.</p>
+      <p class="m3-body-medium">The M3 Expressive additions. Groups mark their selected member with <code>aria-pressed</code> or a hidden <code>.m3-toggle-input</code>; the split button's toggle opens a native popover menu. Bootstrap <code>.btn-group</code> markup renders as a connected group. The dense bar below is the editor-toolbar shape (a slide or document editor's formatting row): one 40px row, 28px controls two pixels apart, hairlines between groups, compact native selects and popover menus, a stepper, and color swatches. Narrow the window and the low-priority groups fold away from the right while the overflow button appears.</p>
 
       <div class="demo-pair" style="margin-block-end: var(--m3-sys-space-4);">
         <small class="m3-label-medium">.m3-toolbar--dense with __group, a native __select for zoom (chevron flips while its picker is open where :open exists), a &lt;details&gt; __choice for the font (works in every browser, menu picks the label), __stepper, __color swatches opening a .m3-color-palette (the bar follows the choice), __dropdown popover menus, compact .m3-split-button list controls, __spacer, __more; groups marked --priority-low / --priority-medium collapse first</small>
@@ -717,7 +732,7 @@
             </div>
           </div>
           <div class="m3-toolbar__group">
-            <input class="m3-btn-check" type="checkbox" id="tb-bold" checked>
+            <input class="m3-toggle-input" type="checkbox" id="tb-bold" checked>
             <label class="m3-icon-btn" for="tb-bold"><svg viewBox="0 0 24 24" width="24" height="24" role="img"><title>Bold</title><path fill="currentColor" d="M15.6 10.8c1-.7 1.6-1.8 1.6-2.8 0-2.2-1.8-4-4-4H7v14h7c2.2 0 4-1.8 4-4 0-1.5-.9-2.7-2.4-3.2zM10 7h3a1.5 1.5 0 0 1 0 3h-3V7zm3.5 8H10v-3h3.5a1.5 1.5 0 0 1 0 3z"/></svg></label>
             <button class="m3-icon-btn" type="button" aria-label="Italic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M10 4v3h2.2l-3.4 8H6v3h8v-3h-2.2l3.4-8H18V4z"/></svg></button>
             <button class="m3-icon-btn" type="button" aria-label="Underline" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M12 17a6 6 0 0 0 6-6V3h-2.5v8a3.5 3.5 0 0 1-7 0V3H6v8a6 6 0 0 0 6 6zM5 19v2h14v-2z"/></svg></button>
@@ -828,18 +843,18 @@
         </div>
 
         <div class="demo-pair">
-          <small class="m3-label-medium">.m3-button-group--connected (aria-pressed) / hidden .m3-btn-check radios / standard group</small>
+          <small class="m3-label-medium">.m3-button-group--connected (aria-pressed) / hidden .m3-toggle-input radios / standard group</small>
           <div class="m3-button-group m3-button-group--connected" role="group" aria-label="Text style">
             <button class="m3-btn m3-btn--tonal" type="button" aria-pressed="true">Bold</button>
             <button class="m3-btn m3-btn--tonal" type="button" aria-pressed="false">Italic</button>
             <button class="m3-icon-btn m3-icon-btn--tonal" type="button" aria-label="Underline" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M12 17a6 6 0 0 0 6-6V3h-2.5v8a3.5 3.5 0 0 1-7 0V3H6v8a6 6 0 0 0 6 6zM5 19v2h14v-2z"/></svg></button>
           </div>
           <fieldset class="m3-button-group m3-button-group--connected m3-button-group--small" aria-label="Alignment">
-            <input class="m3-btn-check" type="radio" name="align" id="al-l" checked>
+            <input class="m3-toggle-input" type="radio" name="align" id="al-l" checked>
             <label class="m3-btn m3-btn--outlined" for="al-l">Left</label>
-            <input class="m3-btn-check" type="radio" name="align" id="al-c">
+            <input class="m3-toggle-input" type="radio" name="align" id="al-c">
             <label class="m3-btn m3-btn--outlined" for="al-c">Center</label>
-            <input class="m3-btn-check" type="radio" name="align" id="al-r">
+            <input class="m3-toggle-input" type="radio" name="align" id="al-r">
             <label class="m3-btn m3-btn--outlined" for="al-r">Right</label>
           </fieldset>
           <div class="m3-button-group" role="group" aria-label="M3 Expressive button sizes" style="flex-wrap: wrap;">

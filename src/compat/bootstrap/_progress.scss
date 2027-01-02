@@ -1,5 +1,10 @@
 // ============================================================================
 // Progress + spinners (render through the progress mixins)
+//
+// PUBLIC VARIABLE API of .progress, Bootstrap's own box (Material's values)
+//   --m3-progress-bootstrap-height       16px
+//   --m3-progress-bootstrap-shape        corner-full
+//   --m3-progress-bootstrap-label-color  on-primary
 // ============================================================================
 
 @use "../../config" as c;
@@ -7,6 +12,16 @@
 @use "../../mixins" as m;
 @use "../../base/theme" as t;
 @use "../../components/progress";
+
+$tokens: (
+  "progress-bootstrap-height": null,
+  "progress-bootstrap-shape": t.ref("radius-full"),
+  "progress-bootstrap-label-color": t.ref("color-on-accent"),
+);
+
+@function v($name) {
+  @return m.token($tokens, $name);
+}
 
 @mixin rules {
   @if selection.on("progress") {
@@ -18,9 +33,9 @@
     .progress {
       @include m.own-box;
       display: flex;
-      block-size: #{progress.v("progress-bootstrap-height")};
+      block-size: #{v("progress-bootstrap-height")};
       overflow: clip;
-      border-radius: #{progress.v("progress-bootstrap-shape")};
+      border-radius: #{v("progress-bootstrap-shape")};
       background-color: #{progress.v("progress-track-color")};
       @include m.typescale("label-small");
     }
@@ -28,8 +43,8 @@
     .progress-stacked {
       @include m.own-box;
       display: flex;
-      block-size: #{progress.v("progress-bootstrap-height")};
-      border-radius: #{progress.v("progress-bootstrap-shape")};
+      block-size: #{v("progress-bootstrap-height")};
+      border-radius: #{v("progress-bootstrap-shape")};
       overflow: clip;
 
       // Segments do not round themselves: the stacked container clips the ends.
@@ -56,7 +71,7 @@
       overflow: hidden;
       white-space: nowrap;
       background-color: #{progress.v("progress-color")};
-      color: #{progress.v("progress-bootstrap-label-color")};
+      color: #{v("progress-bootstrap-label-color")};
       @include m.typescale("label-small");
       // Bootstrap animates the bar's width (see docs/motion.md).
       @include m.motion((inline-size) "move" "bs-progress");

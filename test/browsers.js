@@ -146,7 +146,7 @@ async function run() {
     return [];
   }
   const fixture = fs.readFileSync(path.join(ROOT, 'test/fixtures/sink.html'), 'utf8');
-  const list = themes.built();
+  const list = themes.built('bootstrap');
   const files = {};
   for (const t of list) {
     files[`/${t.name}.css`] = themes.css(t);

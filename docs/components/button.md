@@ -8,10 +8,10 @@ corner that morphs on press and selection.
 
 | | |
 |---|---|
-| Classes | `.m3-btn` + `--filled` / `--tonal` (alias `--filled-tonal`) / `--elevated` / `--outlined` / `--text`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; `--square`; `.m3-btn-check` (a hidden checkbox or radio before a `label.m3-btn`, the toggle); `.m3-btn-group` (a plain connected row) |
+| Classes | `.m3-btn` + `--filled` / `--tonal` (alias `--filled-tonal`) / `--elevated` / `--outlined` / `--text`; sizes `--xs` / `--small` / `--medium` / `--large` / `--xl`; `--square`; `.m3-toggle-input` (a hidden checkbox or radio before a `label.m3-btn`, the toggle) |
 | Tokens | `--m3-btn-*` (`src/components/_button.scss`; the table under [Button variable API](#button-variable-api-the-canonical-example)) |
 | Bootstrap | `.btn`, `.btn-*`, `.btn-outline-*`, `.btn-sm` / `.btn-lg`, `.btn-check`: `primary` renders filled, `secondary` tonal, the others re-point the filled colours |
-| Yours | nothing: toggles are `aria-pressed` or a checked `.m3-btn-check` |
+| Yours | nothing: toggles are `aria-pressed` or a checked `.m3-toggle-input` |
 
 ```html
 <button class="m3-btn m3-btn--filled" type="button">Save</button>
@@ -20,6 +20,10 @@ corner that morphs on press and selection.
 </button>
 <button class="m3-btn m3-btn--tonal" type="button" aria-pressed="true">Starred</button>
 ```
+
+**Disabled** is `disabled` on a `<button>`, or `aria-disabled="true"` on a
+link or on a button that should stay focusable; both look the same
+([State system](../states.md#disabled)).
 
 The size ramp and the shape morphs are under
 [Spec conformance](../conformance.md) and

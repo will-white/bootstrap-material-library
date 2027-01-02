@@ -1,0 +1,10 @@
+// ============================================================================
+// m3x Apple theme with the Bootstrap layer -- dist/apple.compat.css
+//   @use "pkg:m3x/themes/apple/compat" with ($prefix: "acme");
+// index.scss plus everything a Bootstrap 5.3 page uses: .btn, .form-control,
+// the grid, the utility API, the helpers and the --bs-* variables. For
+// moving a Bootstrap codebase over (docs/bootstrap-interop.md); new pages
+// need only index.scss. As configurable as that is.
+// ============================================================================
+
+@forward "index" with ($enable-bootstrap-compat: true);

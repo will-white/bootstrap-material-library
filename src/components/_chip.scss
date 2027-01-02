@@ -141,8 +141,7 @@ $tokens: (
   @include m.focus-ring;
   @include m.motion((background-color, color) "color");
 
-  &:disabled,
-  &.disabled {
+  @include m.when-disabled {
     @include m.disabled-bare;
     border-color: color-mix(
       in srgb,
@@ -283,6 +282,23 @@ $tokens: (
     #{t.role("stroke-thick")}
   );
   @include m.focus-ring;
+
+  // The cross is smaller than a fingertip: the target is as tall as the chip
+  // and as wide as that.
+  &::after {
+    @include m.own-pseudo;
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: #{v("chip-height")};
+    block-size: #{v("chip-height")};
+    translate: -50% -50%;
+
+    &:dir(rtl) {
+      translate: 50% -50%;
+    }
+  }
 
   @include m.hover {
     background-color: color-mix(

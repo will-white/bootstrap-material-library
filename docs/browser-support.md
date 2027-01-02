@@ -29,8 +29,8 @@ via `@supports`:
 | Automatic text-field slot reservation | one `:has()` rule per slot | write the `.m3-field--leading-icon` / `--trailing-icon` / `--prefix` / `--suffix` modifier, which sets exactly the same value |
 
 `@scope` (Chrome 118, Safari 17.4, Firefox 140) carries **refinement, never
-load-bearing structure**: donut slot protection, low-specificity internals, and
-token islands. Browsers without it drop those blocks wholesale and every
+load-bearing structure**: donut slot protection and low-specificity internals.
+Browsers without it drop those blocks wholesale and every
 component still renders correctly. `@scope` blocks are never gated behind
 `@supports` -- the `at-rule()` query is newer than `@scope` itself and would
 only shrink support further.

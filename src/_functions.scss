@@ -22,29 +22,33 @@
 }
 
 // The selectors that force a colour scheme on an element and everything
-// inside it: [data-theme], Bootstrap 5.3's [data-bs-theme], and -- with the
-// Bootstrap layer -- the navbar classes it deprecated in their favour:
-// .navbar-dark, which 5.3 still ships as `.navbar-dark,
-// .navbar[data-bs-theme="dark"]`, and .navbar-light ("for light background
-// colors", a no-op since 5.2 because the light scheme was the only one) --
-// and .dropdown-menu-dark, deprecated the same way. .carousel-dark is the
-// LIGHT scheme: it is for light slides, and draws dark controls on them.
-// $scheme is light, dark, or null for both. Every rule that has to follow a
-// forced scheme on a subtree, not only on the root, is emitted for these.
-@function scheme-scopes($scheme: null) {
-  $light: '[data-theme="light"], [data-bs-theme="light"]';
-  $dark: '[data-theme="dark"], [data-bs-theme="dark"]';
-  @if config.$enable-bootstrap-compat {
-    $light: "#{$light}, .navbar-light, .carousel-dark";
-    $dark: "#{$dark}, .navbar-dark, .dropdown-menu-dark";
+// inside it (config: $scheme-attributes and $scheme-classes; [data-theme]
+// unless a layer adds to it). $scheme is light, dark, or null for both.
+// Every rule that has to follow a forced scheme on a subtree, not only on
+// the root, is emitted for these; with $classes: false, for the attributes
+// alone.
+@function scheme-scopes($scheme: null, $classes: true) {
+  $out: ();
+  @each $side in if($scheme, $scheme, (light, dark)) {
+    @each $attribute in config.$scheme-attributes {
+      $out: list.append($out, '[#{$attribute}="#{$side}"]', comma);
+    }
+    @if $classes {
+      $out: list.join($out, map.get(config.$scheme-classes, $side), comma);
+    }
   }
-  @if $scheme == light {
-    @return $light;
+  @return "#{$out}";
+}
+
+// The dark preference's guard: not where the page forces the light scheme.
+// :where() keeps specificity at (0,1,0), so a later tier 2 block wins the
+// tie in capable browsers.
+@function dark-guard() {
+  $not: "";
+  @each $attribute in config.$scheme-attributes {
+    $not: '#{$not}:not([#{$attribute}="light"])';
   }
-  @if $scheme == dark {
-    @return $dark;
-  }
-  @return "#{$light}, #{$dark}";
+  @return ":where(#{$not})";
 }
 
 // px number -> rem, using the configured root font size.

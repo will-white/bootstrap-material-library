@@ -1,9 +1,16 @@
-// Whole pages: the example pages in demo/examples/, in every theme.
+// Whole pages: the example pages, in every theme.
 //
 // The other suites take components one at a time. These pages put them
 // together as a site does -- a table in a column beside a drawer under a
-// sticky bar, a badge in a list in a card -- and use them, with Bootstrap's
-// own JavaScript, since the markup is Bootstrap's:
+// sticky bar, a badge in a list in a card -- and use them. There are two sets
+// of the same four pages (SETS):
+//
+//   native      demo/examples/, in the library's own classes and with no
+//               script, on the core build
+//   bootstrap   demo/bootstrap/, in Bootstrap's markup with Bootstrap's own
+//               JavaScript, on the build with the layer
+//
+// Both:
 //
 //   fits     nothing scrolls the page sideways or sticks out of its box, on a
 //            phone, a tablet and a desktop, ltr and rtl (test/overflow.js)
@@ -11,14 +18,22 @@
 //   walks    Tab reaches everything on screen, in order (test/keyboard.js)
 //   opens    each menu, drawer, modal, tab and panel, from its control: what
 //            opened is on screen, and nothing on the page covers it
+//   stacks   a bar that sticks stays above everything that scrolls past it
+//
+// The native pages only:
+//
+//   speaks   every class is one the core stylesheet draws, and nothing is
+//            left for Bootstrap's JavaScript
+//
+// Bootstrap's only:
+//
 //   agrees   with stock on what the markup asks for: the same elements are on
 //            screen, their text sits at the same side of its box (start,
 //            centre, end), a plain element is not framed, and a check sits
 //            level with the first line of its label
-//   stacks   a bar that sticks stays above everything that scrolls past it
 //
-// Stock bootstrap.css runs all but axe as the control: what fails there too
-// is the page's mistake, and is reported as that.
+// Stock bootstrap.css runs all but axe on those as the control: what fails
+// there too is the page's mistake, and is reported as that.
 //
 //   node test/examples.js [theme ...]
 const fs = require('fs');
@@ -30,17 +45,22 @@ const { inspect } = require('./overflow');
 const { walk, helpers } = require('./keyboard');
 
 const ROOT = themes.ROOT;
-const DIR = path.join(ROOT, 'demo/examples');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const PATIENCE = 6000;
 const DESKTOP = { width: 1200, height: 800 };
 const PHONE = { width: 360, height: 740 };
 const FITS = [320, 768, 1200];
 
+// Each set's pages, the build they are for, and the bar that sticks.
+const SETS = {
+  native: { dir: 'demo/examples', build: 'core', bar: '[class*="top-app-bar--sticky"]' },
+  bootstrap: { dir: 'demo/bootstrap', build: 'bootstrap', bar: '.sticky-top, .fixed-top' },
+};
+
 // What opens on each page: the size it is used at, the controls clicked in
 // turn, and what must then be on screen.
 const row = '[aria-label="Actions for 1044"]';
-const OPENS = {
+SETS.bootstrap.opens = {
   dashboard: [
     { name: 'the account menu', at: DESKTOP, click: ['#account'], shows: '#account + .dropdown-menu' },
     { name: 'the account menu', at: PHONE, click: ['#account'], shows: '#account + .dropdown-menu' },
@@ -63,6 +83,28 @@ const OPENS = {
   'sign-in': [],
 };
 
+const actions = ['[aria-label="Actions for 1044"]', '#order-1044'];
+SETS.native.opens = {
+  dashboard: [
+    { name: 'the account menu', at: DESKTOP, click: ['#account'], shows: '#account-menu' },
+    { name: 'the account menu', at: PHONE, click: ['#account'], shows: '#account-menu' },
+    { name: 'a menu in a table row', at: DESKTOP, click: [actions[0]], shows: actions[1] },
+    { name: 'a menu in a table row', at: PHONE, click: [actions[0]], shows: actions[1] },
+    { name: 'a dialog from a menu', at: DESKTOP, click: [actions[0], `${actions[1]} button`], shows: '#refund' },
+    { name: 'a dialog from a menu', at: PHONE, click: [actions[0], `${actions[1]} button`], shows: '#refund' },
+    { name: 'the second tab', at: DESKTOP, click: ['[for="notes-tab"]'], shows: '#notes' },
+  ],
+  checkout: [
+    { name: 'a panel in the form', at: DESKTOP, click: ['#gift summary'], shows: '#gift textarea' },
+    { name: 'another panel', at: PHONE, click: ['#gift summary', '#returns summary'], shows: '#returns p' },
+  ],
+  landing: [
+    { name: 'the drawer', at: PHONE, click: ['#open-menu'], shows: '#menu' },
+    { name: 'a menu in the bar', at: DESKTOP, click: ['#more'], shows: '#more-menu' },
+  ],
+  'sign-in': [],
+};
+
 // A .row reaches half a gutter into its parent's padding on either side: the
 // grid's design, and test/layout.js holds it to stock's.
 const GUTTERS = /^div\.row\S* sticks out/;
@@ -70,14 +112,26 @@ const GUTTERS = /^div\.row\S* sticks out/;
 // Findings that are the design system's own choice, each with why. One that no
 // longer matches fails.
 const ALLOW = [
+  { match: /^[\w-]+, native: dashboard, phone: keyboard: Tab goes back from a\.\w+-adaptive-nav__item to button#account\.\S+$/, why: 'the adaptive navigation is one element, first in the page: beside the content on a desktop, where it reads first, and a bar at the bottom of a phone (docs/components/layout.md). The skip link goes past it' },
   { match: /^bootstrap: sign-in, \w+ light: color-contrast: \.btn-outline-secondary /, why: 'Bootstrap\'s $secondary #6c757d is 4.69:1 on $body-bg and 4.44:1 on its own $body-tertiary-bg #f8f9fa (scss/_variables.scss)' },
   { match: /^carbon: [\w-]+, \w+: button\.btn\S*: its text is at the start, stock's at the centre$/, why: 'Carbon sets a button\'s label at its leading edge (btn-label-align in src/themes/carbon/_components.scss)' },
 ];
 
-const names = () => fs.readdirSync(DIR).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).sort();
+const names = (set) => fs.readdirSync(path.join(ROOT, set.dir)).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).sort();
 
-function html(name) {
-  return fs.readFileSync(path.join(DIR, `${name}.html`), 'utf8').replace('../../dist/m3x.css', '/theme.css').replace('../../node_modules/', '/node_modules/');
+// A page of a set for a theme, or for stock (no theme).
+function html(set, name, theme) {
+  const page = fs.readFileSync(path.join(ROOT, set.dir, `${name}.html`), 'utf8').replace(/\.\.\/\.\.\/dist\/[\w.]+\.css/, '/theme.css').replace('../../node_modules/', '/node_modules/');
+  return theme ? themes.adapt(page, theme) : page;
+}
+
+// A native page's classes, each one that the stylesheet has no rule for.
+function speaks(page, css) {
+  const drawn = new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]));
+  const used = [...page.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean);
+  const out = [...new Set(used)].filter((c) => !drawn.has(c)).map((c) => `.${c} is no class of the core stylesheet`);
+  if (/\sdata-bs-/.test(page)) out.push('it has data-bs-* attributes, which only Bootstrap\'s JavaScript reads');
+  return out;
 }
 
 /* global document, window, getComputedStyle, axe */
@@ -104,8 +158,8 @@ function covered(sel) {
 
 // The bar stuck to the top, after scrolling: whatever a page may slide past
 // it, a row of points across the bar must still hit the bar.
-function stacks() {
-  const bar = [...document.querySelectorAll('.sticky-top, .fixed-top')].find((e) => ['sticky', 'fixed'].includes(getComputedStyle(e).position));
+function stacks(selector) {
+  const bar = [...document.querySelectorAll(selector)].find((e) => ['sticky', 'fixed'].includes(getComputedStyle(e).position));
   if (!bar) return [];
   const out = new Set();
   const end = document.documentElement.scrollHeight - window.innerHeight;
@@ -160,9 +214,10 @@ async function audit() {
   }));
 }
 
-async function check(browser, theme, css, agreed) {
+async function check(browser, set, theme, css, agreed) {
   const out = [];
-  const server = await serve(ROOT, { '/theme.css': css, ...Object.fromEntries(names().map((n) => [`/${n}.html`, html(n)])) });
+  const pages = Object.fromEntries(names(set).map((n) => [n, html(set, n, theme)]));
+  const server = await serve(ROOT, { '/theme.css': css, ...Object.fromEntries(Object.entries(pages).map(([n, h]) => [`/${n}.html`, h])) });
   const base = `http://127.0.0.1:${server.port}`;
   const open = async (name, viewport, options = {}) => {
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'en-US', ...options });
@@ -174,8 +229,9 @@ async function check(browser, theme, css, agreed) {
     return page;
   };
   try {
-    for (const name of names()) {
+    for (const name of Object.keys(pages)) {
       const say = (where, f) => out.push(`${name}, ${where}: ${f}`);
+      if (!agreed) for (const f of speaks(pages[name], css)) say('markup', f);
 
       const page = await open(name, DESKTOP);
       for (const width of FITS) {
@@ -183,17 +239,17 @@ async function check(browser, theme, css, agreed) {
         for (const dir of ['ltr', 'rtl']) {
           await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
           await settle(page);
-          for (const f of new Set(await page.evaluate(`(${inspect})('bs')`))) if (!GUTTERS.test(f)) say(`${width}px ${dir}`, f);
-          for (const f of await page.evaluate(stacks)) say(`${width}px ${dir}`, f);
+          for (const f of new Set(await page.evaluate(`(${inspect})('${agreed ? 'bs' : theme.prefix}')`))) if (!GUTTERS.test(f)) say(`${width}px ${dir}`, f);
+          for (const f of await page.evaluate(stacks, set.bar)) say(`${width}px ${dir}`, f);
         }
       }
       await page.context().close();
 
       for (const [size, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
         const p = await open(name, viewport);
-        const now = await p.evaluate(facts);
-        if (!theme) agreed.set(`${name} ${size}`, now);
-        else agreed.get(`${name} ${size}`).forEach((s, i) => {
+        const now = agreed && await p.evaluate(facts);
+        if (agreed && !theme) agreed.set(`${name} ${size}`, now);
+        else if (agreed) agreed.get(`${name} ${size}`).forEach((s, i) => {
           const m = now[i];
           // A .btn-check is never drawn; its label is.
           if (/\.btn-check/.test(m.name)) return;
@@ -212,14 +268,15 @@ async function check(browser, theme, css, agreed) {
         }
       }
 
-      for (const o of OPENS[name] || []) {
+      for (const o of set.opens[name] || []) {
         const p = await open(name, o.at);
         const where = `${o.name} at ${o.at.width}px`;
         try {
           for (const c of o.click) {
             await p.click(c, { timeout: PATIENCE });
-            // Bootstrap's own transitions: over when nothing moves any more.
-            await p.waitForFunction(() => !document.querySelector('.collapsing, .showing, .hiding, .carousel-item-start') && !document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity), null, { timeout: PATIENCE });
+            // Over when nothing moves any more. What scrolling drives never
+            // is, and does not count.
+            await p.waitForFunction(() => !document.querySelector('.collapsing, .showing, .hiding, .carousel-item-start') && !document.getAnimations().some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity), null, { timeout: PATIENCE });
           }
           await p.waitForFunction((s) => { const e = document.querySelector(s); return e && window.__k.drawn(e); }, o.shows, { timeout: PATIENCE });
           const wrong = await p.evaluate(covered, o.shows);
@@ -238,36 +295,40 @@ async function check(browser, theme, css, agreed) {
 
 async function run(opts = {}) {
   const wanted = opts.themes || (require.main === module ? process.argv.slice(2) : []);
-  const built = themes.built().filter((t) => !wanted.length || wanted.includes(t.name));
-  const failures = names().filter((n) => !OPENS[n]).map((n) => `demo/examples/${n}.html has no entry in OPENS`);
+  const only = (list) => list.filter((t) => !wanted.length || wanted.includes(t.name));
+  const failures = Object.values(SETS).flatMap((set) => names(set).filter((n) => !set.opens[n]).map((n) => `${set.dir}/${n}.html has no entry in its set's opens`));
+  const every = Object.values(SETS).flatMap((set) => names(set));
+  const alone = [...new Set(every)].filter((n) => every.filter((x) => x === n).length < 2);
+  for (const n of alone) failures.push(`${n}.html is in only one of ${Object.values(SETS).map((s) => s.dir).join(' and ')}`);
+  const queue = Object.values(SETS).flatMap((set) => only(themes.built(set.build)).map((theme) => ({ set, theme })));
+  const complete = queue.length === themes.THEMES.length * 2;
   const browser = await launch();
   try {
     const stock = fs.readFileSync(require.resolve('bootstrap/dist/css/bootstrap.css'), 'utf8');
-    const control = new Set();
     // Stock first: the themes are compared with it.
     const agreed = new Map();
-    (await check(browser, null, stock, agreed)).forEach((x) => control.add(x));
-    const queue = [...built];
-    const found = new Map();
+    const control = new Set(await check(browser, SETS.bootstrap, null, stock, agreed));
+    const found = [];
     const used = new Set();
     await Promise.all(Array.from({ length: 3 }, async () => {
       while (queue.length) {
-        const theme = queue.shift();
-        found.set(theme.name, await check(browser, theme, themes.css(theme), agreed));
+        const { set, theme } = queue.shift();
+        const native = set === SETS.native;
+        const list = await check(browser, set, theme, themes.css(theme), native ? null : agreed);
+        found.push([native ? `${theme.name}, native` : theme.name, native ? list : list.filter((f) => !control.has(f))]);
       }
     }));
     for (const f of control) failures.push(`stock bootstrap.css, so the page's mistake: ${f}`);
     for (const [name, list] of found) for (const f of list) {
-      if (control.has(f)) continue;
       const allowed = ALLOW.findIndex((a) => a.match.test(`${name}: ${f}`));
       if (allowed >= 0) used.add(allowed);
       else failures.push(`${name}: ${f}`);
     }
-    if (built.length === themes.THEMES.length) ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.match} matched nothing: remove it`); });
+    if (complete) ALLOW.forEach((a, i) => { if (!used.has(i)) failures.push(`ALLOW entry ${a.match} matched nothing: remove it`); });
+    if (!failures.length) console.log(`[examples] ${every.length} pages, ${found.length} runs over the themes: native and Bootstrap's fit, read, walk, open and stack`);
   } finally {
     await browser.close();
   }
-  if (!failures.length) console.log(`[examples] ${names().length} pages in ${built.length} themes: they fit, read, walk, open and stack`);
   return failures;
 }
 

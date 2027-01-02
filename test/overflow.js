@@ -3,7 +3,8 @@
 //
 // Renders, for every built theme at 320, 768 and 1200px wide, left to right
 // and again right to left (dir="rtl" on the root):
-//   - demo/index.html, rewritten for the theme's prefix;
+//   - demo/index.html, rewritten for the theme's prefix, on the build with
+//     the Bootstrap layer (the rest are native, on the core build);
 //   - the component sections of demo/catalog.html laid out as the theme demo
 //     (demo/themes.html) lays them out, one page per section;
 //   - in Material, demo/catalog.html itself, every section of it;
@@ -40,7 +41,7 @@ const FREEZE = `*, *::before, *::after { transition: none !important; animation:
 
 function demoPage(theme) {
   const html = fs.readFileSync(path.join(ROOT, 'demo/index.html'), 'utf8')
-    .replace('href="../dist/m3x.css"', 'href="/theme.css"')
+    .replace(/href="\.\.\/dist\/[\w.]+\.css"/, 'href="/compat.css"')
     .replace('</head>', `<style>${FREEZE}</style></head>`);
   return themes.adapt(html, theme);
 }
@@ -49,7 +50,7 @@ function demoPage(theme) {
 // for (the others see its component sections through the theme demo).
 function catalogPage() {
   return fs.readFileSync(path.join(ROOT, 'demo/catalog.html'), 'utf8')
-    .replace('href="../dist/m3x.css"', 'href="/theme.css"')
+    .replace(/href="\.\.\/dist\/[\w.]+\.css"/, 'href="/theme.css"')
     .replace('</head>', `<style>${FREEZE}</style></head>`);
 }
 
@@ -171,7 +172,7 @@ async function run(names = []) {
   const failures = [];
   try {
     for (const theme of list) {
-      const memory = { '/theme.css': themes.css(theme) };
+      const memory = { '/theme.css': themes.css(theme), '/compat.css': themes.css(themes.theme(theme.name, 'bootstrap')) };
       for (const id of pages(theme)) memory[`/${id}.html`] = page(theme, id);
       const server = await serve(ROOT, memory);
       try {

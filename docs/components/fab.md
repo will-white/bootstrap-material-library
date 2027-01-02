@@ -19,3 +19,7 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
   <span class="m3-fab__label">New message</span>
 </button>
 ```
+
+**Disabled** is `disabled` on a `<button>`, or `aria-disabled="true"` on a
+link or on a button that should stay focusable; both look the same
+([State system](../states.md#disabled)).

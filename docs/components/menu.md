@@ -19,6 +19,11 @@ The names are Material's: in the other themes `.m3-` is `.ui-` and `--m3-` is `-
 </div>
 ```
 
+**The current item** is `aria-current="page"` or `"true"`; in a
+`role="menu"`, a chosen `menuitemradio` or `menuitemcheckbox` is
+`aria-checked="true"`. **A disabled item** is a `<button disabled>`, or a link
+or button with `aria-disabled="true"` ([State system](../states.md#disabled)).
+
 Positioning uses the Popover API and anchor positioning; without them the
 menu is hidden gracefully or opens centred.
 

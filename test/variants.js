@@ -38,6 +38,7 @@
 const { launch, serve } = require('./lib/browser');
 const { settle } = require('./lib/settle');
 const themes = require('./lib/themes');
+const { buildFor } = require('./lib/native');
 
 const FREEZE = '*, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; caret-color: transparent !important; }';
 const ICON = '<svg class="ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v16H4z"/></svg>';
@@ -68,9 +69,9 @@ const DISTINCT = [
   ['button', enabledAndDisabled(['filled', 'tonal', 'outlined', 'text'], (v, d) => `<button class="m3-btn m3-btn--${v}" type="button" ${d}>Label</button>`), 'steady'],
   ['icon button', enabledAndDisabled(['', 'filled', 'tonal', 'outlined'], (v, d) => `<button class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" type="button" aria-label="x" ${d}>${ICON}</button>`), 'steady'],
   ...['', 'filled', 'tonal', 'outlined'].map((v) => [`${v || 'standard'} toggle icon button`, each(['false', 'true'], (on) => `<button class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" type="button" aria-label="x" aria-pressed="${on}">${ICON}</button>`), 'steady']),
-  ...['filled', 'tonal', 'outlined'].map((v) => [`${v} toggle button`, each(['', 'checked'], (on) => `<span style="display:inline-block"><input class="m3-btn-check" type="checkbox" id="tb-${v}-${on}" ${on}><label class="m3-btn m3-btn--${v}" for="tb-${v}-${on}">Label</label></span>`)]),
+  ...['filled', 'tonal', 'outlined'].map((v) => [`${v} toggle button`, each(['', 'checked'], (on) => `<span style="display:inline-block"><input class="m3-toggle-input" type="checkbox" id="tb-${v}-${on}" ${on}><label class="m3-btn m3-btn--${v}" for="tb-${v}-${on}">Label</label></span>`)]),
   ...['filled', 'tonal', 'outlined', 'text'].map((v) => [`${v} button, aria-pressed`, each(['false', 'true'], (on) => `<button class="m3-btn m3-btn--${v}" type="button" aria-pressed="${on}">Label</button>`)]),
-  ...['', 'filled', 'tonal', 'outlined'].map((v) => [`${v || 'standard'} toggle icon label`, each(['', 'checked', 'checked disabled'], (on) => `<span style="display:inline-block"><input class="m3-btn-check" type="checkbox" id="ti-${v}-${on.replace(' ', '-')}" ${on}><label class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" for="ti-${v}-${on.replace(' ', '-')}" aria-label="x">${ICON}</label></span>`)]),
+  ...['', 'filled', 'tonal', 'outlined'].map((v) => [`${v || 'standard'} toggle icon label`, each(['', 'checked', 'checked disabled'], (on) => `<span style="display:inline-block"><input class="m3-toggle-input" type="checkbox" id="ti-${v}-${on.replace(' ', '-')}" ${on}><label class="m3-icon-btn ${v && `m3-icon-btn--${v}`}" for="ti-${v}-${on.replace(' ', '-')}" aria-label="x">${ICON}</label></span>`)]),
   ...['primary', 'secondary', 'outline-primary'].map((v) => [`.btn-${v} toggle`, each(['', 'active'], (on) => `<button class="btn btn-${v} ${on}" type="button" aria-pressed="${on === 'active'}">Label</button>`)]),
   ['.btn', enabledAndDisabled(['primary', 'secondary', 'danger', 'outline-primary', 'link'], (v, d) => `<button class="btn btn-${v}" type="button" ${d}>Label</button>`), 'steady'],
   ['card', each(['elevated', 'filled', 'outlined'], (v) => `<div class="m3-card m3-card--${v}" style="inline-size:200px;margin:12px"><div class="m3-card__slot">Body</div></div>`)],
@@ -78,10 +79,19 @@ const DISTINCT = [
   ['filled field', fields('filled'), 'steady'],
   ['outlined text area', fields('outlined', true), 'steady'],
   ['select', { enabled: '<select class="m3-select" aria-label="x"><option>One</option></select>', disabled: '<select class="m3-select" aria-label="x" disabled><option>One</option></select>', invalid: '<select class="m3-select" aria-label="x" aria-invalid="true"><option>One</option></select>' }, 'steady'],
+  ...['outlined', 'filled'].map((v) => [`${v} field, valid`, { enabled: field(v, ''), valid: field(v, '').replace(`m3-field--${v}`, `m3-field--${v} m3-field--valid`), invalid: field(v, 'aria-invalid="true"') }, 'steady']),
+  ['date input', { enabled: '<input type="date" class="m3-datetime" aria-label="x">', valid: '<input type="date" class="m3-datetime m3-datetime--valid" aria-label="x">', invalid: '<input type="date" class="m3-datetime" aria-label="x" aria-invalid="true">' }, 'steady'],
+  ['text under a select', each(['', 'aria-invalid="true"'], (a) => `<div class="m3-field"><select style="appearance:none;border:0" aria-label="x" ${a}><option>One</option></select><span class="m3-field__supporting">Text</span></div>`), 'steady'],
+  ['text in a valid field', each(['', 'm3-field--valid'], (c) => `<div class="m3-field ${c}"><select style="appearance:none;border:0;background:none;box-shadow:none" aria-label="x"><option>One</option></select><span class="m3-field__supporting">Text</span></div>`), 'steady'],
+  ['checkbox, invalid', { off: '<input type="checkbox" class="m3-checkbox" aria-label="x">', 'off, invalid': '<input type="checkbox" class="m3-checkbox" aria-invalid="true" aria-label="x">', on: '<input type="checkbox" class="m3-checkbox" checked aria-label="x">', 'on, invalid': '<input type="checkbox" class="m3-checkbox" checked aria-invalid="true" aria-label="x">' }, 'steady'],
+  ['radio, invalid', Object.fromEntries(['', 'aria-invalid="true"'].flatMap((a) => ['', 'checked'].map((on) => [`${a} ${on}`.trim(), `<div role="radiogroup" aria-label="x" ${a}><input type="radio" class="m3-radio" name="ri-${a.length}-${on}" ${on} aria-label="x"></div>`]))), 'steady'],
+  ['time picker input', each(['', 'aria-invalid="true"', 'disabled'], (a) => `<label class="m3-time-picker__field"><input class="m3-time-picker__input" value="07" aria-label="x" ${a}><span class="m3-time-picker__hint">Hour</span></label>`), 'steady'],
+  ['list item', enabledAndDisabled(['item'], (v, d) => `<div class="m3-list" style="inline-size:200px"><button class="m3-list-item" type="button" ${d}><span class="m3-list-item__body"><span class="m3-list-item__headline">Label</span></span></button></div>`), 'steady'],
+  ['selected group member', enabledAndDisabled(['member'], (v, d) => `<div class="m3-button-group"><button class="m3-btn m3-btn--outlined" type="button" aria-pressed="true" ${d}>Label</button></div>`), 'steady'],
   ['.form-control', { enabled: '<input class="form-control" value="V" aria-label="x">', disabled: '<input class="form-control" value="V" aria-label="x" disabled>', invalid: '<input class="form-control is-invalid" value="V" aria-label="x">', valid: '<input class="form-control is-valid" value="V" aria-label="x">' }, 'steady'],
   ['.form-select', { enabled: '<select class="form-select" aria-label="x"><option>One</option></select>', disabled: '<select class="form-select" aria-label="x" disabled><option>One</option></select>', invalid: '<select class="form-select is-invalid" aria-label="x"><option>One</option></select>' }, 'steady'],
   ['filter chip', { off: '<label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox"><span class="m3-chip__label">Label</span></label>', on: '<label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox" checked><span class="m3-chip__label">Label</span></label>', disabled: '<label class="m3-chip m3-chip--filter"><input class="m3-chip__input" type="checkbox" disabled><span class="m3-chip__label">Label</span></label>' }],
-  ['tab', each(['', 'active'], (v) => `<nav class="m3-tabs" style="inline-size:120px"><button class="m3-tabs__tab ${v}" type="button">Label</button></nav>`), 'steady'],
+  ['tab', each(['', 'aria-current="page"'], (v) => `<nav class="m3-tabs" style="inline-size:120px"><button class="m3-tabs__tab" ${v} type="button">Label</button></nav>`), 'steady'],
   ['disabled tab', enabledAndDisabled(['tab'], (v, d) => `<nav class="m3-tabs" style="inline-size:120px"><button class="m3-tabs__tab" type="button" ${d}>Label</button></nav>`), 'steady'],
   ['disabled tab of an input', enabledAndDisabled(['tab'], (v, d) => `<div class="m3-tabs" style="inline-size:120px"><input class="m3-tabs__input" type="radio" id="dt-${d}" ${d}><label class="m3-tabs__tab" for="dt-${d}">Label</label></div>`), 'steady'],
   ['navigation bar item', enabledAndDisabled(['item'], (v, d) => `<nav class="m3-nav-bar" style="inline-size:120px;position:static"><button class="m3-nav-bar__item" type="button" ${d}><span class="m3-nav-bar__icon">${ICON}</span>Label</button></nav>`), 'steady'],
@@ -514,9 +524,12 @@ async function paired(browser, port, add) {
   }
 }
 
+// Each page under the build that draws it: one of native markup alone, under
+// the core build; one that compares it with Bootstrap's, or holds only that,
+// with the Bootstrap layer.
 function pages(theme) {
-  const m = { '/theme.css': themes.css(theme) };
-  const put = (name, html) => { m[`/${name}.html`] = themes.adapt(html, theme); };
+  const m = Object.fromEntries(themes.BUILDS.map((b) => [`/${b}.css`, themes.css(themes.theme(theme.name, b))]));
+  const put = (name, html) => { m[`/${name}.html`] = themes.adapt(html.replace('/theme.css', `/${buildFor(html)}.css`), theme); };
   for (const scheme of ['light', 'dark']) put(`distinct-${scheme}`, shell(DISTINCT.map(([, cases], g) => Object.values(cases).map((h, c) => `<div class="shot" data-shot="${g}-${c}">${h}</div>`).join('')).join(''), scheme));
   put('geometry', shell([
     ...SIZES.map(([, , list], i) => list.map((h, k) => `<div class="wide" data-size="${i}-${k}">${h}</div>`).join('')),
